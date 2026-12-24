@@ -25,6 +25,7 @@
 - `fixtures/baseline/spectacle.kcfg` — schema de configuração do snapshot.
 - `fixtures/baseline/user-spectaclerc-keys.txt` — apenas **nomes** de grupos/chaves do `spectaclerc` real do usuário (valores redigidos): revelou o grupo `[Annotations]` (KQuickImageEditor) dentro do mesmo `spectaclerc`, além de `[General]`, `[GuiConfig]`, `[ImageSave]`, `[VideoSave]`, `[ViewerWindow]`. Plano/matriz atualizados com esse achado.
 - Script reproduzível: `scripts/f0_baseline.sh`.
+- `scripts/qt_date_probe.cpp` + `fixtures/baseline/qt-date-tokens-{c,pt_BR}.txt`: golden do Qt 6.12.1 real para os 32 tokens de data/hora (locale C e pt_BR) com timestamp `2019-03-22T20:43:25.123Z`; base para os testes do motor de filename na F1.
 
 > Observação: a introspecção D-Bus ativou temporariamente o serviço `org.kde.Spectacle` (processo `spectacle --dbus`); o processo foi encerrado em seguida e os arquivos de configuração do usuário não foram modificados.
 
