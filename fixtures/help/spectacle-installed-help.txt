@@ -1,0 +1,65 @@
+Uso: spectacle [opções]
+Utilitário de captura de tela do KDE
+
+Opções:
+  -h, --help                              Mostra a ajuda nas opções da linha de
+                                          comando.
+  --help-all                              Exibe ajuda, incluindo opções
+                                          genéricas do Qt.
+  -v, --version                           Mostra informações sobre a versão.
+  --author                                Mostra informações sobre o autor.
+  --license                               Mostra informações sobre a licença.
+  --desktopfile <nome do arquivo>         O nome de base dos arquivos do item
+                                          'desktop' para este aplicativo.
+  -f, --fullscreen                        Captura toda a área de trabalho
+                                          (padrão)
+  --scaled                                Quando usado com -f/--fullscreen,
+                                          captura todas as telas redimensionadas
+                                          para o mesmo tamanho
+  -m, --current                           Captura do monitor atual
+  -a, --activewindow                      Captura a janela ativa
+  -u, --windowundercursor                 Captura a janela que estiver sob o
+                                          cursor, incluindo os menus de origem
+  -t, --transientonly                     Captura a janela que estiver sob o
+                                          cursor, excluindo os menus de origem
+  -r, --region                            Captura uma região retangular da tela
+  -R, --record <mode>                     Grave a tela usando o modo fornecido.
+                                          Modos:
+                                          - r, região
+                                          - s, tela
+                                          - w, janela
+  -l, --launchonly                        Iniciar o Spectacle sem capturar uma
+                                          imagem
+  -g, --gui                               Iniciar no modo gráfico (padrão)
+  -b, --background                        Capturar uma imagem e sair sem
+                                          mostrar a interface
+  -s, --dbus                              Iniciar no modo de ativação por D-Bus
+  -n, --nonotify                          No modo em segundo plano, não mostrar
+                                          uma mensagem informando que a imagem
+                                          foi tirada
+  -o, --output <fileName>                 No modo em segundo plano, salvar a
+                                          imagem no arquivo indicado
+  -d, --delay <delayMsec>                 No modo em segundo plano, este é o
+                                          atraso antes de tirar a foto (em
+                                          milissegundos)
+  -c, --copy-image                        No modo em segundo plano, copiar a
+                                          imagem para a área de transferência, a
+                                          menos que -o também seja usado.
+  -C, --copy-path                         No modo em segundo plano, copiar o
+                                          caminho do arquivo da imagem para a
+                                          área de transferência
+  -w, --onclick                           Aguarda por um clique antes de
+                                          capturar a imagem. Invalida o atraso
+  -i, --new-instance                      Inicia uma nova instância da
+                                          interface do Spectacle sem registrar
+                                          no DBus
+  -p, --pointer                           No modo em segundo plano, incluir o
+                                          ponteiro na imagem
+  -e, --no-decoration                     No modo em segundo plano, excluir as
+                                          decorações da imagem
+  -S, --no-shadow                         No modo em segundo plano, excluir as
+                                          sombras da imagem
+  -E, --edit-existing <existingFileName>  Abrir e editar o arquivo da imagem
+                                          existente
+  -k, --release-capture                   Aceitar seleção de região ao clicar e
+                                          soltar

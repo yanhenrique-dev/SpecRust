@@ -1,0 +1,2 @@
+qml: SPIKE_QML_LOADED engine=QtQuick counter=2
+SPIKE_READY qml=loaded rust_object=reachable counter=2

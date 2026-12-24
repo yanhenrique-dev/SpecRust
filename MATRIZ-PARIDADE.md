@@ -1,0 +1,597 @@
+# Matriz de Paridade — Spectacle 6.8.80 (C++) → Rust (Trilha A)
+
+> **Como usar:** cada linha é um contrato observável. Status: `[ ]` pendente · `[~]` em andamento · `[x]` verde (implementado + teste + evidência) · `[!]` exceção aceita por escrito.
+> **Regra:** nenhum PR fecha item sem teste correspondente e link da evidência. Itens novos entram com ID novo (não renumerar).
+> **Fonte v1:** caminhos relativos a `../spectacle-master/`.
+> **Alvo Rust:** trilha A (Rust + casca QML/CXX-Qt); a coluna “Alvo” pode citar o crate/componente.
+
+## Resumo
+
+| Seção | Itens | Verdes |
+|---|---:|---:|
+| CLI | 32 | 0 |
+| DB | 21 | 0 |
+| CAP | 36 | 0 |
+| OVL | 38 | 0 |
+| ANN | 40 | 0 |
+| EXP | 46 | 0 |
+| REC | 38 | 0 |
+| OCR | 28 | 0 |
+| UID | 24 | 0 |
+| UIV | 36 | 0 |
+| SET | 33 | 0 |
+| MNU | 26 | 0 |
+| SYS | 25 | 0 |
+| CFG | 45 | 0 |
+| I18N | 13 | 0 |
+| PKG | 14 | 0 |
+| **Total** | **495** | **0** |
+
+## CLI — linha de comando
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| CLI-01 | `-f`, `--fullscreen`: captura toda a área de trabalho (padrão em background) | CommandLineOptions.h | clap + AppActor | [ ] |
+| CLI-02 | `--scaled` (só com `-f`): todas as telas escaladas; aviso se usado sozinho | CommandLineOptions.h; SpectacleCore.cpp | clap + AppActor + CaptureBackend | [ ] |
+| CLI-03 | `-m`, `--current`: monitor atual | CommandLineOptions.h | clap + AppActor | [ ] |
+| CLI-04 | `-a`, `--activewindow`: janela ativa | CommandLineOptions.h | clap + AppActor | [ ] |
+| CLI-05 | `-u`, `--windowundercursor`: janela sob cursor incluindo pais de pop-ups | CommandLineOptions.h | clap + AppActor + CaptureBackend | [ ] |
+| CLI-06 | `-r`, `--region`: região retangular | CommandLineOptions.h | clap + AppActor | [ ] |
+| CLI-07 | `-R`, `--record <mode>`: `r`/region, `s`/screen, `w`/window; inválido → aviso e saída; define videoMode | CommandLineOptions.h; SpectacleCore.cpp | clap + AppActor + RecordBackend | [ ] |
+| CLI-08 | `-l`, `--launchonly`: abre GUI sem capturar | CommandLineOptions.h | clap + AppActor | [ ] |
+| CLI-09 | `-g`, `--gui`: força modo GUI (sobrepõe `-b`/`-s`) | CommandLineOptions.h; SpectacleCore.cpp | clap + AppActor | [ ] |
+| CLI-10 | `-b`, `--background`: captura e sai sem GUI | CommandLineOptions.h | clap + AppActor | [ ] |
+| CLI-11 | `-s`, `--dbus`: modo de ativação D-Bus (sem GUI) | CommandLineOptions.h | clap + AppActor | [ ] |
+| CLI-12 | `-n`, `--nonotify`: em background não notifica; espera 250 ms se copiar imagem | CommandLineOptions.h; SpectacleCore.cpp | AppActor + Notifier | [ ] |
+| CLI-13 | `-o`, `--output <fileName>`: salva no arquivo (background); em vídeo, saída se extensão de vídeo válida | CommandLineOptions.h; SpectacleCore.cpp | AppActor + Export | [ ] |
+| CLI-14 | `-d`, `--delay <delayMsec>`: atraso em ms; valor inválido → 0; invalida com `-w` | CommandLineOptions.h; SpectacleCore.cpp | clap + AppActor | [ ] |
+| CLI-15 | `-c`, `--copy-image`: em background copia imagem (a menos que `-o` também) | CommandLineOptions.h; SpectacleCore.cpp | AppActor + Export | [ ] |
+| CLI-16 | `-C`, `--copy-path`: em background copia caminho do arquivo | CommandLineOptions.h | AppActor + Export | [ ] |
+| CLI-17 | `-w`, `--onclick`: espera clique; invalida delay; só onde OnClick suportado | CommandLineOptions.h; SpectacleCore.cpp | AppActor + CaptureBackend | [ ] |
+| CLI-18 | `-i`, `--new-instance`: nova instância GUI sem D-Bus | CommandLineOptions.h; Main.cpp | AppActor + IPC | [ ] |
+| CLI-19 | `-p`, `--pointer`: inclui ponteiro (background/gravação) | CommandLineOptions.h | AppActor | [ ] |
+| CLI-20 | `-e`, `--no-decoration`: exclui decorações | CommandLineOptions.h | AppActor | [ ] |
+| CLI-21 | `-S`, `--no-shadow`: exclui sombra | CommandLineOptions.h | AppActor | [ ] |
+| CLI-22 | `-E`, `--edit-existing <arquivo>`: abre imagem existente em anotação; inexistente → ignora e segue fluxo normal | CommandLineOptions.h; SpectacleCore.cpp | AppActor + AnnotationBridge | [ ] |
+| CLI-23 | `-k`, `--release-capture`: aceita seleção ao soltar o botão | CommandLineOptions.h; SelectionEditor | clap + SelectionEditor | [ ] |
+| CLI-24 | Legado 6.8.4: `-t`, `--transientonly` aceito como alias depreciado por uma versão (ADR-0012) | `spectacle --help` 6.8.4 | clap (alias oculto) + aviso | [ ] |
+| CLI-25 | `-h/--help`, `--help-all` com todas as opções e textos auxiliares; código 0 | Main.cpp; QCommandLineParser | clap help (comparado ao oráculo) | [ ] |
+| CLI-26 | `-v/--version`: versão do app e bibliotecas (KAboutData) | Main.cpp | clap + AboutData | [ ] |
+| CLI-27 | `--author`, `--license`: informações legais/autor | Main.cpp (KAboutData) | clap + AboutData | [ ] |
+| CLI-28 | `--desktopfile <nome>`: arquivo desktop para integração/atalhos | Main.cpp (KAboutData) | clap + IPC/plataforma | [ ] |
+| CLI-29 | Precedência de modos: `-g`/`-l`/`-E` forçam GUI; Background tem precedência sobre DBus | SpectacleCore::activate | AppActor::resolve_start_mode | [ ] |
+| CLI-30 | Defaults por modo (background ignora settings de delay/ponteiro/decoração/sombra; GUI/DBus usam settings + flags) | SpectacleCore::activate | AppActor | [ ] |
+| CLI-31 | Argumentos inválidos/valores ausentes: mensagem, código de saída e efeito equivalentes | QCommandLineParser; SpectacleCore.cpp | clap + AppActor | [ ] |
+| CLI-32 | Variáveis de teste `SPECTACLE_IMAGE_PLATFORM` / `SPECTACLE_VIDEO_PLATFORM` (nomes de backend) | PlatformLoader.cpp | PlatformLoader Rust | [ ] |
+
+## DB — D-Bus, instância única e ativação
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| DB-01 | Serviço `org.kde.Spectacle` no objeto `/`, interface `org.kde.Spectacle` | Main.cpp; SpectacleDBusAdapter.h | zbus service em `spectacle-ipc` | [ ] |
+| DB-02 | Método `FullScreen(includeMousePointer)` (`-1` usa setting) | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
+| DB-03 | Método `CurrentScreen(includeMousePointer)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
+| DB-04 | Método `ActiveWindow(includeWindowDecorations, includeMousePointer, includeWindowShadow)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
+| DB-05 | Método `WindowUnderCursor(includeWindowDecorations, includeMousePointer, includeWindowShadow)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
+| DB-06 | Método `RectangularRegion(includeMousePointer)` (sem decoração/sombra) | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
+| DB-07 | Método `RecordRegion(includeMousePointer)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
+| DB-08 | Método `RecordScreen(includeMousePointer)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
+| DB-09 | Método `RecordWindow(includeMousePointer)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
+| DB-10 | Método `OpenWithoutScreenshot()` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
+| DB-11 | `StartAgent()` presente no XML (sem slot no adaptador): decisão ADR-0013 implementada e testada | dbus/org.kde.Spectacle.xml | zbus + ADR-0013 | [ ] |
+| DB-12 | Sinal `ScreenshotTaken(fileName)` | Main.cpp; SpectacleDBusAdapter | zbus signal | [ ] |
+| DB-13 | Sinal `ScreenshotFailed(message)` | Main.cpp; SpectacleDBusAdapter | zbus signal | [ ] |
+| DB-14 | Sinal `RecordingTaken(fileName)` | Main.cpp; SpectacleDBusAdapter | zbus signal | [ ] |
+| DB-15 | Sinal `RecordingFailed(message)` | Main.cpp; SpectacleDBusAdapter | zbus signal | [ ] |
+| DB-16 | Instância única: registra nome, encaminha `activate(arguments, workingDirectory)` à instância existente | Main.cpp (KDBusService::Unique) | zbus request_name + activation | [ ] |
+| DB-17 | `activateActionRequested`: encaminha ação global (record/captura) para a instância existente | Main.cpp; SpectacleCore::activateAction | AppActor + KGlobalAccel | [ ] |
+| DB-18 | `--new-instance` não registra no D-Bus e cria processo independente | Main.cpp | AppActor | [ ] |
+| DB-19 | 9 Desktop Actions no `.desktop` com `Exec` corretos (`-f`, `-m`, `-a`, `-r`, `-u`, `-R region`, `-R screen`, `-R window`, `-l`) | desktop/org.kde.spectacle.desktop.cmake | packaging + AppActor | [ ] |
+| DB-20 | `DBusActivatable=true`, `X-DBUS-StartupType=Unique`, `X-DBUS-ServiceName=org.kde.Spectacle` e service file | .desktop; dbus/app-org.kde.spectacle.service.in | packaging | [ ] |
+| DB-21 | Métodos D-Bus `Q_NOREPLY` (sem retorno) e argumentos `int` aceitando -1/0/1 | SpectacleDBusAdapter.h/.cpp | zbus interface | [ ] |
+
+## CAP — Captura de imagem
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| CAP-01 | Seleção de backend: override por env → KWin ScreenShot3 → XCB se X11 real → Null | PlatformLoader.cpp | PlatformLoader Rust | [ ] |
+| CAP-02 | Null: falha amigável; Wayland sem KWin bloqueia com erro (KMessageBox em GUI; código 1 em background/DBus) | PlatformNull.cpp; Main.cpp | AppActor + NullBackend | [ ] |
+| CAP-03 | KWin: detecção por `org.kde.KWin.ScreenShot3` registrado | ImagePlatformKWin.cpp | capture-kwin | [ ] |
+| CAP-04 | KWin: `AllScreens` via CaptureWorkspace (ou meta CaptureScreen para capturável) | ImagePlatformKWin.cpp | capture-kwin | [ ] |
+| CAP-05 | KWin: `CaptureScreen(nome, flags)` por tela | ImagePlatformKWin.cpp | capture-kwin | [ ] |
+| CAP-06 | KWin: `ActiveWindow` via CaptureActiveWindow | ImagePlatformKWin.cpp | capture-kwin | [ ] |
+| CAP-07 | KWin: `CurrentScreen` via CaptureActiveScreen | ImagePlatformKWin.cpp | capture-kwin | [ ] |
+| CAP-08 | KWin: `CaptureArea(x,y,w,h,flags)` | ImagePlatformKWin.cpp | capture-kwin | [ ] |
+| CAP-09 | KWin: `WindowUnderCursor` via CaptureInteractive(Window, flags) com timeout 60 s | ImagePlatformKWin.cpp | capture-kwin | [ ] |
+| CAP-10 | KWin: flags IncludeCursor(1), IncludeDecoration(2), NativeSize(4), IncludeShadow(8); NativeSize sempre salvo AllScreensScaled | ImagePlatformKWin.cpp | capture-kwin | [ ] |
+| CAP-11 | KWin: timeout 4 s (métodos normais), cancelamento `Error.Cancelled`, outros erros anexados à mensagem | ImagePlatformKWin.cpp | capture-kwin | [ ] |
+| CAP-12 | KWin: leitura de fd via mmap, validação de width/height/stride/format, munmap assíncrono | ImagePlatformKWin.cpp | capture-kwin | [ ] |
+| CAP-13 | KWin: DPR (`scale`), `logicalXY` pela tela, `windowTitle` (caption), `screen` nos metadados | ImagePlatformKWin.cpp; ImageMetaData.h | domain + capture-kwin | [ ] |
+| CAP-14 | KWin multi-monitor: DPRs iguais → compõe com DPR máximo | ImagePlatformKWin.cpp (combinedImage) | capture-kwin | [ ] |
+| CAP-15 | KWin multi-monitor: DPRs fracionários → canvas `ceil(maxDpr)`, transparente, Posição lógica × DPR, `subGeometryList` | ImagePlatformKWin.cpp; ImageMetaData.h | capture-kwin | [ ] |
+| CAP-16 | Fallback ScreenShot2 (KWin 6.8.4 sem ScreenShot3): mesmos modos possíveis, com diferenças documentadas | KWin 6.8.4 instalado (oráculo) | capture-kwin (feature detect) | [ ] |
+| CAP-17 | XCB: `AllScreens` (root) | ImagePlatformXcb.cpp | capture-xcb | [ ] |
+| CAP-18 | XCB: `CurrentScreen` (só anunciado com > 1 tela; tela sob cursor) | ImagePlatformXcb.cpp | capture-xcb | [ ] |
+| CAP-19 | XCB: `ActiveWindow` via EWMH `_NET_ACTIVE_WINDOW` | ImagePlatformXcb.cpp | capture-xcb | [ ] |
+| CAP-20 | XCB: `WindowUnderCursor` e `TransientWithParent` (popup + pai) | ImagePlatformXcb.cpp | capture-xcb | [ ] |
+| CAP-21 | XCB: decorações/geometria da janela (incluir/excluir) | ImagePlatformXcb.cpp | capture-xcb | [ ] |
+| CAP-22 | XCB: composição do cursor via XFixes (quando includePointer) | ImagePlatformXcb.cpp | capture-xcb (xfixes) | [ ] |
+| CAP-23 | XCB: sombra aproximada (blur 20 px, offset 0, margem 40 px) | ImagePlatformXcb.cpp | capture-xcb (imageproc) | [ ] |
+| CAP-24 | XCB: captura por clique (grab de ponteiro, cursor de mira; botão 1 captura; 2/3/4/5 cancela/rearma) | ImagePlatformXcb.cpp | capture-xcb (x11rb) | [ ] |
+| CAP-25 | XCB: conversão de imagens nativas (profundidades 1/16/24/30 bits etc.) | ImagePlatformXcb.cpp | capture-xcb | [ ] |
+| CAP-26 | Modos anunciados por backend (KWin e XCB) e modos de shutter (XCB Immediate+OnClick; KWin apenas Immediate) | ImagePlatformKWin.cpp; ImagePlatformXcb.cpp | CaptureBackend | [ ] |
+| CAP-27 | Resolução de modo: fallback de modo não suportado para `AllScreens`; `CurrentScreen` só com suporte; labels "Select Window" (Wayland) vs "Window Under Cursor" (X11) | SpectacleCore::toGrabMode; CaptureModeModel.cpp | AppActor + CaptureModeModel | [ ] |
+| CAP-28 | Captura atrasada: animação de 1 ms com duração do timeout, título "N seconds", progresso, cancelamento | SpectacleCore.cpp; SpectacleWindow.cpp | AppActor + WindowHost | [ ] |
+| CAP-29 | Unity Launcher: `progress-visible` e `progress` durante atraso; reset ao parar/iniciar | SpectacleCore.cpp | LauncherProgress (zbus) | [ ] |
+| CAP-30 | Em atraso: esconde janelas aos ≤ 500 ms do fim, minimiza sem animação, restaura se cancelar | SpectacleCore.cpp; SpectacleWindow.cpp | AppActor + WindowHost | [ ] |
+| CAP-31 | X11: atrasos mínimos de 50 ms (XCB) / 200 ms (Plasma antigo com compositing) | SpectacleCore.cpp | AppActor | [ ] |
+| CAP-32 | Metadados de imagem propagados até exportação (`windowTitle`, `screen`, `logicalX/Y`, `subGeometryList`, DPR) | ImageMetaData.h | domain + export | [ ] |
+| CAP-33 | `scaledImageFromSubGeometry`: reescala para o maior DPR que intersecta o recorte (fast/smooth conforme regra) | ExportManager.cpp | domain/export | [ ] |
+| CAP-34 | `AllScreensScaled`: modo suportado quando backend anunciar / CLI `-f --scaled` | ImagePlatformKWin/Xcb.cpp | capture backends | [ ] |
+| CAP-35 | Cancelamento de captura: em background/DBus encerra; em GUI retorna ao viewer se havia; sem viewer encerra | SpectacleCore.cpp | AppActor | [ ] |
+| CAP-36 | Erro de captura: mensagem + sinal D-Bus em DBus; background notifica/termina; GUI mostra mensagem inline no viewer | SpectacleCore.cpp | AppActor + Notifier + InlineMessages | [ ] |
+
+## OVL — Overlay de região e seleção
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| OVL-01 | Uma CaptureWindow fullscreen por tela (excluding telas fora da imagem quando há recorte), frameless, sem sombra, `MaximizeUsingFullscreenGeometryHint`, `xdg_toplevel` = `region-editor` | CaptureWindow.cpp; SpectacleCore.cpp | WindowHost + QML | [ ] |
+| OVL-02 | `allExposed` dispara `SelectionEditor.reset()` (DPRs corretos no Wayland) | CaptureWindow.cpp; SpectacleCore.cpp | WindowHost + SelectionEditor | [ ] |
+| OVL-03 | Máscaras de escurecimento: 0,25 sem seleção; 0,5 com seleção; preto ou branco conforme `useLightMaskColor` | CaptureOverlay.qml | SelectionEditor + QML | [ ] |
+| OVL-04 | Retângulo tracejado (`DashedOutline`) com cor de destaque/ativa e arredondamento por DPR | CaptureOverlay.qml; DashedOutline.qml | SelectionEditor + QML | [ ] |
+| OVL-05 | 8 alças de seleção (cantos e bordas) visíveis quando não arrastando e dentro da tela | CaptureOverlay.qml; Handle.qml | SelectionEditor + QML | [ ] |
+| OVL-06 | Alça: raio 9 px mouse / 12 px toque; espaçamento mínimo 20 px entre alças; mínimo para drag 4×raio+2×20 | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
+| OVL-07 | Mouse fora da seleção: inicia nova seleção arrastando em qualquer direção | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
+| OVL-08 | Mouse dentro da seleção: move, limitado a `screensRect` | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
+| OVL-09 | Mouse nas alças: redimensiona (cantos mantêm canto oposto; lados mantêm o outro eixo) | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
+| OVL-10 | Botão direito: limpa a seleção | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
+| OVL-11 | Duplo clique esquerdo dentro (ou seleção vazia): aceita | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
+| OVL-12 | Enter/Return: aceita | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
+| OVL-13 | Setas: move seleção (15 px lógicos; Shift = 1 pixel físico); Alt+setas redimensiona; Shift liga lupa | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
+| OVL-14 | `useReleaseToCapture` / `-k`: soltar botão esquerdo fora da seleção aceita | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
+| OVL-15 | Seleção vazia + aceitar: usa a união de todas as telas (`screensRect`) | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
+| OVL-16 | Memória da seleção: `Never`, `Always` (persiste `selectionRect`), `UntilClosed` (padrão) | SelectionEditor.cpp; Settings | SelectionEditor + Config | [ ] |
+| OVL-17 | Lupa: modos Never / Always / Shift; segue mouse fora ou alça/borda; posicionada dentro de `screensRect` | SelectionEditor.cpp; CaptureOverlay.qml; Magnifier.qml | SelectionEditor + QML | [ ] |
+| OVL-18 | Rótulo de tamanho (`rawSelectionSize`: largura×altura em pixels físicos conforme DPR/região) | CaptureOverlay.qml; SizeLabel.qml | SelectionEditor + QML | [ ] |
+| OVL-19 | Dica "Click and drag to make a selection." quando não há seleção e o cursor está sobre área vazia | CaptureOverlay.qml | QML | [ ] |
+| OVL-20 | Dica do Crop ("Click and drag... Double click... Right click...") no viewer quando CropTool está inativo/sem foco | ScreenshotView.qml | QML | [ ] |
+| OVL-21 | Barra principal (sem seleção): tamanho + Accept/Cancel + Save/SaveAs/Copy/OCR/Export (imagem) ou Record/Cancel (vídeo) + separador + menus Nova captura/Nova gravação/Opções | CaptureOverlay.qml | QML + MenuHost | [ ] |
+| OVL-22 | Barra finalizadora (com seleção): mesmas ações de imagem ou Record/Cancel em vídeo | CaptureOverlay.qml | QML + MenuHost | [ ] |
+| OVL-23 | Barra de anotações no overlay (13 botões; Crop substituído por None em captura fullscreen) | CaptureOverlay.qml; AnnotationsToolBarContents.qml | QML + AnnotationBridge | [ ] |
+| OVL-24 | Barra de opções da ferramenta ancorada à barra de anotações | CaptureOverlay.qml; AnnotationOptionsToolBarContents.qml | QML + AnnotationBridge | [ ] |
+| OVL-25 | Barras flutuantes arrastáveis, com posição lembrada durante a captura; z-order ao arrastar | CaptureOverlay.qml | QML | [ ] |
+| OVL-26 | Barras só aparecem quando permitido (sem gravação, sem arraste/botão pressionado, mouse vazio/seleção/menu aberto) | CaptureOverlay.qml (`allowToolbars`) | SelectionEditor + QML | [ ] |
+| OVL-27 | Auto-posicionamento das barras: colisão com alças/outras barras, escolha da tela dominante/borda, alinhamento top/bottom | CaptureOverlay.qml | QML | [ ] |
+| OVL-28 | Gravação de região: overlay vira transparente para input, sempre no topo, layer overlay, âncoras todas, exclusiveZone -1, keyboard none, closeOnDismissed | SpectacleCore.cpp; CaptureOverlay.qml | AppActor + WindowHost (LayerShellQt) | [ ] |
+| OVL-29 | Durante gravação de região: contorno tracejado permanece, barras somem, overlay não recebe input | CaptureOverlay.qml | QML + SelectionEditor | [ ] |
+| OVL-30 | Ações na barra: Aceitar, Cancelar, Salvar, Salvar como, Copiar, Extrair Texto, Exportar, Gravar | CaptureWindow.cpp; CaptureOverlay.qml | AppActor + Export | [ ] |
+| OVL-31 | Cancelar seleção: se GUI com viewer prévio, restaura janelas/título anterior; senão encerra | SpectacleCore.cpp; SpectacleWindow.cpp | AppActor | [ ] |
+| OVL-32 | Atalhos na janela de captura: Save, Save As, Copy, Print; Preferences (Ctrl+Shift+,); Esc/Close/Quit e Ctrl+N/Help | CaptureWindow.cpp; SpectacleWindow.cpp; CaptureOverlay.qml | WindowHost + QML | [ ] |
+| OVL-33 | Título `Unsaved*` durante a seleção; título anterior restaurado ao cancelar | SpectacleCore.cpp; SpectacleWindow.cpp | AppActor + WindowHost | [ ] |
+| OVL-34 | Sincronização de visibilidade/título entre todas as CaptureWindows (múltiplas telas) | CaptureWindow.cpp; SpectacleWindow.cpp | WindowHost | [ ] |
+| OVL-35 | Remoção de tela durante captura remove a CaptureWindow correspondente sem crash | SpectacleCore.cpp (`screenRemoved`) | WindowHost | [ ] |
+| OVL-36 | Arredondamento por DPR do contorno/labels e posições (`dprRound/dprCeil/dprFloor`) | CaptureOverlay.qml; Geometry | domain + QML | [ ] |
+| OVL-37 | Barras/overlay espelhados em RTL | CaptureOverlay.qml | QML | [ ] |
+| OVL-38 | Cursor do sistema coerente (mira/cruz, mão aberta/fechada, resize pelas alças) | SelectionEditor.cpp; CaptureOverlay.qml | SelectionEditor | [ ] |
+## ANN — Anotação (KQuickImageEditor 0.7 + orquestração)
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| ANN-01 | `SpectacleCore.annotationDocument` único compartilhado entre overlay, viewer e export | SpectacleCore.h/.cpp | AnnotationBridge + shim | [ ] |
+| ANN-02 | Nova captura: limpa anotações, define imagem base, limpa URL de edição | SpectacleCore.cpp | AppActor + AnnotationBridge | [ ] |
+| ANN-03 | Sync debounced: `repaintNeeded` → timer 400 ms single-shot → `renderToImage()` + `logicalXY` → ExportManager | SpectacleCore.cpp | AppActor + AnnotationBridge | [ ] |
+| ANN-04 | `syncExportImage()`: força render imediato se timer ativo; chamado antes de salvar/copiar/imprimir/OCR/drag | SpectacleCore.cpp; SpectacleWindow.cpp; ViewerWindow.cpp | AnnotationBridge | [ ] |
+| ANN-05 | Recorte no aceite da região: `cropCanvas(rect)` antes de exportar | SpectacleCore.cpp | AnnotationBridge | [ ] |
+| ANN-06 | Ferramenta None: sem ferramenta, permite arrastar/pan | AnnotationEditor/AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
+| ANN-07 | Ferramenta Crop (meta): recorte com caixa, overlay 0,5, 8 alças, criar/ajustar; só no viewer (no overlay fullscreen vira None) | ScreenshotView.qml; CropTool; AnnotationsToolBarContents | QML + KQuick | [ ] |
+| ANN-08 | Ferramenta Select (meta): habilita só com `undoStackDepth > 0`; 8 alças; mover/redimensionar | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
+| ANN-09 | Ferramenta Freehand | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
+| ANN-10 | Ferramenta Highlighter | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
+| ANN-11 | Ferramenta Line (Shift = 45°) | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
+| ANN-12 | Ferramenta Arrow (Shift = 45°) | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
+| ANN-13 | Ferramenta Rectangle (Shift = diagonal/quadrado; Ctrl = a partir do centro) | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
+| ANN-14 | Ferramenta Ellipse (mesmos modificadores) | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
+| ANN-15 | Ferramenta Pixelate (Strength) | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
+| ANN-16 | Ferramenta Blur (Strength) | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
+| ANN-17 | Ferramenta Text (edição inline, cursor, fonte, cor, sombra) | AnnotationEditor/TextTool; KQuick | QML + KQuick | [ ] |
+| ANN-18 | Ferramenta Number (stamp numerado, começa em 1, Fill/Font/Shadow/Number) | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
+| ANN-19 | Toolbar: ordem None, Crop, Select, Freehand, Highlighter, Line, Arrow, Rectangle, Ellipse, Pixelate, Blur, Text, Number; ícones e tooltips com dicas | AnnotationsToolBarContents.qml | QML | [ ] |
+| ANN-20 | Opções visíveis só conforme ferramenta/item: Stroke, Fill, Strength, Font, Number, Shadow | AnnotationOptionsToolBarContents.qml | QML + AnnotationBridge | [ ] |
+| ANN-21 | Stroke: checkbox on/off, largura 0–99 px (0 permitido com Fill), cor com alpha | AnnotationOptionsToolBarContents.qml | QML + KQuick | [ ] |
+| ANN-22 | Fill: checkbox on/off + cor com alpha | AnnotationOptionsToolBarContents.qml | QML + KQuick | [ ] |
+| ANN-23 | Strength: slider 0–1 | AnnotationOptionsToolBarContents.qml | QML + KQuick | [ ] |
+| ANN-24 | Font: botão mostra "Npt Família [Estilo]" e abre diálogo de fonte não modal; normaliza Regular/Normal/Book/Roman | AnnotationOptionsToolBarContents.qml; SpectacleWindow.cpp | DialogHost + KQuick | [ ] |
+| ANN-25 | Font Color: cor com alpha via QColorDialog | AnnotationOptionsToolBarContents.qml; SpectacleWindow.cpp | DialogHost + KQuick | [ ] |
+| ANN-26 | Number: spin −99…max(999, número+1), passo 1 | AnnotationOptionsToolBarContents.qml | QML + KQuick | [ ] |
+| ANN-27 | Shadow: checkbox (texto sincroniza ferramenta + item quando aplicável) | AnnotationOptionsToolBarContents.qml | QML + KQuick | [ ] |
+| ANN-28 | Alterações em item selecionado usam opções do item e commit com timer de 250 ms | AnnotationOptionsToolBarContents.qml | AnnotationBridge | [ ] |
+| ANN-29 | Undo/Redo na toolbar do viewer (habilitados por profundidade; autoRepeat; ícones) e atalhos StandardKey Undo/Redo | UndoRedoGroup.qml; ViewerPage.qml; AnnotationEditor.qml | AppActor + QML/KQuick | [ ] |
+| ANN-30 | Delete/Backspace remove item selecionado (via AnnotationViewport) | KQuick annotationviewport.cpp | KQuick (shim) | [ ] |
+| ANN-31 | TextTool: texto plano, edição inline, Delete apaga caractere (ou item se vazio), commit por timer/edição, menu de contexto | KQuick TextTool.qml; TextContextMenuConnection.qml | QML/KQuick + TextContextMenu | [ ] |
+| ANN-32 | CropTool: Enter/duplo clique aceita; Esc/botão direito limpa; clique/arraste no fundo cria nova área; overlay 0,5; clipping em undo/redo/canvas | KQuick CropTool.qml | KQuick (shim) | [ ] |
+| ANN-33 | Seleção: hover outline, alças de redimensionamento, handles de mover; opções do item selecionado | KQuick AnnotationSelectionTool/HoverOutline | QML/KQuick | [ ] |
+| ANN-34 | Zoom no viewer: fit ao abrir; min = min(fit,1), max = max(min,8); zoomIn/zoomOut com passos 0,25/0,5/1; Ctrl+wheel e pinch; spinbox de zoom (%) passo 25 | ScreenshotView.qml; ViewerPage.qml | QML + AppActor | [ ] |
+| ANN-35 | Pan/scroll: ferramenta None + Flickable; barras de rolagem; roda do mouse rola; Ctrl+roda dá zoom | ScreenshotView.qml | QML | [ ] |
+| ANN-36 | Fora de anotação: arrastar a imagem move a janela do viewer; duplo? (clique normal não edita) | ScreenshotView.qml; ViewerWindow.cpp | WindowHost | [ ] |
+| ANN-37 | Editor no overlay permite anotar a região antes de aceitar (modo não-vídeo), usando o mesmo documento | CaptureOverlay.qml; AnnotationEditor.qml | QML + KQuick | [ ] |
+| ANN-38 | Persistência de preferências de ferramenta (largura/cor/fonte/sombra/strength) entre sessões | KQuick AnnotationConfig | KQuick config (Trilha A) | [ ] |
+| ANN-39 | Cores/fontes aplicadas à ferramenta quando não há seleção; ao item selecionado quando Select/Text selecionado | SpectacleWindow.cpp | AnnotationBridge | [ ] |
+| ANN-40 | `-E` abre imagem existente no viewer em modo anotação com título do arquivo | SpectacleCore.cpp | AppActor | [ ] |
+
+## EXP — Exportação de imagem, clipboard, arquivos, QR e impressão
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| EXP-01 | Ações `Save`, `SaveAs`, `CopyImage`, `CopyPath`, `UserAction` e máscaras `AnySave`/`AnyAction` | ExportManager.h | domain + export | [ ] |
+| EXP-02 | `autoExportActions` para Gui/DBus/Background (settings + flags; garante Save ou CopyImage em background/DBus) | SpectacleCore.cpp | AppActor | [ ] |
+| EXP-03 | Save: salva no URL atual ou gera nome automático; erro se imagem nula | ExportManager.cpp | export + AppActor | [ ] |
+| EXP-04 | Save As: diálogo com filtros MIME suportados, diretório inicial (último Save As → padrão), nome sugerido, sufixo padrão, filtro MIME selecionado | ExportManager.cpp | DialogHost + export | [ ] |
+| EXP-05 | Salvar como: Cancelar não salva e mantém estado; atualiza `lastImageSaveAsLocation` | ExportManager.cpp | AppActor | [ ] |
+| EXP-06 | Codificação PNG (lossless), JPEG, WebP, AVIF, JXL conforme handlers instalados | ExportManager.cpp; ImageSaveOptionsPage.cpp | export (crates de codec) | [ ] |
+| EXP-07 | Qualidade 0–100 (default 90) para formatos com perda; PNG compressão fixa 50 | ExportManager.cpp | export | [ ] |
+| EXP-08 | Formatos sem opção de qualidade (PNG/EXR/outros detectados) desabilitam controle de qualidade | ImageSaveOptionsPage.cpp | Settings page + export | [ ] |
+| EXP-09 | Sufixo do arquivo por MIME/extensão do URL; fallback formato preferido | ExportManager.cpp | export/domain | [ ] |
+| EXP-10 | Salvamento local: cria diretório, escrita atômica com QSaveFile, mensagens de erro específicas | ExportManager.cpp | export | [ ] |
+| EXP-11 | Salvamento remoto via KIO (ListJob/MkpathJob/FileCopyJob) e erros específicos | ExportManager.cpp | RemoteSaveService (shim KIO) | [ ] |
+| EXP-12 | `KRecentDocument::add(url, desktopFileName)` após salvar | ExportManager.cpp | RecentDocuments (Rust/shim) | [ ] |
+| EXP-13 | Atualiza `lastImageSaveLocation` ao salvar (e `lastImageSaveAsLocation` em Save As) | ExportManager.cpp | Config | [ ] |
+| EXP-14 | Diretório padrão criado se não existir | ExportManager.cpp | domain/export | [ ] |
+| EXP-15 | Placeholders de data/hora (todos os 32 tokens, incluindo h/hh de 12h, e UnixTime) com locale do sistema | ExportManager.cpp; ExportManager.h | domain/filename | [ ] |
+| EXP-16 | `<title>`: substitui `/` por `_`; vazio remove placeholder e separadores sem quebrar subpastas | ExportManager.cpp | domain/filename | [ ] |
+| EXP-17 | Barras duplicadas removidas; barras iniciais/finais removidas; vazio → "Screenshot"; truncamento 230 | ExportManager.cpp | domain/filename | [ ] |
+| EXP-18 | Numeração sequencial `<#>`… procura maior número existente no diretório/subpasta e usa próximo com padding | ExportManager.cpp | domain/filename | [ ] |
+| EXP-19 | Auto-incremento em colisão: `base-1.ext`, `base-2.ext`… até overflow aleatório | ExportManager.cpp | export | [ ] |
+| EXP-20 | Nomes automáticos padrão (Screenshot/Screencast + timestamp) e pastas padrão traduzidas uma vez | spectacle.kcfg | Config + export | [ ] |
+| EXP-21 | Diretório temporário `$TMPDIR/Spectacle.XXXXXX` com lockfile; limpeza assíncrona de diretórios antigos sem lock | ExportManager.cpp | TempWorkspace | [ ] |
+| EXP-22 | `tempSave()`: reutiliza temp existente; gera nome com template; auto-incremento entre usados; QSaveFile; permissão `ReadUser` | ExportManager.cpp | export + TempWorkspace | [ ] |
+| EXP-23 | Qualquer nova imagem remove o temp anterior e marca `imageSavedNotInTemp=false` | ExportManager.cpp | export | [ ] |
+| EXP-24 | Copiar imagem: MIME `image/<formato>`, `setImageData`, `x-kde-force-image-copy`, `application/x-kde-suggestedfilename`; bytes reaproveitados se salvo no mesmo formato | ExportManager.cpp | ClipboardService + export | [ ] |
+| EXP-25 | Copiar imagem: evita recopiar se clipboard já contém a mesma imagem; operação assíncrona (KSystemClipboard) | ExportManager.cpp | ClipboardService | [ ] |
+| EXP-26 | Copiar imagem: imagem sem compressão em `setImageData`; nome sugerido sem extensão + formato preferido | ExportManager.cpp | export | [ ] |
+| EXP-27 | Copiar caminho: usa URL salvo; se não salvou, usa `tempSave()` e copia caminho local | ExportManager.cpp | export + Clipboard | [ ] |
+| EXP-28 | `PostScreenshotCopyLocation`: após salvar, copia o caminho automaticamente mesmo sem `CopyPath` explícito | ExportManager.cpp | AppActor + export | [ ] |
+| EXP-29 | Copiar caminho/vídeo copia URL local ou remota | ExportManager.cpp | export | [ ] |
+| EXP-30 | Share (KDE Purpose): submenu só se compilado; envia `tempSave()` com MIME type; erro inline “There was a problem sharing the image: …” | ExportMenu.cpp; ViewerWindow.cpp | Purpose shim | [ ] |
+| EXP-31 | Notificação/inline pós-salvamento: variantes de texto para pasta padrão, Screenshots/Vídeos, outro caminho, com link `#select=arquivo` | SpectacleCore.cpp; InlineMessageModel | Notifier + InlineMessages | [ ] |
+| EXP-32 | Mensagens inline: salvando/copiando com spinner (delay 200 ms); sucesso temporário (10 s); erro; botões OpenContainingFolder/Copy/Close | InlineMessageList.qml; InlineMessageModel.cpp | InlineMessages + QML | [ ] |
+| EXP-33 | `quitAfterSaveCopyExport`: ação de usuário que salva/copia encerra (fecha janelas) | SpectacleCore.cpp; Settings | AppActor | [ ] |
+| EXP-34 | Modo background/DBus sem GUI: notifica e segura processo até expirar; com `-n` encerra (250 ms após copiar imagem) | SpectacleCore.cpp | AppActor + Notifier | [ ] |
+| EXP-35 | QR scan automático após nova captura (Gui/DBus) e ao abrir imagem existente; não em background | SpectacleCore.cpp | AppActor + QrScanner | [ ] |
+| EXP-36 | QR texto: mensagem inline “Code found: …” com URLs http/https/ftp/file linkificadas; conteúdo copiável | SpectacleCore.cpp; InlineMessageModel | QrScanner + InlineMessages | [ ] |
+| EXP-37 | QR binário: mensagem "Found QR code with binary content."; cópia como `application/octet-stream` | SpectacleCore.cpp; InlineMessageModel.cpp | QrScanner + Clipboard | [ ] |
+| EXP-38 | Imprimir: QPrintDialog alta resolução; imagem escalada mantendo proporção e centralizada; erro se printer não iniciar | ExportMenu.cpp; ExportManager.cpp | PrintService (shim) + export | [ ] |
+| EXP-39 | Arrastar e soltar imagem: sync, tempSave, QMimeData com URL + suggested filename, portal de URLs, miniatura ≤256 px, `exec(CopyAction)` | ViewerWindow.cpp | Clipboard/DnD shim + export | [ ] |
+| EXP-40 | Arrastar e soltar vídeo: usa vídeo atual, ícone de vídeo, suggested filename | ViewerWindow.cpp | DnD shim | [ ] |
+| EXP-41 | Imagem nula: erro "Cannot save an empty screenshot image." para Save/SaveAs/CopyImage | ExportManager.cpp | export | [ ] |
+| EXP-42 | “Open Default Screenshots Folder” abre `imageSaveLocation` via KIO | ExportMenu.cpp | KIO shim | [ ] |
+| EXP-43 | Abrir imagem em apps `image/png` instalados (salva antes se necessário) e "Other Application…" | ExportMenu.cpp | KIO/KService shim + export | [ ] |
+| EXP-44 | Título da janela atualizado para `Saved` com nome do arquivo; `Unsaved*` em nova captura | SpectacleCore.cpp; SpectacleWindow.cpp | AppActor + WindowHost | [ ] |
+| EXP-45 | `tempSave()` e export usam timestamp atualizado a cada nova captura/imagem | SpectacleCore.cpp; ExportManager.cpp | AppActor | [ ] |
+| EXP-46 | Estrutura de saída de erros de salvamento (criar pasta, abrir, escrever, temp, upload) idêntica | ExportManager.cpp | export + messages | [ ] |
+## REC — Gravação de tela, bandeja, notificações e player
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| REC-01 | Estados `NotRecording`, `Recording`, `Rendering`, `Finished` e `isRecording()` só em Recording | VideoPlatform.h/.cpp | spectacle-record | [ ] |
+| REC-02 | Modos: Region, Screen, Window com rótulos "Rectangular Region", "Full Screen", "Window" | RecordingModeModel.cpp | AppActor + QML | [ ] |
+| REC-03 | Formatos: WebM/VP9, MP4/H.264, WebP animado, GIF; extensões e rótulos | VideoFormatModel.cpp; VideoPlatform.cpp | domain + UI | [ ] |
+| REC-04 | Formatos suportados derivados dos encoders sugeridos pelo backend; áudio só em WebM/MP4 | VideoPlatformWayland.cpp; VideoPlatform.cpp | record-kwin + domain | [ ] |
+| REC-05 | Início de Region sem rect → `regionRequested` → overlay em modo vídeo | VideoPlatformWayland.cpp | AppActor + WindowHost | [ ] |
+| REC-06 | Início de Screen/Window sem opções → `org.kde.KWin.queryWindowInfo` | VideoPlatformWayland.cpp | record-kwin (zbus) | [ ] |
+| REC-07 | Screen: escolhe a tela que contém o cursor; fallback centro da geometria retornada; erro se nenhuma | VideoPlatformWayland.cpp | record-kwin | [ ] |
+| REC-08 | Window: usa `uuid` retornado; erro se vazio; repassa x/y/width/height/caption/desktopFile | VideoPlatformWayland.cpp | record-kwin | [ ] |
+| REC-09 | Cancelamento do usuário no queryWindowInfo → `recordingCanceled` com mensagem por modo | VideoPlatformWayland.cpp | record-kwin + AppActor | [ ] |
+| REC-10 | Minimiza janelas visíveis que intersectam a área (fecha fullscreen antes), exceto a própria janela do Spectacle | VideoPlatformWayland.cpp | record-kwin + WindowHost | [ ] |
+| REC-11 | Frame budget: `frameBytes = w*h*4`; máximo = `max(3, 0.75 × memória disponível / frameBytes)` (50 se indisponível; mínimo 3); reavaliado a cada 5 s | VideoPlatformWayland.cpp | record-kwin | [ ] |
+| REC-12 | Streams: `stream_output`, `stream_window`, `stream_region` via `zkde_screencast_unstable_v1` v5 | screencasting.cpp | record-kwin (wayland-client) | [ ] |
+| REC-13 | Region: x=ceil, y=ceil, w=max(1, floor(right)-x), h=max(1, floor(bottom)-y); scaling 0 se v≥5, senão maior DPR das telas intersectadas | VideoPlatformWayland.cpp | record-kwin | [ ] |
+| REC-14 | Cursor: Embedded quando includePointer; Hidden caso contrário | VideoPlatformWayland.cpp; screencasting.h | record-kwin | [ ] |
+| REC-15 | Escolha de encoder: formato preferido ou extensão do arquivo de saída (`-o`); VP9→WebM, H264 Main/Base→MP4, WebP, GIF | VideoPlatformWayland.cpp | record-kwin | [ ] |
+| REC-16 | Áudio: `videoRecordSystemAudio` / `videoRecordMicrophone` só enviados se o formato suporta áudio; `isRecordingAudio()` para tooltip/notificação | VideoPlatformWayland.cpp; VideoPlatform.cpp | record-kwin + domain | [ ] |
+| REC-17 | Saída: sem URL → nome por template no diretório de vídeos + `tempVideoUrl` em `Spectacle.XXXXXX`; com URL → precisa ser arquivo local e formato reconhecido | VideoPlatformWayland.cpp; ExportManager.cpp | record + export | [ ] |
+| REC-18 | Cria diretórios do arquivo de saída; erro "Unable to create folder" se falhar | VideoPlatformWayland.cpp | record-kwin | [ ] |
+| REC-19 | Stream created → define node, inicia recorder, estado Recording; estado do recorder Idle/Recording/Rendering reflete na plataforma | VideoPlatformWayland.cpp | record-kwin + spectacle-record | [ ] |
+| REC-20 | Stream failed → estado NotRecording + `recordingFailed`; stream closed → finaliza + mensagem específica (tela/janela/região) | VideoPlatformWayland.cpp | record-kwin | [ ] |
+| REC-21 | Gravação concorrente: ignora novo start se Recording/Rendering; enfileira start se futuro anterior não terminou | VideoPlatformWayland.cpp | spectacle-record | [ ] |
+| REC-22 | Tempo gravado atualizado a cada 1 s; `recordedTime()` e `timeFromMilliseconds` (formato KFormat, fold horas < 1h) | VideoPlatform.cpp; SpectacleCore.cpp | spectacle-record + domain | [ ] |
+| REC-23 | `finishRecording()` → stop; estado Rendering → Finished; `recordingSaved` → exportVideo(autoExportActions + Save) para Vídeos/Screencasts | VideoPlatformWayland.cpp; SpectacleCore.cpp | AppActor + export | [ ] |
+| REC-24 | Ativação (atalho/CLI/D-Bus) durante gravação finaliza e retorna (não inicia nova captura) | SpectacleCore::activate | AppActor | [ ] |
+| REC-25 | Bandeja SNI só durante gravação: categoria SystemServices, sem ações padrão, tooltip "Spectacle is Recording [with Sound]" | SpectacleCore.cpp | TrayService (ksni) | [ ] |
+| REC-26 | Bandeja: clique finaliza; ícones WebP start → pulse com pausa estática; fallback `media-record` + aviso se sem WebP animado | SpectacleCore.cpp; icons/ | TrayService + assets | [ ] |
+| REC-27 | Tooltip/subtítulo: "Time recorded: %1\nClick to finish recording"; em Rendering "Click to stop rendering early (this will lose data)" | SpectacleCore.cpp | TrayService | [ ] |
+| REC-28 | Notificação `recordingStarted` transitória (fecha em 4 s ou ao sair de Recording) com instrução do ícone/atalho (Meta+R ou atalho do modo) | SpectacleCore.cpp; spectacle.notifyrc | Notifier | [ ] |
+| REC-29 | Notificação `recordingSaveInProgress` ao entrar em Rendering; fecha ao sair | SpectacleCore.cpp | Notifier | [ ] |
+| REC-30 | Notificação `recordingSaved` com título pelo modo, texto com nome/link/pasta (Vídeos/Screencasts), ação Open | SpectacleCore.cpp | Notifier | [ ] |
+| REC-31 | Aba Recording e menu New Recording desabilitados sem suporte, tooltip "This feature is not supported on the current platform" | DialogPage.qml; RecordingModeMenuButton.qml | QML + AppActor state | [ ] |
+| REC-32 | X11/Null: mensagem "Screen recording is not available on X11." ao tentar gravar | PlatformNull.cpp | RecordBackend Null | [ ] |
+| REC-33 | Player GIF/WebP: AnimatedImage, clique pausa/retoma, sem seek | RecordingView.qml | QML (Qt Multimedia) | [ ] |
+| REC-34 | Player WebM/MP4: MediaPlayer + VideoOutput + AudioOutput; barra no hover com play/pause, seek (se seekable), posição/duração; pausa ao carregar/parar; clique alterna play | RecordingView.qml | QML (Qt Multimedia) | [ ] |
+| REC-35 | Viewer em modo vídeo: Copy Location, Save As com texto, Export/Edit/OCR/Copy ocultos ou desabilitados; Recording em andamento mostra "Recording:\n%1" | ViewerPage.qml; RecordingView.qml | QML + AppActor | [ ] |
+| REC-36 | Exportar vídeo: SaveAs (diálogo com filtro MIME/extensão), salvar move de temp ou copia; mesmo caminho = sucesso; CopyPath; erro se origem/destino inválidos | ExportManager::exportVideo | export + DialogHost | [ ] |
+| REC-37 | Rótulo/tempo de gravação e ViewModel de estado expostos ao QML (`recordedTime`, `isRecording`, `recordingState`, `formatForPath`, `formatSupportsAudio`) | VideoPlatform.h/.cpp | proxy QML Rust | [ ] |
+| REC-38 | Limpeza de recursos: recorder/futuro cancelado, bandeja removida, event loop locker liberado ao finalizar/errar | SpectacleCore.cpp; VideoPlatformWayland.cpp | AppActor + record-kwin | [ ] |
+
+## OCR — Reconhecimento de texto (Tesseract)
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| OCR-01 | Worker em thread separada; inicialização assíncrona; engine indisponível não derruba o app | OcrManager.cpp | spectacle-ocr | [ ] |
+| OCR-02 | Status Ready/Processing/Error e `isAvailable`; sinaliza mudança ao QML | OcrManager.h/.cpp | spectacle-ocr + proxy QML | [ ] |
+| OCR-03 | Descoberta de `*.traineddata` em tessdata/datapath; exclui `osd`; ordena | OcrManager.cpp | spectacle-ocr | [ ] |
+| OCR-04 | Mapa de códigos Tesseract para códigos de idioma (ex.: deu_frak/deu_latf→de, ell→el, eng→en, epo→eo) e nomes localizados | OcrManager.cpp | spectacle-ocr + i18n | [ ] |
+| OCR-05 | Limites: 1–4 idiomas; idiomas avulsos também respeitam lista de disponíveis | OcrManager.cpp | spectacle-ocr | [ ] |
+| OCR-06 | Fallback: configuração salva sem idioma válido → primeiro disponível (não-osd) e persiste a correção | OcrManager.cpp | OCR + Config | [ ] |
+| OCR-07 | Reconhecer com idiomas configurados; timeout de 30 s; erro ao estourar | OcrManager.cpp | spectacle-ocr | [ ] |
+| OCR-08 | Reconhecer com idioma avulso; não persiste; restaura idiomas configurados ao final | OcrManager.cpp | spectacle-ocr | [ ] |
+| OCR-09 | Copiar texto reconhecido para o clipboard | OcrManager.cpp | ClipboardService | [ ] |
+| OCR-10 | Sinal `textRecognized(texto, idiomasAtivos, sucesso)` ao finalizar | OcrManager.h | spectacle-ocr + AppActor | [ ] |
+| OCR-11 | Inline: "Extracting text from image..." (Information, OCR, Busy, Delay 200 ms) | SpectacleCore.cpp | InlineMessages | [ ] |
+| OCR-12 | Inline: "Text extraction completed" (Positive, OCR, Timeout 10 s) | SpectacleCore.cpp | InlineMessages | [ ] |
+| OCR-13 | Inline: "No text found in the image" (Information, OCR) | SpectacleCore.cpp | InlineMessages | [ ] |
+| OCR-14 | Inline: "Text extraction failed" (Error, OCR) | SpectacleCore.cpp | InlineMessages | [ ] |
+| OCR-15 | Inline: "OCR is not available." e "No screenshot available." | SpectacleCore.cpp | InlineMessages | [ ] |
+| OCR-16 | Notificação `ocrTextExtracted`: título "Text Extracted"; texto "Text copied to clipboard.\nLanguages used: …" (1, 2 ou lista); ícone `document-scan` | SpectacleCore.cpp; spectacle.notifyrc | Notifier | [ ] |
+| OCR-17 | Ação "Open in Text Editor": grava `spectacle_ocr_yyyyMMdd_HHmmss.txt` em temp (autoRemove=false), abre com KIO OpenUrlJob (startup id da notificação, apaga temporário depois) | SpectacleCore.cpp | Notifier + KIO shim + export | [ ] |
+| OCR-18 | Notificação permanece no histórico até 180 s; mantém app vivo com contador de event loop até expirar | SpectacleCore.cpp | Notifier + AppActor keepalive | [ ] |
+| OCR-19 | Export menu → "Extract Text by Language": itens por idioma disponível (exceto osd); desabilitado em Processing; mensagens de indisponível/inicializando/sem dados/erro | ExportMenu.cpp | MenuModel + OCR + KIO/OCR | [ ] |
+| OCR-20 | Botão Extract Text no viewer e no overlay: visível se OCR disponível; fora de vídeo; desabilitado em Processing | ViewerPage.qml; CaptureOverlay.qml; OcrAction.qml | QML + AppActor state | [ ] |
+| OCR-21 | OCR com overlay aberto: aceita seleção automaticamente e executa OCR após o aceite | SpectacleCore.cpp | AppActor | [ ] |
+| OCR-22 | `closeAfterOcr`: pula auto-save, copy path e copy image; mantém cópia do texto; fecha janelas após a notificação | SpectacleCore.cpp; Settings | AppActor + OCR | [ ] |
+| OCR-23 | Fluxo OCR normal (sem closeAfterOcr) combina com autoExportActions e mantém viewer | SpectacleCore.cpp | AppActor | [ ] |
+| OCR-24 | Preferências → General → OCR: checkboxes de idiomas com scroll; desabilita não marcados ao atingir 4; 5º marcado desmarca o último excedente; desmarcar o último restaura o padrão (eng ou primeiro); desabilitados durante Processing; estado modificado | OcrLanguageSelector.cpp; GeneralOptions.ui | Settings UI + OCR | [ ] |
+| OCR-25 | Preferências: checkbox "Close after extraction (skips auto-save)" + tooltip; oculto quando OCR indisponível | GeneralOptionsPage.cpp; GeneralOptions.ui | Settings UI | [ ] |
+| OCR-26 | Preferências: quando OCR indisponível, mensagem "OCR functionality is not available" + tooltip de pacotes; esconde seletor/checkbox | GeneralOptionsPage.cpp; GeneralOptions.ui | Settings UI | [ ] |
+| OCR-27 | Suspender sincronização de OCR durante edição de Preferências e retomar ao salvar/fechar | SettingsDialog.cpp; OcrManager.cpp | Settings UI + OCR | [ ] |
+| OCR-28 | OCR em imagem editada/anotada: usa imagem renderizada atual (`syncExportImage`) | SpectacleCore.cpp | AnnotationBridge + AppActor | [ ] |
+## UID — DialogPage (janela inicial / diálogo)
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| UID-01 | Modo Dialog com tamanho fixo ao conteúdo (mínimo = máximo implícito); fundo `QPalette::Window` | ViewerWindow.cpp; DialogPage.qml | WindowHost + QML | [ ] |
+| UID-02 | Arrastar a janela por qualquer área vazia via `startSystemMove()` (sem quebrar cliques) | DialogPage.qml | QML | [ ] |
+| UID-03 | Cabeçalho com `Kirigami.NavigationTabBar`: abas "Screenshot" (camera-photo, padrão) e "Recording" (camera-video) | DialogPage.qml | QML | [ ] |
+| UID-04 | Aba Recording desabilitada quando não há modos de gravação; tooltip "This feature is not supported on the current platform" | DialogPage.qml | QML + AppActor | [ ] |
+| UID-05 | Lista de mensagens inline no cabeçalho (largura total, animações) | DialogPage.qml; InlineMessageList.qml | InlineMessages + QML | [ ] |
+| UID-06 | Aba Screenshot: layout 2×2 TopToBottom, título "Take a Screenshot:" | DialogPage.qml | QML | [ ] |
+| UID-07 | Coluna de modos de captura dinâmica (CaptureModeButtonsColumn) com todos os modos suportados | DialogPage.qml; CaptureModeButtonsColumn.qml | QML + CaptureModeModel | [ ] |
+| UID-08 | Botão de modo durante atraso: vira "Cancel (N seconds)" com ícone cancelar, barra de progresso e clique cancela | CaptureModeButtonsColumn.qml | QML + AppActor | [ ] |
+| UID-09 | Título "Options" na coluna de configurações | DialogPage.qml | QML | [ ] |
+| UID-10 | Checkbox "Include mouse pointer" + tooltip; ligado a `Settings.includePointer` | CaptureSettingsColumn.qml | QML + Settings | [ ] |
+| UID-11 | Checkbox "Include window titlebar and borders" + tooltip; ligado a `includeDecorations` | CaptureSettingsColumn.qml | QML + Settings | [ ] |
+| UID-12 | Checkbox "Include window shadow" + tooltip; desabilitado se decorações desligadas; ligado a `includeShadow` | CaptureSettingsColumn.qml | QML + Settings | [ ] |
+| UID-13 | Checkbox "Quit after manual Save or Copy" + tooltip; ligado a `quitAfterSaveCopyExport` | CaptureSettingsColumn.qml | QML + Settings | [ ] |
+| UID-14 | Checkbox "Capture on click" + tooltip; visível só se backend suporta Immediate ou OnClick | CaptureSettingsColumn.qml | QML + Settings | [ ] |
+| UID-15 | "Delay:" + DelaySpinBox 0–99 s, "No Delay" em 0, passos inteiros, até 2 casas, validação e locale; desabilitado com Capture on click | DelaySpinBox.qml | QML + Settings | [ ] |
+| UID-16 | Botões "Configure Spectacle…" (abre Preferências) e "Help" (abre menu Ajuda) | DialogPage.qml | QML + MenuHost/DialogHost | [ ] |
+| UID-17 | Aba Recording: layout 2×2, título "Make a Recording:" | DialogPage.qml | QML | [ ] |
+| UID-18 | Botões de modo de gravação (RecordingModeButtonsColumn) com rótulos corretos | RecordingModeButtonsColumn.qml | QML + RecordingModeModel | [ ] |
+| UID-19 | Configurações de gravação: "Include mouse pointer", "Record system audio", "Record microphone" com checkboxes | RecordingSettingsColumn.qml | QML + Settings | [ ] |
+| UID-20 | Checkboxes de áudio desabilitados quando formato não suporta + `Accessible.description` + aviso "The selected video format does not support audio." | RecordingSettingsColumn.qml | QML + Settings | [ ] |
+| UID-21 | Atalho `StandardKey.Preferences` (Ctrl+Shift+,) abre Preferências | DialogPage.qml | QML/WindowHost | [ ] |
+| UID-22 | Texto de ajuda do modo ao passar o mouse (atalhos globais dos modos) | CaptureModeButtonsColumn.qml | QML | [ ] |
+| UID-23 | Título da janela no modo Dialog (nome do app) | SpectacleWindow.cpp | WindowHost | [ ] |
+| UID-24 | Exibição do DialogPage quando `launchonly`, `launchAction=DoNotTakeScreenshot` ou pós-captura sem retorno | SpectacleCore.cpp | AppActor | [ ] |
+
+## UIV — ViewerPage (visualização, edição e player)
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| UIV-01 | Header toolbar com ButtonGrid e animações de layout | ViewerPage.qml | QML | [ ] |
+| UIV-02 | Undo/Redo visíveis apenas em `annotating`; autoRepeat; habilitados por profundidade | ViewerPage.qml; UndoRedoGroup.qml | QML + KQuick | [ ] |
+| UIV-03 | Save (ícone) visível só fora de vídeo e se ação habilitada | ViewerPage.qml; SaveAction.qml | QML | [ ] |
+| UIV-04 | Save As: ícone no modo imagem; texto+ícone no modo vídeo | ViewerPage.qml; SaveAsAction.qml | QML | [ ] |
+| UIV-05 | Copy visível/habilitado só fora de vídeo | ViewerPage.qml; CopyImageAction.qml | QML | [ ] |
+| UIV-06 | Extract Text visível só fora de vídeo e se OCR disponível; desabilitado em Processing | ViewerPage.qml; OcrAction.qml | QML + AppActor | [ ] |
+| UIV-07 | Copy Location visível só em modo vídeo | ViewerPage.qml; CopyLocationAction.qml | QML | [ ] |
+| UIV-08 | Export visível/habilitado só fora de vídeo (menu) | ViewerPage.qml; ExportMenuButton.qml | QML + MenuHost | [ ] |
+| UIV-09 | Edit… botão checkable alterna `annotating`; só fora de vídeo | ViewerPage.qml; EditAction.qml | QML + AppActor | [ ] |
+| UIV-10 | Separador entre ações de imagem e menus de modo | ViewerPage.qml | QML | [ ] |
+| UIV-11 | New Screenshot (menu de modos) | ViewerPage.qml; ScreenshotModeMenuButton.qml | QML + MenuHost | [ ] |
+| UIV-12 | New Recording (menu de modos; desabilitado sem suporte; tooltip) | ViewerPage.qml; RecordingModeMenuButton.qml | QML + MenuHost | [ ] |
+| UIV-13 | Options (menu de configurações rápidas + Preferências + Ajuda) | ViewerPage.qml; OptionsMenuButton.qml | QML + MenuHost | [ ] |
+| UIV-14 | Botões de menu com `Accessible.role: ButtonMenu` e estado `down` ligado à visibilidade do menu | *MenuButton.qml | QML | [ ] |
+| UIV-15 | Layout normal (não anotando): imagem ajustada à janela (`fitZoom`), zoom mín/máx | ScreenshotView.qml | QML | [ ] |
+| UIV-16 | Layout anotando: barra lateral esquerda (AnnotationsToolBarContents, TopToBottom, IconOnly, com None) | ViewerPage.qml | QML + KQuick | [ ] |
+| UIV-17 | Layout anotando: barra inferior (AnnotationOptionsToolBarContents + separador + Zoom label + spinbox) | ViewerPage.qml | QML + KQuick | [ ] |
+| UIV-18 | Transições de layout (AnchorAnimation/SequentialAnimation, visibilidade de barras) | ViewerPage.qml | QML | [ ] |
+| UIV-19 | Zoom: label "Zoom:", SpinBox de minZoom×100 a maxZoom×100, passo 25, sufixo %, centralizado à direita, tooltip "Image Zoom" | ViewerPage.qml | QML | [ ] |
+| UIV-20 | Zoom por Ctrl+wheel (acumulador 120), pinch e teclas ZoomIn/ZoomOut em modo anotação; centralização no cursor/centro | ScreenshotView.qml; ViewerPage.qml | QML | [ ] |
+| UIV-21 | CropTool e dica de ajuda do Crop no ScreenshotView | ScreenshotView.qml | QML/KQuick | [ ] |
+| UIV-22 | Arrastar imagem fora de anotação move a janela (`startDrag`); com pan disponível, cursor mão aberta/fechada | ScreenshotView.qml | WindowHost | [ ] |
+| UIV-23 | Mensagens inline no topo, ancoradas à direita da barra de anotações | ViewerPage.qml | InlineMessages + QML | [ ] |
+| UIV-24 | Loader central alterna RecordingView (vídeo) e ScreenshotView (imagem) | ViewerPage.qml | QML | [ ] |
+| UIV-25 | Barra de anotações/rodapé ocultas nos estados normais (imagem não editando e vídeo) | ViewerPage.qml | QML | [ ] |
+| UIV-26 | Tamanho mínimo calculado (header, barras, 480 px) e aplicado à janela | ViewerPage.qml; ViewerWindow.cpp | WindowHost | [ ] |
+| UIV-27 | Tamanho da janela viewer restaurado de `[ViewerWindow]` e salvo ao esconder/fechar | ViewerWindow.cpp | WindowHost + Config | [ ] |
+| UIV-28 | Fundo acompanha paleta do sistema (Base no viewer, Window no diálogo) e muda com ApplicationPaletteChange | ViewerWindow.cpp; SpectacleWindow.cpp | WindowHost | [ ] |
+| UIV-29 | Títulos: Timer ("N second(s)"), Unsaved*, Saved (nome), Modified (nome*), Previous, default | SpectacleWindow.cpp | AppActor + WindowHost | [ ] |
+| UIV-30 | Atalhos da janela: Save, Save As, Copy, Print, Preferences, New (Ctrl+N), Help (F1), Cancel/Close/Quit (Esc); teclas não consumidas pela UI | ViewerWindow.cpp; SpectacleWindow.cpp | WindowHost | [ ] |
+| UIV-31 | Drag & drop da imagem/vídeo no viewer | ViewerWindow.cpp; RecordingView.qml | WindowHost + DnD shim | [ ] |
+| UIV-32 | Modo vídeo: Save/SaveAs/CopyLocation/Export/Edit/OCR/Undo/Redo conforme regras | ViewerPage.qml; RecordingView.qml | QML + AppActor | [ ] |
+| UIV-33 | Redimensionamento da janela ajusta o root QML; sem cortar conteúdo | ViewerWindow.cpp | WindowHost | [ ] |
+| UIV-34 | RTL (`LayoutMirroring`) no viewer e nas barras | ViewerPage.qml | QML | [ ] |
+| UIV-35 | Menu de contexto de texto nos campos editáveis (zoom, stroke, número, template etc.) | TextContextMenu.cpp; TextContextMenuConnection.qml | TextContextMenu shim/QML | [ ] |
+| UIV-36 | Estado vazio/erro: viewer criado para exibir erro de captura com mensagem inline | SpectacleCore.cpp | AppActor + InlineMessages | [ ] |
+## SET — Preferências (SettingsDialog)
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| SET-01 | Diálogo KConfigDialog em modo lista com 4 páginas: General (spectacle), Image Saving (image-x-generic), Video Saving (video-x-generic), Shortcuts (preferences-desktop-keyboard) | SettingsDialog.cpp | settings_dialog_host + QML/Rust | [ ] |
+| SET-02 | Botões padrão OK/Cancel/Apply/Reset/Help; Apply habilitado conforme alterações (inclui OCR e atalhos); Reset para defaults | SettingsDialog.cpp | settings_dialog_host | [ ] |
+| SET-03 | Diálogo topmost quando janela pai é topmost; tamanho limitado à altura útil da tela | SettingsDialog.cpp | settings_dialog_host | [ ] |
+| SET-04 | Suspender sincronização de OCR durante edição; retomar ao salvar/fechar | SettingsDialog.cpp | Config + OCR | [ ] |
+| SET-05 | General: "When launching Spectacle:" combo com 4 opções (Take rectangular screenshot [padrão], Take full screen screenshot, Use last-used capture mode, Do not take a screenshot automatically) | GeneralOptions.ui | QML + Config | [ ] |
+| SET-06 | General: "After taking a screenshot:" checkbox "Save file to default folder" (`autoSaveImage`) | GeneralOptions.ui | QML + Config | [ ] |
+| SET-07 | General: combo `clipboardGroup` com "Do not copy anything" (padrão), "Copy image to clipboard", "Copy file location to clipboard" | GeneralOptions.ui | QML + Config | [ ] |
+| SET-08 | General: título "While Spectacle is running" + "Press screenshot key to:" combo: Take a new Screenshot (padrão), Open a new Spectacle window, Return focus to Spectacle (removido em Wayland) | GeneralOptions.ui; GeneralOptionsPage.cpp | QML + Config | [ ] |
+| SET-09 | General: seção "Rectangular Region Selection"; checobox "Use light background" (`useLightMaskColor`) | GeneralOptions.ui | QML + Config | [ ] |
+| SET-10 | General: checkbox "Accept on click-and-release" (`useReleaseToCapture`) | GeneralOptions.ui | QML + Config | [ ] |
+| SET-11 | General: "Show magnifier:" combo Never / Always / While holding Shift (padrão) | GeneralOptions.ui | QML + Config | [ ] |
+| SET-12 | General: "Remember selected area:" combo Never / Always / Until Spectacle is closed (padrão) | GeneralOptions.ui | QML + Config | [ ] |
+| SET-13 | General: seção "Text Recognition (OCR)" com "Languages for OCR:" + seletor em scroll; 1–4 idiomas; desabilita não marcados no limite; 5º desmarca o último; desmarcar o último restaura o padrão; desabilitados em Processing | GeneralOptions.ui; OcrLanguageSelector.cpp | QML + OCR | [ ] |
+| SET-14 | General: "Text extraction:" + checkbox "Close after extraction (skips auto-save)" + ícone de ajuda com tooltip | GeneralOptions.ui | QML + Config | [ ] |
+| SET-15 | General: estado OCR indisponível: esconde seletor/checkbox e mostra "OCR functionality is not available" + tooltip de pacotes | GeneralOptionsPage.cpp; GeneralOptions.ui | QML + OCR state | [ ] |
+| SET-16 | Image Saving: "Save Location:" KUrlRequester (`imageSaveLocation`) | ImageSaveOptions.ui | QML + DialogHost + Config | [ ] |
+| SET-17 | Image Saving: "Compression Quality:" slider 0–100 + spinbox `%` + texto "For lossy image formats like JPEG" | ImageSaveOptions.ui; ImageSaveOptionsPage.cpp | QML + Config | [ ] |
+| SET-18 | Image Saving: qualidade desabilitada para formatos sem perda/sem suporte (PNG, EXR e detectados) | ImageSaveOptionsPage.cpp | QML + export capability | [ ] |
+| SET-19 | Image Saving: "Filename:" QLineEdit (`imageFilenameTemplate`) | ImageSaveOptions.ui | QML + Config | [ ] |
+| SET-20 | Image Saving: combo de formato preferido com PNG, JPEG, WebP, AVIF, JXL, descrições e habilitação por handler; fallback para PNG se preferido inválido | ImageSaveOptionsPage.cpp | QML + export capabilities | [ ] |
+| SET-21 | Image Saving: preview do nome gerado (com timestamp/título reais ou do app) e atualização a cada mudança | ImageSaveOptionsPage.cpp; SaveOptionsUtils.h | QML + domain/filename | [ ] |
+| SET-22 | Image Saving: tabela de placeholders clicável (insere token no template), "Show More"/"Show Fewer", linha `/` para subpasta | SaveOptionsUtils.h; ImageSaveOptionsPage.cpp | QML + Config | [ ] |
+| SET-23 | Image Saving: digitar extensão reconhecida no fim do template remove a extensão e troca o formato para o correspondente | ImageSaveOptionsPage.cpp | QML/AppActor | [ ] |
+| SET-24 | Video Saving: "Save Location:" KUrlRequester (`videoSaveLocation`) | VideoSaveOptions.ui | QML + DialogHost + Config | [ ] |
+| SET-25 | Video Saving: combo de formato de vídeo (VideoFormatModel) com formatos suportados | VideoSaveOptionsPage.cpp; VideoFormatComboBox.cpp | QML + AppActor | [ ] |
+| SET-26 | Video Saving: "Filename:" QLineEdit (`videoFilenameTemplate`) com auto-seleção de formato ao digitar extensão | VideoSaveOptionsPage.cpp | QML + Config | [ ] |
+| SET-27 | Video Saving: preview do nome + tabela de placeholders clicável (Mostrar Mais/Menos) | VideoSaveOptionsPage.cpp | QML + domain/filename | [ ] |
+| SET-28 | Video Saving: atualização do preview ao mudar formato ou template | VideoSaveOptionsPage.cpp | QML | [ ] |
+| SET-29 | Shortcuts: editor global com as 10 ações (nomes/rótulos do ShortcutActions), alteração, reset, Default | ShortcutsOptionsPage.cpp | settings_dialog_host + GlobalShortcuts | [ ] |
+| SET-30 | Shortcuts: estado modificado alimenta Apply e Cancel restaura alterações não salvas | ShortcutsOptionsPage.cpp | settings_dialog_host | [ ] |
+| SET-31 | General: títulos de seção "While Spectacle is running", "Rectangular Region Selection", "Text Recognition (OCR)" com níveis visuais corretos | GeneralOptionsPage.cpp | QML | [ ] |
+| SET-32 | Todos os widgets refletem alterações externas (atalhos/menu) e gravam imediatamente no Config ao aplicar | KConfigDialog | QML + Config | [ ] |
+| SET-33 | Diálogo acessível por Options menu, DialogPage ("Configure Spectacle…"), Ctrl+Shift+, e tecla Preferences | * | QML + MenuHost | [ ] |
+
+## MNU — Menus e diálogos
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| MNU-01 | Base `SpectacleMenu`: popup ancorado a QQuickItem; Wayland usa propriedades de âncora/gravidade/ajuste; X11 calcula ponto e reposiciona se estourar a tela; fecha ao clicar fora | SpectacleMenu.cpp | MenuHost shim | [ ] |
+| MNU-02 | Options: seção "Screenshot Settings" + Include mouse pointer (checkbox + tooltip) | OptionsMenu.cpp | MenuModel + shim | [ ] |
+| MNU-03 | Options: Include window titlebar and borders + tooltip | OptionsMenu.cpp | MenuModel + shim | [ ] |
+| MNU-04 | Options: Include window shadow + tooltip | OptionsMenu.cpp | MenuModel + shim | [ ] |
+| MNU-05 | Options: Quit after manual Save or Copy + tooltip | OptionsMenu.cpp | MenuModel + shim | [ ] |
+| MNU-06 | Options: separador + Capture On Click (se suportado) + "Delay:" SmartSpinBox 0–999 s, 1 casa, passo 1, "No Delay"; desabilitado com On Click | OptionsMenu.cpp; SmartSpinBox | MenuModel + shim | [ ] |
+| MNU-07 | Options: seção "Recording Settings" + Include mouse pointer, Record system audio, Record microphone + tooltips | OptionsMenu.cpp | MenuModel + shim | [ ] |
+| MNU-08 | Options: separador + Preferences… + submenu Help; checkboxes mantêm menu aberto ao clicar/Enter/Espaço | OptionsMenu.cpp | MenuModel + shim | [ ] |
+| MNU-09 | Screenshot Modes: itens dinâmicos do CaptureModeModel com atalhos globais atuais; clique captura e salva captureMode | ScreenshotModeMenu.cpp | MenuModel + AppActor | [ ] |
+| MNU-10 | Recording Modes: itens dinâmicos do RecordingModeModel com atalhos globais; clique inicia gravação | RecordingModeMenu.cpp | MenuModel + AppActor | [ ] |
+| MNU-11 | Export: "Open Default Screenshots Folder" | ExportMenu.cpp | MenuModel + KIO shim | [ ] |
+| MNU-12 | Export: "Print" (diálogo; em overlay aceita seleção antes) | ExportMenu.cpp | MenuModel + PrintService | [ ] |
+| MNU-13 | Export: submenu "Extract Text by Language" (OCR) | ExportMenu.cpp | MenuModel + OCR | [ ] |
+| MNU-14 | Export: submenu "Share" (Purpose) quando compilado, com atualização/reload e tratamento de erro | ExportMenu.cpp | Purpose shim | [ ] |
+| MNU-15 | Export: aplicativos instalados para `image/png` (nome/ícone, salva antes se necessário) | ExportMenu.cpp | MenuModel + KService/KIO shim | [ ] |
+| MNU-16 | Export: "Other Application…" (KStandardShortcut::open) | ExportMenu.cpp | MenuModel + KIO shim | [ ] |
+| MNU-17 | Help: Handbook (docs), What's This?, Report Bug…, Switch Application Language…, About Spectacle…, About KDE… | HelpMenu.cpp; KHelpMenu | help_bridge shim | [ ] |
+| MNU-18 | Help: diálogos com parent transiente correto e foco acima da janela fullscreen | HelpMenu.cpp | help_bridge shim | [ ] |
+| MNU-19 | Diálogo Salvar como (imagem): todos os filtros MIME suportados, diretório/nome/sufixo padrão e seleção do filtro | ExportManager.cpp | DialogHost shim | [ ] |
+| MNU-20 | Diálogo Salvar como (vídeo): filtro MIME/extensão, diretório, nome e sufixo | ExportManager.cpp | DialogHost shim | [ ] |
+| MNU-21 | Diálogo de impressão: alta resolução, cópia para impressora | ExportMenu.cpp; ExportManager.cpp | PrintService shim | [ ] |
+| MNU-22 | Diálogo de cor: QColorDialog com canal alpha; aplica a ferramenta ou item selecionado | SpectacleWindow.cpp | DialogHost shim | [ ] |
+| MNU-23 | Diálogo de fonte: QFontDialog não modal, topmost se necessário, normaliza estilo e aplica | SpectacleWindow.cpp | DialogHost shim | [ ] |
+| MNU-24 | Mensagens de erro em GUI/DBus via KMessageBox; em background, aviso no stderr | SpectacleCore.cpp | DialogHost/Notifier | [ ] |
+| MNU-25 | Ajuda contextual/tooltips de cabeçalhos e botões conforme textos do QML | QML | QML | [ ] |
+| MNU-26 | Menu de contexto de texto (copiar, colar, selecionar tudo, etc.) nos campos de texto | TextContextMenu.cpp | TextContextMenu | [ ] |
+## SYS — Integrações de sistema e metadados do app
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| SYS-01 | Metadados do .desktop: Name, GenericName, Comment, Categories Qt;KDE;Utility, Icon=spectacle, Exec, Type=Application, StartupNotify=false, X-DocPath, Keywords | desktop/org.kde.spectacle.desktop.cmake | packaging + AboutData | [ ] |
+| SYS-02 | 10 atalhos globais com defaults: Launch (Print, Meta+Shift+S), FullScreen (Shift+Print), CurrentMonitor (nenhum), ActiveWindow (Meta+Print), Region (Meta+Shift+Print), WindowUnderCursor (Meta+Ctrl+Print), RecordScreen (Meta+Alt+R), RecordWindow (Meta+Ctrl+R), RecordRegion (Meta+Shift+R, Meta+R), OpenWithoutScreenshot (nenhum) | ShortcutActions.cpp; SpectacleCore.cpp | GlobalShortcuts + AppActor | [ ] |
+| SYS-03 | Nomes internos dos atalhos iguais aos Desktop Actions (`FullScreenScreenShot`, …, `RecordRegion`, …, `OpenWithoutScreenshot`, `_launch`) | ShortcutActions.cpp | packaging + GlobalShortcuts | [ ] |
+| SYS-04 | Componente KGlobalAccel = `org.kde.spectacle.desktop`; registro e leitura dos atalhos atuais via D-Bus | ShortcutActions.cpp; CaptureModeModel.cpp | GlobalShortcuts (zbus) | [ ] |
+| SYS-05 | Rótulos dinâmicos: "Capture Selected Window" em Wayland vs "Capture Window Under Cursor" em X11 | ShortcutActions.cpp; CaptureModeModel.cpp | AppActor + i18n | [ ] |
+| SYS-06 | Ativar/desativar gravação por atalho global: se gravando, finaliza; senão inicia modo correspondente | SpectacleCore::activateAction | AppActor | [ ] |
+| SYS-07 | Notificação `newScreenshotSaved` (título pelo modo, texto com nome/link, ação Open, ação Annotate, URLs, 10 s de histórico) | SpectacleCore.cpp; spectacle.notifyrc | Notifier | [ ] |
+| SYS-08 | Notificação `recordingStarted` | spectacle.notifyrc; SpectacleCore.cpp | Notifier | [ ] |
+| SYS-09 | Notificação `recordingSaveInProgress` | spectacle.notifyrc; SpectacleCore.cpp | Notifier | [ ] |
+| SYS-10 | Notificação `recordingSaved` | spectacle.notifyrc; SpectacleCore.cpp | Notifier | [ ] |
+| SYS-11 | Notificação `ocrTextExtracted` | spectacle.notifyrc; SpectacleCore.cpp | Notifier | [ ] |
+| SYS-12 | `spectacle.notifyrc` instalado com os 5 eventos, nomes, comentários, ação Popup | desktop/spectacle.notifyrc | packaging | [ ] |
+| SYS-13 | Ação "Open" da notificação abre o arquivo via KIO com startup id | SpectacleCore.cpp | Notifier + KIO shim | [ ] |
+| SYS-14 | Ação "Annotate" da notificação abre `--new-instance -E arquivo` | SpectacleCore.cpp | AppActor + Notifier | [ ] |
+| SYS-15 | Unity Launcher: reset de progresso no início e atualização durante atraso | SpectacleCore.cpp | LauncherProgress | [ ] |
+| SYS-16 | Sessão: desabilita restauração (RestartNever em commitDataRequest/saveStateRequest) | Main.cpp | AppActor/plataforma | [ ] |
+| SYS-17 | Token `XDG_ACTIVATION_TOKEN` lido e reaplicado às janelas ao mostrar; limpo após uso | SpectacleCore.cpp; SpectacleWindow.cpp | WindowHost | [ ] |
+| SYS-18 | AboutData: nome "Spectacle", versão, descrição "KDE Screenshot Utility", licença GPL v2, autores, logo/ícone, domínio org.kde | Main.cpp | AboutData + help_bridge | [ ] |
+| SYS-19 | Fallback de ícone do tema `breeze` | Main.cpp | WindowHost/plataforma | [ ] |
+| SYS-20 | Bloqueio em Wayland sem KWin (mensagem exata e comportamento por modo) | Main.cpp | AppActor | [ ] |
+| SYS-21 | Logging: categoria `spectacle` (SPECTACLE_LOG) e avisos relevantes no stderr | CMakeLists; DebugUtils.h; código | tracing + debug category | [ ] |
+| SYS-22 | Keepalive do processo enquanto notificações/gravação/OCR estão ativos (equivalente a QEventLoopLocker) | SpectacleCore.cpp | AppActor keepalive counters | [ ] |
+| SYS-23 | Janela sem ícone próprio via QIcon::setWindowIcon? (programLogo no AboutData; não criar pixmaps de ícone de janela extras) | Main.cpp; README | WindowHost | [ ] |
+| SYS-24 | Traduções de `.desktop` (Name/Comment/GenericName/Keywords/ações) e AppStream preservadas no pacote | desktop/ | packaging | [ ] |
+| SYS-25 | Ligação de ações do app com DBus activation do desktop file (sem segunda instância) | .desktop; Main.cpp | IPC + packaging | [ ] |
+
+## CFG — Configuração, persistência e migrações
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| CFG-01 | `General/launchAction` (Enum; default TakeRectangularScreenshot) | spectacle.kcfg | Config | [ ] |
+| CFG-02 | `General/printKeyRunningAction` (Enum; default TakeNewScreenshot) | spectacle.kcfg | Config | [ ] |
+| CFG-03 | `General/autoSaveImage` (Bool; default false) | spectacle.kcfg | Config | [ ] |
+| CFG-04 | `General/closeAfterOcr` (Bool; default false) | spectacle.kcfg | Config | [ ] |
+| CFG-05 | `General/clipboardGroup` (Enum; default PostScreenshotDoNothing) | spectacle.kcfg | Config | [ ] |
+| CFG-06 | `General/useLightMaskColor` (Bool; default false) | spectacle.kcfg | Config | [ ] |
+| CFG-07 | `General/showMagnifier` (Enum; default ShowMagnifierShiftHeld) | spectacle.kcfg | Config | [ ] |
+| CFG-08 | `General/useReleaseToCapture` (Bool; default false) | spectacle.kcfg | Config | [ ] |
+| CFG-09 | `General/rememberSelectionRect` (Enum; default UntilClosed) | spectacle.kcfg | Config | [ ] |
+| CFG-10 | `General/ocrLanguages` (StringList; default ["eng"]) | spectacle.kcfg | Config | [ ] |
+| CFG-11 | `GuiConfig/selectionRect` (RectF; default 0,0,0,0) | spectacle.kcfg | Config | [ ] |
+| CFG-12 | `GuiConfig/captureOnClick` (Bool; default false) | spectacle.kcfg | Config | [ ] |
+| CFG-13 | `GuiConfig/includePointer` (Bool; default false) | spectacle.kcfg | Config | [ ] |
+| CFG-14 | `GuiConfig/videoIncludePointer` (Bool; default true) | spectacle.kcfg | Config | [ ] |
+| CFG-15 | `GuiConfig/videoRecordSystemAudio` (Bool; default false) | spectacle.kcfg | Config | [ ] |
+| CFG-16 | `GuiConfig/videoRecordMicrophone` (Bool; default false) | spectacle.kcfg | Config | [ ] |
+| CFG-17 | `GuiConfig/includeDecorations` (Bool; default true) | spectacle.kcfg | Config | [ ] |
+| CFG-18 | `GuiConfig/includeShadow` (Bool; default true) | spectacle.kcfg | Config | [ ] |
+| CFG-19 | `GuiConfig/quitAfterSaveCopyExport` (Bool; default false) | spectacle.kcfg | Config | [ ] |
+| CFG-20 | `GuiConfig/captureDelay` (Double, segundos; default 0) | spectacle.kcfg | Config | [ ] |
+| CFG-21 | `GuiConfig/captureMode` (Enum CaptureModeModel::CaptureMode; default AllScreens) | spectacle.kcfg | Config | [ ] |
+| CFG-22 | `ImageSave/imageSaveLocation` (Url; default Pictures/Screenshots/) | spectacle.kcfg | Config | [ ] |
+| CFG-23 | `ImageSave/imageCompressionQuality` (UInt 0–100; default 90) | spectacle.kcfg | Config | [ ] |
+| CFG-24 | `ImageSave/preferredImageFormat` (String; default png) | spectacle.kcfg | Config | [ ] |
+| CFG-25 | `ImageSave/imageFilenameTemplate` (String; default traduzido Screenshot_<yyyy><MM><dd>_<HH><mm><ss>) | spectacle.kcfg | Config | [ ] |
+| CFG-26 | `ImageSave/lastImageSaveLocation` (Url; default imageSaveLocation()) | spectacle.kcfg | Config | [ ] |
+| CFG-27 | `ImageSave/lastImageSaveAsLocation` (Url; default imageSaveLocation()) | spectacle.kcfg | Config | [ ] |
+| CFG-28 | `VideoSave/videoSaveLocation` (Url; default Movies/Screencasts/) | spectacle.kcfg | Config | [ ] |
+| CFG-29 | `VideoSave/preferredVideoFormat` (Enum; default WebM_VP9) | spectacle.kcfg | Config | [ ] |
+| CFG-30 | `VideoSave/videoFilenameTemplate` (String; default traduzido Screencast_<yyyy><MM><dd>_<HH><mm><ss>) | spectacle.kcfg | Config | [ ] |
+| CFG-31 | `VideoSave/lastVideoSaveLocation` (Url) | spectacle.kcfg | Config | [ ] |
+| CFG-32 | `VideoSave/lastVideoSaveAsLocation` (Url) | spectacle.kcfg | Config | [ ] |
+| CFG-33 | `translatedScreenshotsFolder` e `translatedScreencastsFolder`: nome traduzido persistido uma vez | spectacle.kcfg (code) | Config | [ ] |
+| CFG-34 | Tamanho da janela viewer em `[ViewerWindow]` (KWindowConfig) restaurado/salvo | ViewerWindow.cpp | WindowHost + Config | [ ] |
+| CFG-35 | Preferências da KQuickImageEditor no grupo `[Annotations]` do `spectaclerc` (larguras 4/20/4/4/2/2, cores, fills, forças 0,25, fontes, sombras, ferramenta ativa) preservadas | annotationconfig.kcfg; spectaclerc real 6.8.4 | KQuick config no mesmo KSharedConfig (Trilha A) | [ ] |
+| CFG-36 | Migração `24.02.0-video_format` (remove opções antigas de vídeo; separa imagem/vídeo) | kconf_update/spectacle-24.02.0-video_format.cpp | Config migrations | [ ] |
+| CFG-37 | Migração `24.02.0-keep_old_save_location` | kconf_update/spectacle-24.02.0-keep_old_save_location.cpp | Config migrations | [ ] |
+| CFG-38 | Migração `24.02.0-rename_settings` | kconf_update/spectacle-24.02.0-rename_settings.cpp | Config migrations | [ ] |
+| CFG-39 | Migração `24.02.0-keep_old_filename_templates` | kconf_update/spectacle-24.02.0-keep_old_filename_templates.cpp | Config migrations | [ ] |
+| CFG-40 | Migração `24.05.2-change_placeholder_format` (%) → <token> | kconf_update/spectacle-24.02.0-change_placeholder_format.cpp; spectacle.upd | Config migrations | [ ] |
+| CFG-41 | Chaves desconhecidas preservadas; escrita atômica; permissões e compatibilidade bidirecional C++ ↔ Rust | KConfig/KSharedConfig | Config | [ ] |
+| CFG-42 | Leitura de arquivo ausente → defaults; arquivo corrompido/parcial → comportamento seguro sem perda | KConfig | Config | [ ] |
+| CFG-43 | `spectaclerc` em XDG_CONFIG_HOME (padrão ~/.config/spectaclerc) | KSharedConfig | Config | [ ] |
+| CFG-44 | Defaults de diretório respeitam XDG (Pictures/Movies) | QStandardPaths; spectacle.kcfg | domain + Config | [ ] |
+| CFG-45 | `update_info` do kconf_update tratado sem corromper metadados | kconf_update/spectacle.upd | Config migrations | [ ] |
+## I18N — Idiomas, acessibilidade e apresentação
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| I18N-01 | 58 catálogos `.po` instalados e carregáveis (domínio `spectacle`) | po/ | packaging + KI18n | [ ] |
+| I18N-02 | Textos da UI QML traduzidos via KI18n (`i18n/i18nc/i18np/i18ncp/xi18nc`) com os mesmos contextos | src/Gui/*.qml | QML + KI18n | [ ] |
+| I18N-03 | Textos de menus/diálogos/notificações/atalhos/erros traduzidos; nenhuma string nova hardcoded fora de catálogo | C++ + QML | i18n IDs + catálogos | [ ] |
+| I18N-04 | `pt_BR` e `en` completos para strings existentes e novas; revisão humana de tom/formatação | po/pt_BR; po/en_GB etc. | catálogos + revisão | [ ] |
+| I18N-05 | Layout RTL (árabe/hebraico) funcional em DialogPage, ViewerPage, overlay e barras | QML `LayoutMirroring` | QML + testes | [ ] |
+| I18N-06 | Textos do `.desktop` (Name, GenericName, Comment, Keywords, 9 ações) e AppStream traduzidos no pacote | desktop/ | packaging | [ ] |
+| I18N-07 | Plurais e contextos (segundos, px, pontos, ações, formatos) idênticos | QML/C++ i18n* | KI18n | [ ] |
+| I18N-08 | Localização de números/datas (DelaySpinBox, zoom, templates de filename) respeita locale do sistema | DelaySpinBox.qml; ExportManager.cpp | domain + QML | [ ] |
+| I18N-09 | Acessibilidade: `Accessible.role`/`description`, foco forte, tab order, anúncio de mensagens/erros | QML | QML + AT-SPI tests | [ ] |
+| I18N-10 | Tema claro/escuro (paleta KDE) e ícones do tema (Fallback breeze) preservados em todas as telas | QML; Main.cpp | QML/plataforma | [ ] |
+| I18N-11 | Renderização de texto nativa (`NativeTextRendering`), elide/wrap e escalabilidade de fonte | SpectacleWindow.cpp; QML | WindowHost/QML | [ ] |
+| I18N-12 | Troca de idioma pelo menu Help (KSwitchLanguageDialog) funciona e recarrega textos | HelpMenu.cpp | help_bridge shim | [ ] |
+| I18N-13 | Títulos de janela e textos de notificação traduzidos nos mesmos contextos | SpectacleWindow.cpp; SpectacleCore.cpp | AppActor + i18n | [ ] |
+
+## PKG — Build, empacotamento, release e rollback
+
+| ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
+|---|---|---|---|---|
+| PKG-01 | Build reproduzível com toolchain fixa (Rust 1.100+; Qt 6.11+/KF6 6.30+) e `Cargo.lock` versionado | CMakeLists (referência) | workspace + CI | [ ] |
+| PKG-02 | Instalação do binário `spectacle` e recursos QML/`.ui`/ícones | CMake/install | packaging | [ ] |
+| PKG-03 | Instalação de `.desktop` (9 ações), service D-Bus, `notifyrc`, AppStream, documentação | desktop/; dbus/; doc/ | packaging | [ ] |
+| PKG-04 | Instalação das 58 traduções e `kconf_update`/migrações | po/; kconf_update/ | packaging | [ ] |
+| PKG-05 | Ícones: SVG do app + 3 WebP de gravação (started, pulse, static) e fallback | icons/ | packaging/assets | [ ] |
+| PKG-06 | Pacote Arch/CachyOS (`PKGBUILD`) instalável e funcional | — | packaging/arch | [ ] |
+| PKG-07 | Tarball genérico com script de instalação/desinstalação | — | packaging/tarball | [ ] |
+| PKG-08 | Pacotes `.deb`/`.rpm` (CPack) e/ou Flatpak manifest | — | packaging | [ ] |
+| PKG-09 | Conflito/substituição do pacote `spectacle` apenas no release final; pacote `spectacle-rs` separado em alpha/beta | — | packaging | [ ] |
+| PKG-10 | Workflow de release: build limpo, checksums SHA-256, SBOM, smoke tests em ambiente limpo (Wayland/KWin e X11) | — | .github/workflows/release.yml | [ ] |
+| PKG-11 | Rollback documentado e testado (reinstalar C++ 6.8.x, ler config Rust de volta) | — | docs + QA | [ ] |
+| PKG-12 | Documentação: README, guia de migração/rollback, ADRs, matriz de paridade, changelog | README.md; docs/ | docs/ | [ ] |
+| PKG-13 | Versão e `--version` deixam claro o binário Rust (não finge ser 6.8.80) | — | AppActor/AboutData | [ ] |
+| PKG-14 | Licenças de terceiros (Qt/KF6/KQuickImageEditor/GStreamer/etc.) e avisos de copyright preservados | LICENSES/ | packaging | [ ] |

@@ -1,0 +1,46 @@
+# Spectacle → Rust — Entendimento e Plano de Migração
+
+Este diretório contém o estudo e o plano de migração do **KDE Spectacle** (snapshot C++ 6.8.80) para **Rust**, com paridade de interface e funcionalidades.
+
+## Arquivos
+
+| Arquivo | Conteúdo |
+|---|---|
+| [`PLANO-MIGRACAO-RUST.md`](PLANO-MIGRACAO-RUST.md) | Documento principal: como o Spectacle funciona, estratégia (Trilha A recomendada + Trilha B 100% Rust), arquitetura alvo, workflow em fases F0–F8 (e F9–F12), testes, riscos, cutover/rollback, critérios de aceite, próximos passos. |
+| [`MATRIZ-PARIDADE.md`](MATRIZ-PARIDADE.md) | Checklist vivo com **495 itens** de paridade em 16 seções (CLI, D-Bus, captura, overlay, anotação, exportação, gravação, OCR, UI, Preferências, menus, sistema, config, i18n, pacotes), todos pendentes no início. |
+| [`docs/F0-STATUS.md`](docs/F0-STATUS.md) | Status da F0: baseline, resultados dos 4 spikes, workspace/CI/ADRs e pendências. |
+| [`docs/adr/`](docs/adr/) | 13 ADRs (0001–0013). |
+| `crates/spectacle-domain/` | Primeiro crate Rust real (enums de captura/gravação, export flags, 34 placeholders de filename; 6 testes). |
+| `spikes/` | Spikes F0 executáveis: `cxx-qt-hello`, `kwin-shot`, `screencast-probe`, `menu-shim`. |
+| `fixtures/` | Baseline somente leitura (ajuda/versão, D-Bus, .desktop/notifyrc, kcfg, logs dos spikes). |
+| `scripts/f0_baseline.sh` | Script reproduzível de coleta do baseline. |
+
+Código-fonte de referência extraído em [`../spectacle-master/`](../spectacle-master/) (291 arquivos, snapshot 6.8.80).
+
+## Resumo da recomendação
+
+- **Trilha A (recomendada):** migrar toda a lógica do Spectacle para Rust (captura, seleção, exportação, gravação, OCR, configuração, CLI, D-Bus, atalhos) mantendo a interface QML/Kirigami existente via **CXX-Qt** e shims C++ mínimos (KQuickImageEditor, KIO, menus/diálogos). Preserva a interface pixel a pixel e as integrações KDE; prazo estimado de 18–24 semanas.
+- **Trilha B (se binário 100% Rust sem Qt/KF6 for obrigatório):** depois da paridade da Trilha A, trocar a casca QML por UI nativa Rust (spike obrigatório comparando GPUI Kit 1.1.0, Slint e Iced) e portar o motor de anotação do KQuickImageEditor. Prazo adicional de 12–18 semanas.
+
+## Números verificados do snapshot
+
+- 291 arquivos no total; 87 C++/H (14.516 linhas); 46 QML (4.319 linhas); 3 formulários `.ui`; 58 traduções `.po`.
+- 23 opções de CLI (snapshot) + opção legada `-t` no Spectacle 6.8.4 instalado.
+- 10 métodos D-Bus no XML (9 implementados no adaptador) + 4 sinais; 9 desktop actions; 10 atalhos globais; 5 eventos de notificação; 4 páginas de Preferências; 13 ferramentas de anotação; 34 placeholders de filename; 32 chaves em 4 grupos do kcfg + preferências de anotação no grupo `[Annotations]` do mesmo `spectaclerc`.
+- 1 único arquivo de teste C++ existente (`tests/FilenameTest.cpp`, 6 funções) — daí a ênfase em testes de caracterização e dual-run.
+
+## Achados importantes do ambiente local
+
+- Rust 1.100.1, Qt 6.12.1, KF6 6.33, KQuickImageEditor 0.7.0.1, Tesseract 5.5.5 (`eng` e `osd`).
+- O KWin 6.8.4 instalado expõe `org.kde.KWin.ScreenShot2`, mas o snapshot 6.8.80 usa `ScreenShot3`; o plano inclui **fallback ScreenShot2** e a necessidade de um ambiente com KWin compatível para os testes E2E de ScreenShot3.
+- O Spectacle 6.8.4 instalado ainda aceita `-t/--transientonly`, removido no snapshot; o plano o trata como alias depreciado por uma versão.
+
+## Status
+
+- [x] Ferramenta identificada e código-fonte analisado
+- [x] Entendimento documentado (arquitetura, captura, overlay, anotação, exportação, gravação, OCR, UI, sistema, config)
+- [x] Plano de migração e workflow completo
+- [x] Matriz de paridade (495 itens)
+- [x] F0: workspace Rust + CI + ADRs 0001–0013 + baseline inicial + 4 spikes técnicos aprovados
+- [ ] F0: fechar pendências (fixtures visuais/config do oráculo, build 6.8.80, ScreenShot3 E2E, codecs/áudio restantes) — ver `docs/F0-STATUS.md`
+- [ ] F1–F8: execução das fases seguintes (em andamento: `spectacle-domain` inicial)

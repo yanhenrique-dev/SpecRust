@@ -1,0 +1,33 @@
+date_utc=2026-12-24T22:01:06Z
+uname=Linux 7.3.9-1-cachyos x86_64 GNU/Linux
+xdg_session_type=wayland
+xdg_current_desktop=KDE
+wayland_display=wayland-1
+display=:0
+--- rust ---
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+--- qt/kf6/kwin/tesseract ---
+6.12.1
+kwin 6.8.4
+tesseract 5.5.5
+ leptonica-1.87.0
+--- pacman ---
+spectacle 1:6.8.4-1.1
+kquickimageeditor 0.7.0.1-1.1
+kwin 6.8.4-2.1
+qt6-declarative 6.12.1-1.1
+kconfig 6.33.0-1.1
+kirigami 6.33.0-1.1
+kpipewire 6.8.4-1.1
+tesseract 5.5.5-1.1
+--- tools ---
+qdbus6=/usr/bin/qdbus6
+busctl=/usr/bin/busctl
+gst-launch-1.0=/usr/bin/gst-launch-1.0
+pw-cli=/usr/bin/pw-cli
+ffmpeg=/usr/bin/ffmpeg
+ffprobe=/usr/bin/ffprobe
+qml6=/usr/bin/qml6
+cmake=/usr/bin/cmake
+ninja=/usr/bin/ninja

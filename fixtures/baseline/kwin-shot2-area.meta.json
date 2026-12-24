@@ -1,0 +1,14 @@
+{
+  "mode": "area",
+  "call_ms": 2,
+  "total_ms": 3,
+  "bytes": 16384,
+  "meta": {
+    "format": 16,
+    "height": 64,
+    "scale": 1,
+    "stride": 256,
+    "type": "raw",
+    "width": 64
+  }
+}

@@ -1,0 +1,10 @@
+CurrentMonitorScreenShot
+RecordWindow
+ActiveWindowScreenShot
+_launch
+OpenWithoutScreenshot
+FullScreenScreenShot
+RecordRegion
+WindowUnderCursorScreenShot
+RectangularRegionScreenShot
+RecordScreen

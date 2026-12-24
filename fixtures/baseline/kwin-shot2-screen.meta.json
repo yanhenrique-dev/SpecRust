@@ -1,0 +1,15 @@
+{
+  "mode": "screen",
+  "call_ms": 8,
+  "total_ms": 16,
+  "bytes": 8294400,
+  "meta": {
+    "format": 16,
+    "height": 1080,
+    "scale": 1,
+    "screen": "HDMI-A-1",
+    "stride": 7680,
+    "type": "raw",
+    "width": 1920
+  }
+}
