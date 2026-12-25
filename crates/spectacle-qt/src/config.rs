@@ -202,6 +202,50 @@ pub fn store_remembered_selection_rect(rect: RectF) {
     let _ = save();
 }
 
+/// Chave de `[ViewerWindow]` usada pelo `KWindowConfig` do C++: o tamanho é
+/// armazenado por tela no formato `"<L>x<A> screen: Width/Height"`.
+fn viewer_window_key(screen_width: i32, screen_height: i32, suffix: &str) -> String {
+    format!("{screen_width}x{screen_height} screen: {suffix}")
+}
+
+/// Lê o tamanho salvo da janela do viewer em `[ViewerWindow]` para a tela
+/// informada (mesmas chaves que `KWindowConfig` usa no C++). Há fallback para
+/// chaves antigas `Width`/`Height` sem prefixo de tela.
+pub fn viewer_window_size(screen_width: i32, screen_height: i32) -> Option<(i32, i32)> {
+    with_store(|store| {
+        let file = store.file();
+        let read = |suffix: &str, fallback: &str| -> Option<i32> {
+            let key = viewer_window_key(screen_width, screen_height, suffix);
+            file.get_raw("ViewerWindow", &key)
+                .or_else(|| file.get_raw("ViewerWindow", fallback))
+                .and_then(|raw| raw.trim().parse::<i32>().ok())
+        };
+        let width = read("Width", "Width")?;
+        let height = read("Height", "Height")?;
+        if width > 0 && height > 0 {
+            Some((width, height))
+        } else {
+            None
+        }
+    })
+}
+
+/// Salva o tamanho atual da janela do viewer em `[ViewerWindow]` no formato
+/// do `KWindowConfig`, preservando as demais chaves/grupos do `spectaclerc`.
+pub fn store_viewer_window_size(screen_width: i32, screen_height: i32, width: i32, height: i32) {
+    if screen_width <= 0 || screen_height <= 0 || width <= 0 || height <= 0 {
+        return;
+    }
+    with_store(|store| {
+        let file = store.file_mut();
+        let width_key = viewer_window_key(screen_width, screen_height, "Width");
+        let height_key = viewer_window_key(screen_width, screen_height, "Height");
+        file.set_raw("ViewerWindow", &width_key, width.to_string());
+        file.set_raw("ViewerWindow", &height_key, height.to_string());
+    });
+    let _ = save();
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

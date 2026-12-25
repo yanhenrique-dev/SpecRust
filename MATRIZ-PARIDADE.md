@@ -12,25 +12,26 @@
 | CLI | 32 | 0 |
 | DB | 21 | 0 |
 | CAP | 36 | 0 |
-| OVL | 38 | 12 |
+| OVL | 38 | 15 |
 | ANN | 40 | 0 |
 | EXP | 46 | 0 |
 | REC | 38 | 0 |
 | OCR | 28 | 0 |
-| UID | 24 | 2 |
-| UIV | 36 | 0 |
+| UID | 24 | 3 |
+| UIV | 36 | 3 |
 | SET | 33 | 0 |
 | MNU | 26 | 0 |
 | SYS | 25 | 0 |
 | CFG | 45 | 0 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **14** |
+| **Total** | **495** | **21** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
 > **Evidências F3.3:** `fixtures/spikes/spectacle-qt-models.log` (35 checagens) e `fixtures/spikes/spectacle-qt-pages.log` (36 checagens: DialogPage/ViewerPage reais offscreen).
 > **Evidências F3.4:** `docs/F3-STATUS.md` — Geometry 33/0, Pages 42/0 (com OptionsHarness), i18n KF6 via KLocalizedQmlContext, atalhos/paleta/tamanhos do CaptureWindow.
+> **Evidências F3.5:** `fixtures/spikes/spectacle-qt-overlay.log` (49/0: multi-tela, `allExposed`→`reset`, títulos/visibilidade, `screenRemoved`), `spectacle-qt-pages.log` (63/0: Dialog fixo/reativo/paleta, Viewer mínimo/paleta/`[ViewerWindow]`), `spectacle-qt-models.log` (39/0: fiação plataforma→modelos), `spectacle-qt-selection.log` (32/0), `spectacle-qt-geometry.log` (33/0) e `spectacle-qt-settings.log` (golden F1); `kwindowconfig-viewerwindow.log` (chaves `[ViewerWindow]` lidas pelo `KWindowConfig` C++); `docs/F3-STATUS.md` (seção F3.5).
 
 ## CLI — linha de comando
 
@@ -141,7 +142,7 @@
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
 | OVL-01 | Uma CaptureWindow fullscreen por tela (excluding telas fora da imagem quando há recorte), frameless, sem sombra, `MaximizeUsingFullscreenGeometryHint`, `xdg_toplevel` = `region-editor` | CaptureWindow.cpp; SpectacleCore.cpp | WindowHost + QML | [~] |
-| OVL-02 | `allExposed` dispara `SelectionEditor.reset()` (DPRs corretos no Wayland) | CaptureWindow.cpp; SpectacleCore.cpp | WindowHost + SelectionEditor | [ ] |
+| OVL-02 | `allExposed` dispara `SelectionEditor.reset()` (DPRs corretos no Wayland) | CaptureWindow.cpp; SpectacleCore.cpp | WindowHost + SelectionEditor | [x] |
 | OVL-03 | Máscaras de escurecimento: 0,25 sem seleção; 0,5 com seleção; preto ou branco conforme `useLightMaskColor` | CaptureOverlay.qml | SelectionEditor + QML | [~] |
 | OVL-04 | Retângulo tracejado (`DashedOutline`) com cor de destaque/ativa e arredondamento por DPR | CaptureOverlay.qml; DashedOutline.qml | SelectionEditor + QML | [~] |
 | OVL-05 | 8 alças de seleção (cantos e bordas) visíveis quando não arrastando e dentro da tela | CaptureOverlay.qml; Handle.qml | SelectionEditor + QML | [~] |
@@ -172,9 +173,9 @@
 | OVL-30 | Ações na barra: Aceitar, Cancelar, Salvar, Salvar como, Copiar, Extrair Texto, Exportar, Gravar | CaptureWindow.cpp; CaptureOverlay.qml | AppActor + Export | [ ] |
 | OVL-31 | Cancelar seleção: se GUI com viewer prévio, restaura janelas/título anterior; senão encerra | SpectacleCore.cpp; SpectacleWindow.cpp | AppActor | [ ] |
 | OVL-32 | Atalhos na janela de captura: Save, Save As, Copy, Print; Preferences (Ctrl+Shift+,); Esc/Close/Quit e Ctrl+N/Help | CaptureWindow.cpp; SpectacleWindow.cpp; CaptureOverlay.qml | WindowHost + QML | [ ] |
-| OVL-33 | Título `Unsaved*` durante a seleção; título anterior restaurado ao cancelar | SpectacleCore.cpp; SpectacleWindow.cpp | AppActor + WindowHost | [ ] |
-| OVL-34 | Sincronização de visibilidade/título entre todas as CaptureWindows (múltiplas telas) | CaptureWindow.cpp; SpectacleWindow.cpp | WindowHost | [ ] |
-| OVL-35 | Remoção de tela durante captura remove a CaptureWindow correspondente sem crash | SpectacleCore.cpp (`screenRemoved`) | WindowHost | [ ] |
+| OVL-33 | Título `Unsaved*` durante a seleção; título anterior restaurado ao cancelar | SpectacleCore.cpp; SpectacleWindow.cpp | AppActor + WindowHost | [~] |
+| OVL-34 | Sincronização de visibilidade/título entre todas as CaptureWindows (múltiplas telas) | CaptureWindow.cpp; SpectacleWindow.cpp | WindowHost | [x] |
+| OVL-35 | Remoção de tela durante captura remove a CaptureWindow correspondente sem crash | SpectacleCore.cpp (`screenRemoved`) | WindowHost | [x] |
 | OVL-36 | Arredondamento por DPR do contorno/labels e posições (`dprRound/dprCeil/dprFloor`) | CaptureOverlay.qml; Geometry | domain + QML | [~] |
 | OVL-37 | Barras/overlay espelhados em RTL | CaptureOverlay.qml | QML | [ ] |
 | OVL-38 | Cursor do sistema coerente (mira/cruz, mão aberta/fechada, resize pelas alças) | SelectionEditor.cpp; CaptureOverlay.qml | SelectionEditor | [x] |
@@ -352,7 +353,7 @@
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| UID-01 | Modo Dialog com tamanho fixo ao conteúdo (mínimo = máximo implícito); fundo `QPalette::Window` | ViewerWindow.cpp; DialogPage.qml | WindowHost + QML | [~] |
+| UID-01 | Modo Dialog com tamanho fixo ao conteúdo (mínimo = máximo implícito); fundo `QPalette::Window` | ViewerWindow.cpp; DialogPage.qml | WindowHost + QML | [x] |
 | UID-02 | Arrastar a janela por qualquer área vazia via `startSystemMove()` (sem quebrar cliques) | DialogPage.qml | QML | [~] |
 | UID-03 | Cabeçalho com `Kirigami.NavigationTabBar`: abas "Screenshot" (camera-photo, padrão) e "Recording" (camera-video) | DialogPage.qml | QML | [~] |
 | UID-04 | Aba Recording desabilitada quando não há modos de gravação; tooltip "This feature is not supported on the current platform" | DialogPage.qml | QML + AppActor | [ ] |
@@ -406,9 +407,9 @@
 | UIV-23 | Mensagens inline no topo, ancoradas à direita da barra de anotações | ViewerPage.qml | InlineMessages + QML | [~] |
 | UIV-24 | Loader central alterna RecordingView (vídeo) e ScreenshotView (imagem) | ViewerPage.qml | QML | [~] |
 | UIV-25 | Barra de anotações/rodapé ocultas nos estados normais (imagem não editando e vídeo) | ViewerPage.qml | QML | [~] |
-| UIV-26 | Tamanho mínimo calculado (header, barras, 480 px) e aplicado à janela | ViewerPage.qml; ViewerWindow.cpp | WindowHost | [~] |
-| UIV-27 | Tamanho da janela viewer restaurado de `[ViewerWindow]` e salvo ao esconder/fechar | ViewerWindow.cpp | WindowHost + Config | [ ] |
-| UIV-28 | Fundo acompanha paleta do sistema (Base no viewer, Window no diálogo) e muda com ApplicationPaletteChange | ViewerWindow.cpp; SpectacleWindow.cpp | WindowHost | [~] |
+| UIV-26 | Tamanho mínimo calculado (header, barras, 480 px) e aplicado à janela | ViewerPage.qml; ViewerWindow.cpp | WindowHost | [x] |
+| UIV-27 | Tamanho da janela viewer restaurado de `[ViewerWindow]` e salvo ao esconder/fechar | ViewerWindow.cpp | WindowHost + Config | [x] |
+| UIV-28 | Fundo acompanha paleta do sistema (Base no viewer, Window no diálogo) e muda com ApplicationPaletteChange | ViewerWindow.cpp; SpectacleWindow.cpp | WindowHost | [x] |
 | UIV-29 | Títulos: Timer ("N second(s)"), Unsaved*, Saved (nome), Modified (nome*), Previous, default | SpectacleWindow.cpp | AppActor + WindowHost | [ ] |
 | UIV-30 | Atalhos da janela: Save, Save As, Copy, Print, Preferences, New (Ctrl+N), Help (F1), Cancel/Close/Quit (Esc); teclas não consumidas pela UI | ViewerWindow.cpp; SpectacleWindow.cpp | WindowHost | [ ] |
 | UIV-31 | Drag & drop da imagem/vídeo no viewer | ViewerWindow.cpp; RecordingView.qml | WindowHost + DnD shim | [ ] |

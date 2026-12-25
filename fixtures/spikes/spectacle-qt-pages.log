@@ -5,6 +5,13 @@ for more information.
 PAGES_TEST PASS dialog_load
 PAGES_TEST PASS dialog_root_and_settings
 PAGES_TEST PASS dialog_implicit_size
+PAGES_TEST PASS dialog_fixed_window_size
+PAGES_TEST PASS dialog_palette_window_background
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+PAGES_TEST PASS dialog_fixed_size_reacts_to_implicit_width
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
 PAGES_TEST PASS dialog_headings
 PAGES_TEST PASS dialog_config_help
 PAGES_TEST PASS dialog_checkbox_texts
@@ -17,32 +24,72 @@ PAGES_TEST PASS dialog_settings_to_checkbox_unchecked
 PAGES_TEST PASS dialog_capture_delay_binding
 PAGES_TEST PASS dialog_image_platform_singleton
 PAGES_TEST PASS dialog_on_click_visible_with_both_shutters
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
 PAGES_TEST PASS dialog_on_click_hidden_without_on_click_shutter
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
 PAGES_TEST PASS dialog_on_click_visible_restored
 PAGES_TEST PASS dialog_navigation_tab_bar
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
 PAGES_TEST PASS dialog_recording_tab_texts
 PAGES_TEST PASS dialog_recording_mode_buttons
 PAGES_TEST PASS dialog_audio_supported_for_webm
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
 PAGES_TEST PASS dialog_audio_disabled_for_webp
 PAGES_TEST PASS dialog_audio_unsupported_message_visible
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
 PAGES_TEST PASS dialog_audio_restored
 PAGES_TEST PASS viewer_load
 PAGES_TEST PASS viewer_root_and_document
 PAGES_TEST PASS viewer_fake_image_loaded
 PAGES_TEST PASS viewer_initial_state_normal
 PAGES_TEST PASS viewer_minimum_size
+PAGES_TEST PASS viewer_minimum_size_applied
+PAGES_TEST PASS viewer_palette_base_background
+PAGES_TEST PASS viewer_palette_updates_on_change
 PAGES_TEST PASS viewer_screenshot_view_loaded
 PAGES_TEST PASS viewer_inline_message_list
 PAGES_TEST PASS viewer_action_texts
 PAGES_TEST PASS viewer_zoom_bindings
 qrc:/qt/qml/org/kde/spectacle/private/qml/ViewerPage.qml:211:21: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+This plugin does not support propagateSizeHints()
 PAGES_TEST PASS viewer_annotating_state
 PAGES_TEST PASS viewer_annotations_toolbar_present
 PAGES_TEST PASS viewer_normal_state_restored
+This plugin does not support propagateSizeHints()
+PAGES_TEST PASS viewer_window_size_saved
+PAGES_TEST PASS viewer_window_size_restored
 PAGES_TEST PASS options_harness_load
 PAGES_TEST PASS options_capture_column
 PAGES_TEST PASS options_record_column
 PAGES_TEST PASS options_shortcuts_textbox
 PAGES_TEST PASS options_new_screenshot_button
 PAGES_TEST PASS options_help_button
-PAGES_TEST_RESULT pass= 42 fail= 0
+PAGES_TEST PASS menu_options_singleton
+PAGES_TEST PASS menu_options_popup_invokable
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+PAGES_TEST PASS menu_options_visible
+PAGES_TEST PASS menu_options_qmenu_created
+PAGES_TEST PASS menu_options_actions
+PAGES_TEST PASS menu_options_closed_after_trigger
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+PAGES_TEST PASS menu_options_trigger_updates_settings
+PAGES_TEST PASS menu_options_hidden_by_visible_false
+PAGES_TEST PASS menu_screenshot_modes_singleton
+This plugin does not support raise()
+PAGES_TEST PASS menu_screenshot_modes_actions
+SCREENSHOT_MODE_MENU_ACTION takeNewScreenshot(mode=ActiveWindow)
+This plugin does not support raise()
+PAGES_TEST PASS menu_screenshot_mode_trigger_sets_capture_mode
+PAGES_TEST PASS menu_export_singleton
+This plugin does not support raise()
+PAGES_TEST PASS menu_export_actions
+PAGES_TEST_RESULT pass= 63 fail= 0

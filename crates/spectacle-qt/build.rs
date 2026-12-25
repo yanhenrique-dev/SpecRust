@@ -93,6 +93,28 @@ fn main() {
         "src/inline_message_model.rs",
         "src/menus.rs",
     ]);
+    let kf6_window_system = [
+        "/usr/lib/libKF6WindowSystem.so",
+        "/usr/lib/x86_64-linux-gnu/libKF6WindowSystem.so",
+        "/usr/lib64/libKF6WindowSystem.so",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists())
+        && std::path::Path::new("/usr/include/KF6/KWindowSystem/kwaylandextras.h").exists();
+    if kf6_window_system {
+        println!("cargo:rustc-link-lib=KF6WindowSystem");
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.include("/usr/include/KF6");
+                cc.include("/usr/include/KF6/KWindowSystem");
+                cc.define("SPECTACLE_QT_KF6_WINDOWSYSTEM", None);
+            })
+        };
+    } else {
+        println!(
+            "cargo:warning=spectacle-qt: KWaylandExtras nao encontrado; xdg_toplevel=region-editor sera no-op"
+        );
+    }
     let kf6_i18n_qml = [
         "/usr/lib/libKF6I18nQml.so",
         "/usr/lib/x86_64-linux-gnu/libKF6I18nQml.so",

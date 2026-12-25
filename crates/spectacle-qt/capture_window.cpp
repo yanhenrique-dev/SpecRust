@@ -3,6 +3,8 @@
 #include <QColor>
 #include <QCoreApplication>
 #include <QDir>
+#include <QEvent>
+#include <QExposeEvent>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QImage>
@@ -15,15 +17,21 @@
 #include <QShortcut>
 #include <QQuickItem>
 #include <QQmlComponent>
+#include <QResizeEvent>
 #include <QStyleHints>
 #include <QVariant>
+#include <algorithm>
 #include <cmath>
 
+#include "spectacle-qt/src/overlay.cxxqt.h"
 #include "spectacle-qt/src/selection.cxxqt.h"
 
 #ifdef SPECTACLE_QT_KF6_I18N
 #include <KLocalizedQmlContext>
 #include <KLocalizedString>
+#endif
+#ifdef SPECTACLE_QT_KF6_WINDOWSYSTEM
+#include <KWaylandExtras>
 #endif
 
 namespace {
@@ -44,18 +52,47 @@ spectacle_qt::SelectionEditor *selectionEditor(QObject *object)
 {
     return qobject_cast<spectacle_qt::SelectionEditor *>(object);
 }
+
+QQmlEngine *sharedQmlEngine()
+{
+    static QPointer<QQmlEngine> shared;
+    if (!shared) {
+        shared = new QQmlEngine(QCoreApplication::instance());
+#ifdef SPECTACLE_QT_KF6_I18N
+        static const bool i18nDomainSet = [] {
+            KLocalizedString::setApplicationDomain(QByteArrayLiteral("spectacle"));
+            return true;
+        }();
+        Q_UNUSED(i18nDomainSet);
+        auto *i18nContext = new KLocalizedQmlContext(shared);
+        shared->rootContext()->setContextObject(i18nContext);
+        QQmlEngine::setContextForObject(i18nContext, shared->rootContext());
+#else
+        shared->rootContext()->setContextObject(new I18nContext(shared));
+#endif
+    }
+    return shared;
+}
 }
 
+QList<CaptureWindow *> CaptureWindow::s_captureWindows = {};
+qreal CaptureWindow::s_maxDevicePixelRatio = 1;
+bool CaptureWindow::s_synchronizingVisibility = false;
+bool CaptureWindow::s_synchronizingTitle = false;
+bool CaptureWindow::s_resetPending = false;
+CaptureWindow::TitlePreset CaptureWindow::s_lastTitlePreset = CaptureWindow::Default;
+QString CaptureWindow::s_previousTitle;
+
 CaptureWindow::CaptureWindow(QWindow *parent)
-    : QQuickView(new QQmlEngine(), parent)
+    : CaptureWindow(QGuiApplication::primaryScreen(), parent)
 {
-    Qt::WindowFlags windowFlags = Qt::Window | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint;
-#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
-    windowFlags |= Qt::ExpandedClientAreaHint;
-#else
-    windowFlags |= Qt::MaximizeUsingFullscreenGeometryHint;
-#endif
-    setFlags(windowFlags);
+}
+
+CaptureWindow::CaptureWindow(QScreen *screen, QWindow *parent)
+    : QQuickView(sharedQmlEngine(), parent)
+    , m_screenToFollow(screen ? screen : QGuiApplication::primaryScreen())
+{
+    setFlags(Qt::Window);
     setColor(Qt::transparent);
 
     // Atalhos como em CaptureWindow/ViewerWindow do C++.
@@ -65,37 +102,78 @@ CaptureWindow::CaptureWindow(QWindow *parent)
     new QShortcut(QKeySequence::Print, this, this, &CaptureWindow::showPrintDialog);
 
     m_engine = qobject_cast<QQmlEngine *>(engine());
-#ifdef SPECTACLE_QT_KF6_I18N
-    static const bool i18nDomainSet = [] {
-        KLocalizedString::setApplicationDomain(QByteArrayLiteral("spectacle"));
-        return true;
-    }();
-    Q_UNUSED(i18nDomainSet);
-    auto *i18nContext = new KLocalizedQmlContext(m_engine);
-    m_engine->rootContext()->setContextObject(i18nContext);
-    QQmlEngine::setContextForObject(i18nContext, m_engine->rootContext());
-#else
-    m_engine->rootContext()->setContextObject(new I18nContext(m_engine));
-#endif
     m_context = new QQmlContext(m_engine->rootContext(), this);
     m_context->setContextProperty(QStringLiteral("contextWindow"), this);
     m_context->setContextObject(this);
 
-    m_screenToFollow = QGuiApplication::primaryScreen();
     if (m_screenToFollow) {
-        const QRect geometry = m_screenToFollow->geometry();
-        setGeometry(geometry);
-        setMinimumSize(geometry.size());
-        setMaximumSize(geometry.size());
+        connect(m_screenToFollow, &QScreen::geometryChanged, this, &CaptureWindow::syncGeometryWithScreen);
+        connect(m_screenToFollow, &QScreen::physicalDotsPerInchChanged, this, &CaptureWindow::syncGeometryWithScreen);
         setScreen(m_screenToFollow);
     }
+    connect(this, &QWindow::screenChanged, this, [this] {
+        if (m_mode == Overlay) {
+            syncGeometryWithScreen();
+        }
+    });
+
+    // Sincroniza visibilidade entre as CaptureWindows da mesma captura,
+    // como no construtor de CaptureWindow.cpp.
+    connect(this, &QWindow::visibilityChanged, this, [this](QWindow::Visibility visibility) {
+        if (m_mode != Overlay || s_synchronizingVisibility || s_captureWindows.size() <= 1) {
+            return;
+        }
+        s_synchronizingVisibility = true;
+        const auto windows = s_captureWindows;
+        for (CaptureWindow *window : windows) {
+            if (window != this) {
+                window->setVisibility(visibility);
+            }
+        }
+        s_synchronizingVisibility = false;
+    });
+
+    connect(qGuiApp, &QGuiApplication::screenRemoved, this, &CaptureWindow::handleScreenRemoved);
+    connect(this, &QWindow::xChanged, this, &CaptureWindow::logicalXChanged);
+    connect(this, &QWindow::yChanged, this, &CaptureWindow::logicalYChanged);
 }
 
 CaptureWindow::~CaptureWindow()
 {
+    unregisterCaptureWindow();
     if (rootObject()) {
         rootObject()->removeEventFilter(this);
     }
+}
+
+QList<CaptureWindow *> CaptureWindow::instances()
+{
+    return s_captureWindows;
+}
+
+void CaptureWindow::registerCaptureWindow()
+{
+    if (!m_registered) {
+        s_captureWindows.append(this);
+        m_registered = true;
+    }
+}
+
+void CaptureWindow::unregisterCaptureWindow()
+{
+    if (m_registered) {
+        s_captureWindows.removeOne(this);
+        m_registered = false;
+    }
+}
+
+void CaptureWindow::handleScreenRemoved(QScreen *screen)
+{
+    if (m_mode != Overlay || !screen || m_screenToFollow != screen) {
+        return;
+    }
+    unregisterCaptureWindow();
+    close();
 }
 
 bool CaptureWindow::loadOverlay()
@@ -121,6 +199,34 @@ bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool an
     setResizeMode(QQuickView::SizeRootObjectToView);
     setAnnotating(annotating);
 
+    if (qmlFile == QStringLiteral("CaptureOverlay.qml")) {
+        m_mode = Overlay;
+        Qt::WindowFlags windowFlags = Qt::Window | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
+        windowFlags |= Qt::ExpandedClientAreaHint;
+#else
+        windowFlags |= Qt::MaximizeUsingFullscreenGeometryHint;
+#endif
+        setFlags(windowFlags);
+        setWindowStates(Qt::WindowFullScreen);
+        setColor(Qt::transparent);
+#ifdef SPECTACLE_QT_KF6_WINDOWSYSTEM
+        KWaylandExtras::setXdgToplevelTag(this, QStringLiteral("region-editor"));
+#endif
+        syncGeometryWithScreen();
+        registerCaptureWindow();
+        s_resetPending = true;
+        setTitleForAll(Unsaved);
+    } else if (qmlFile == QStringLiteral("DialogPage.qml")) {
+        m_mode = Dialog;
+        setFlags(Qt::Window);
+        setBackgroundColorRole(QPalette::Window);
+    } else if (qmlFile == QStringLiteral("ViewerPage.qml")) {
+        m_mode = Viewer;
+        setFlags(Qt::Window);
+        setBackgroundColorRole(QPalette::Base);
+    }
+
     createPrelude();
 
     m_editor = m_engine->singletonInstance<QObject *>(
@@ -136,7 +242,9 @@ bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool an
             m_editorConnected = true;
         }
     }
-    configureScreenForEditor();
+    if (m_mode == Overlay) {
+        configureScreenForEditor();
+    }
 
     const QUrl source(QStringLiteral("qrc:/qt/qml/org/kde/spectacle/private/qml/%1").arg(qmlFile));
     m_component = std::make_unique<QQmlComponent>(m_engine, source, this);
@@ -175,21 +283,39 @@ bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool an
         rootObject()->setFocus(true);
     }
 
-    const QPalette palette = QGuiApplication::palette();
-    if (qmlFile == QStringLiteral("DialogPage.qml")) {
-        setColor(palette.color(QPalette::Window));
+    if (m_mode == Dialog) {
+        updateColor();
         const QSize implicitSize{qRound(rootObject()->implicitWidth()),
                                  qRound(rootObject()->implicitHeight())};
         if (implicitSize.width() > 0 && implicitSize.height() > 0) {
             setMinimumSize(implicitSize);
             setMaximumSize(implicitSize);
         }
-    } else if (qmlFile == QStringLiteral("ViewerPage.qml")) {
-        setColor(palette.color(QPalette::Base));
-        const QSize minimumSize{rootObject()->property("minimumWidth").toInt(),
-                                rootObject()->property("minimumHeight").toInt()};
-        if (minimumSize.width() > 0 && minimumSize.height() > 0) {
-            setMinimumSize(minimumSize);
+        connect(rootObject(), &QQuickItem::implicitWidthChanged, this, [this]() {
+            if (rootObject()) {
+                const int implicitWidth = qRound(rootObject()->implicitWidth());
+                setMinimumWidth(implicitWidth);
+                setMaximumWidth(implicitWidth);
+            }
+        });
+        connect(rootObject(), &QQuickItem::implicitHeightChanged, this, [this]() {
+            if (rootObject()) {
+                const int implicitHeight = qRound(rootObject()->implicitHeight());
+                setMinimumHeight(implicitHeight);
+                setMaximumHeight(implicitHeight);
+            }
+        });
+    } else if (m_mode == Viewer) {
+        updateColor();
+        updateMinimumSize();
+        connect(rootObject(), SIGNAL(minimumWidthChanged()), this, SLOT(updateMinimumSize()));
+        connect(rootObject(), SIGNAL(minimumHeightChanged()), this, SLOT(updateMinimumSize()));
+        int savedWidth = 0;
+        int savedHeight = 0;
+        const QSize screenSize = viewerScreenSize();
+        if (spectacle_qt_viewer_window_size(screenSize.width(), screenSize.height(),
+                                            savedWidth, savedHeight)) {
+            resize(savedWidth, savedHeight);
         }
     }
     return true;
@@ -231,14 +357,95 @@ QScreen *CaptureWindow::screenToFollow() const
 
 qreal CaptureWindow::maxDevicePixelRatio() const
 {
-    return devicePixelRatio();
+    return s_maxDevicePixelRatio;
 }
 
 QVariantList CaptureWindow::captureWindows() const
 {
     QVariantList list;
-    list.append(QVariant::fromValue<QObject *>(const_cast<CaptureWindow *>(this)));
+    for (CaptureWindow *window : s_captureWindows) {
+        list.append(QVariant::fromValue<QObject *>(window));
+    }
     return list;
+}
+
+QString CaptureWindow::titlePresetString(TitlePreset preset, const QString &fileName)
+{
+    if (preset == TitlePreset::Timer) {
+        int remaining = 0;
+        if (!s_captureWindows.isEmpty() && s_captureWindows.constFirst()->m_engine) {
+            QQmlEngine *engine = s_captureWindows.constFirst()->m_engine;
+            if (auto *core = engine->singletonInstance<QObject *>(
+                    QStringLiteral("org.kde.spectacle.private"), QStringLiteral("SpectacleCore"))) {
+                remaining = core->property("captureTimeRemaining").toInt();
+            }
+        }
+        const int seconds = static_cast<int>(std::ceil(remaining / 1000.0));
+        return seconds == 1 ? QStringLiteral("1 second")
+                            : QStringLiteral("%1 seconds").arg(seconds);
+    } else if (preset == TitlePreset::Unsaved) {
+        return QStringLiteral("Unsaved") + QStringLiteral("*");
+    } else if (preset == TitlePreset::Saved && !fileName.isEmpty()) {
+        return fileName;
+    } else if (preset == TitlePreset::Modified && !fileName.isEmpty()) {
+        return fileName + QStringLiteral("*");
+    } else if (preset == TitlePreset::Previous && !s_previousTitle.isEmpty()) {
+        return s_previousTitle;
+    }
+    const QString displayName = QGuiApplication::applicationDisplayName();
+    if (!displayName.isEmpty()) {
+        return displayName;
+    }
+    return QCoreApplication::applicationName();
+}
+
+void CaptureWindow::setTitleForAll(TitlePreset preset, const QString &fileName)
+{
+    if (s_synchronizingTitle || s_captureWindows.isEmpty()) {
+        return;
+    }
+    s_synchronizingTitle = true;
+    const QString newTitle = titlePresetString(preset, fileName);
+    if (!newTitle.isEmpty()) {
+        if (s_lastTitlePreset != TitlePreset::Timer && s_lastTitlePreset != preset) {
+            s_previousTitle = s_captureWindows.constFirst()->title();
+        }
+        s_lastTitlePreset = preset;
+        const auto windows = s_captureWindows;
+        for (CaptureWindow *window : windows) {
+            window->setTitle(newTitle);
+        }
+    }
+    s_synchronizingTitle = false;
+}
+
+void CaptureWindow::setVisibilityForAll(QWindow::Visibility visibility)
+{
+    if (s_synchronizingVisibility || s_captureWindows.isEmpty()) {
+        return;
+    }
+    s_synchronizingVisibility = true;
+    const bool visible = visibility != QWindow::Visibility::Hidden
+        && visibility != QWindow::Visibility::Minimized;
+    const auto windows = s_captureWindows;
+    for (CaptureWindow *window : windows) {
+        if (visibility == QWindow::Visibility::FullScreen) {
+            window->setWindowStates(Qt::WindowState::WindowFullScreen);
+            window->setVisible(true);
+        } else {
+            window->setVisibility(visibility);
+        }
+    }
+    Q_UNUSED(visible);
+    s_synchronizingVisibility = false;
+}
+
+void CaptureWindow::closeAll()
+{
+    const auto windows = s_captureWindows;
+    for (int i = windows.count() - 1; i >= 0; --i) {
+        windows[i]->close();
+    }
 }
 
 qreal CaptureWindow::dprRound(qreal value) const
@@ -322,8 +529,175 @@ void CaptureWindow::copyLocation()
 }
 
 void CaptureWindow::showPreferencesDialog() {}
+void CaptureWindow::showFontDialog() {}
 void CaptureWindow::showColorDialog(int option) { Q_UNUSED(option); }
 void CaptureWindow::showPrintDialog() {}
+
+void CaptureWindow::setBackgroundColorRole(QPalette::ColorRole role)
+{
+    m_backgroundColorRole = role;
+    updateColor();
+}
+
+void CaptureWindow::updateColor()
+{
+    if (m_mode == Dialog || m_mode == Viewer) {
+        setColor(QGuiApplication::palette().color(m_backgroundColorRole));
+    }
+}
+
+void CaptureWindow::updateMinimumSize()
+{
+    QQuickItem *root = rootObject();
+    if (!root) {
+        return;
+    }
+    const QSize size{qRound(root->property("minimumWidth").toReal()),
+                     qRound(root->property("minimumHeight").toReal())};
+    if (size.width() > width()) {
+        setWidth(size.width());
+    }
+    if (size.height() > height()) {
+        setHeight(size.height());
+    }
+    if (size.width() > 0 && size.height() > 0) {
+        setMinimumSize(size);
+    }
+}
+
+void CaptureWindow::resizeEvent(QResizeEvent *event)
+{
+    QQuickView::resizeEvent(event);
+    if (rootObject()) {
+        rootObject()->setSize(size());
+    }
+}
+
+bool CaptureWindow::event(QEvent *event)
+{
+    if (event->type() == QEvent::ApplicationPaletteChange) {
+        updateColor();
+    }
+    if (m_mode == Viewer && (event->type() == QEvent::Hide || event->type() == QEvent::Close)) {
+        if (width() > 0 && height() > 0) {
+            const QSize screenSize = viewerScreenSize();
+            spectacle_qt_store_viewer_window_size(screenSize.width(), screenSize.height(),
+                                                  width(), height());
+        }
+    }
+    return QQuickView::event(event);
+}
+
+QSize CaptureWindow::viewerScreenSize() const
+{
+    if (const QScreen *current = screen()) {
+        return current->geometry().size();
+    }
+    if (m_screenToFollow) {
+        return m_screenToFollow->geometry().size();
+    }
+    if (const QScreen *primary = QGuiApplication::primaryScreen()) {
+        return primary->geometry().size();
+    }
+    return size();
+}
+
+void CaptureWindow::exposeEvent(QExposeEvent *event)
+{
+    QQuickView::exposeEvent(event);
+    if (!isExposed()) {
+        return;
+    }
+    maybeAllExposed();
+}
+
+void CaptureWindow::showEvent(QShowEvent *event)
+{
+    QQuickView::showEvent(event);
+    if (m_mode == Overlay) {
+        syncGeometryWithScreen();
+        requestActivate();
+        maybeAllExposed();
+    }
+}
+
+void CaptureWindow::mousePressEvent(QMouseEvent *event)
+{
+    requestActivate();
+    QQuickView::mousePressEvent(event);
+}
+
+void CaptureWindow::syncGeometryWithScreen()
+{
+    if (m_mode != Overlay || !m_screenToFollow) {
+        return;
+    }
+    const QRect screenRect = m_screenToFollow->geometry();
+    setMinimumSize(screenRect.size());
+    setMaximumSize(screenRect.size());
+    setGeometry(screenRect);
+    setScreen(m_screenToFollow);
+}
+
+void CaptureWindow::configureScreenForEditor()
+{
+    auto *editor = selectionEditor(m_editor);
+    if (!editor) {
+        return;
+    }
+    const QScreen *screen = m_screenToFollow ? m_screenToFollow.data() : QGuiApplication::primaryScreen();
+    const QRectF platformRect = screen ? QRectF(screen->geometry()) : QRectF(0, 0, width(), height());
+    const qreal dpr = screen ? screen->devicePixelRatio() : devicePixelRatio();
+    const QRectF logical = mapFromPlatformRect(platformRect, dpr);
+    editor->configureScreens(logical.x(), logical.y(), logical.width(), logical.height(), dpr);
+}
+
+void CaptureWindow::maybeAllExposed()
+{
+    if (m_mode != Overlay || s_captureWindows.isEmpty() || !s_captureWindows.contains(this)) {
+        return;
+    }
+    qreal maxDpr = 0;
+    int windowsExposed = 0;
+    for (CaptureWindow *window : s_captureWindows) {
+        if (!window->isExposed()) {
+            return;
+        }
+        ++windowsExposed;
+        maxDpr = std::max(maxDpr, window->devicePixelRatio());
+    }
+    if (windowsExposed != s_captureWindows.size()) {
+        return;
+    }
+    const bool maxDprChanged = !qFuzzyCompare(s_maxDevicePixelRatio, maxDpr);
+    s_maxDevicePixelRatio = maxDpr;
+    if (s_resetPending) {
+        s_resetPending = false;
+        resetEditorFromWindows();
+    }
+    const auto windows = s_captureWindows;
+    for (CaptureWindow *window : windows) {
+        if (maxDprChanged) {
+            Q_EMIT window->maxDevicePixelRatioChanged();
+        }
+        Q_EMIT window->allExposed();
+    }
+}
+
+void CaptureWindow::resetEditorFromWindows()
+{
+    auto *editor = selectionEditor(m_editor);
+    if (!editor || s_captureWindows.isEmpty()) {
+        return;
+    }
+    const qreal dpr = s_maxDevicePixelRatio;
+    QRectF rect;
+    for (CaptureWindow *window : s_captureWindows) {
+        rect |= mapFromPlatformRect(QRectF(window->geometry()), dpr);
+    }
+    editor->configureScreens(rect.x(), rect.y(), rect.width(), rect.height(), dpr);
+    editor->reset();
+}
 
 QString CaptureWindow::ensureFakeImage()
 {
@@ -344,6 +718,14 @@ QString CaptureWindow::ensureFakeImage()
 
 void CaptureWindow::createPrelude()
 {
+    // No C++ o AnnotationDocument é único no SpectacleCore e compartilhado por
+    // todas as CaptureWindows; com o engine QML compartilhado, criamos o
+    // prelude uma única vez (o parent é o engine para sobreviver às janelas).
+    static QPointer<QObject> sharedPrelude;
+    if (sharedPrelude) {
+        m_prelude = sharedPrelude;
+        return;
+    }
     const QString imagePath = ensureFakeImage();
     QQmlComponent component(m_engine);
     const QString qml = QStringLiteral(R"QML(
@@ -366,9 +748,11 @@ QtObject {
         }
         return;
     }
-    m_prelude = component.create();
-    if (m_prelude) {
-        m_prelude->setParent(this);
+    QObject *prelude = component.create();
+    if (prelude) {
+        prelude->setParent(m_engine);
+        sharedPrelude = prelude;
+        m_prelude = prelude;
     } else {
         for (const QQmlError &error : component.errors()) {
             qWarning() << "OVERLAY_PRELUDE_CREATE_ERROR" << error.toString();
@@ -382,20 +766,6 @@ QRectF CaptureWindow::mapFromPlatformRect(const QRectF &rect, qreal dpr) const
         return rect;
     }
     return QRectF(rect.x() / dpr, rect.y() / dpr, rect.width(), rect.height());
-}
-
-void CaptureWindow::configureScreenForEditor()
-{
-    auto *editor = selectionEditor(m_editor);
-    if (!editor) {
-        return;
-    }
-    const QScreen *screen = m_screenToFollow ? m_screenToFollow.data() : QGuiApplication::primaryScreen();
-    const QRectF platformRect = screen ? QRectF(screen->geometry()) : QRectF(0, 0, width(), height());
-    const qreal dpr = screen ? screen->devicePixelRatio() : devicePixelRatio();
-    const QRectF logical = mapFromPlatformRect(platformRect, dpr);
-    editor->configureScreens(logical.x(), logical.y(), logical.width(), logical.height(), dpr);
-    editor->reset();
 }
 
 QPointF CaptureWindow::mapSceneToLogicalGlobalPoint(const QPointF &scenePoint) const

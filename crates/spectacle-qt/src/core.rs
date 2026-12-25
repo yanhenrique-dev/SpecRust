@@ -6,6 +6,7 @@
 #![allow(non_snake_case)]
 
 use std::pin::Pin;
+use std::sync::atomic::{AtomicI32, Ordering};
 
 use cxx_qt::CxxQtType;
 use cxx_qt_lib::{QString, QUrl, QVariant};
@@ -14,6 +15,24 @@ pub const DEFAULT_GRAB_MODES: i32 = 1 | 2 | 4 | 8 | 64; // AllScreens|CurrentScr
 pub const DEFAULT_SHUTTER_MODES: i32 = 1 | 2; // Immediate|OnClick
 pub const DEFAULT_RECORDING_MODES: i32 = 1 | 2 | 4; // Screen|Window|Region
 pub const DEFAULT_FORMATS: i32 = 1 | 2 | 4 | 8; // WebM|MP4|WebP|GIF
+
+static CURRENT_GRAB_MODES: AtomicI32 = AtomicI32::new(DEFAULT_GRAB_MODES);
+static CURRENT_SHUTTER_MODES: AtomicI32 = AtomicI32::new(DEFAULT_SHUTTER_MODES);
+static CURRENT_RECORDING_MODES: AtomicI32 = AtomicI32::new(DEFAULT_RECORDING_MODES);
+
+/// Modos atuais da plataforma fake (espelho usado por modelos/menus até a
+/// fiação com os backends reais na F4/F5).
+pub fn current_grab_modes() -> i32 {
+    CURRENT_GRAB_MODES.load(Ordering::Relaxed)
+}
+
+pub fn current_shutter_modes() -> i32 {
+    CURRENT_SHUTTER_MODES.load(Ordering::Relaxed)
+}
+
+pub fn current_recording_modes() -> i32 {
+    CURRENT_RECORDING_MODES.load(Ordering::Relaxed)
+}
 
 #[cxx_qt::bridge]
 pub mod qobject {
@@ -36,6 +55,10 @@ pub mod qobject {
         fn create_video_platform_object() -> usize;
         #[cxx_name = "spectacle_qt_destroy_video_platform_object"]
         fn destroy_video_platform_object(video_platform: usize);
+        #[cxx_name = "spectacle_qt_broadcast_capture_modes"]
+        fn broadcast_capture_modes(modes: i32);
+        #[cxx_name = "spectacle_qt_broadcast_recording_modes"]
+        fn broadcast_recording_modes(modes: i32);
     }
 
     #[qenum(VideoPlatform)]
@@ -86,6 +109,10 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "formatForPath"]
         fn format_for_path(&self, path: &QString) -> i32;
+
+        #[qinvokable]
+        #[cxx_name = "setFakeModes"]
+        fn set_fake_modes(self: Pin<&mut Self>, recording_modes: i32, formats: i32);
     }
 
     unsafe extern "RustQt" {
@@ -168,6 +195,19 @@ impl Default for VideoPlatformRust {
 }
 
 impl qobject::VideoPlatform {
+    pub fn set_fake_modes(mut self: Pin<&mut Self>, recording_modes: i32, formats: i32) {
+        if *self.supportedRecordingModes() != recording_modes {
+            self.as_mut().rust_mut().supportedRecordingModes = recording_modes;
+            CURRENT_RECORDING_MODES.store(recording_modes, Ordering::Relaxed);
+            self.as_mut().supportedRecordingModes_changed();
+            qobject::broadcast_recording_modes(recording_modes);
+        }
+        if *self.supportedFormats() != formats {
+            self.as_mut().rust_mut().supportedFormats = formats;
+            self.as_mut().supportedFormats_changed();
+        }
+    }
+
     pub fn format_supports_audio(&self, format: i32) -> bool {
         matches!(format, 1 | 2)
     }
@@ -204,10 +244,13 @@ impl qobject::ImagePlatform {
     pub fn set_fake_modes(mut self: Pin<&mut Self>, grab_modes: i32, shutter_modes: i32) {
         if *self.supportedGrabModes() != grab_modes {
             self.as_mut().rust_mut().supportedGrabModes = grab_modes;
+            CURRENT_GRAB_MODES.store(grab_modes, Ordering::Relaxed);
             self.as_mut().supportedGrabModes_changed();
+            qobject::broadcast_capture_modes(grab_modes);
         }
         if *self.supportedShutterModes() != shutter_modes {
             self.as_mut().rust_mut().supportedShutterModes = shutter_modes;
+            CURRENT_SHUTTER_MODES.store(shutter_modes, Ordering::Relaxed);
             self.as_mut().supportedShutterModes_changed();
         }
     }

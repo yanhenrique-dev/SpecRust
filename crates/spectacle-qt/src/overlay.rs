@@ -14,6 +14,39 @@ pub mod qobject {
         #[cxx_name = "spectacle_qt_application_exec"]
         fn application_exec(app: usize) -> i32;
     }
+
+    // Funções Rust chamadas pelo shim C++ de CaptureWindow (config [ViewerWindow]).
+    extern "Rust" {
+        #[cxx_name = "spectacle_qt_viewer_window_size"]
+        fn viewer_window_size(
+            screen_width: i32,
+            screen_height: i32,
+            width: &mut i32,
+            height: &mut i32,
+        ) -> bool;
+        #[cxx_name = "spectacle_qt_store_viewer_window_size"]
+        fn store_viewer_window_size(screen_width: i32, screen_height: i32, width: i32, height: i32);
+    }
+}
+
+pub fn viewer_window_size(
+    screen_width: i32,
+    screen_height: i32,
+    width: &mut i32,
+    height: &mut i32,
+) -> bool {
+    match crate::config::viewer_window_size(screen_width, screen_height) {
+        Some((w, h)) => {
+            *width = w;
+            *height = h;
+            true
+        }
+        None => false,
+    }
+}
+
+pub fn store_viewer_window_size(screen_width: i32, screen_height: i32, width: i32, height: i32) {
+    crate::config::store_viewer_window_size(screen_width, screen_height, width, height);
 }
 
 pub fn run_overlay_selftest() -> i32 {

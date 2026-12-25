@@ -21,6 +21,10 @@
 #include <QSizeF>
 #include <QString>
 #include <QStringList>
+#include <QFile>
+#include <QEvent>
+#include <QColor>
+#include <QPalette>
 #include <functional>
 #include <QVariant>
 #include <cmath>
@@ -169,6 +173,29 @@ int spectacle_qt_pages_selftest()
     check("dialog_implicit_size",
           dialogRoot->implicitWidth() > 0 && dialogRoot->implicitHeight() > 0,
           QStringLiteral("%1x%2").arg(dialogRoot->implicitWidth()).arg(dialogRoot->implicitHeight()));
+    const QSize dialogImplicitSize{qRound(dialogRoot->implicitWidth()),
+                                   qRound(dialogRoot->implicitHeight())};
+    check("dialog_fixed_window_size",
+          dialog.minimumSize() == dialogImplicitSize && dialog.maximumSize() == dialogImplicitSize
+              && dialog.size() == dialogImplicitSize,
+          QStringLiteral("min=%1x%2 max=%3x%4 size=%5x%6 implicit=%7x%8")
+              .arg(dialog.minimumWidth()).arg(dialog.minimumHeight())
+              .arg(dialog.maximumWidth()).arg(dialog.maximumHeight())
+              .arg(dialog.width()).arg(dialog.height())
+              .arg(dialogImplicitSize.width()).arg(dialogImplicitSize.height()));
+    const QColor windowColor = QGuiApplication::palette().color(QPalette::Window);
+    check("dialog_palette_window_background", dialog.color() == windowColor,
+          dialog.color().name() + QStringLiteral(" != ") + windowColor.name());
+    // Tamanho fixo reage a mudanças no tamanho implícito do root.
+    dialogRoot->setImplicitWidth(dialogRoot->implicitWidth() + 40);
+    pump(2);
+    const int grownWidth = qRound(dialogRoot->implicitWidth());
+    check("dialog_fixed_size_reacts_to_implicit_width",
+          dialog.minimumWidth() == grownWidth && dialog.maximumWidth() == grownWidth,
+          QStringLiteral("min=%1 max=%2 expected=%3")
+              .arg(dialog.minimumWidth()).arg(dialog.maximumWidth()).arg(grownWidth));
+    dialogRoot->setImplicitWidth(dialogRoot->implicitWidth() - 40);
+    pump(2);
 
     const QStringList dialogTexts = collectTexts(dialogRoot);
     check("dialog_headings",
@@ -331,6 +358,27 @@ int spectacle_qt_pages_selftest()
           QStringLiteral("%1x%2")
               .arg(viewerRoot->property("minimumWidth").toDouble())
               .arg(viewerRoot->property("minimumHeight").toDouble()));
+    const QSize viewerMinSize{qRound(viewerRoot->property("minimumWidth").toDouble()),
+                              qRound(viewerRoot->property("minimumHeight").toDouble())};
+    check("viewer_minimum_size_applied", viewer.minimumSize() == viewerMinSize,
+          QStringLiteral("window=%1x%2 root=%3x%4")
+              .arg(viewer.minimumWidth()).arg(viewer.minimumHeight())
+              .arg(viewerMinSize.width()).arg(viewerMinSize.height()));
+    const QColor baseColor = QGuiApplication::palette().color(QPalette::Base);
+    check("viewer_palette_base_background", viewer.color() == baseColor,
+          viewer.color().name() + QStringLiteral(" != ") + baseColor.name());
+    const QPalette originalPalette = QGuiApplication::palette();
+    QPalette customPalette = originalPalette;
+    customPalette.setColor(QPalette::Base, QColor(0x12, 0x34, 0x56));
+    QGuiApplication::setPalette(customPalette);
+    QEvent paletteEvent(QEvent::ApplicationPaletteChange);
+    QCoreApplication::sendEvent(&viewer, &paletteEvent);
+    check("viewer_palette_updates_on_change",
+          viewer.color() == customPalette.color(QPalette::Base),
+          viewer.color().name() + QStringLiteral(" != ") + customPalette.color(QPalette::Base).name());
+    QGuiApplication::setPalette(originalPalette);
+    QCoreApplication::sendEvent(&viewer, &paletteEvent);
+    pump(2);
     check("viewer_screenshot_view_loaded",
           countClass(viewerRoot, QStringLiteral("ScreenshotView")) >= 1
               && countClass(viewerRoot, QStringLiteral("AnnotationEditor")) >= 1
@@ -372,8 +420,43 @@ int spectacle_qt_pages_selftest()
     check("viewer_normal_state_restored",
           viewerRoot->property("state").toString() == QStringLiteral("normal"),
           viewerRoot->property("state").toString());
+
+    // [ViewerWindow]: salva o tamanho ao fechar e restaura no próximo viewer.
+    viewer.resize(704, 560);
+    pump(4);
+    const QSize savedViewerSize = viewer.size();
     viewer.close();
-    pump(2);
+    pump(4);
+    bool configHasViewerWindow = false;
+    const QString configPath = QString::fromLocal8Bit(qgetenv("SPECTACLE_CONFIG"));
+    if (!configPath.isEmpty()) {
+        QFile configFile(configPath);
+        if (configFile.open(QIODevice::ReadOnly)) {
+            const QString content = QString::fromUtf8(configFile.readAll());
+            configHasViewerWindow = content.contains(QStringLiteral("[ViewerWindow]"))
+                && content.contains(QStringLiteral("screen: Width="))
+                && content.contains(QStringLiteral("screen: Height="));
+        }
+    }
+    check("viewer_window_size_saved",
+          savedViewerSize == QSize(704, 560) && (configPath.isEmpty() || configHasViewerWindow),
+          QStringLiteral("size=%1x%2 config=%3 hasGroup=%4")
+              .arg(savedViewerSize.width()).arg(savedViewerSize.height())
+              .arg(configPath).arg(configHasViewerWindow));
+    {
+        CaptureWindow restoredViewer;
+        const bool restoredLoaded = restoredViewer.loadViewer();
+        restoredViewer.show();
+        pump(4);
+        check("viewer_window_size_restored",
+              restoredLoaded && restoredViewer.size() == savedViewerSize,
+              QStringLiteral("loaded=%1 size=%2x%3 expected=%4x%5")
+                  .arg(restoredLoaded)
+                  .arg(restoredViewer.width()).arg(restoredViewer.height())
+                  .arg(savedViewerSize.width()).arg(savedViewerSize.height()));
+        restoredViewer.close();
+        pump(2);
+    }
 
     // ---------------- OptionsHarness.qml ----------------
     CaptureWindow options;

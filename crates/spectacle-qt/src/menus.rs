@@ -363,7 +363,7 @@ impl qobject::ExportMenu {
 impl qobject::OptionsMenu {
     pub fn popup_options(mut self: Pin<&mut Self>, item: *mut cxx_qt::QObject) {
         let settings = config::load_settings();
-        let has_on_click = crate::core::DEFAULT_SHUTTER_MODES & 2 != 0;
+        let has_on_click = crate::core::current_shutter_modes() & 2 != 0;
         let audio_supported = matches!(
             settings.video_save.preferred_video_format,
             spectacle_domain::VideoFormat::WebmVp9 | spectacle_domain::VideoFormat::Mp4H264
@@ -507,7 +507,7 @@ impl qobject::ScreenshotModeMenu {
         let settings = config::load_settings();
         let current = config::capture_mode_to_i32(settings.gui.capture_mode);
         let entries: Vec<MenuEntry> =
-            crate::capture_mode_model::build_capture_items(crate::core::DEFAULT_GRAB_MODES)
+            crate::capture_mode_model::build_capture_items(crate::core::current_grab_modes())
                 .iter()
                 .map(|m| action(m.label, if m.mode == current { 1 } else { 0 }, true, m.mode))
                 .collect();
@@ -541,7 +541,7 @@ impl qobject::ScreenshotModeMenu {
 impl qobject::RecordingModeMenu {
     pub fn popup_recording_modes(mut self: Pin<&mut Self>, item: *mut cxx_qt::QObject) {
         let entries: Vec<MenuEntry> = crate::recording_mode_model::build_recording_items(
-            crate::core::DEFAULT_RECORDING_MODES,
+            crate::core::current_recording_modes(),
         )
         .iter()
         .map(|m| action(m.label, -1, true, m.mode))

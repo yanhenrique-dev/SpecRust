@@ -2,6 +2,7 @@
 
 #include <QList>
 #include <QObject>
+#include <QPalette>
 #include <QPointF>
 #include <QPointer>
 #include <QQmlContext>
@@ -61,6 +62,10 @@ public:
         Q_UNUSED(context);
         return text;
     }
+    Q_INVOKABLE QString xi18np(const QString &singular, const QString &plural, int n) const
+    {
+        return n == 1 ? singular : plural;
+    }
     Q_INVOKABLE QString i18np(const QString &singular, const QString &plural, int n) const
     {
         return n == 1 ? singular : plural;
@@ -84,10 +89,8 @@ private:
     }
 };
 
-// CaptureWindow mínimo da F3 (porta de SpectacleWindow + CaptureWindow):
-// QQuickView com contexto `contextWindow` apontando para si, prelude que cria
-// AnnotationDocument, geometria da tela, e eventFilter que encaminha eventos
-// do item raiz ao singleton Rust SelectionEditor.
+// Shell F3 de CaptureWindow/SpectacleWindow/ViewerWindow (QQuickView):
+// sobreposição multi-tela, diálogo e viewer com o subset F3 das janelas C++.
 class CaptureWindow : public QQuickView
 {
     Q_OBJECT
@@ -99,7 +102,24 @@ class CaptureWindow : public QQuickView
     Q_PROPERTY(QVariantList captureWindows READ captureWindows CONSTANT)
 
 public:
+    enum Mode {
+        NoMode,
+        Overlay,
+        Dialog,
+        Viewer,
+    };
+
+    enum TitlePreset {
+        Default,
+        Timer,
+        Unsaved,
+        Saved,
+        Modified,
+        Previous,
+    };
+
     explicit CaptureWindow(QWindow *parent = nullptr);
+    explicit CaptureWindow(QScreen *screen, QWindow *parent = nullptr);
     ~CaptureWindow() override;
 
     bool loadOverlay();
@@ -109,6 +129,7 @@ public:
     QQuickItem *overlayRoot() const;
     QObject *selectionEditorObject() const { return m_editor; }
 
+    Mode mode() const { return m_mode; }
     bool isAnnotating() const;
     void setAnnotating(bool annotating);
     qreal logicalX() const;
@@ -116,6 +137,11 @@ public:
     QScreen *screenToFollow() const;
     qreal maxDevicePixelRatio() const;
     QVariantList captureWindows() const;
+
+    static QList<CaptureWindow *> instances();
+    static void setVisibilityForAll(QWindow::Visibility visibility);
+    static void setTitleForAll(TitlePreset preset, const QString &fileName = QString());
+    static void closeAll();
 
     int acceptedCount() const { return m_acceptedCount; }
     QRectF lastAcceptedRect() const { return m_lastAcceptedRect; }
@@ -128,6 +154,9 @@ public:
     Q_INVOKABLE QString baseFileName(const QUrl &url) const;
     Q_INVOKABLE void startDrag();
     Q_INVOKABLE bool startSystemMove();
+
+    // Remove a janela de captura associada a uma tela removida (sem crash).
+    void handleScreenRemoved(QScreen *screen);
 
     // Helpers de teste (enviam eventos sintéticos ao item raiz).
     void sendMousePress(const QPointF &pos, Qt::MouseButton button = Qt::LeftButton, bool synthesized = false);
@@ -146,6 +175,7 @@ public Q_SLOTS:
     void copyImage();
     void copyLocation();
     void showPreferencesDialog();
+    void showFontDialog();
     void showColorDialog(int option);
     void showPrintDialog();
 
@@ -155,17 +185,35 @@ Q_SIGNALS:
     void logicalYChanged();
     void screenToFollowChanged();
     void maxDevicePixelRatioChanged();
+    void allExposed();
 
 protected:
+    bool event(QEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
+    void exposeEvent(QExposeEvent *event) override;
+    void showEvent(QShowEvent *event) override;
+    void mousePressEvent(QMouseEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
+
+private Q_SLOTS:
+    void syncGeometryWithScreen();
+    void updateMinimumSize();
+    void updateColor();
 
 private:
+    void setBackgroundColorRole(QPalette::ColorRole role);
     void createPrelude();
     void configureScreenForEditor();
+    void maybeAllExposed();
+    void resetEditorFromWindows();
+    void registerCaptureWindow();
+    void unregisterCaptureWindow();
     QString ensureFakeImage();
     QPointF mapSceneToLogicalGlobalPoint(const QPointF &scenePoint) const;
     QRectF mapFromPlatformRect(const QRectF &rect, qreal dpr) const;
     void updateItemCursor(QQuickItem *item);
+    QSize viewerScreenSize() const;
+    static QString titlePresetString(TitlePreset preset, const QString &fileName = QString());
 
     QQmlEngine *m_engine = nullptr;
     QQmlContext *m_context = nullptr;
@@ -175,7 +223,18 @@ private:
     QObject *m_editor = nullptr;
     bool m_editorConnected = false;
     bool m_annotating = true;
+    bool m_registered = false;
+    Mode m_mode = NoMode;
+    QPalette::ColorRole m_backgroundColorRole = QPalette::Window;
     int m_acceptedCount = 0;
     QRectF m_lastAcceptedRect;
     int m_lastAcceptedActions = 0;
+
+    static QList<CaptureWindow *> s_captureWindows;
+    static qreal s_maxDevicePixelRatio;
+    static bool s_synchronizingVisibility;
+    static bool s_synchronizingTitle;
+    static bool s_resetPending;
+    static TitlePreset s_lastTitlePreset;
+    static QString s_previousTitle;
 };

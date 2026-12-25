@@ -25,6 +25,10 @@ qml: MODELS_TEST PASS recording_index_of
 qml: MODELS_TEST PASS recording_set_zero
 qml: MODELS_TEST PASS recording_set_screen_window
 qml: MODELS_TEST PASS recording_restore
+qml: MODELS_TEST PASS capture_model_follows_platform_grab_modes
+qml: MODELS_TEST PASS capture_model_restored_with_platform
+qml: MODELS_TEST PASS recording_model_follows_platform_modes
+qml: MODELS_TEST PASS recording_model_restored_with_platform
 qml: MODELS_TEST PASS inline_initial_count
 Previously registered enum will be overwritten due to name clash: spectacle_qt::InlineMessageModel.Copy
 Possible conflicting items:
@@ -41,4 +45,4 @@ qml: MODELS_TEST PASS inline_pop
 qml: MODELS_TEST PASS inline_clear
 qml: MODELS_TEST PASS time_from_milliseconds
 qml: MODELS_TEST PASS core_fake_defaults
-qml: MODELS_TEST_RESULT pass=35 fail=0
+qml: MODELS_TEST_RESULT pass=39 fail=0

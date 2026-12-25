@@ -115,6 +115,36 @@ Item {
         RecordingModeModel.setRecordingModes(7)
         check("recording_restore", RecordingModeModel.count === 3 && rmRep.count === 3, RecordingModeModel.count)
 
+        // Fiação real plataforma -> modelos (equivalente aos connects do C++).
+        ImagePlatform.setFakeModes(65, 1) // AllScreens|PerScreenImageNative, Immediate
+        check("capture_model_follows_platform_grab_modes",
+              CaptureModeModel.count === 2 && CaptureModeModel.displayAt(0) === "Rectangular Region"
+              && CaptureModeModel.displayAt(1) === "Full Screen" && cmRep.count === 2
+              && ImagePlatform.supportedShutterModes === 1,
+              CaptureModeModel.count + " " + CaptureModeModel.displayAt(0) + "|" + CaptureModeModel.displayAt(1))
+        ImagePlatform.setFakeModes(79, 3)
+        check("capture_model_restored_with_platform",
+              CaptureModeModel.count === 5 && cmRep.count === 5
+              && ImagePlatform.supportedGrabModes === 79 && ImagePlatform.supportedShutterModes === 3,
+              CaptureModeModel.count + " grab=" + ImagePlatform.supportedGrabModes)
+        SpectacleCore.videoPlatform.setFakeModes(3, 4) // Screen|Window, WebP
+        check("recording_model_follows_platform_modes",
+              SpectacleCore.videoPlatform.supportedRecordingModes === 3
+              && SpectacleCore.videoPlatform.supportedFormats === 4
+              && RecordingModeModel.count === 2 && rmRep.count === 2
+              && RecordingModeModel.displayAt(0) === "Full Screen"
+              && RecordingModeModel.displayAt(1) === "Window",
+              RecordingModeModel.count + " " + RecordingModeModel.displayAt(0) + "|"
+              + RecordingModeModel.displayAt(1) + " rec=" + SpectacleCore.videoPlatform.supportedRecordingModes
+              + " fmt=" + SpectacleCore.videoPlatform.supportedFormats)
+        SpectacleCore.videoPlatform.setFakeModes(7, 15) // todos os formatos/modos
+        check("recording_model_restored_with_platform",
+              SpectacleCore.videoPlatform.supportedRecordingModes === 7
+              && SpectacleCore.videoPlatform.supportedFormats === 15
+              && RecordingModeModel.count === 3 && rmRep.count === 3,
+              RecordingModeModel.count + " rec=" + SpectacleCore.videoPlatform.supportedRecordingModes
+              + " fmt=" + SpectacleCore.videoPlatform.supportedFormats)
+
         // InlineMessageModel
         check("inline_initial_count", InlineMessageModel.count === 0, InlineMessageModel.count)
         check("inline_enums",

@@ -1004,6 +1004,12 @@ impl SettingsStore {
         &self.file
     }
 
+    /// Mutable access to the preserved KConfig file for groups outside the
+    /// typed kcfg schema (e.g. `[ViewerWindow]`).
+    pub fn file_mut(&mut self) -> &mut KConfigFile {
+        &mut self.file
+    }
+
     /// Persist to the path passed to `open`.
     pub fn save(&mut self) -> Result<(), ConfigError> {
         let path = self.path.clone().ok_or(ConfigError::NoPath)?;
@@ -1382,6 +1388,37 @@ translatedScreenshotsFolder=Ignored
         );
         let s2 = Settings::from_kconfig(&file2, &locs());
         assert_eq!(s2.image_save.image_save_location, "file:///tmp/shots/");
+    }
+
+    #[test]
+    fn file_mut_roundtrips_viewer_window_keys() {
+        let mut store = SettingsStore::from_text("[Annotations]\ntextFont=Noto Sans\n", locs());
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("spectaclerc");
+        store
+            .file_mut()
+            .set_raw("ViewerWindow", "800x800 screen: Width", "704");
+        store
+            .file_mut()
+            .set_raw("ViewerWindow", "800x800 screen: Height", "560");
+        store.save_to(&path).unwrap();
+        let reopened = SettingsStore::open(&path, locs()).unwrap();
+        assert_eq!(
+            reopened
+                .file()
+                .get_raw("ViewerWindow", "800x800 screen: Width"),
+            Some("704")
+        );
+        assert_eq!(
+            reopened
+                .file()
+                .get_raw("ViewerWindow", "800x800 screen: Height"),
+            Some("560")
+        );
+        assert_eq!(
+            reopened.file().get_raw("Annotations", "textFont"),
+            Some("Noto Sans")
+        );
     }
 
     #[test]

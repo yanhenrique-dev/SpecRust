@@ -208,6 +208,7 @@ std::size_t spectacle_qt_create_application()
         static char *argv[] = {programName, nullptr};
         static int argc = 1;
         g_application = new QApplication(argc, argv);
+        QGuiApplication::setApplicationDisplayName(QStringLiteral("Spectacle"));
     }
     return reinterpret_cast<std::size_t>(g_application);
 }

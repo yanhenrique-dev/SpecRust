@@ -40,28 +40,31 @@ Se precisar comparar com o C++ original, baixe/extraia o snapshot do Spectacle 6
 
 ## Verificar o estado (primeira coisa a rodar)
 
-> **Atenção:** o último commit (menus) foi enviado sem build final de conferência.
-> Rode o build primeiro; se algo falhar, corrija antes de continuar.
+> **Atenção:** use um config limpo por probe (o `SelectionHarness` grava
+> `selectionRect`/`rememberSelectionRect`); no Arch, gere o locale `pt_BR`
+> (`localedef -i pt_BR -f UTF-8 pt_BR.UTF-8`) se necessário para o golden de Settings.
 
 ```bash
 cargo fmt --all -- --check
-cargo test --workspace                                   # esperado: 108 testes
+cargo test --workspace                                   # esperado: 110 testes
 cargo clippy --workspace --all-targets -- -D warnings
 
 cargo build -p spectacle-qt --examples
 
 # Probes QML offscreen (resultados esperados entre parênteses)
-export SPECTACLE_CONFIG=$PWD/.tmp/vps-spectaclerc; mkdir -p .tmp; : > "$SPECTACLE_CONFIG"
+export SPECTACLE_CONFIG=$PWD/.tmp/vps-spectaclerc; mkdir -p .tmp
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
   target/debug/examples/qt_bridge_probe SelectionHarness   # SELECTION_TEST_RESULT pass=32 fail=0
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
   target/debug/examples/qt_bridge_probe GeometryHarness    # pass=33 fail=0
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
-  target/debug/examples/qt_bridge_probe ModelsHarness       # pass=35 fail=0
+  target/debug/examples/qt_bridge_probe ModelsHarness       # pass=39 fail=0
+: > "$SPECTACLE_CONFIG"
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
-  SPECTACLE_CONFIG=$SPECTACLE_CONFIG target/debug/examples/overlay_probe   # pass=35 fail=0
+  SPECTACLE_CONFIG=$SPECTACLE_CONFIG target/debug/examples/overlay_probe   # pass=49 fail=0
+: > "$SPECTACLE_CONFIG"
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
-  SPECTACLE_CONFIG=$SPECTACLE_CONFIG target/debug/examples/pages_probe     # pass=55 fail=0 (inclui menus)
+  SPECTACLE_CONFIG=$SPECTACLE_CONFIG target/debug/examples/pages_probe     # pass=63 fail=0 (inclui menus)
 # Settings (golden precisa de pt_BR para os nomes de data do QLocale):
 printf '[General]\nautoSaveImage=false\n[ImageSave]\nimageFilenameTemplate=Old_<yyyy>\n' > .tmp/settings.spectaclerc
 LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
@@ -78,7 +81,7 @@ LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LO
 | `crates/spectacle-capture` | Contratos de captura, `orchestration.rs` (modos/atraso/shutter), `composition.rs` (multi-monitor/DPR) |
 | `crates/spectacle-capture-kwin` | Backend KWin ScreenShot3→ScreenShot2 (zbus) |
 | `crates/spectacle-capture-xcb` | Backend X11 via x11rb (RandR/XFixes, cursor, sombra aprox., grab on-click) |
-| `crates/spectacle-qt` | Ponte CXX-Qt/QML: `Settings`, `Geometry`, `SelectionEditor`/`Selection`, modelos, `SpectacleCore`/`VideoPlatform`/`ImagePlatform` **fake**, menus `QMenu` (shim C++), `CaptureWindow` mínimo |
+| `crates/spectacle-qt` | Ponte CXX-Qt/QML: `Settings`, `Geometry`, `SelectionEditor`/`Selection`, modelos, `SpectacleCore`/`VideoPlatform`/`ImagePlatform`, menus `QMenu` (shim C++), `CaptureWindow` multi-tela/Diálogo/Viewer |
 
 ## Estado atual por fase
 
@@ -87,9 +90,13 @@ LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LO
 - **F2** (captura): implementada; **bloqueios de ambiente** — X11 E2E precisa de Xvfb/Xorg
   (sob XWayland `GetImage` = `BadMatch`) e ScreenShot3 E2E precisa de KWin ≥ 6.8.80-ish
   (o local só expõe ScreenShot2). A VPS headless **não** resolve esses dois (`docs/F2-STATUS.md`).
-- **F3** (casca QML): em andamento e bem avançada — overlay/diálogo/viewer reais offscreen,
-  modelos em Rust, menus `QMenu` reais (ações de opções ligadas a `Settings`; exportar/ajuda/preferências ainda só logam), i18n KF6 condicional, `CaptureWindow` com atalhos/paleta/tamanhos.
-  Matriz de paridade: **14/495 verdes** (muitos itens `[~]` parciais). Ver `docs/F3-STATUS.md` (limitações numeradas) e `MATRIZ-PARIDADE.md`.
+- **F3** (casca QML): em andamento e bem avançada — overlay/diálogo/viewer reais offscreen
+  (Overlay 49/0, Pages 63/0, Models 39/0), modelos em Rust com fiação plataforma→modelos,
+  menus `QMenu` reais (ações de opções ligadas a `Settings`; exportar/ajuda/preferências ainda só logam),
+  i18n KF6 condicional, `CaptureWindow` multi-tela (engine QML compartilhado, `allExposed`→`reset`,
+  sync de visibilidade/títulos, `xdg_toplevel` via KWaylandExtras, `screenRemoved`), `[ViewerWindow]`
+  compatível com `KWindowConfig` (`"<L>x<A> screen: Width/Height"`).
+  Matriz de paridade: **21/495 verdes** (muitos itens `[~]` parciais). Ver `docs/F3-STATUS.md` (limitações numeradas) e `MATRIZ-PARIDADE.md`.
 - **F4–F8**: não iniciadas (exportação, gravação, OCR/anotação, integrações KDE, paridade/cutover).
 
 ## Convenções importantes (aprendidas na prática)
@@ -104,14 +111,19 @@ LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LO
 - Delegates de `Repeater` são `childItems`, não filhos `QObject` — helpers de teste devem percorrer as duas árvores.
 - Rodar probes QML com `LC_ALL=C` (exceto o golden de `Settings`, que precisa de pt_BR)
   e `SPECTACLE_CONFIG` apontando para um arquivo temporário vazio, para não tocar no `spectaclerc` real do usuário.
+  Recrie o arquivo antes de overlay/pages: o `SelectionHarness` persiste `selectionRect`/`rememberSelectionRect`.
+- `CaptureWindow` usa um `QQmlEngine` compartilhado (`sharedQmlEngine()`) e um único prelude/`AnnotationDocument`;
+  não crie outro engine por janela (os singletons `Settings`/`SelectionEditor`/`SpectacleCore` precisam ser os mesmos).
+- `[ViewerWindow]` usa as chaves do `KWindowConfig` (`"<L>x<A> screen: Width/Height"`), não `Width`/`Height` puros;
+  a leitura aceita fallback, mas a escrita deve manter o formato compatível com o C++.
 - Ao terminar cada frente: atualizar `docs/Fn-STATUS.md`, a `MATRIZ-PARIDADE.md` (só marcar `[x]` com teste + evidência em `fixtures/spikes/`), o `README.md`, e commitar.
 
 ## Próximos passos (em ordem)
 
 1. **Validar o clone**: build + testes + probes acima; corrigir o que quebrar no ambiente novo.
-2. **Fechar a F3**: `CaptureWindow` multi-tela completo (`allExposed`→`reset`, sincronização entre janelas,
-   `xdg_toplevel=region-editor`, `[ViewerWindow]`), fiar `CaptureModeModel`/`RecordingModeModel` às plataformas,
-   snapshots visuais do overlay comparados ao C++.
+2. **Fechar a F3**: snapshots visuais do overlay comparados ao C++ 6.8.80, exclusão de telas fora do
+   recorte da imagem real (F4), atalhos de janela Esc/Close/Quit/Ctrl+N/Help e restante de acessibilidade/RTL.
+   (Multi-tela, `[ViewerWindow]` e fiação dos modelos já estão na F3.5 — ver `docs/F3-STATUS.md`.)
 3. **F4 exportação** → **F5 gravação** → **F6 OCR/anotação** → **F7 integrações/i18n/acessibilidade** → **F8 paridade/cutover**
    (detalhes em `PLANO-MIGRACAO-RUST.md`, seção da fase correspondente).
 4. Trabalhar sempre com evidência: testes verdes + log de probe salvo em `fixtures/spikes/`.

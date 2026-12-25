@@ -6,6 +6,7 @@
 use std::pin::Pin;
 
 use cxx_qt::CxxQtType;
+use cxx_qt::casting::Upcast;
 use cxx_qt_lib::{QHash, QModelIndex, QString, QVariant};
 
 pub const DISPLAY_ROLE: i32 = 0;
@@ -87,6 +88,10 @@ pub mod qobject {
         type QString = cxx_qt_lib::QString;
         include!("cxx-qt-lib/qhash.h");
         type QHash_i32_QByteArray = cxx_qt_lib::QHash<cxx_qt_lib::QHashPair_i32_QByteArray>;
+
+        include!("spectacle-qt/core_factory.h");
+        #[cxx_name = "spectacle_qt_register_capture_mode_model"]
+        fn register_capture_mode_model(model: usize);
     }
 
     unsafe extern "RustQt" {
@@ -137,6 +142,8 @@ pub mod qobject {
         #[cxx_name = "shortcutsAt"]
         fn shortcuts_at(&self, row: i32) -> QString;
     }
+
+    impl cxx_qt::Initialize for CaptureModeModel {}
 }
 
 pub struct CaptureModeModelRust {
@@ -147,13 +154,24 @@ pub struct CaptureModeModelRust {
 
 impl Default for CaptureModeModelRust {
     fn default() -> Self {
-        let modes = crate::core::DEFAULT_GRAB_MODES;
+        let modes = crate::core::current_grab_modes();
         let items = build_capture_items(modes);
         Self {
             count: items.len() as i32,
             items,
             grab_modes: modes,
         }
+    }
+}
+
+impl cxx_qt::Initialize for qobject::CaptureModeModel {
+    fn initialize(mut self: Pin<&mut Self>) {
+        let owner = {
+            let pinned: Pin<&mut qobject::QAbstractListModel> = self.as_mut().upcast_pin();
+            let obj: &qobject::QAbstractListModel = &pinned;
+            obj as *const qobject::QAbstractListModel as usize
+        };
+        qobject::register_capture_mode_model(owner);
     }
 }
 
