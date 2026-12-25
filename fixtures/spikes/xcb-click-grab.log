@@ -1,0 +1,3 @@
+grab_pointer_for_click=SUCCESS
+ungrab_pointer=OK
+wait_for_click(80ms)=Timeout

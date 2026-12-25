@@ -69,10 +69,40 @@ Arquivo: `crates/spectacle-capture/src/orchestration.rs` (+ `CaptureFailed` em `
 - `DelayState` (modelo puro da QVariantAnimation): `tick(delta)` retorna `remaining_ms`, `progress`, `hide_windows` (≤ 500 ms) e `finished`; `cancel()` reseta; duração 0 não roda.
 - **5 testes novos** (11 no total em `spectacle-capture`): capacidades KWin/XCB, fallbacks de modo, títulos, planos de shutter/timeout, ticks/hide/cancel/finish/overshoot.
 
-## Pendências da F2
+## Composição multi-monitor/DPR (`spectacle-capture::composition`)
 
-1. **X11 E2E real:** validar `GetImage`/captura de pixels em sessão X11 (Xvfb/Xorg) — sob XWayland retorna BadMatch; falta o grab de ponteiro real do `OnClick` (o plano de shutter já existe).
-2. **Composição multi-monitor:** `combinedImage`/`subGeometryList` (DPR por tela) e reescalonamento na exportação ainda não portados.
-3. **ScreenShot3 E2E:** validar em KWin compatível (o KWin 6.8.4 local não expõe ScreenShot3; o código V3 foi portado do C++ mas ainda não executado ao vivo).
-4. **ScreenShot2/3:** regressões visuais/pixels contra o C++ e teste de DPR fracionário; regiões exatas de transients (clipping por região) e sombra fiel ao `QGraphicsDropShadowEffect`.
-5. Integração com overlay (F3) e com o ator da aplicação.
+Arquivo: `crates/spectacle-capture/src/composition.rs` (+ `pub mod composition`).
+
+- `SubGeometry { x, y, width, height, dpr }` (equivalente a `ImageMetaData::subGeometryList`), `ScreenCapture { image, logical_x, logical_y, dpr }` e `ComposedImage { data, width, height, dpr, logical_x, logical_y, sub_geometries, premultiplied }`.
+- `combine_images` — porte de `ImagePlatformKWin.cpp::combinedImage`:
+  - 1 captura: retorna os pixels sem alterar e com `sub_geometries` vazio (early return do C++).
+  - DPRs iguais: canvas = união lógica × `maxDpr`, cada imagem desenhada com seus pixels nativos na posição lógica relativa × DPR; DPR final = `maxDpr`.
+  - DPRs diferentes: `finalDpr = ceil(maxDpr)`; cada imagem escalada para `logicalSize × finalDpr` com vizinho mais próximo se o DPR é inteiro ou bilinear se fracionário; alpha composto em RGBA pré-multiplicado.
+  - **Divergência deliberada documentada:** o C++ desenha em `logicalXY * dpr` sem subtrair a origem da união (o que recortaria monitores com coordenadas negativas); o Rust translada por `-união.topLeft()` e grava `logical_x/y` para o canvas ser recortável corretamente por `scaledImageFromSubGeometry`.
+- `draw_rgba_scaled`: blit com clipping, alpha pré-multiplicado, amostragem nearest/bilinear.
+- `scale_decision(image_dpr, canvas_rect, sub_geometries) -> Option<ScalePlan { scale, smooth }>`: porte da decisão de `ExportManager.cpp::scaledImageFromSubGeometry` (ignora subgeometrias que não intersectam o canvas; regra de `fastScale = imageDpr % maxIntersectingDpr == 0`; retorna None quando não deve escalar). **Achado:** `imageDpr=1, max=2` não é fast (1 % 2 != 0) → smooth; o teste foi ajustado à regra real do C++.
+- `ComposedImage::to_straight_rgba8` / `unpremultiply_rgba` para a camada de exportação.
+- **8 testes novos** (19 no total em `spectacle-capture`): single, same-DPR lado a lado, coordenadas negativas, DPR 2.0, DPR misto 1.0/1.5 (ceil 2), DPR inteiro misto 1.0/2.0, unpremultiply e tabela de decisão de escala.
+
+## On-click: grab real de ponteiro (XCB)
+
+Em `spectacle-capture-xcb`:
+
+- `classify_click_button`: botão 1 → Capture; 2/3 → Cancel; ≥4 (roda) → Wheel (mesmo mapeamento do `OnClickEventFilter` C++).
+- `grab_pointer_for_click()`: `GrabPointer` na raiz com owner_events=false, máscara ButtonRelease, `GrabMode::SYNC`/keyboard async, cursor de mira (fonte `cursor`, glifos 34/30, fallback None), `CURRENT_TIME`; em sucesso chama `AllowEvents(SYNC_POINTER)` e flush; retorna false em falha (o chamador captura imediatamente, como o C++).
+- `ungrab_pointer()` e `wait_for_click(timeout)`: aguarda `ButtonRelease`, classifica o botão, re-arma em Wheel, retorna `ClickOutcome::{Capture, Cancelled, GrabFailed, Timeout}`.
+- **1 teste novo** (7 no total em `spectacle-capture-xcb`) para a classificação de botões.
+- **Evidência ao vivo no XWayland** (`fixtures/spikes/xcb-click-grab.log`):
+  ```text
+  grab_pointer_for_click=SUCCESS
+  ungrab_pointer=OK
+  wait_for_click(80ms)=Timeout
+  ```
+- Tentativa de clique sintético via XTest em conexão separada: `xtest_inject press_ok=true release_ok=true` mas o evento não chega ao grab no XWayland (timeout). O caminho de clique físico real fica para a sessão X11/Xvfb.
+
+## Pendências da F2 (com bloqueios de ambiente)
+
+1. **BLOQUEADO — X11 E2E real:** não há Xvfb/Xephyr/Xorg/xdotool/kwin_x11 nesta máquina (`Xvfb: missing`, `Xorg: missing`; sessão é KDE Wayland). Sob XWayland, `GetImage` retorna `BadMatch`. É preciso uma sessão X11 (Xvfb/Xorg em VM/container ou instalar `xvfb`) para validar captura de pixels e o clique físico real; o grab de ponteiro em si foi validado ao vivo.
+2. **BLOQUEADO — ScreenShot3 E2E:** o KWin 6.8.4 local só expõe ScreenShot2; o código V3 foi portado do C++ mas precisa de KWin compatível (build/VM/CI) para execução ao vivo.
+3. **Restante implementável:** clipping exato por região dos transients (hoje bounding box), sombra fiel ao `QGraphicsDropShadowEffect` (hoje box blur aproximado), regressões visuais/pixels contra o C++ e integração com overlay (F3).
+4. Integração com o ator da aplicação e overlay (F3).

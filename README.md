@@ -44,6 +44,6 @@ Código-fonte de referência extraído em [`../spectacle-master/`](../spectacle-
 - [x] F0: workspace Rust + CI + ADRs 0001–0013 + baseline inicial + 4 spikes técnicos aprovados
 - [ ] F0: fechar pendências (fixtures visuais/config do oráculo, build 6.8.80, ScreenShot3 E2E, codecs/áudio restantes) — ver `docs/F0-STATUS.md`
 - [x] F1: motor de filename, `spectacle-config` (32 campos + 5 migrações `kconf_update`), geometria (`Geometry.cpp`) e spike QML `Settings` + formatter `QLocale` validado — ver `docs/F1-STATUS.md`
-- [x] F2 (início): `spectacle-capture` (+ orquestração de modos/atraso/shutter), `spectacle-capture-kwin` (ScreenShot2 ao vivo; ScreenShot3 implementado) e `spectacle-capture-xcb` (x11rb; conexão/RandR/janelas/cursor/sombra; captura de pixels pendente de sessão X11) — ver `docs/F2-STATUS.md`
-- [ ] F2: E2E X11 (Xvfb/Xorg), on-click grab real, composição multi-monitor/subGeometryList, ScreenShot3 E2E
+- [x] F2 (quase completa): captura KWin ScreenShot2 ao vivo + ScreenShot3, XCB (x11rb), orquestração de modos/atraso/shutter, composição multi-monitor/DPR (`combinedImage` + `subGeometryList` + decisão de escala) e grab real do on-click — **85 testes**; ver `docs/F2-STATUS.md`
+- [ ] F2 bloqueios de ambiente: E2E de pixels/clique em X11 (sem Xvfb/Xorg) e ScreenShot3 ao vivo (KWin local só tem ScreenShot2)
 - [ ] F3–F8: overlay/casca QML, exportação, gravação, OCR, integrações KDE, paridade/cutover

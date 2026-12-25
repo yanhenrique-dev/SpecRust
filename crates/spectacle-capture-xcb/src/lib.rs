@@ -11,10 +11,12 @@ use spectacle_capture::{
     PixelFormat,
 };
 use x11rb::connection::Connection;
+use x11rb::protocol::Event;
 use x11rb::protocol::randr::ConnectionExt as RandrConnectionExt;
 use x11rb::protocol::xfixes::ConnectionExt as XfixesConnectionExt;
 use x11rb::protocol::xproto::{
-    Atom, AtomEnum, ConnectionExt as XprotoConnectionExt, Drawable, ImageFormat, Window,
+    Allow, Atom, AtomEnum, ConnectionExt as XprotoConnectionExt, Cursor, Drawable, EventMask, Font,
+    GrabMode, GrabStatus, ImageFormat, Window,
 };
 use x11rb::rust_connection::RustConnection;
 
@@ -952,6 +954,168 @@ fn frame_extents(conn: &RustConnection, window: Window) -> Option<[u32; 4]> {
     }
 }
 
+/// Result of the XCB on-click shutter (see ImagePlatformXcb's OnClickEventFilter).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClickOutcome {
+    /// Primary button (1) released: take the screenshot now.
+    Capture,
+    /// Middle (2) or right (3) button: abort/cancel.
+    Cancelled,
+    /// Pointer grab failed: C++ falls back to capturing immediately.
+    GrabFailed,
+    /// Timeout elapsed waiting for a click.
+    Timeout,
+}
+
+/// Button-release classification from ImagePlatformXcb::OnClickEventFilter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClickAction {
+    Capture,
+    Cancel,
+    /// Mouse wheel (button >= 4): keep waiting (re-grab in C++).
+    Wheel,
+}
+
+pub const fn classify_click_button(button: u8) -> ClickAction {
+    match button {
+        1 => ClickAction::Capture,
+        2 | 3 => ClickAction::Cancel,
+        _ => ClickAction::Wheel,
+    }
+}
+
+fn create_crosshair_cursor(conn: &RustConnection) -> Option<Cursor> {
+    // xcb-util-cursor tries "cross", "crosshair", "diamond-cross", "cross-reverse".
+    // x11rb has no xcursor helper, so use the core "cursor" font glyphs:
+    // XC_crosshair = 34, XC_cross = 30, XC_X_cursor = 0 fallback.
+    let font: Font = conn.generate_id().ok()?;
+    conn.open_font(font, b"cursor").ok()?.check().ok()?;
+    let cursor: Cursor = conn.generate_id().ok()?;
+    let mut created = false;
+    for glyph in [34u16, 30u16] {
+        if conn
+            .create_glyph_cursor(
+                cursor, font, font, glyph, glyph, 0xffff, 0xffff, 0xffff, 0, 0, 0,
+            )
+            .is_ok()
+        {
+            created = true;
+            break;
+        }
+    }
+    let _ = conn.close_font(font);
+    if created { Some(cursor) } else { None }
+}
+
+impl XcbBackend {
+    /// Grab the pointer on the root window for the on-click shutter:
+    /// owner_events=false, ButtonRelease mask, pointer GrabMode::Sync,
+    /// keyboard async, crosshair cursor, CURRENT_TIME (matches doGrabOnClick).
+    /// Returns true on XCB_GRAB_STATUS_SUCCESS. The caller must consume the
+    /// release event (wait_for_click) or call ungrab_pointer().
+    pub fn grab_pointer_for_click(&self) -> Result<bool, CaptureError> {
+        self.with_conn(|conn| {
+            let cursor = create_crosshair_cursor(conn).unwrap_or(x11rb::NONE);
+            let reply = conn
+                .grab_pointer(
+                    false,
+                    self.root,
+                    EventMask::BUTTON_RELEASE,
+                    GrabMode::SYNC,
+                    GrabMode::ASYNC,
+                    x11rb::NONE,
+                    cursor,
+                    x11rb::CURRENT_TIME,
+                )
+                .map_err(dbus_to_io)?
+                .reply()
+                .map_err(dbus_to_io)?;
+            if cursor != x11rb::NONE {
+                let _ = conn.free_cursor(cursor);
+            }
+            let grabbed = reply.status == GrabStatus::SUCCESS;
+            if grabbed {
+                conn.allow_events(Allow::SYNC_POINTER, x11rb::CURRENT_TIME)
+                    .map_err(dbus_to_io)?;
+                conn.flush().map_err(dbus_to_io)?;
+            }
+            Ok(grabbed)
+        })
+    }
+
+    /// Release an active on-click pointer grab.
+    pub fn ungrab_pointer(&self) -> Result<(), CaptureError> {
+        self.with_conn(|conn| {
+            conn.ungrab_pointer(x11rb::CURRENT_TIME)
+                .map_err(dbus_to_io)?;
+            conn.flush().map_err(dbus_to_io)?;
+            Ok(())
+        })
+    }
+
+    /// Wait for the button release that finishes the on-click shutter.
+    /// Button 1 => Capture, buttons 2/3 => Cancelled, wheel => keep waiting,
+    /// timeout => Timeout, grab failure => GrabFailed (capture immediately).
+    pub fn wait_for_click(
+        &self,
+        timeout: Option<std::time::Duration>,
+    ) -> Result<ClickOutcome, CaptureError> {
+        let deadline = timeout.map(|d| std::time::Instant::now() + d);
+        self.with_conn(|conn| {
+            loop {
+                let cursor = create_crosshair_cursor(conn).unwrap_or(x11rb::NONE);
+                let reply = conn
+                    .grab_pointer(
+                        false,
+                        self.root,
+                        EventMask::BUTTON_RELEASE,
+                        GrabMode::SYNC,
+                        GrabMode::ASYNC,
+                        x11rb::NONE,
+                        cursor,
+                        x11rb::CURRENT_TIME,
+                    )
+                    .map_err(dbus_to_io)?
+                    .reply()
+                    .map_err(dbus_to_io)?;
+                if cursor != x11rb::NONE {
+                    let _ = conn.free_cursor(cursor);
+                }
+                if reply.status != GrabStatus::SUCCESS {
+                    return Ok(ClickOutcome::GrabFailed);
+                }
+                conn.allow_events(Allow::SYNC_POINTER, x11rb::CURRENT_TIME)
+                    .map_err(dbus_to_io)?;
+                conn.flush().map_err(dbus_to_io)?;
+
+                let action = loop {
+                    if let Some(limit) = deadline {
+                        if std::time::Instant::now() >= limit {
+                            let _ = conn.ungrab_pointer(x11rb::CURRENT_TIME);
+                            let _ = conn.flush();
+                            return Ok(ClickOutcome::Timeout);
+                        }
+                    }
+                    match conn.poll_for_event().map_err(dbus_to_io)? {
+                        Some(Event::ButtonRelease(event)) => {
+                            break classify_click_button(event.detail);
+                        }
+                        Some(_) => continue,
+                        None => std::thread::sleep(std::time::Duration::from_millis(5)),
+                    }
+                };
+                let _ = conn.ungrab_pointer(x11rb::CURRENT_TIME);
+                let _ = conn.flush();
+                match action {
+                    ClickAction::Capture => return Ok(ClickOutcome::Capture),
+                    ClickAction::Cancel => return Ok(ClickOutcome::Cancelled),
+                    ClickAction::Wheel => continue,
+                }
+            }
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1124,5 +1288,20 @@ mod tests {
             out[near + 3] > 0,
             "sombra deveria alcancar a margem borrada"
         );
+    }
+
+    #[test]
+    fn click_button_classification_matches_onclick_event_filter() {
+        // XCB_BUTTON_INDEX_1/2/3/4...
+        assert_eq!(classify_click_button(1), ClickAction::Capture);
+        assert_eq!(classify_click_button(2), ClickAction::Cancel);
+        assert_eq!(classify_click_button(3), ClickAction::Cancel);
+        for wheel in [4u8, 5, 6, 7, 8, 9] {
+            assert_eq!(
+                classify_click_button(wheel),
+                ClickAction::Wheel,
+                "button {wheel}"
+            );
+        }
     }
 }

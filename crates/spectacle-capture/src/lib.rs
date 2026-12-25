@@ -1,6 +1,7 @@
 //! Platform-agnostic image capture contracts (port of ImagePlatform.h).
 #![forbid(unsafe_code)]
 
+pub mod composition;
 pub mod orchestration;
 
 use thiserror::Error;
