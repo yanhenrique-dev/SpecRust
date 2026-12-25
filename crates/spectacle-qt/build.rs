@@ -82,6 +82,8 @@ fn main() {
     .cpp_file("screens_shim.cpp")
     .cpp_file("menu_shim.cpp")
     .cpp_file("pages_selftest.cpp")
+    .cpp_file("export_shim.cpp")
+    .cpp_file("export_selftest.cpp")
     .files([
         "src/settings.rs",
         "src/selection.rs",
@@ -92,6 +94,7 @@ fn main() {
         "src/recording_mode_model.rs",
         "src/inline_message_model.rs",
         "src/menus.rs",
+        "src/export_manager.rs",
     ]);
     let kf6_window_system = [
         "/usr/lib/libKF6WindowSystem.so",

@@ -156,7 +156,7 @@ pub mod qobject {
     }
 }
 
-struct QtLocaleDateFormatter;
+pub(crate) struct QtLocaleDateFormatter;
 
 impl DateTimeFormatter for QtLocaleDateFormatter {
     fn format_token(&self, timestamp: &DateTime<Utc>, token: &str) -> Option<String> {

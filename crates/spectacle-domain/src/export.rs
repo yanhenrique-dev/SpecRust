@@ -38,6 +38,11 @@ impl ExportAction {
     pub const fn is_empty(self) -> bool {
         self.0 == 0
     }
+
+    /// Reconstrói as flags a partir de um valor inteiro (QML/C++ int).
+    pub const fn from_bits(bits: u8) -> Self {
+        Self(bits)
+    }
 }
 
 impl BitOr for ExportAction {
@@ -77,5 +82,9 @@ mod tests {
         assert!(!no_save.intersects(ExportAction::ANY_SAVE));
         assert!(no_save.contains(ExportAction::COPY_IMAGE));
         assert!(no_save.contains(ExportAction::USER_ACTION));
+        assert_eq!(
+            ExportAction::from_bits(0b10101),
+            ExportAction::SAVE | ExportAction::COPY_IMAGE | ExportAction::USER_ACTION
+        );
     }
 }

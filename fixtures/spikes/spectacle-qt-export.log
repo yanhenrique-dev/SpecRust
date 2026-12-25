@@ -1,0 +1,44 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+EXPORT_TEST PASS temp_dir_valid
+EXPORT_TEST PASS source_image_saved
+EXPORT_TEST PASS shim_plain_png_roundtrip
+EXPORT_TEST PASS shim_scaled_image_from_sub_geometry
+EXPORT_TEST PASS shim_qimagewriter_quality_option
+EXPORT_TEST PASS shim_qimagewriter_supported_formats
+EXPORT_TEST PASS viewer_engine_loaded
+EXPORT_TEST PASS export_manager_singleton
+EXPORT_TEST PASS empty_image_initial
+EXPORT_TEST PASS empty_image_export_fails
+EXPORT_TEST PASS image_loaded
+EXPORT_TEST PASS autosave_filename_generated
+EXPORT_TEST PASS save_autosave_ok
+EXPORT_TEST PASS save_autosave_file_and_pixels
+EXPORT_TEST PASS save_collision_increments
+EXPORT_TEST PASS save_collision_file_created
+EXPORT_TEST PASS save_updates_last_image_save_location_in_config
+EXPORT_TEST PASS save_explicit_jpeg_path
+EXPORT_TEST PASS save_explicit_jpeg_file
+EXPORT_TEST PASS copy_image_ok
+EXPORT_TEST PASS copy_image_clipboard_contents
+EXPORT_TEST PASS save_and_copy_combined
+EXPORT_TEST PASS copy_image_reuses_saved_bytes
+EXPORT_TEST PASS copy_image_dedupe_export_ok
+EXPORT_TEST PASS copy_image_dedupe_keeps_clipboard
+EXPORT_TEST PASS copy_path_unsaved_temp
+EXPORT_TEST PASS copy_path_temp_file_and_clipboard
+EXPORT_TEST PASS copy_path_temp_reused
+EXPORT_TEST PASS new_image_removes_previous_temp
+EXPORT_TEST PASS copy_path_with_save
+EXPORT_TEST PASS copy_path_with_save_clipboard
+This plugin does not support propagateSizeHints()
+EXPORT_TEST PASS save_as_dialog_properties
+EXPORT_TEST PASS save_as_dialog_suggested_name
+EXPORT_TEST PASS save_as_dialog_accepted
+This plugin does not support propagateSizeHints()
+EXPORT_TEST PASS save_as_dialog_cancelled
+EXPORT_TEST PASS context_window_save_exports
+EXPORT_TEST PASS context_window_copy_image_exports
+EXPORT_TEST_RESULT pass= 37 fail= 0

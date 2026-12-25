@@ -9,6 +9,7 @@
 pub mod capture_mode_model;
 pub mod config;
 pub mod core;
+pub mod export_manager;
 pub mod geometry;
 pub mod inline_message_model;
 pub mod menus;

@@ -8,6 +8,8 @@ pub mod qobject {
         fn spectacle_qt_overlay_selftest() -> i32;
         include!("spectacle-qt/pages_selftest.h");
         fn spectacle_qt_pages_selftest() -> i32;
+        include!("spectacle-qt/export_selftest.h");
+        fn spectacle_qt_export_selftest() -> i32;
         include!("spectacle-qt/menu_shim.h");
         #[cxx_name = "spectacle_qt_create_application"]
         fn create_application() -> usize;
@@ -55,6 +57,10 @@ pub fn run_overlay_selftest() -> i32 {
 
 pub fn run_pages_selftest() -> i32 {
     qobject::spectacle_qt_pages_selftest()
+}
+
+pub fn run_export_selftest() -> i32 {
+    qobject::spectacle_qt_export_selftest()
 }
 
 /// Cria o `QApplication` do processo (necessário para `QMenu`/Widgets) via

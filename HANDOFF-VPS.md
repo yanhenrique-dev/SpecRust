@@ -65,6 +65,8 @@ LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
 : > "$SPECTACLE_CONFIG"
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
   SPECTACLE_CONFIG=$SPECTACLE_CONFIG target/debug/examples/pages_probe     # pass=63 fail=0 (inclui menus)
+LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
+  target/debug/examples/export_probe                                        # pass=37 fail=0 (ExportManager real)
 # Settings (golden precisa de pt_BR para os nomes de data do QLocale):
 printf '[General]\nautoSaveImage=false\n[ImageSave]\nimageFilenameTemplate=Old_<yyyy>\n' > .tmp/settings.spectaclerc
 LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
@@ -97,7 +99,7 @@ LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LO
   sync de visibilidade/títulos, `xdg_toplevel` via KWaylandExtras, `screenRemoved`), `[ViewerWindow]`
   compatível com `KWindowConfig` (`"<L>x<A> screen: Width/Height"`).
   Matriz de paridade: **21/495 verdes** (muitos itens `[~]` parciais). Ver `docs/F3-STATUS.md` (limitações numeradas) e `MATRIZ-PARIDADE.md`.
-- **F4** (exportação): iniciada pelo núcleo puro `spectacle-export` (37 testes: formatos/sufixos, qualidade, nomes/auto-incremento, workspace temporário, escrita atômica, erros, `autoExportActions`, plano de exportação); falta a ponte Qt (`QImageWriter`, diálogos, clipboard, KIO/Purpose/print, DnD, QR) — ver `docs/F4-STATUS.md`.
+- **F4** (exportação): núcleo puro `spectacle-export` (37 testes) + ponte Qt real (`export_shim`/`ExportManager`: QImageWriter/scale, QFileDialog, QClipboard, Save/SaveAs/CopyImage/CopyPath, slots do Viewer; probe `export_probe` 37/0). Falta KIO/recentes, Purpose/print, DnD, QR, notificações/inline, background/DBus e Klipper assíncrono — ver `docs/F4-STATUS.md`. Matriz: **46/495 verdes**.
 - **F5–F8**: não iniciadas (gravação, OCR/anotação, integrações KDE, paridade/cutover).
 
 ## Convenções importantes (aprendidas na prática)

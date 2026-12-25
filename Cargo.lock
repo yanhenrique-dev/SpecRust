@@ -1001,6 +1001,7 @@ dependencies = [
  "qt-build-utils",
  "spectacle-config",
  "spectacle-domain",
+ "spectacle-export",
 ]
 
 [[package]]

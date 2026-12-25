@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-26
 - **Escopo iniciado:** criação do crate puro `crates/spectacle-export` (`#![forbid(unsafe_code)]`), sem Qt/IO de UI, com as decisões de exportação portadas de `src/ExportManager.cpp` e `SpectacleCore::autoExportActions()` do snapshot C++.
-- **Situação:** o núcleo puro já cobre formatos/sufixos, qualidade/compressão, nomes automáticos/auto-incremento, workspace temporário com lockfile, escrita local atômica, códigos de erro, `autoExportActions` e o estado/plano de `ExportManager`. A ponte Qt (`QImageWriter`, `QFileDialog`, `KSystemClipboard`/KIO/Purpose/impressão) e a integração no `SpectacleCore`/UI ainda não foram feitas.
+- **Situação (F4.1):** núcleo puro `spectacle-export` + ponte Qt real: shim C++ `export_shim` (QImageWriter com Quality/Compression e `scaledImageFromSubGeometry`, QClipboard com MIMEData/suggested filename, QFileDialog assíncrono) e singleton QML `ExportManager` em Rust com Save/SaveAs/CopyImage/CopyPath, config `lastImageSave*`, workspace temporário e slots do `CaptureWindow` (Viewer/Diálogo) ligados. Falta KIO remoto, Purpose/Share, impressão, DnD, QR, notificações/inline, recentes, `PostScreenshotCopyLocation` end-to-end, integração background/DBus e `KSystemClipboard` assíncrono.
 
 ## Arquivos
 
@@ -27,9 +27,34 @@
 
 `EXP-01` (flags/máscaras), `EXP-02` (`autoExportActions`), `EXP-09` (sufixo MIME/extensão/fallback), `EXP-10` (salvamento local atômico + criação de diretório + erros), `EXP-14` (criação do diretório padrão), `EXP-15`–`EXP-18` (placeholders/`<title>`/normalização/numeração sequencial do motor de filename, já portados na F1 e agora integrados ao `autosave_filename`), `EXP-19` (auto-incremento), `EXP-21` (workspace temporário/lockfile/limpeza), `EXP-41` (imagem nula) e `EXP-46` (estrutura de erros). Itens de qualidade/PNG (`EXP-07`/`EXP-08`), `tempSave` completo (`EXP-22`/`EXP-23`/`EXP-45`) ficam `[~]` até a ponte de encode Qt.
 
+## F4.1 — Ponte Qt de encode, clipboard, Save As e `ExportManager` real
+
+### `crates/spectacle-qt/export_shim.h/.cpp`
+
+- `QVariant` carrega a `QImage` (metadados como `ImageMetaData.h`: `windowTitle`, `logicalX/Y`, `subGeometryList` serializado em `QDataStream`).
+- `spectacle_qt_export_with_metadata(image, dpr, logicalX, logicalY, subGeometries, windowTitle)` (lista achatada `[x,y,w,h,dpr,…]`) aplica os metadados na `QImage`.
+- `spectacle_qt_export_encode_image(image, suffix, quality, compression)`:
+  - aplica `scaledImageFromSubGeometry` fiel ao `ExportManager.cpp` (intersecção com canvas lógico, DPR máximo intersectante, `FastTransformation` quando `imageDpr % maxDpr == 0`, `SmoothTransformation` nos demais casos, `None` para o caso inválido/multi-DPR sem escala rápida);
+  - `QImageWriter` por sufixo, `setQuality` apenas se `supportsOption(Quality)` e `quality >= 0`, `setCompression` quando `compression >= 0` (PNG com 50 no save); erros registrados em `spectacle_qt_export_last_error()` (`"QImageWriter cannot write image: …"`).
+- Clipboard via `QClipboard`: `clipboard_set_image` monta `QMimeData` com `image/<preferido>` primeiro, `setImageData` da imagem escalada sem compressão, `x-kde-force-image-copy` e `application/x-kde-suggestedfilename`; `clipboard_has_same_image` compara com o clipboard atual (regra de `ownsClipboard` exceto no offscreen, onde o plugin sempre retorna `false`); `clipboard_set_text` para CopyPath; getters de leitura usados pelos probes.
+- `spectacle_qt_export_open_save_dialog`: `QFileDialog` assíncrono (`open()`), filtros de `QImageWriter::supportedMimeTypes()`, MIME selecionado via `QMimeDatabase`, `setDefaultSuffix`, `selectFile`, invoca `saveAsFinished(bool accepted, QString selectedUrl)` no `ExportManager`.
+
+### `crates/spectacle-qt/src/export_manager.rs`
+
+- Singleton QML `ExportManager` (`ExportManagerRust`), configurável por QML/C++: propriedades `hasImage`, `imageWidth/Height/DevicePixelRatio`, `imageSavedNotInTemp`, `lastError`, `lastExportedUrl`, `lastExportedActions`, `exportCount`, `tempFile`; sinal `imageExported(actions, url)`.
+- Invokables: `setImageFromFile`, `clearImage`, `updateTimestamp`, `setTimestamp`, `getAutosaveFilename`, `tempSave`, `exportImage(actions, url)`, `saveAsFinished(accepted, url)`.
+- `exportImage`: valida imagem vazia; Save resolve autosave (`ensure_location_exists` + `autosave_filename` com `QtLocaleDateFormatter`/`QLocale` real) ou URL explícita; encode via shim; gravação atômica `write_local_file_atomic`; marca `imageSavedNotInTemp`; CopyImage reutiliza bytes salvos quando o formato preferido casa (`can_share_encoded_data`), aplica dedupe do clipboard, calcula `application/x-kde-suggestedfilename` (basename sem extensão + formato preferido); CopyPath usa URL salvo, `lastImageSaveLocation` ou `tempSave` (workspace `Spectacle.XXXXXX`, permissão 0400, reutilização de temp existente); atualiza `lastImageSaveLocation` e `lastImageSaveAsLocation` no `spectaclerc` (save imediato); emissão de `imageExported`.
+- SaveAs: monta diretório inicial (URL explícita → `lastImageSaveAsLocation` → pasta padrão), nome sugerido pelo template/timestamp ou nome explícito, chama o diálogo e, no `saveAsFinished`, troca `SaveAs` por `Save` (se aceito), atualiza `lastImageSaveAsLocation` (aceito ou cancelado, como no C++), limpa `Save` se cancelado e mantém `imageSavedNotInTemp`/estado.
+- `CaptureWindow` (`capture_window.cpp`): em modo Viewer/Diálogo os slots `save()` (17 = Save|UserAction), `saveAs()` (18), `copyImage()` (20) e `copyLocation()` (24 = CopyPath|UserAction) chamam o `ExportManager` real; o overlay continua usando `SelectionEditor.acceptSelection(...)`. `loadPage` (Viewer/Diálogo) alimenta o `ExportManager` com a imagem fake do prelude enquanto o `AnnotationBridge`/captura real entra na F6.
+- **Exemplo/probe:** `examples/export_probe.rs` + `export_selftest.cpp` (`fixtures/spikes/spectacle-qt-export.log`): **37 PASS, 0 FAIL** cobrindo shim (PNG/JPEG/WebP/AVIF/JXL suportados, qualidade 10 vs 95, PNG, `scaledImageFromSubGeometry` 64×48@2x + subgeom dpr 1 → 32×24), imagem vazia, autosave com timestamp fixo, colisão `-1`, JPEG explícito, config `lastImageSaveLocation`, CopyImage (MIME/suggested/pixels), reuso de bytes, dedupe, CopyPath temp (0400/reuso), nova imagem removendo temp, CopyPath salvo, SaveAs (propriedades do diálogo, nome sugerido, aceite/cancelamento, config) e slots do `contextWindow`.
+
+### Itens da matriz cobertos na F4.1
+
+`EXP-03` (Save/autosave/imagem vazia), `EXP-04` (Save As + filtros MIME/dir/nome/sufixo), `EXP-05` (cancelar mantém estado), `EXP-06` (PNG/JPEG/WebP/AVIF/JXL conforme handlers), `EXP-07` (qualidade/PNG 50), `EXP-13` (`lastImageSaveLocation`/`AsLocation`), `EXP-22`/`EXP-23` (`tempSave` completo/reuso/limpeza), `EXP-24`/`EXP-26`/`EXP-27` (CopyImage/CopyPath), `EXP-45` (timestamp). `EXP-25`/`EXP-28`/`EXP-44` ficam `[~]` (KSystemClipboard assíncrono/Klipper, `PostScreenshotCopyLocation` end-to-end, título `Saved`).
+
 ## Próximos passos da F4
 
-1. Shim Qt de encode (`QImageWriter` por sufixo, `Quality`/`Compression`, `scaledImageFromSubGeometry` antes de escrever) + `spectacle-export` bridge CXX-Qt.
-2. `ExportManager` real na casca: Save/SaveAs (QFileDialog + filtros MIME), CopyImage/CopyPath (KSystemClipboard/Klipper/MIMEData), mensagens inline/notificações, recentes, atualização de `lastImageSave*`.
-3. KIO remoto, Purpose/Share, impressão (`QPrintDialog`/`QPrinter`), DnD do viewer, QR (Prison) e `autoExportActions` ligado ao `SpectacleCore`/modos de início.
-4. Matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.
+1. KIO remoto (List/Mkpath/FileCopy + temp local), `KRecentDocument::add`, `Open Default Screenshots Folder`, abrir em apps `image/png`/Other Application (KService/KIO).
+2. `KSystemClipboard` assíncrono/Klipper + `PostScreenshotCopyLocation` na integração com `SpectacleCore`; notificações/inline de salvar/copiar (spinner 200 ms, sucesso 10 s, erro, botões abrir pasta/copiar), `quitAfterSaveCopyExport`, modos background/DBus sem GUI.
+3. Purpose/Share, impressão (`QPrintDialog`/`QPrinter` com imagem escalada/centralizada), DnD do viewer (imagem/vídeo, temp + URLs + suggested filename), QR via Prison.
+4. Ligar `autoExportActions` real ao `SpectacleCore`/modos de início e título `Saved` na janela (`CaptureWindow::setTitleForAll`); matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.

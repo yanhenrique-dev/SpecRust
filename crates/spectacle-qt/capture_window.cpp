@@ -53,6 +53,31 @@ spectacle_qt::SelectionEditor *selectionEditor(QObject *object)
     return qobject_cast<spectacle_qt::SelectionEditor *>(object);
 }
 
+QObject *exportManagerFor(QQmlEngine *engine)
+{
+    if (!engine) {
+        return nullptr;
+    }
+    return engine->singletonInstance<QObject *>(
+        QStringLiteral("org.kde.spectacle.private"), QStringLiteral("ExportManager"));
+}
+
+bool invokeExport(QObject *manager, int actions, const QString &url = QString())
+{
+    if (!manager) {
+        return false;
+    }
+    bool result = false;
+    const bool invoked = QMetaObject::invokeMethod(
+        manager,
+        "exportImage",
+        Qt::DirectConnection,
+        Q_RETURN_ARG(bool, result),
+        Q_ARG(int, actions),
+        Q_ARG(QString, url));
+    return invoked && result;
+}
+
 QQmlEngine *sharedQmlEngine()
 {
     static QPointer<QQmlEngine> shared;
@@ -318,6 +343,16 @@ bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool an
             resize(savedWidth, savedHeight);
         }
     }
+    if ((m_mode == Dialog || m_mode == Viewer) && rootObject()) {
+        // F3/F4: enquanto o Captura real/AnnotationBridge não alimenta o
+        // ExportManager, o viewer/diálogo usa a imagem fake do prelude.
+        if (QObject *manager = exportManagerFor(m_engine)) {
+            QMetaObject::invokeMethod(manager,
+                                      "setImageFromFile",
+                                      Qt::DirectConnection,
+                                      Q_ARG(QString, ensureFakeImage()));
+        }
+    }
     return true;
 }
 
@@ -502,30 +537,46 @@ void CaptureWindow::cancel()
 
 void CaptureWindow::save()
 {
-    if (auto *editor = selectionEditor(m_editor)) {
-        editor->acceptSelection(1 | 16); // Save | UserAction
+    if (m_mode == Overlay) {
+        if (auto *editor = selectionEditor(m_editor)) {
+            editor->acceptSelection(1 | 16); // Save | UserAction
+        }
+        return;
     }
+    invokeExport(exportManagerFor(m_engine), 1 | 16); // Save | UserAction
 }
 
 void CaptureWindow::saveAs()
 {
-    if (auto *editor = selectionEditor(m_editor)) {
-        editor->acceptSelection(2 | 16); // SaveAs | UserAction
+    if (m_mode == Overlay) {
+        if (auto *editor = selectionEditor(m_editor)) {
+            editor->acceptSelection(2 | 16); // SaveAs | UserAction
+        }
+        return;
     }
+    invokeExport(exportManagerFor(m_engine), 2 | 16); // SaveAs | UserAction
 }
 
 void CaptureWindow::copyImage()
 {
-    if (auto *editor = selectionEditor(m_editor)) {
-        editor->acceptSelection(4 | 16); // CopyImage | UserAction
+    if (m_mode == Overlay) {
+        if (auto *editor = selectionEditor(m_editor)) {
+            editor->acceptSelection(4 | 16); // CopyImage | UserAction
+        }
+        return;
     }
+    invokeExport(exportManagerFor(m_engine), 4 | 16); // CopyImage | UserAction
 }
 
 void CaptureWindow::copyLocation()
 {
-    if (auto *editor = selectionEditor(m_editor)) {
-        editor->acceptSelection(1 | 8 | 16); // Save | CopyPath | UserAction
+    if (m_mode == Overlay) {
+        if (auto *editor = selectionEditor(m_editor)) {
+            editor->acceptSelection(1 | 8 | 16); // Save | CopyPath | UserAction
+        }
+        return;
     }
+    invokeExport(exportManagerFor(m_engine), 8 | 16); // CopyPath | UserAction
 }
 
 void CaptureWindow::showPreferencesDialog() {}
