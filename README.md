@@ -8,10 +8,10 @@ Este diretório contém o estudo e o plano de migração do **KDE Spectacle** (s
 |---|---|
 | [`PLANO-MIGRACAO-RUST.md`](PLANO-MIGRACAO-RUST.md) | Documento principal: como o Spectacle funciona, estratégia (Trilha A recomendada + Trilha B 100% Rust), arquitetura alvo, workflow em fases F0–F8 (e F9–F12), testes, riscos, cutover/rollback, critérios de aceite, próximos passos. |
 | [`MATRIZ-PARIDADE.md`](MATRIZ-PARIDADE.md) | Checklist vivo com **495 itens** de paridade em 16 seções (CLI, D-Bus, captura, overlay, anotação, exportação, gravação, OCR, UI, Preferências, menus, sistema, config, i18n, pacotes), todos pendentes no início. |
-| [`docs/F0-STATUS.md`](docs/F0-STATUS.md) | Status da F0: baseline, resultados dos 4 spikes, workspace/CI/ADRs e pendências. |
+| [`docs/F0-STATUS.md`](docs/F0-STATUS.md) / [`docs/F1-STATUS.md`](docs/F1-STATUS.md) / [`docs/F2-STATUS.md`](docs/F2-STATUS.md) / [`docs/F3-STATUS.md`](docs/F3-STATUS.md) | Status e evidências de cada fase. |
 | [`docs/adr/`](docs/adr/) | 13 ADRs (0001–0013). |
-| `crates/spectacle-domain/` | Primeiro crate Rust real (enums de captura/gravação, export flags, 34 placeholders de filename; 6 testes). |
-| `spikes/` | Spikes F0 executáveis: `cxx-qt-hello`, `kwin-shot`, `screencast-probe`, `menu-shim`. |
+| `crates/` | `spectacle-domain` (enums, filename, geometria, motor de seleção), `spectacle-config` (KConfig + migrações), `spectacle-capture` (contratos, orquestração, composição multi-monitor), `spectacle-capture-kwin` (ScreenShot2/3), `spectacle-capture-xcb` (x11rb), `spectacle-qt` (ponte CXX-Qt/QML: `Settings`, `SelectionEditor`, `Selection`). **101 testes** no workspace. |
+| `spikes/` | Spikes F0/F1 executáveis: `cxx-qt-hello`, `cxx-qt-settings`, `kwin-shot`, `screencast-probe`, `menu-shim`. |
 | `fixtures/` | Baseline somente leitura (ajuda/versão, D-Bus, .desktop/notifyrc, kcfg, logs dos spikes). |
 | `scripts/f0_baseline.sh` | Script reproduzível de coleta do baseline. |
 
@@ -44,6 +44,8 @@ Código-fonte de referência extraído em [`../spectacle-master/`](../spectacle-
 - [x] F0: workspace Rust + CI + ADRs 0001–0013 + baseline inicial + 4 spikes técnicos aprovados
 - [ ] F0: fechar pendências (fixtures visuais/config do oráculo, build 6.8.80, ScreenShot3 E2E, codecs/áudio restantes) — ver `docs/F0-STATUS.md`
 - [x] F1: motor de filename, `spectacle-config` (32 campos + 5 migrações `kconf_update`), geometria (`Geometry.cpp`) e spike QML `Settings` + formatter `QLocale` validado — ver `docs/F1-STATUS.md`
-- [x] F2 (quase completa): captura KWin ScreenShot2 ao vivo + ScreenShot3, XCB (x11rb), orquestração de modos/atraso/shutter, composição multi-monitor/DPR (`combinedImage` + `subGeometryList` + decisão de escala) e grab real do on-click — **85 testes**; ver `docs/F2-STATUS.md`
+- [x] F2 (quase completa): captura KWin ScreenShot2 ao vivo + ScreenShot3, XCB (x11rb), orquestração de modos/atraso/shutter, composição multi-monitor/DPR (`combinedImage` + `subGeometryList` + decisão de escala) e grab real do on-click — ver `docs/F2-STATUS.md`
 - [ ] F2 bloqueios de ambiente: E2E de pixels/clique em X11 (sem Xvfb/Xorg) e ScreenShot3 ao vivo (KWin local só tem ScreenShot2)
-- [ ] F3–F8: overlay/casca QML, exportação, gravação, OCR, integrações KDE, paridade/cutover
+- [~] F3 (em andamento): `spectacle-qt` promovido (CXX-Qt/QML `org.kde.spectacle.private`: `Settings`, `SelectionEditor`, `Selection`), motor puro de seleção em `spectacle-domain::selection` (12 testes), harnesses QML offscreen (Settings + 32 checagens de seleção, 0 falhas) — ver `docs/F3-STATUS.md`
+- [ ] F3 restante: `Geometry` QML, `CaptureOverlay.qml` + auxiliares, `CaptureWindow`/eventFilter, `SpectacleCore` + plataformas fake, modelos, snapshots de UI
+- [ ] F4–F8: exportação, gravação, OCR/anotação, integrações KDE, i18n/acessibilidade, paridade/cutover

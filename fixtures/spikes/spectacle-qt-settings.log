@@ -1,0 +1,5 @@
+qml: SETTINGS_TEST_INITIAL autoSave=true template=Foto_<dddd>_<dd>_<MMMM>_<yyyy>_<HH><mm><ss>_<title> preview=Foto_sexta-feira_25_dezembro_2026_061223_Spectacle includePointer=true
+qml: SETTINGS_TEST_ENUMS magnifier=1 never=0 always=1 shiftHeld=2 remember=1 neverR=0 alwaysR=1 untilClosedR=2
+qml: SETTINGS_TEST_CHANGED autoSave=true includePointer=true release=true magnifier=1 remember=1 delay=1.5 mode=4 onClick=true sysAudio=true rect=10,20,300,200 template=Foto_<dddd>_<dd>_<MMMM>_<yyyy>_<HH><mm><ss>_<title>
+qml: SETTINGS_TEST_GOLDEN preview=Foto_sexta-feira_22_março_2019_204325_Spectacle
+qml: SETTINGS_TEST_SAVED ok=true

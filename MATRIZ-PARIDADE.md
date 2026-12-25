@@ -12,7 +12,7 @@
 | CLI | 32 | 0 |
 | DB | 21 | 0 |
 | CAP | 36 | 0 |
-| OVL | 38 | 0 |
+| OVL | 38 | 11 |
 | ANN | 40 | 0 |
 | EXP | 46 | 0 |
 | REC | 38 | 0 |
@@ -25,7 +25,9 @@
 | CFG | 45 | 0 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **0** |
+| **Total** | **495** | **11** |
+
+> **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 
 ## CLI — linha de comando
 
@@ -140,17 +142,17 @@
 | OVL-03 | Máscaras de escurecimento: 0,25 sem seleção; 0,5 com seleção; preto ou branco conforme `useLightMaskColor` | CaptureOverlay.qml | SelectionEditor + QML | [ ] |
 | OVL-04 | Retângulo tracejado (`DashedOutline`) com cor de destaque/ativa e arredondamento por DPR | CaptureOverlay.qml; DashedOutline.qml | SelectionEditor + QML | [ ] |
 | OVL-05 | 8 alças de seleção (cantos e bordas) visíveis quando não arrastando e dentro da tela | CaptureOverlay.qml; Handle.qml | SelectionEditor + QML | [ ] |
-| OVL-06 | Alça: raio 9 px mouse / 12 px toque; espaçamento mínimo 20 px entre alças; mínimo para drag 4×raio+2×20 | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
-| OVL-07 | Mouse fora da seleção: inicia nova seleção arrastando em qualquer direção | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
-| OVL-08 | Mouse dentro da seleção: move, limitado a `screensRect` | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
-| OVL-09 | Mouse nas alças: redimensiona (cantos mantêm canto oposto; lados mantêm o outro eixo) | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
-| OVL-10 | Botão direito: limpa a seleção | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
-| OVL-11 | Duplo clique esquerdo dentro (ou seleção vazia): aceita | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
-| OVL-12 | Enter/Return: aceita | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
-| OVL-13 | Setas: move seleção (15 px lógicos; Shift = 1 pixel físico); Alt+setas redimensiona; Shift liga lupa | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
-| OVL-14 | `useReleaseToCapture` / `-k`: soltar botão esquerdo fora da seleção aceita | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
-| OVL-15 | Seleção vazia + aceitar: usa a união de todas as telas (`screensRect`) | SelectionEditor.cpp | SelectionEditor Rust | [ ] |
-| OVL-16 | Memória da seleção: `Never`, `Always` (persiste `selectionRect`), `UntilClosed` (padrão) | SelectionEditor.cpp; Settings | SelectionEditor + Config | [ ] |
+| OVL-06 | Alça: raio 9 px mouse / 12 px toque; espaçamento mínimo 20 px entre alças; mínimo para drag 4×raio+2×20 | SelectionEditor.cpp | SelectionEditor Rust | [x] |
+| OVL-07 | Mouse fora da seleção: inicia nova seleção arrastando em qualquer direção | SelectionEditor.cpp | SelectionEditor Rust | [x] |
+| OVL-08 | Mouse dentro da seleção: move, limitado a `screensRect` | SelectionEditor.cpp | SelectionEditor Rust | [x] |
+| OVL-09 | Mouse nas alças: redimensiona (cantos mantêm canto oposto; lados mantêm o outro eixo) | SelectionEditor.cpp | SelectionEditor Rust | [x] |
+| OVL-10 | Botão direito: limpa a seleção | SelectionEditor.cpp | SelectionEditor Rust | [x] |
+| OVL-11 | Duplo clique esquerdo dentro (ou seleção vazia): aceita | SelectionEditor.cpp | SelectionEditor Rust | [x] |
+| OVL-12 | Enter/Return: aceita | SelectionEditor.cpp | SelectionEditor Rust | [x] |
+| OVL-13 | Setas: move seleção (15 px lógicos; Shift = 1 pixel físico); Alt+setas redimensiona; Shift liga lupa | SelectionEditor.cpp | SelectionEditor Rust | [x] |
+| OVL-14 | `useReleaseToCapture` / `-k`: soltar botão esquerdo fora da seleção aceita | SelectionEditor.cpp | SelectionEditor Rust | [x] |
+| OVL-15 | Seleção vazia + aceitar: usa a união de todas as telas (`screensRect`) | SelectionEditor.cpp | SelectionEditor Rust | [x] |
+| OVL-16 | Memória da seleção: `Never`, `Always` (persiste `selectionRect`), `UntilClosed` (padrão) | SelectionEditor.cpp; Settings | SelectionEditor + Config | [x] |
 | OVL-17 | Lupa: modos Never / Always / Shift; segue mouse fora ou alça/borda; posicionada dentro de `screensRect` | SelectionEditor.cpp; CaptureOverlay.qml; Magnifier.qml | SelectionEditor + QML | [ ] |
 | OVL-18 | Rótulo de tamanho (`rawSelectionSize`: largura×altura em pixels físicos conforme DPR/região) | CaptureOverlay.qml; SizeLabel.qml | SelectionEditor + QML | [ ] |
 | OVL-19 | Dica "Click and drag to make a selection." quando não há seleção e o cursor está sobre área vazia | CaptureOverlay.qml | QML | [ ] |

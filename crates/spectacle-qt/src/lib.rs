@@ -1,0 +1,19 @@
+//! Ponte oficial CXX-Qt/QML/Kirigami do Spectacle em migração (F3).
+//!
+//! Expõe o módulo QML `org.kde.spectacle.private` com os singletons `Settings`
+//! e `SelectionEditor`, além do QObject `Selection`. Toda a lógica fica em
+//! Rust (`spectacle-config`, `spectacle-domain::selection`); este crate contém
+//! apenas a cola QObject/QML e shims C++ mínimos.
+#![deny(unsafe_code)]
+
+pub mod config;
+pub mod selection;
+pub mod settings;
+
+/// Força a inicialização/registro do módulo QML `org.kde.spectacle.private`
+/// em binários que linkam este crate (equivalente ao plugin gerado pelo
+/// CXX-Qt). Deve ser chamada antes de carregar QML que importe o módulo.
+#[allow(unsafe_code)]
+pub fn init_qml_module() {
+    cxx_qt::init_qml_module!("org.kde.spectacle.private");
+}
