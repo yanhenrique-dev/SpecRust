@@ -25,7 +25,7 @@
 
 ## Itens da matriz cobertos nesta etapa
 
-`EXP-01` (flags/máscaras), `EXP-02` (`autoExportActions`), `EXP-09` (sufixo MIME/extensão/fallback), `EXP-10` (salvamento local atômico + criação de diretório + erros), `EXP-14` (criação do diretório padrão), `EXP-19` (auto-incremento), `EXP-21` (workspace temporário/lockfile/limpeza), `EXP-41` (imagem nula) e `EXP-46` (estrutura de erros). Itens de qualidade/PNG (`EXP-07`/`EXP-08`), `tempSave` completo (`EXP-22`/`EXP-23`/`EXP-45`) ficam `[~]` até a ponte de encode Qt.
+`EXP-01` (flags/máscaras), `EXP-02` (`autoExportActions`), `EXP-09` (sufixo MIME/extensão/fallback), `EXP-10` (salvamento local atômico + criação de diretório + erros), `EXP-14` (criação do diretório padrão), `EXP-15`–`EXP-18` (placeholders/`<title>`/normalização/numeração sequencial do motor de filename, já portados na F1 e agora integrados ao `autosave_filename`), `EXP-19` (auto-incremento), `EXP-21` (workspace temporário/lockfile/limpeza), `EXP-41` (imagem nula) e `EXP-46` (estrutura de erros). Itens de qualidade/PNG (`EXP-07`/`EXP-08`), `tempSave` completo (`EXP-22`/`EXP-23`/`EXP-45`) ficam `[~]` até a ponte de encode Qt.
 
 ## Próximos passos da F4
 

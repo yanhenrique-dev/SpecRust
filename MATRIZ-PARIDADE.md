@@ -14,7 +14,7 @@
 | CAP | 36 | 0 |
 | OVL | 38 | 15 |
 | ANN | 40 | 0 |
-| EXP | 46 | 9 |
+| EXP | 46 | 13 |
 | REC | 38 | 0 |
 | OCR | 28 | 0 |
 | UID | 24 | 3 |
@@ -25,7 +25,7 @@
 | CFG | 45 | 0 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **30** |
+| **Total** | **495** | **34** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
