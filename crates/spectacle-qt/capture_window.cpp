@@ -1,7 +1,12 @@
 #include "capture_window.h"
 
+#include <QColor>
 #include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QGuiApplication>
+#include <QImage>
+#include <QPainter>
 #include <QHoverEvent>
 #include <QKeyEvent>
 #include <QMetaObject>
@@ -43,7 +48,6 @@ CaptureWindow::CaptureWindow(QWindow *parent)
 
     m_engine = qobject_cast<QQmlEngine *>(engine());
     m_engine->rootContext()->setContextObject(new I18nContext(m_engine));
-
     m_context = new QQmlContext(m_engine->rootContext(), this);
     m_context->setContextProperty(QStringLiteral("contextWindow"), this);
     m_context->setContextObject(this);
@@ -67,26 +71,45 @@ CaptureWindow::~CaptureWindow()
 
 bool CaptureWindow::loadOverlay()
 {
+    return loadPage(QStringLiteral("CaptureOverlay.qml"), true, true);
+}
+
+bool CaptureWindow::loadDialog()
+{
+    return loadPage(QStringLiteral("DialogPage.qml"), false, false);
+}
+
+bool CaptureWindow::loadViewer()
+{
+    return loadPage(QStringLiteral("ViewerPage.qml"), false, false);
+}
+
+bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool annotating)
+{
     if (m_engine == nullptr) {
         return false;
     }
     setResizeMode(QQuickView::SizeRootObjectToView);
+    setAnnotating(annotating);
 
     createPrelude();
 
     m_editor = m_engine->singletonInstance<QObject *>(
         QStringLiteral("org.kde.spectacle.private"), QStringLiteral("SelectionEditor"));
     if (auto *editor = selectionEditor(m_editor)) {
-        QObject::connect(editor, &spectacle_qt::SelectionEditor::accepted, this,
-                         [this](QRectF rect, qint32 actions) {
-                             ++m_acceptedCount;
-                             m_lastAcceptedRect = rect;
-                             m_lastAcceptedActions = actions;
-                         });
+        if (!m_editorConnected) {
+            QObject::connect(editor, &spectacle_qt::SelectionEditor::accepted, this,
+                             [this](QRectF rect, qint32 actions) {
+                                 ++m_acceptedCount;
+                                 m_lastAcceptedRect = rect;
+                                 m_lastAcceptedActions = actions;
+                             });
+            m_editorConnected = true;
+        }
     }
     configureScreenForEditor();
 
-    const QUrl source(QStringLiteral("qrc:/qt/qml/org/kde/spectacle/private/qml/CaptureOverlay.qml"));
+    const QUrl source(QStringLiteral("qrc:/qt/qml/org/kde/spectacle/private/qml/%1").arg(qmlFile));
     m_component = std::make_unique<QQmlComponent>(m_engine, source, this);
     for (int i = 0; i < 200 && m_component->isLoading(); ++i) {
         QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
@@ -112,14 +135,16 @@ bool CaptureWindow::loadOverlay()
         QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
     }
     if (status() != QQuickView::Ready || rootObject() == nullptr) {
-        qWarning() << "CAPTURE_WINDOW_LOAD_FAILED status=" << int(status());
+        qWarning() << "CAPTURE_WINDOW_LOAD_FAILED file=" << qmlFile << "status=" << int(status());
         for (const QQmlError &error : m_component->errors()) {
             qWarning() << "OVERLAY_LOAD_ERROR" << error.toString();
         }
         return false;
     }
-    rootObject()->installEventFilter(this);
-    rootObject()->setFocus(true);
+    if (captureEvents) {
+        rootObject()->installEventFilter(this);
+        rootObject()->setFocus(true);
+    }
     return true;
 }
 
@@ -198,6 +223,16 @@ QString CaptureWindow::baseFileName(const QUrl &url) const
     return url.fileName();
 }
 
+void CaptureWindow::startDrag()
+{
+    QWindow::startSystemMove();
+}
+
+bool CaptureWindow::startSystemMove()
+{
+    return QWindow::startSystemMove();
+}
+
 bool CaptureWindow::accept()
 {
     if (auto *editor = selectionEditor(m_editor)) {
@@ -243,19 +278,41 @@ void CaptureWindow::showPreferencesDialog() {}
 void CaptureWindow::showColorDialog(int option) { Q_UNUSED(option); }
 void CaptureWindow::showPrintDialog() {}
 
+QString CaptureWindow::ensureFakeImage()
+{
+    const QString path = QDir(QDir::tempPath()).filePath(QStringLiteral("spectacle-qt-f3-fake-640x400.png"));
+    const QFileInfo info(path);
+    if (!info.exists() || info.size() == 0) {
+        QImage image(640, 400, QImage::Format_ARGB32_Premultiplied);
+        image.fill(QColor(43, 93, 138));
+        QPainter painter(&image);
+        painter.fillRect(0, 0, 640, 40, QColor(30, 70, 110));
+        painter.fillRect(40, 80, 200, 120, QColor(220, 180, 90));
+        painter.fillRect(300, 120, 260, 200, QColor(70, 130, 100));
+        painter.end();
+        image.save(path, "PNG");
+    }
+    return path;
+}
+
 void CaptureWindow::createPrelude()
 {
+    const QString imagePath = ensureFakeImage();
     QQmlComponent component(m_engine);
-    component.setData(R"QML(
+    const QString qml = QStringLiteral(R"QML(
 import QtQuick
 import org.kde.kquickimageeditor
 import org.kde.spectacle.private
 QtObject {
     property AnnotationDocument doc: AnnotationDocument {}
-    Component.onCompleted: SpectacleCore.annotationDocument = doc
+    Component.onCompleted: {
+        SpectacleCore.annotationDocument = doc
+        doc.setBaseImage("%1")
+    }
 }
-)QML",
-                       QUrl(QStringLiteral("qrc:/spectacle-qt/OverlayPrelude.qml")));
+)QML")
+                            .arg(imagePath);
+    component.setData(qml.toUtf8(), QUrl(QStringLiteral("qrc:/spectacle-qt/OverlayPrelude.qml")));
     if (component.isError()) {
         for (const QQmlError &error : component.errors()) {
             qWarning() << "OVERLAY_PRELUDE_ERROR" << error.toString();

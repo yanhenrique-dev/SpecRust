@@ -1,0 +1,361 @@
+#include "pages_selftest.h"
+
+#include <QCoreApplication>
+#include <QDebug>
+#include <QQmlComponent>
+#include <QEventLoop>
+#include <QTimer>
+#include <QGuiApplication>
+#include <QMetaObject>
+#include <QObject>
+#include <QPointF>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QQmlEngine>
+#include <QQmlIncubationController>
+#include <QRectF>
+#include <QSizeF>
+#include <QString>
+#include <QStringList>
+#include <functional>
+#include <QVariant>
+#include <cmath>
+
+#include "capture_window.h"
+
+namespace {
+void pump(int iterations = 8)
+{
+    for (int i = 0; i < iterations; ++i) {
+        QEventLoop loop;
+        QTimer::singleShot(15, &loop, &QEventLoop::quit);
+        loop.exec();
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    }
+}
+
+void collectObjects(QObject *root, QList<QObject *> &out)
+{
+    for (QObject *child : root->findChildren<QObject *>()) {
+        if (!out.contains(child)) {
+            out.append(child);
+        }
+    }
+    if (auto *item = qobject_cast<QQuickItem *>(root)) {
+        const std::function<void(QQuickItem *)> walk = [&](QQuickItem *it) {
+            for (QQuickItem *childItem : it->childItems()) {
+                if (!out.contains(childItem)) {
+                    out.append(childItem);
+                }
+                walk(childItem);
+            }
+        };
+        walk(item);
+    }
+}
+
+QList<QObject *> allObjects(QObject *root)
+{
+    QList<QObject *> out;
+    collectObjects(root, out);
+    return out;
+}
+
+int countClass(QObject *root, const QString &needle)
+{
+    int count = 0;
+    for (QObject *child : allObjects(root)) {
+        if (QString::fromLatin1(child->metaObject()->className()).contains(needle)) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+QObject *findFirstClass(QObject *root, const QString &needle)
+{
+    for (QObject *child : allObjects(root)) {
+        if (QString::fromLatin1(child->metaObject()->className()).contains(needle)) {
+            return child;
+        }
+    }
+    return nullptr;
+}
+
+QStringList collectTexts(QObject *root)
+{
+    QStringList texts;
+    for (QObject *child : allObjects(root)) {
+        const QMetaObject *mo = child->metaObject();
+        if (mo->indexOfProperty("text") >= 0) {
+            const QString text = child->property("text").toString();
+            if (!text.isEmpty() && !texts.contains(text)) {
+                texts.append(text);
+            }
+        }
+    }
+    return texts;
+}
+
+QObject *findByText(QObject *root, const QString &text, const QString &classNeedle = QString())
+{
+    for (QObject *child : allObjects(root)) {
+        const QMetaObject *mo = child->metaObject();
+        if (mo->indexOfProperty("text") < 0) {
+            continue;
+        }
+        if (child->property("text").toString() != text) {
+            continue;
+        }
+        if (classNeedle.isEmpty()
+            || QString::fromLatin1(mo->className()).contains(classNeedle)) {
+            return child;
+        }
+    }
+    return nullptr;
+}
+}
+
+int spectacle_qt_pages_selftest()
+{
+    int pass = 0;
+    int fail = 0;
+    auto check = [&](const char *name, bool condition, const QString &detail = QString()) {
+        if (condition) {
+            ++pass;
+            qInfo().noquote() << "PAGES_TEST PASS" << name;
+        } else {
+            ++fail;
+            qInfo().noquote() << "PAGES_TEST FAIL" << name << "detail=" << detail;
+        }
+    };
+
+    // ---------------- DialogPage.qml ----------------
+    CaptureWindow dialog;
+    dialog.resize(760, 560);
+    const bool dialogLoaded = dialog.loadDialog();
+    check("dialog_load", dialogLoaded);
+    if (!dialogLoaded) {
+        qInfo().noquote() << "PAGES_TEST_RESULT pass=" << pass << "fail=" << fail;
+        return fail;
+    }
+    dialog.show();
+    pump();
+    QQuickItem *dialogRoot = dialog.overlayRoot();
+    QQmlEngine *engine = dialog.engine();
+    QObject *settings = engine->singletonInstance<QObject *>(
+        QStringLiteral("org.kde.spectacle.private"), QStringLiteral("Settings"));
+    check("dialog_root_and_settings", dialogRoot != nullptr && settings != nullptr,
+          QStringLiteral("root=%1 settings=%2").arg(dialogRoot != nullptr).arg(settings != nullptr));
+    check("dialog_implicit_size",
+          dialogRoot->implicitWidth() > 0 && dialogRoot->implicitHeight() > 0,
+          QStringLiteral("%1x%2").arg(dialogRoot->implicitWidth()).arg(dialogRoot->implicitHeight()));
+
+    const QStringList dialogTexts = collectTexts(dialogRoot);
+    check("dialog_headings",
+          dialogTexts.contains(QStringLiteral("Take a Screenshot:"))
+              && dialogTexts.contains(QStringLiteral("Screenshot")),
+          dialogTexts.join(QStringLiteral("|")));
+    check("dialog_config_help",
+          dialogTexts.contains(QStringLiteral("Configure Spectacle…"))
+              && dialogTexts.contains(QStringLiteral("Help")),
+          dialogTexts.join(QStringLiteral("|")));
+    check("dialog_checkbox_texts",
+          dialogTexts.contains(QStringLiteral("Include mouse pointer"))
+              && dialogTexts.contains(QStringLiteral("Include window titlebar and borders"))
+              && dialogTexts.contains(QStringLiteral("Include window shadow"))
+              && dialogTexts.contains(QStringLiteral("Quit after manual Save or Copy"))
+              && dialogTexts.contains(QStringLiteral("Capture on click"))
+              && dialogTexts.contains(QStringLiteral("Delay:")),
+          dialogTexts.join(QStringLiteral("|")));
+    const QStringList modeLabels = {
+        QStringLiteral("Rectangular Region"),
+        QStringLiteral("All Screens"),
+        QStringLiteral("Current Screen"),
+        QStringLiteral("Active Window"),
+        QStringLiteral("Window Under Cursor"),
+    };
+    bool allModesShown = true;
+    for (const QString &label : modeLabels) {
+        allModesShown = allModesShown && dialogTexts.contains(label);
+    }
+    check("dialog_capture_mode_rows_shown", allModesShown, dialogTexts.join(QStringLiteral("|")));
+    check("dialog_capture_mode_buttons",
+          countClass(dialogRoot, QStringLiteral("DelayButton")) == 5,
+          QString::number(countClass(dialogRoot, QStringLiteral("DelayButton"))));
+    check("dialog_delay_spinbox",
+          countClass(dialogRoot, QStringLiteral("DelaySpinBox")) == 1,
+          QString::number(countClass(dialogRoot, QStringLiteral("DelaySpinBox"))));
+
+    // Binding Settings -> UI (checkboxes e DelaySpinBox).
+    QObject *pointerCheck = findByText(dialogRoot, QStringLiteral("Include mouse pointer"), QStringLiteral("CheckBox"));
+    check("dialog_pointer_checkbox_found", pointerCheck != nullptr);
+    settings->setProperty("includePointer", true);
+    pump(2);
+    check("dialog_settings_to_checkbox",
+          pointerCheck && pointerCheck->property("checked").toBool(),
+          pointerCheck ? pointerCheck->property("checked").toString() : QStringLiteral("missing"));
+    settings->setProperty("includePointer", false);
+    pump(2);
+    check("dialog_settings_to_checkbox_unchecked",
+          pointerCheck && !pointerCheck->property("checked").toBool(),
+          pointerCheck ? pointerCheck->property("checked").toString() : QStringLiteral("missing"));
+    QObject *delaySpin = findFirstClass(dialogRoot, QStringLiteral("DelaySpinBox"));
+    settings->setProperty("captureDelay", 1.5);
+    pump(2);
+    check("dialog_capture_delay_binding",
+          delaySpin && delaySpin->property("value").toInt() == 150,
+          delaySpin ? delaySpin->property("value").toString() : QStringLiteral("missing"));
+    settings->setProperty("captureDelay", 0.0);
+    pump(2);
+
+    // Binding ImagePlatform.supportedShutterModes -> CaptureSettingsColumn.
+    QObject *imagePlatform = engine->singletonInstance<QObject *>(
+        QStringLiteral("org.kde.spectacle.private"), QStringLiteral("ImagePlatform"));
+    check("dialog_image_platform_singleton", imagePlatform != nullptr);
+    QObject *onClickCheck = findByText(dialogRoot, QStringLiteral("Capture on click"), QStringLiteral("CheckBox"));
+    check("dialog_on_click_visible_with_both_shutters",
+          onClickCheck && onClickCheck->property("visible").toBool(),
+          onClickCheck ? onClickCheck->property("visible").toString() : QStringLiteral("missing"));
+    if (imagePlatform) {
+        QMetaObject::invokeMethod(imagePlatform, "setFakeModes", Q_ARG(int, 79), Q_ARG(int, 1));
+        pump(2);
+        check("dialog_on_click_hidden_without_on_click_shutter",
+              onClickCheck && !onClickCheck->property("visible").toBool(),
+              onClickCheck ? onClickCheck->property("visible").toString() : QStringLiteral("missing"));
+        QMetaObject::invokeMethod(imagePlatform, "setFakeModes", Q_ARG(int, 79), Q_ARG(int, 3));
+        pump(2);
+        check("dialog_on_click_visible_restored",
+              onClickCheck && onClickCheck->property("visible").toBool(),
+              onClickCheck ? onClickCheck->property("visible").toString() : QStringLiteral("missing"));
+    }
+
+    // Aba Gravação: encontra a NavigationTabBar e troca currentIndex para 1.
+    QObject *tabBar = nullptr;
+    for (QObject *child : dialogRoot->findChildren<QObject *>()) {
+        const QMetaObject *mo = child->metaObject();
+        if (mo->indexOfProperty("currentIndex") >= 0 && mo->indexOfProperty("count") >= 0
+            && QString::fromLatin1(mo->className()).contains(QStringLiteral("TabBar"))) {
+            tabBar = child;
+            break;
+        }
+    }
+    check("dialog_navigation_tab_bar", tabBar != nullptr);
+    if (tabBar) {
+        tabBar->setProperty("currentIndex", 1);
+        pump(6);
+        const QStringList recordingTexts = collectTexts(dialogRoot);
+        check("dialog_recording_tab_texts",
+              recordingTexts.contains(QStringLiteral("Make a Recording:"))
+                  && recordingTexts.contains(QStringLiteral("Options"))
+                  && recordingTexts.contains(QStringLiteral("Record system audio"))
+                  && recordingTexts.contains(QStringLiteral("Record microphone")),
+              recordingTexts.join(QStringLiteral("|")));
+        check("dialog_recording_mode_buttons",
+              countClass(dialogRoot, QStringLiteral("RecordingModeButtonsColumn")) >= 1
+                  && recordingTexts.contains(QStringLiteral("Rectangular Region"))
+                  && recordingTexts.contains(QStringLiteral("Full Screen"))
+                  && recordingTexts.contains(QStringLiteral("Window")),
+              recordingTexts.join(QStringLiteral("|")));
+        QObject *sysAudio = findByText(dialogRoot, QStringLiteral("Record system audio"), QStringLiteral("CheckBox"));
+        check("dialog_audio_supported_for_webm",
+              sysAudio && sysAudio->property("enabled").toBool(),
+              sysAudio ? sysAudio->property("enabled").toString() : QStringLiteral("missing"));
+        settings->setProperty("preferredVideoFormat", 4); // WebP
+        pump(2);
+        check("dialog_audio_disabled_for_webp",
+              sysAudio && !sysAudio->property("enabled").toBool(),
+              sysAudio ? sysAudio->property("enabled").toString() : QStringLiteral("missing"));
+        QObject *audioMessage = findFirstClass(dialogRoot, QStringLiteral("InlineMessage"));
+        check("dialog_audio_unsupported_message_visible",
+              audioMessage && audioMessage->property("visible").toBool(),
+              audioMessage ? audioMessage->property("visible").toString() : QStringLiteral("missing"));
+        settings->setProperty("preferredVideoFormat", 1); // WebM
+        pump(2);
+        check("dialog_audio_restored",
+              sysAudio && sysAudio->property("enabled").toBool()
+                  && audioMessage && !audioMessage->property("visible").toBool(),
+              QStringLiteral("enabled=%1 msgVisible=%2")
+                  .arg(sysAudio ? sysAudio->property("enabled").toString() : QStringLiteral("?"))
+                  .arg(audioMessage ? audioMessage->property("visible").toString() : QStringLiteral("?")));
+    }
+    dialog.close();
+    pump(2);
+
+    // ---------------- ViewerPage.qml ----------------
+    CaptureWindow viewer;
+    viewer.resize(820, 620);
+    const bool viewerLoaded = viewer.loadViewer();
+    check("viewer_load", viewerLoaded);
+    if (!viewerLoaded) {
+        qInfo().noquote() << "PAGES_TEST_RESULT pass=" << pass << "fail=" << fail;
+        return fail;
+    }
+    viewer.show();
+    pump(8);
+    QQuickItem *viewerRoot = viewer.overlayRoot();
+    QQmlEngine *vEngine = viewer.engine();
+    QObject *vCore = vEngine->singletonInstance<QObject *>(
+        QStringLiteral("org.kde.spectacle.private"), QStringLiteral("SpectacleCore"));
+    QObject *document = vCore ? vCore->property("annotationDocument").value<QObject *>() : nullptr;
+    check("viewer_root_and_document", viewerRoot != nullptr && document != nullptr);
+    const QRectF canvasRect = document ? document->property("canvasRect").toRectF() : QRectF();
+    check("viewer_fake_image_loaded",
+          std::abs(canvasRect.width() - 640.0) < 0.5 && std::abs(canvasRect.height() - 400.0) < 0.5,
+          QStringLiteral("%1x%2").arg(canvasRect.width()).arg(canvasRect.height()));
+    check("viewer_initial_state_normal",
+          viewerRoot->property("state").toString() == QStringLiteral("normal"),
+          viewerRoot->property("state").toString());
+    check("viewer_minimum_size",
+          viewerRoot->property("minimumWidth").toDouble() > 0
+              && viewerRoot->property("minimumHeight").toDouble() > 0,
+          QStringLiteral("%1x%2")
+              .arg(viewerRoot->property("minimumWidth").toDouble())
+              .arg(viewerRoot->property("minimumHeight").toDouble()));
+    check("viewer_screenshot_view_loaded",
+          countClass(viewerRoot, QStringLiteral("ScreenshotView")) >= 1
+              && countClass(viewerRoot, QStringLiteral("AnnotationEditor")) >= 1
+              && countClass(viewerRoot, QStringLiteral("CropTool")) >= 1,
+          QStringLiteral("ScreenshotView=%1 AnnotationEditor=%2 CropTool=%3")
+              .arg(countClass(viewerRoot, QStringLiteral("ScreenshotView")))
+              .arg(countClass(viewerRoot, QStringLiteral("AnnotationEditor")))
+              .arg(countClass(viewerRoot, QStringLiteral("CropTool"))));
+    check("viewer_inline_message_list", countClass(viewerRoot, QStringLiteral("InlineMessageList")) >= 1,
+          QString::number(countClass(viewerRoot, QStringLiteral("InlineMessageList"))));
+    const QStringList viewerTexts = collectTexts(viewerRoot);
+    check("viewer_action_texts",
+          viewerTexts.contains(QStringLiteral("Save"))
+              && viewerTexts.contains(QStringLiteral("Save As…"))
+              && viewerTexts.contains(QStringLiteral("Copy"))
+              && viewerTexts.contains(QStringLiteral("Copy Location"))
+              && viewerTexts.contains(QStringLiteral("Edit…"))
+              && viewerTexts.contains(QStringLiteral("Export")),
+          viewerTexts.join(QStringLiteral("|")));
+    QObject *screenshotView = findFirstClass(viewerRoot, QStringLiteral("ScreenshotView"));
+    const double fitZoom = screenshotView ? screenshotView->property("fitZoom").toDouble() : 0.0;
+    const double minZoom = screenshotView ? screenshotView->property("minZoom").toDouble() : 0.0;
+    const double maxZoom = screenshotView ? screenshotView->property("maxZoom").toDouble() : 0.0;
+    const double currentZoom = screenshotView ? screenshotView->property("currentZoom").toDouble() : 0.0;
+    check("viewer_zoom_bindings",
+          screenshotView && fitZoom > 0 && minZoom > 0 && maxZoom >= 1.0 && currentZoom > 0,
+          QStringLiteral("fit=%1 min=%2 max=%3 cur=%4").arg(fitZoom).arg(minZoom).arg(maxZoom).arg(currentZoom));
+
+    viewer.setAnnotating(true);
+    pump(6);
+    check("viewer_annotating_state",
+          viewerRoot->property("state").toString() == QStringLiteral("annotating"),
+          viewerRoot->property("state").toString());
+    check("viewer_annotations_toolbar_present",
+          countClass(viewerRoot, QStringLiteral("AnnotationsToolBarContents")) >= 1,
+          QString::number(countClass(viewerRoot, QStringLiteral("AnnotationsToolBarContents"))));
+    viewer.setAnnotating(false);
+    pump(6);
+    check("viewer_normal_state_restored",
+          viewerRoot->property("state").toString() == QStringLiteral("normal"),
+          viewerRoot->property("state").toString());
+    viewer.close();
+    pump(2);
+
+    qInfo().noquote() << "PAGES_TEST_RESULT pass=" << pass << "fail=" << fail;
+    return fail;
+}

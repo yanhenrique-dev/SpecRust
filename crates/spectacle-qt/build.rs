@@ -14,6 +14,7 @@ fn main() {
         qml("SettingsHarness"),
         qml("SelectionHarness"),
         qml("GeometryHarness"),
+        qml("ModelsHarness"),
         // Overlay real portado de src/Gui (F3)
         qml("CaptureOverlay"),
         qml("AnimatedLoader"),
@@ -42,6 +43,20 @@ fn main() {
         qml("OptionsMenuButton"),
         qml("ScreenshotModeMenuButton"),
         qml("RecordingModeMenuButton"),
+        // Páginas de diálogo e viewer (F3)
+        qml("EmptyPage"),
+        qml("InlineMessageList"),
+        qml("CaptureModeButtonsColumn"),
+        qml("CaptureSettingsColumn"),
+        qml("DelaySpinBox"),
+        qml("RecordingModeButtonsColumn"),
+        qml("RecordingSettingsColumn"),
+        qml("DialogPage"),
+        qml("ViewerPage"),
+        qml("ScreenshotView"),
+        qml("RecordingView"),
+        qml("CopyLocationAction"),
+        qml("EditAction"),
         // Singletons QML (utilitários e stubs de menus)
         singleton("QmlUtils"),
         singleton("ExportMenu"),
@@ -61,12 +76,16 @@ fn main() {
         .cpp_file(CppFile::from("capture_window.h"))
         .cpp_file("capture_window.cpp")
         .cpp_file("overlay_selftest.cpp")
+        .cpp_file("pages_selftest.cpp")
         .files([
             "src/settings.rs",
             "src/selection.rs",
             "src/geometry.rs",
             "src/core.rs",
             "src/overlay.rs",
+            "src/capture_mode_model.rs",
+            "src/recording_mode_model.rs",
+            "src/inline_message_model.rs",
         ])
         .build();
 }

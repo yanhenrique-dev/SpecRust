@@ -1,0 +1,40 @@
+qml: MODELS_TEST PASS image_platform_grab_modes
+qml: MODELS_TEST PASS image_platform_shutter_modes
+qml: MODELS_TEST PASS image_shutter_enum
+qml: MODELS_TEST PASS video_platform_modes
+qml: MODELS_TEST PASS video_enum_values
+qml: MODELS_TEST PASS format_supports_audio
+qml: MODELS_TEST PASS format_for_path
+qml: MODELS_TEST PASS capture_model_count
+qml: MODELS_TEST PASS capture_repeater_count
+qml: MODELS_TEST PASS capture_column_delegates
+qml: MODELS_TEST PASS capture_delegate_role_display
+qml: MODELS_TEST PASS capture_rows
+qml: MODELS_TEST PASS capture_index_of
+qml: MODELS_TEST PASS capture_set_modes_no_current_screen
+qml: MODELS_TEST PASS capture_restore
+qml: MODELS_TEST PASS recording_model_count
+qml: MODELS_TEST PASS recording_repeater_count
+qml: MODELS_TEST PASS recording_column_delegates
+qml: MODELS_TEST PASS recording_rows
+qml: MODELS_TEST PASS recording_index_of
+qml: MODELS_TEST PASS recording_set_zero
+qml: MODELS_TEST PASS recording_set_screen_window
+qml: MODELS_TEST PASS recording_restore
+qml: MODELS_TEST PASS inline_initial_count
+Previously registered enum will be overwritten due to name clash: spectacle_qt::InlineMessageModel.Copy
+Possible conflicting items:
+    spectacle_qt::InlineMessageModel.SubType.Copy from scope spectacle_qt::InlineMessageModel injected by spectacle_qt::InlineMessageModel
+    spectacle_qt::InlineMessageModel.Control.Copy from scope spectacle_qt::InlineMessageModel injected by spectacle_qt::InlineMessageModel
+qml: MODELS_TEST PASS inline_enums
+qml: MODELS_TEST PASS inline_push
+qml: MODELS_TEST PASS inline_replace_subtype
+qml: MODELS_TEST PASS inline_replace_generic_info
+qml: MODELS_TEST PASS inline_append_generic_warning
+qml: MODELS_TEST PASS inline_dedupe_exact
+qml: MODELS_TEST PASS inline_list_view_count
+qml: MODELS_TEST PASS inline_pop
+qml: MODELS_TEST PASS inline_clear
+qml: MODELS_TEST PASS time_from_milliseconds
+qml: MODELS_TEST PASS core_fake_defaults
+qml: MODELS_TEST_RESULT pass=35 fail=0

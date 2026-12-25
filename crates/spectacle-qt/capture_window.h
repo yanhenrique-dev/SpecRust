@@ -102,6 +102,9 @@ public:
     ~CaptureWindow() override;
 
     bool loadOverlay();
+    bool loadPage(const QString &qmlFile, bool captureEvents, bool annotating);
+    bool loadDialog();
+    bool loadViewer();
     QQuickItem *overlayRoot() const;
     QObject *selectionEditorObject() const { return m_editor; }
 
@@ -122,6 +125,8 @@ public:
     Q_INVOKABLE qreal dprCeil(qreal value) const;
     Q_INVOKABLE qreal dprFloor(qreal value) const;
     Q_INVOKABLE QString baseFileName(const QUrl &url) const;
+    Q_INVOKABLE void startDrag();
+    Q_INVOKABLE bool startSystemMove();
 
     // Helpers de teste (enviam eventos sintéticos ao item raiz).
     void sendMousePress(const QPointF &pos, Qt::MouseButton button = Qt::LeftButton, bool synthesized = false);
@@ -156,6 +161,7 @@ protected:
 private:
     void createPrelude();
     void configureScreenForEditor();
+    QString ensureFakeImage();
     QPointF mapSceneToLogicalGlobalPoint(const QPointF &scenePoint) const;
     QRectF mapFromPlatformRect(const QRectF &rect, qreal dpr) const;
     void updateItemCursor(QQuickItem *item);
@@ -166,6 +172,7 @@ private:
     QPointer<QScreen> m_screenToFollow;
     std::unique_ptr<QQmlComponent> m_component;
     QObject *m_editor = nullptr;
+    bool m_editorConnected = false;
     bool m_annotating = true;
     int m_acceptedCount = 0;
     QRectF m_lastAcceptedRect;

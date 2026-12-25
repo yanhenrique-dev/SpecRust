@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-25
 - **Escopo iniciado:** promoção do spike `cxx-qt-settings` para o crate `crates/spectacle-qt` (módulo QML `org.kde.spectacle.private`), com `Settings`, `Geometry`, `SpectacleCore`/`VideoPlatform`, `SelectionEditor` e `Selection`, sobre um motor puro de seleção em `spectacle-domain::selection`.
-- **Situação (F3.2):** `CaptureOverlay.qml` real + 28 QMLs auxiliares portados e carregando offscreen via `CaptureWindow` mínimo (QQuickView + contexto + prelude `AnnotationDocument` + eventFilter C++ → `SelectionEditor`), com selftest de overlay **35/0** e `Geometry` **23/0**. Ainda faltam `DialogPage`/`ViewerPage`, modelos, menus reais, i18n KF6 e snapshots visuais comparados ao C++.
+- **Situação (F3.3):** `CaptureOverlay.qml` real + auxiliares carregando offscreen via `CaptureWindow` mínimo (selftest **35/0**), `Geometry` **23/0**, e agora também **`DialogPage.qml` e `ViewerPage.qml` reais** com modelos `CaptureModeModel`/`RecordingModeModel`/`InlineMessageModel` em Rust, `ImagePlatform` singleton fake e `SpectacleCore`/`VideoPlatform` estendidos — harnesses **Models 35/0** e **Pages 36/0**. Ainda faltam menus reais, i18n KF6, `CaptureOptions`/`RecordOptions`/`ShortcutsTextBox` no overlay de opções, snapshots visuais e a lógica de aplicação (F4+).
 
 ## Crates e arquivos
 
@@ -91,11 +91,42 @@ Evidência (`fixtures/spikes/spectacle-qt-overlay.log`): **35 PASS, 0 FAIL**, se
 ### Verificação do workspace
 
 ```text
-cargo test --workspace  → 101 testes passando (inalterado; selftests QML são exemplos)
+cargo test --workspace  → 108 testes passando (F3.3) (inalterado; selftests QML são exemplos)
 cargo clippy --workspace --all-targets -- -D warnings → limpo
 cargo fmt --all -- --check → limpo
 Harnesses offscreen: Settings (golden F1) · Selection 32/0 · Geometry 23/0 · Overlay 35/0
 ```
+
+## F3.3 — Modelos QML, ImagePlatform fake, DialogPage e ViewerPage reais
+
+### Modelos `QAbstractListModel` em Rust (`src/capture_mode_model.rs`, `src/recording_mode_model.rs`, `src/inline_message_model.rs`)
+
+- Base `QAbstractListModel` via CXX-Qt (`#[base = QAbstractListModel]`, `#[cxx_override] rowCount/data/roleNames`, `#[inherit] beginResetModel/endResetModel`) — mesmo padrão do exemplo oficial `todo_app` do CXX-Qt.
+- `CaptureModeModel` (singleton): roles `display` (0), `captureMode` (257), `shortcuts` (258); `build_capture_items(modes)` porta de `setGrabModes` (ordem RectangularRegion, AllScreens/FullScreen, AllScreensScaled, CurrentScreen, ActiveWindow, WindowUnderCursor; rótulo All Screens só com CurrentScreen); `setGrabModes` com reset + `count`; invokables `indexOfCaptureMode/displayAt/captureModeAt/shortcutsAt`. Atalhos globais (KGlobalAccel/`ShortcutActions`) ainda vazios.
+- `RecordingModeModel` (singleton): roles `display`/`recordingMode` (257); ordem Region, Screen, Window com bit flags reais (4/1/2); `setRecordingModes` com reset.
+- `InlineMessageModel` (singleton): roles `text`/`data`/`type`/`subtype`/`controls`/`behaviors` (0/257–261); enums `Type`, `SubType`, `Control`, `Behavior` com valores do C++ (OpenContainingFolder=1, Copy=2, Busy=4, Timeout=1, Delay=2); `pushMessage(text,data,type,subtype,controls,behaviors)` com as regras de substituição de `push()` (mesmo subtipo não-genérico, genérico de informação, duplicata exata), `pop(row)` (-1 = último), `clear()`, `copyToClipboard`/`openContainingFolder` ainda no-op (KIO/KSystemClipboard entram na F4/F7). Usa reset do modelo em vez de insert/remove finos.
+- `ImagePlatform` virou singleton QML fake (`supportedGrabModes`/`supportedShutterModes` com notify + invokable `setFakeModes`); os enums de `VideoPlatform` usam valores reais de bit flag (`Screen=1, Window=2, Region=4`, `WebM_VP9=1, MP4_H264=2, WebP=4, Gif=8`, com variantes reservadas para fechar as potências em enums CXX-Qt sequenciais).
+- `SpectacleCore` estendido: `captureTimeRemaining`, `captureProgress`, `recordedTime` (QString), `currentVideo` (QUrl), invokables `cancelScreenshot`, `takeNewScreenshot`, `startRecording(mode,withPointer)`, `finishRecording`, `timeFromMilliseconds` (formato `mm:ss`/`hh:mm:ss`, sem KFormat). `VideoPlatform` ganhou `formatForPath`.
+- **7 testes unitários novos** em `spectacle-qt` (total do crate: 11; workspace: **108 testes**): linhas/labels dos modelos, filtros por bitmask, regras de substituição de mensagens inline, duração formatada.
+
+### QMLs reais adicionais em `crates/spectacle-qt/qml/`
+
+Copiados verbatim de `src/Gui/`: `EmptyPage.qml`, `InlineMessageList.qml`, `CaptureModeButtonsColumn.qml`, `CaptureSettingsColumn.qml`, `DelaySpinBox.qml`, `RecordingModeButtonsColumn.qml`, `RecordingSettingsColumn.qml`, `DialogPage.qml`, `ViewerPage.qml`, `ScreenshotView.qml`, `RecordingView.qml`, `CopyLocationAction.qml`, `EditAction.qml` (13 arquivos; total portado: 41 + 6 stubs de menu + 4 harnesses).
+
+### `CaptureWindow::loadDialog/loadViewer` (`capture_window.h/.cpp`)
+
+- Refatoração: `loadPage(qmlFile, captureEvents, annotating)` compartilhado por `loadOverlay/loadDialog/loadViewer`; `startDrag()`/`startSystemMove()` via `QWindow` (usados por `DialogPage.qml`/`ScreenshotView.qml`/`RecordingView.qml`).
+- O prelude gera uma imagem PNG fake 640×400 em `QDir::tempPath()/spectacle-qt-f3-fake-640x400.png` (se ausente) e chama `doc.setBaseImage(path)`, então `canvasRect`/`imageDpr` são reais para o `ScreenshotView` (zoom/fit) sem capturar a tela.
+
+### Evidências offscreen (`fixtures/spikes/spectacle-qt-models.log` e `spectacle-qt-pages.log`)
+
+- `ModelsHarness.qml` (**35 PASS, 0 FAIL**): fake modes (grab=79, shutter=3, recording=7, formatos), enums de `ImagePlatform`/`VideoPlatform`, `formatSupportsAudio`/`formatForPath`; `CaptureModeModel` (count=5, linhas, `indexOfCaptureMode`, `setGrabModes(65)` → `Full Screen` sem CurrentScreen, restaura 79), `RecordingModeModel` (Region/Screen/Window, `setRecordingModes(0/3/7)`), `InlineMessageModel` (push, substituição por subtipo e por genérico-info, dedupe exata, `InlineMessageList.count` acompanhando, pop/clear), `timeFromMilliseconds`, defaults do core. Inclui as colunas reais `CaptureModeButtonsColumn`/`RecordingModeButtonsColumn` instanciadas diretamente.
+- `pages_probe` (`pages_selftest.cpp`, **36 PASS, 0 FAIL**), carregando as páginas reais via `CaptureWindow`:
+  - DialogPage: carga, tamanho implícito, títulos `Take a Screenshot:`/`Options`, botões Configure/Help, textos de checkboxes+tooltips, 5 `DelayButton` + `DelaySpinBox`, binding `Settings.includePointer ↔ checkbox`, `captureDelay=1.5 → SpinBox 150`, visibilidade de `Capture on click` via `ImagePlatform.setFakeModes` (3 → visível, 1 → oculta, 3 → visível);
+  - aba Recording (`currentIndex=1`): textos `Make a Recording:`/`Options`/`Record system audio`/`Record microphone`, botões dos 3 modos, áudio habilitado para WebM, desabilitado para WebP com `InlineMessage` de formato sem áudio visível, restaurado ao voltar para WebM;
+  - ViewerPage: carga, `AnnotationDocument` com `canvasRect` 640×400 (imagem fake), estado `normal`, tamanhos mínimos > 0, `ScreenshotView`+`AnnotationEditor`+`CropTool`, `InlineMessageList`, textos Save/Save As…/Copy/Copy Location/Edit…/Export, zoom (`fitZoom/minZoom/maxZoom/currentZoom` > 0), transição para `annotating` (barra de anotações presente) e retorno a `normal`.
+- Regressões: Selection **32/0**, Geometry **23/0**, Settings (golden F1), Overlay **35/0** — todos reexecutados após as mudanças.
+- **Achado de teste:** delegates de `Repeater` são `childItems` do item, não filhos `QObject` — os helpers do selftest percorrem as duas árvores (sem isso, `DelayButton` contava 0 mesmo com os botões criados).
 
 ## Evidências de execução (offscreen)
 
@@ -143,7 +174,7 @@ Resultado: **32 verificações PASS, 0 FAIL** (`SELECTION_TEST_RESULT pass=32 fa
 ### 3. Testes e lint do workspace
 
 ```text
-cargo test --workspace  → 101 testes passando
+cargo test --workspace  → 108 testes passando (F3.3)
   spectacle-domain 40 · spectacle-config 27 · spectacle-capture 19
   spectacle-capture-kwin 4 · spectacle-capture-xcb 7 · spectacle-qt 4
 cargo clippy --workspace --all-targets -- -D warnings → limpo
@@ -152,9 +183,9 @@ cargo fmt --all -- --check → limpo
 
 ## Divergências e limitações conhecidas (F3 em andamento)
 
-1. **`CaptureOverlay.qml` completo ainda não portado.** Para carregar o QML real faltam: `Geometry` (singleton QML com `rectIntersects`, `rectContains`, `rectBounded`, `rawSize`, `mapFromPlatformRect` etc.), `SpectacleCore`, `CaptureWindow`/propriedade de contexto `contextWindow`, `ImagePlatform`/`VideoPlatform`, `AnnotationDocument`/`AnnotationBridge` (KQuickImageEditor), `InlineMessageModel`, `CaptureModeModel`/`RecordingModeModel` e os arquivos QML auxiliares (`Handle.qml`, `Magnifier.qml`, `DashedOutline.qml`, `SizeLabel.qml`, barras).
-2. **Entrada de eventos:** o `eventFilter` C++ sobre o `QQuickItem` raiz (que faz `dprRound(scenePosition)`, `mapSceneToLogicalGlobalPoint` com `window()->position()` e `item->setCursor`) ainda não existe; por ora os invokables recebem coordenadas lógicas globais e o cursor é exposto por `cursorShape()`.
-3. **`reset()`**: recebe `screensRect`/`dpr` via `configureScreens` (a agregação `CaptureWindow::instances()`, `maxDevicePixelRatio` e `Geometry::mapFromPlatformRect(window->geometry(), dpr)` será ligada quando a `CaptureWindow` existir).
+1. **(Resolvido na F3.2/F3.3)** O `CaptureOverlay.qml` completo foi portado e carrega offscreen com `Geometry`, `SpectacleCore`, `CaptureWindow`/`contextWindow`, `ImagePlatform`/`VideoPlatform`, `AnnotationDocument` real e os três modelos; ver as seções F3.2/F3.3 acima.
+2. **(Resolvido na F3.2)** O `eventFilter` C++ sobre o `QQuickItem` raiz existe no `CaptureWindow` (faz `dprRound(scenePosition)`, `mapSceneToLogicalGlobalPoint` com `window()->position()` e `item->setCursor`) e é exercitado pelo selftest do overlay.
+3. **`reset()`**: recebe `screensRect`/`dpr` via `configureScreens` a partir da tela primária; a agregação multi-janela (`CaptureWindow::instances()`, `maxDevicePixelRatio`, `allExposed`) ainda não foi ligada (ver item 12).
 4. **`Selection`:** propriedades `x/y/width/height/left/top/right/bottom/horizontalCenter/verticalCenter/rect` são somente leitura no QML (o C++ tem `WRITE`); o QML do Spectacle só lê essas propriedades. Escritas via API C++/Rust (`setSelectionRect` etc.) existem no engine.
 5. **Enum `Location`:** no QML o valor 1 chama-se `FollowMouse` (alias de `Outside` no C++); o nome `Outside` não é exposto no QML (não é usado por nenhum `.qml` do Spectacle).
 6. **`Settings.selectionRect`:** o campo em cache do singleton não é atualizado quando o `SelectionEditor` persiste a região lembrada (o `SettingsStore` é atualizado e `reset()` lê do store); sincronização com o objeto QML `Settings`/SettingsDialog fica para o portão da F3/F7.
@@ -166,12 +197,17 @@ cargo fmt --all -- --check → limpo
 11. **F3.2 — menus são stubs QML:** `ExportMenu`, `OptionsMenu`, `HelpMenu`, `ScreenshotModeMenu`, `RecordingModeMenu`, `TextContextMenu` só expõem `visible=false` e `popup()`; os menus reais (MenuHost/C++ ou modelos Rust) ficam para a F3/F7.
 12. **F3.2 — `CaptureWindow` mínimo:** não aplica ainda `MaximizeUsingFullscreenGeometryHint`, `xdg_toplevel` = `region-editor`, múltiplas janelas sincronizadas, `allExposed`, `screenRemoved`, atalhos `QShortcut` Save/SaveAs/Copy/Print, `setScreen`/`syncGeometryWithScreen` completos nem `WindowTransparentForInput` da gravação; `captureWindows` contém só a própria janela.
 13. **F3.2 — `SpectacleCore` mínimo:** só as propriedades lidas pelo overlay; sem captura, exportação, OCR, gravação, retângulo de seleção persistente atualizado no QML `Settings.selectionRect`, etc.
-14. **F3.2 — `VideoPlatform.RecordingMode`:** o qenum do CXX-Qt gera índices 0..3 (o C++ usa bit flags 0,1,2,4); só `NoRecordingModes` (=0) é usado pelo QML carregado hoje; corrigir ao portar `RecordingSettingsColumn`/gravação (F5).
+14. **(Resolvido na F3.3)** `VideoPlatform.RecordingMode`/`Format` agora usam os bit flags reais do C++ (1/2/4 e 1/2/4/8), com variantes reservadas para fechar as potências dos enums sequenciais do CXX-Qt.
 15. **F3.2 — `Geometry` parcial:** `logicalScreensRect`/`platformUnifiedRect` (dependem de `QGuiApplication::screens()`) e `isEmpty`/`isNull`/`rectContains(rect, valor, orientations)` ainda não expostos; o overlay atual usa apenas as funções já portadas.
+
+16. **F3.3 — modelos sem fiação real:** `CaptureModeModel`/`RecordingModeModel` nascem com o fake padrão e não escutam `SpectacleCore.imagePlatform/videoPlatform` (conexões `supportedGrabModesChanged`/`supportedRecordingModesChanged` do C++); atalhos globais (`shortcuts`) vazios até `KGlobalAccel`/`ShortcutActions` (F7).
+17. **F3.3 — `InlineMessageModel` simplificado:** usa reset do modelo (sem `beginInsertRows`/`dataChanged` finos), `copyToClipboard`/`openContainingFolder` são no-op e `push()` exposto ao QML é `pushMessage(...)` com argumentos escalares (o C++ usa um `Item` estruturado); timers de delay/timeout vivem no delegate QML como no original.
+18. **F3.3 — páginas sem lógica de aplicação:** `SpectacleCore.takeNewScreenshot/cancelScreenshot/startRecording/finishRecording/startOcrExtraction` são no-op (backend fake); `CaptureWindow` em modo Dialog/Viewer não aplica fundo por paleta, tamanhos fixos/mínimos da janela, `allExposed`, atalhos `QShortcut`, nem restaura `[ViewerWindow]`; `RecordingView` só é instanciado com `videoMode=true` (não exercitado; depende de `QtMultimedia`).
+19. **F3.3 — `CaptureOptions`/`RecordOptions`/`ShortcutsTextBox`/`NewScreenshotToolButton` ainda não portados** (usados pelos menus de opções e pela dica de atalhos do overlay; entram com os menus reais).
 
 ## Próximos passos da F3
 
-1. Portar `DialogPage`/`ViewerPage`/`CaptureSettingsColumn`/`RecordingSettingsColumn`/`CaptureModeButtonsColumn`/`RecordingModeButtonsColumn` + modelos (`CaptureModeModel`, `RecordingModeModel`, `InlineMessageModel`) e `ImagePlatform` fake, tornando o fluxo diálogo → overlay → viewer navegável com backend fake.
-2. Portar os menus reais (`ExportMenu`, `OptionsMenu`, `HelpMenu`, `ScreenshotModeMenu`, `RecordingModeMenu`, `TextContextMenu`) e `I18nContext` via KF6/ki18n.
-3. Completar `CaptureWindow` (flags fullscreen/multi-tela, sincronização de visibilidade, atalhos, `allExposed`/`reset`, `xdg_toplevel`) e `Geometry` (`logicalScreensRect`/`platformUnifiedRect`/`isEmpty`/`isNull`).
+1. Portar os menus reais (`ExportMenu`, `OptionsMenu`, `HelpMenu`, `ScreenshotModeMenu`, `RecordingModeMenu`, `TextContextMenu`) + `CaptureOptions`/`RecordOptions`/`ShortcutsTextBox`/`NewScreenshotToolButton`, e o `I18nContext` via KF6/ki18n (substituindo stubs e o tradutor mínimo).
+2. Completar `CaptureWindow`/`ViewerWindow` (flags fullscreen/multi-tela, sincronização de visibilidade/título, atalhos, `allExposed`/`reset`, `xdg_toplevel`, paleta/tamanhos do ViewerWindow) e `Geometry` (`logicalScreensRect`/`platformUnifiedRect`/`isEmpty`/`isNull`).
+3. Fiar `CaptureModeModel`/`RecordingModeModel` às plataformas reais e expor `push()` estruturado + clipboard/KIO do `InlineMessageModel` (F4/F7).
 4. Testes de UI (clique por botão, foco/tab order, RTL, tema) e snapshots visuais do overlay 1×/1,5×/2× comparados ao C++; fechar `UID` e `OVL` restantes.

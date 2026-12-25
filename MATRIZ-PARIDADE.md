@@ -17,7 +17,7 @@
 | EXP | 46 | 0 |
 | REC | 38 | 0 |
 | OCR | 28 | 0 |
-| UID | 24 | 0 |
+| UID | 24 | 2 |
 | UIV | 36 | 0 |
 | SET | 33 | 0 |
 | MNU | 26 | 0 |
@@ -25,10 +25,11 @@
 | CFG | 45 | 0 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **12** |
+| **Total** | **495** | **14** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
+> **Evidências F3.3:** `fixtures/spikes/spectacle-qt-models.log` (35 checagens) e `fixtures/spikes/spectacle-qt-pages.log` (36 checagens: DialogPage/ViewerPage reais offscreen).
 
 ## CLI — linha de comando
 
@@ -155,7 +156,7 @@
 | OVL-15 | Seleção vazia + aceitar: usa a união de todas as telas (`screensRect`) | SelectionEditor.cpp | SelectionEditor Rust | [x] |
 | OVL-16 | Memória da seleção: `Never`, `Always` (persiste `selectionRect`), `UntilClosed` (padrão) | SelectionEditor.cpp; Settings | SelectionEditor + Config | [x] |
 | OVL-17 | Lupa: modos Never / Always / Shift; segue mouse fora ou alça/borda; posicionada dentro de `screensRect` | SelectionEditor.cpp; CaptureOverlay.qml; Magnifier.qml | SelectionEditor + QML | [~] |
-| OVL-18 | Rótulo de tamanho (`rawSelectionSize`: largura×altura em pixels físicos conforme DPR/região) | CaptureOverlay.qml; SizeLabel.qml | SelectionEditor + QML | [ ] |
+| OVL-18 | Rótulo de tamanho (`rawSelectionSize`: largura×altura em pixels físicos conforme DPR/região) | CaptureOverlay.qml; SizeLabel.qml | SelectionEditor + QML | [~] |
 | OVL-19 | Dica "Click and drag to make a selection." quando não há seleção e o cursor está sobre área vazia | CaptureOverlay.qml | QML | [~] |
 | OVL-20 | Dica do Crop ("Click and drag... Double click... Right click...") no viewer quando CropTool está inativo/sem foco | ScreenshotView.qml | QML | [ ] |
 | OVL-21 | Barra principal (sem seleção): tamanho + Accept/Cancel + Save/SaveAs/Copy/OCR/Export (imagem) ou Record/Cancel (vídeo) + separador + menus Nova captura/Nova gravação/Opções | CaptureOverlay.qml | QML + MenuHost | [ ] |
@@ -350,26 +351,26 @@
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| UID-01 | Modo Dialog com tamanho fixo ao conteúdo (mínimo = máximo implícito); fundo `QPalette::Window` | ViewerWindow.cpp; DialogPage.qml | WindowHost + QML | [ ] |
-| UID-02 | Arrastar a janela por qualquer área vazia via `startSystemMove()` (sem quebrar cliques) | DialogPage.qml | QML | [ ] |
-| UID-03 | Cabeçalho com `Kirigami.NavigationTabBar`: abas "Screenshot" (camera-photo, padrão) e "Recording" (camera-video) | DialogPage.qml | QML | [ ] |
+| UID-01 | Modo Dialog com tamanho fixo ao conteúdo (mínimo = máximo implícito); fundo `QPalette::Window` | ViewerWindow.cpp; DialogPage.qml | WindowHost + QML | [~] |
+| UID-02 | Arrastar a janela por qualquer área vazia via `startSystemMove()` (sem quebrar cliques) | DialogPage.qml | QML | [~] |
+| UID-03 | Cabeçalho com `Kirigami.NavigationTabBar`: abas "Screenshot" (camera-photo, padrão) e "Recording" (camera-video) | DialogPage.qml | QML | [~] |
 | UID-04 | Aba Recording desabilitada quando não há modos de gravação; tooltip "This feature is not supported on the current platform" | DialogPage.qml | QML + AppActor | [ ] |
-| UID-05 | Lista de mensagens inline no cabeçalho (largura total, animações) | DialogPage.qml; InlineMessageList.qml | InlineMessages + QML | [ ] |
-| UID-06 | Aba Screenshot: layout 2×2 TopToBottom, título "Take a Screenshot:" | DialogPage.qml | QML | [ ] |
-| UID-07 | Coluna de modos de captura dinâmica (CaptureModeButtonsColumn) com todos os modos suportados | DialogPage.qml; CaptureModeButtonsColumn.qml | QML + CaptureModeModel | [ ] |
+| UID-05 | Lista de mensagens inline no cabeçalho (largura total, animações) | DialogPage.qml; InlineMessageList.qml | InlineMessages + QML | [~] |
+| UID-06 | Aba Screenshot: layout 2×2 TopToBottom, título "Take a Screenshot:" | DialogPage.qml | QML | [~] |
+| UID-07 | Coluna de modos de captura dinâmica (CaptureModeButtonsColumn) com todos os modos suportados | DialogPage.qml; CaptureModeButtonsColumn.qml | QML + CaptureModeModel | [~] |
 | UID-08 | Botão de modo durante atraso: vira "Cancel (N seconds)" com ícone cancelar, barra de progresso e clique cancela | CaptureModeButtonsColumn.qml | QML + AppActor | [ ] |
-| UID-09 | Título "Options" na coluna de configurações | DialogPage.qml | QML | [ ] |
-| UID-10 | Checkbox "Include mouse pointer" + tooltip; ligado a `Settings.includePointer` | CaptureSettingsColumn.qml | QML + Settings | [ ] |
-| UID-11 | Checkbox "Include window titlebar and borders" + tooltip; ligado a `includeDecorations` | CaptureSettingsColumn.qml | QML + Settings | [ ] |
-| UID-12 | Checkbox "Include window shadow" + tooltip; desabilitado se decorações desligadas; ligado a `includeShadow` | CaptureSettingsColumn.qml | QML + Settings | [ ] |
-| UID-13 | Checkbox "Quit after manual Save or Copy" + tooltip; ligado a `quitAfterSaveCopyExport` | CaptureSettingsColumn.qml | QML + Settings | [ ] |
-| UID-14 | Checkbox "Capture on click" + tooltip; visível só se backend suporta Immediate ou OnClick | CaptureSettingsColumn.qml | QML + Settings | [ ] |
-| UID-15 | "Delay:" + DelaySpinBox 0–99 s, "No Delay" em 0, passos inteiros, até 2 casas, validação e locale; desabilitado com Capture on click | DelaySpinBox.qml | QML + Settings | [ ] |
-| UID-16 | Botões "Configure Spectacle…" (abre Preferências) e "Help" (abre menu Ajuda) | DialogPage.qml | QML + MenuHost/DialogHost | [ ] |
-| UID-17 | Aba Recording: layout 2×2, título "Make a Recording:" | DialogPage.qml | QML | [ ] |
-| UID-18 | Botões de modo de gravação (RecordingModeButtonsColumn) com rótulos corretos | RecordingModeButtonsColumn.qml | QML + RecordingModeModel | [ ] |
-| UID-19 | Configurações de gravação: "Include mouse pointer", "Record system audio", "Record microphone" com checkboxes | RecordingSettingsColumn.qml | QML + Settings | [ ] |
-| UID-20 | Checkboxes de áudio desabilitados quando formato não suporta + `Accessible.description` + aviso "The selected video format does not support audio." | RecordingSettingsColumn.qml | QML + Settings | [ ] |
+| UID-09 | Título "Options" na coluna de configurações | DialogPage.qml | QML | [~] |
+| UID-10 | Checkbox "Include mouse pointer" + tooltip; ligado a `Settings.includePointer` | CaptureSettingsColumn.qml | QML + Settings | [x] |
+| UID-11 | Checkbox "Include window titlebar and borders" + tooltip; ligado a `includeDecorations` | CaptureSettingsColumn.qml | QML + Settings | [~] |
+| UID-12 | Checkbox "Include window shadow" + tooltip; desabilitado se decorações desligadas; ligado a `includeShadow` | CaptureSettingsColumn.qml | QML + Settings | [~] |
+| UID-13 | Checkbox "Quit after manual Save or Copy" + tooltip; ligado a `quitAfterSaveCopyExport` | CaptureSettingsColumn.qml | QML + Settings | [~] |
+| UID-14 | Checkbox "Capture on click" + tooltip; visível só se backend suporta Immediate ou OnClick | CaptureSettingsColumn.qml | QML + Settings | [x] |
+| UID-15 | "Delay:" + DelaySpinBox 0–99 s, "No Delay" em 0, passos inteiros, até 2 casas, validação e locale; desabilitado com Capture on click | DelaySpinBox.qml | QML + Settings | [~] |
+| UID-16 | Botões "Configure Spectacle…" (abre Preferências) e "Help" (abre menu Ajuda) | DialogPage.qml | QML + MenuHost/DialogHost | [~] |
+| UID-17 | Aba Recording: layout 2×2, título "Make a Recording:" | DialogPage.qml | QML | [~] |
+| UID-18 | Botões de modo de gravação (RecordingModeButtonsColumn) com rótulos corretos | RecordingModeButtonsColumn.qml | QML + RecordingModeModel | [~] |
+| UID-19 | Configurações de gravação: "Include mouse pointer", "Record system audio", "Record microphone" com checkboxes | RecordingSettingsColumn.qml | QML + Settings | [~] |
+| UID-20 | Checkboxes de áudio desabilitados quando formato não suporta + `Accessible.description` + aviso "The selected video format does not support audio." | RecordingSettingsColumn.qml | QML + Settings | [~] |
 | UID-21 | Atalho `StandardKey.Preferences` (Ctrl+Shift+,) abre Preferências | DialogPage.qml | QML/WindowHost | [ ] |
 | UID-22 | Texto de ajuda do modo ao passar o mouse (atalhos globais dos modos) | CaptureModeButtonsColumn.qml | QML | [ ] |
 | UID-23 | Título da janela no modo Dialog (nome do app) | SpectacleWindow.cpp | WindowHost | [ ] |
@@ -379,7 +380,7 @@
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| UIV-01 | Header toolbar com ButtonGrid e animações de layout | ViewerPage.qml | QML | [ ] |
+| UIV-01 | Header toolbar com ButtonGrid e animações de layout | ViewerPage.qml | QML | [~] |
 | UIV-02 | Undo/Redo visíveis apenas em `annotating`; autoRepeat; habilitados por profundidade | ViewerPage.qml; UndoRedoGroup.qml | QML + KQuick | [ ] |
 | UIV-03 | Save (ícone) visível só fora de vídeo e se ação habilitada | ViewerPage.qml; SaveAction.qml | QML | [ ] |
 | UIV-04 | Save As: ícone no modo imagem; texto+ícone no modo vídeo | ViewerPage.qml; SaveAsAction.qml | QML | [ ] |
@@ -393,18 +394,18 @@
 | UIV-12 | New Recording (menu de modos; desabilitado sem suporte; tooltip) | ViewerPage.qml; RecordingModeMenuButton.qml | QML + MenuHost | [ ] |
 | UIV-13 | Options (menu de configurações rápidas + Preferências + Ajuda) | ViewerPage.qml; OptionsMenuButton.qml | QML + MenuHost | [ ] |
 | UIV-14 | Botões de menu com `Accessible.role: ButtonMenu` e estado `down` ligado à visibilidade do menu | *MenuButton.qml | QML | [ ] |
-| UIV-15 | Layout normal (não anotando): imagem ajustada à janela (`fitZoom`), zoom mín/máx | ScreenshotView.qml | QML | [ ] |
-| UIV-16 | Layout anotando: barra lateral esquerda (AnnotationsToolBarContents, TopToBottom, IconOnly, com None) | ViewerPage.qml | QML + KQuick | [ ] |
+| UIV-15 | Layout normal (não anotando): imagem ajustada à janela (`fitZoom`), zoom mín/máx | ScreenshotView.qml | QML | [~] |
+| UIV-16 | Layout anotando: barra lateral esquerda (AnnotationsToolBarContents, TopToBottom, IconOnly, com None) | ViewerPage.qml | QML + KQuick | [~] |
 | UIV-17 | Layout anotando: barra inferior (AnnotationOptionsToolBarContents + separador + Zoom label + spinbox) | ViewerPage.qml | QML + KQuick | [ ] |
 | UIV-18 | Transições de layout (AnchorAnimation/SequentialAnimation, visibilidade de barras) | ViewerPage.qml | QML | [ ] |
 | UIV-19 | Zoom: label "Zoom:", SpinBox de minZoom×100 a maxZoom×100, passo 25, sufixo %, centralizado à direita, tooltip "Image Zoom" | ViewerPage.qml | QML | [ ] |
 | UIV-20 | Zoom por Ctrl+wheel (acumulador 120), pinch e teclas ZoomIn/ZoomOut em modo anotação; centralização no cursor/centro | ScreenshotView.qml; ViewerPage.qml | QML | [ ] |
 | UIV-21 | CropTool e dica de ajuda do Crop no ScreenshotView | ScreenshotView.qml | QML/KQuick | [ ] |
 | UIV-22 | Arrastar imagem fora de anotação move a janela (`startDrag`); com pan disponível, cursor mão aberta/fechada | ScreenshotView.qml | WindowHost | [ ] |
-| UIV-23 | Mensagens inline no topo, ancoradas à direita da barra de anotações | ViewerPage.qml | InlineMessages + QML | [ ] |
-| UIV-24 | Loader central alterna RecordingView (vídeo) e ScreenshotView (imagem) | ViewerPage.qml | QML | [ ] |
-| UIV-25 | Barra de anotações/rodapé ocultas nos estados normais (imagem não editando e vídeo) | ViewerPage.qml | QML | [ ] |
-| UIV-26 | Tamanho mínimo calculado (header, barras, 480 px) e aplicado à janela | ViewerPage.qml; ViewerWindow.cpp | WindowHost | [ ] |
+| UIV-23 | Mensagens inline no topo, ancoradas à direita da barra de anotações | ViewerPage.qml | InlineMessages + QML | [~] |
+| UIV-24 | Loader central alterna RecordingView (vídeo) e ScreenshotView (imagem) | ViewerPage.qml | QML | [~] |
+| UIV-25 | Barra de anotações/rodapé ocultas nos estados normais (imagem não editando e vídeo) | ViewerPage.qml | QML | [~] |
+| UIV-26 | Tamanho mínimo calculado (header, barras, 480 px) e aplicado à janela | ViewerPage.qml; ViewerWindow.cpp | WindowHost | [~] |
 | UIV-27 | Tamanho da janela viewer restaurado de `[ViewerWindow]` e salvo ao esconder/fechar | ViewerWindow.cpp | WindowHost + Config | [ ] |
 | UIV-28 | Fundo acompanha paleta do sistema (Base no viewer, Window no diálogo) e muda com ApplicationPaletteChange | ViewerWindow.cpp; SpectacleWindow.cpp | WindowHost | [ ] |
 | UIV-29 | Títulos: Timer ("N second(s)"), Unsaved*, Saved (nome), Modified (nome*), Previous, default | SpectacleWindow.cpp | AppActor + WindowHost | [ ] |
