@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-26
 - **Escopo iniciado:** criação do crate puro `crates/spectacle-export` (`#![forbid(unsafe_code)]`), sem Qt/IO de UI, com as decisões de exportação portadas de `src/ExportManager.cpp` e `SpectacleCore::autoExportActions()` do snapshot C++.
-- **Situação (F4.2):** núcleo puro `spectacle-export` + ponte Qt real com Save/SaveAs/CopyImage/CopyPath, KIO remoto (`ListJob`/`MkpathJob`/`FileCopyJob`), `KRecentDocument::add`, `Open Default Screenshots Folder` (invokável + menu Export), clipboard/inline messages de salvar/copiar/erro e `InlineMessageModel.copyToClipboard`/`openContainingFolder` (QClipboard/KIO highlight). Falta Purpose/Share, impressão, DnD, QR, KNotification/background/DBus, `PostScreenshotCopyLocation` end-to-end, abrir em aplicativos e `KSystemClipboard` assíncrono/Klipper.
+- **Situação (F4.3):** núcleo puro `spectacle-export` + ponte Qt real com Save/SaveAs/CopyImage/CopyPath, KIO remoto (`ListJob`/`MkpathJob`/`FileCopyJob`), `KRecentDocument::add`, `Open Default Screenshots Folder`, clipboard via `KSystemClipboard` assíncrono, `PostScreenshotCopyLocation` (propriedade `Settings.clipboardGroup`), KNotification para background/DBus (`startMode`/`noNotify`/`captureModeLabel`), mensagens inline e `InlineMessageModel.copyToClipboard`/`openContainingFolder`. Falta Purpose/Share, impressão, DnD, QR, abrir em aplicativos, ciclo de vida do processo em background (`EventLoopLocker`/250 ms) e integração real da captura/AnnotationBridge.
 
 ## Arquivos
 
@@ -82,9 +82,40 @@
 
 `EXP-11` (KIO remoto List/Mkpath/FileCopy + erros), `EXP-12` (`KRecentDocument::add`), `EXP-32` (mensagens inline de salvar/copiar/erro + botões/copyToClipboard), `EXP-42` (`Open Default Screenshots Folder` via KIO). `EXP-25` (KSystemClipboard assíncrono/Klipper) permanece `[~]`.
 
+## F4.3 — `KSystemClipboard` assíncrono, `PostScreenshotCopyLocation` e KNotification/background/DBus
+
+### `KSystemClipboard` assíncrono (`export_shim.cpp` + `build.rs`)
+
+- `build.rs` detecta `libKF6GuiAddons.so`/`ksystemclipboard.h` e define `SPECTACLE_QT_KF6_GUIADDONS` (fallback `QClipboard` + warning).
+- `setClipboardMimeDataAsync()` usa `KSystemClipboard::instance()` quando disponível e agenda `setMimeData(data, QClipboard::Clipboard)` via `QMetaObject::invokeMethod(..., Qt::QueuedConnection)` (mesma semântica assíncrona do `ExportManager.cpp`); sem KF6GuiAddons usa `QClipboard` com a mesma fila.
+- `clipboard_has_same_image`, `clipboard_text`, `clipboard_has_image`, `clipboard_formats`, `clipboard_data` e `clipboard_suggested_name` leem `KSystemClipboard::mimeData()` (com fallback `QClipboard`); a deduplicação mantém a regra de posse do C++ com exceção para o plugin offscreen (onde `ownsClipboard()` é sempre false).
+- Probe: `ksystemclipboard_async_available`, `ksystemclipboard_async_update` (imediatamente após `exportImage(CopyImage)` o clipboard ainda contém o texto anterior; após processar o event loop contém a imagem), além de CopyImage/CopyPath/suggested filename.
+
+### `PostScreenshotCopyLocation` end-to-end
+
+- `Settings` QML ganhou o enum/propriedade `clipboardGroup` (`PostScreenshotDoNothing`/`PostScreenshotCopyImage`/`PostScreenshotCopyLocation`) com `writeClipboardGroup` gravando no `SettingsStore`; helpers `clipboard_group_to_i32`/`from_i32` em `config.rs`.
+- `exportImage` já usava `should_copy_path(actions, saved_ok, clipboard_group)`: com `clipboardGroup=PostScreenshotCopyLocation`, um `Save` sem `CopyPath` explícito copia o caminho salvo e escolhe a mensagem inline `"… and its location has been copied to clipboard"`.
+- Probe: `settings_clipboard_group_property`, `post_screenshot_copy_location_auto` (clipboard = caminho salvo), `post_screenshot_copy_location_inline_message`.
+
+### KNotification / background / DBus
+
+- `build.rs` detecta `libKF6Notifications.so`/`knotification.h` e define `SPECTACLE_QT_KF6_NOTIFICATIONS` (fallback sem envio, mantendo o registro para probe).
+- `spectacle_qt_export_notify_screenshot(actions, saveUrl, modeLabel, defaultImageSaveUrl)` porta `SpectacleCore::doNotify` para screenshots: título = rótulo do modo, texto com as variantes (Pictures, Screenshots quando casa com `imageSaveLocation`, outro caminho, CopyPath com "file path … copied to your clipboard" e CopyImage "A screenshot was saved to your clipboard."), link `#select=<arquivo>`, `setUrls({saveUrl})` e ação padrão "Open" via `KIO::OpenUrlJob`; grava o último evento em thread-local para os testes. Sem `DBUS_SESSION_BUS_ADDRESS` (probes headless) o `sendEvent()` é omitido para não enfileirar eventos sem daemon.
+- `ExportManager` ganhou propriedades `startMode` (0=Gui, 1=Background, 2=Dbus), `noNotify` e `captureModeLabel`. Em modo Gui: progresso/sucesso/erro vão para `InlineMessageModel` (como antes). Em Background/Dbus: sem mensagens inline; no sucesso chama a notificação quando `!noNotify`; com `noNotify` não notifica e não cria inline. Erros em background/DBus ficam em `lastError` (sem inline).
+- Probe: `notifications_shim_available`, `gui_exports_do_not_notify`, `background_save_notifies` (título "All Screens", texto Screenshots + `#select=background-save.png`, URL), `background_save_copy_path_notifies` (texto CopyPath + clipboard), `background_copy_image_notifies`, `dbus_no_notify_skips_notification_and_inline`.
+
+### Evidências F4.3
+
+- `fixtures/spikes/spectacle-qt-export.log`: **62 PASS, 0 FAIL**, sem `TypeError`/`ReferenceError`.
+- Regressões reexecutadas: Overlay 49/0, Pages 63/0, Models 39/0, Selection 32/0, Geometry 33/0, Settings golden; workspace **147 testes**, fmt/clippy limpos.
+
+### Itens da matriz cobertos na F4.3
+
+`EXP-25` (dedupe + `KSystemClipboard` assíncrono/Klipper-compatible via `x-kde-force-image-copy`) e `EXP-28` (`PostScreenshotCopyLocation` fim-a-fim). `EXP-31` (notificações de vídeo/Recording e integração AppActor) e `EXP-34` (ciclo de vida do processo em background: `EventLoopLocker`/espera de 250 ms no `-n`) ficam `[~]`.
+
 ## Próximos passos da F4
 
-1. `KSystemClipboard` assíncrono/Klipper + `PostScreenshotCopyLocation` end-to-end; KNotification/background/DBus sem GUI (`doNotify` com variantes Pictures/Screenshots/Vídeos e link `#select=`), `quitAfterSaveCopyExport`, `RecentDocuments` também para vídeo.
+1. Ciclo de vida background/DBus (`EventLoopLocker`/250 ms após copiar imagem com `--nonotify`), `quitAfterSaveCopyExport`, notificação de vídeo/Recording (F5); Klipper real em Plasma.
 2. Abrir imagem em apps `image/png` e "Other Application…" (KService/KIO `ApplicationLauncherJob`/`OpenUrlJob`), Purpose/Share, impressão (`QPrintDialog`/`QPrinter` com imagem escalada/centralizada), DnD do viewer (imagem/vídeo, temp + URLs + suggested filename), QR via Prison.
 3. Integração real do `AnnotationBridge`/`syncExportImage` (substituindo imagem fake no Viewer) e `autoExportActions` com modos de início; título `Saved` na janela.
 4. Matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.

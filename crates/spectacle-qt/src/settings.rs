@@ -48,6 +48,13 @@ pub mod qobject {
         UntilClosed,
     }
 
+    #[qenum(Settings)]
+    enum ClipboardGroup {
+        PostScreenshotDoNothing,
+        PostScreenshotCopyImage,
+        PostScreenshotCopyLocation,
+    }
+
     extern "RustQt" {
         #[qobject]
         #[qml_element]
@@ -72,6 +79,7 @@ pub mod qobject {
         #[qproperty(bool, videoRecordSystemAudio, READ, WRITE = write_video_record_system_audio, NOTIFY)]
         #[qproperty(bool, videoRecordMicrophone, READ, WRITE = write_video_record_microphone, NOTIFY)]
         #[qproperty(i32, preferredVideoFormat, READ, WRITE = write_preferred_video_format, NOTIFY)]
+        #[qproperty(i32, clipboardGroup, READ, WRITE = write_clipboard_group, NOTIFY)]
         type Settings = super::SettingsRust;
 
         #[qinvokable]
@@ -147,6 +155,10 @@ pub mod qobject {
         fn write_preferred_video_format(self: Pin<&mut Self>, value: i32);
 
         #[qinvokable]
+        #[cxx_name = "writeClipboardGroup"]
+        fn write_clipboard_group(self: Pin<&mut Self>, value: i32);
+
+        #[qinvokable]
         #[cxx_name = "saveNow"]
         fn save_now(&self) -> bool;
 
@@ -214,6 +226,7 @@ pub struct SettingsRust {
     pub videoRecordSystemAudio: bool,
     pub videoRecordMicrophone: bool,
     pub preferredVideoFormat: i32,
+    pub clipboardGroup: i32,
 }
 
 impl Default for SettingsRust {
@@ -251,6 +264,7 @@ impl Default for SettingsRust {
             preferredVideoFormat: config::video_format_to_i32(
                 settings.video_save.preferred_video_format,
             ),
+            clipboardGroup: config::clipboard_group_to_i32(settings.general.clipboard_group),
         }
     }
 }
@@ -426,6 +440,19 @@ impl qobject::Settings {
         if String::from(self.filenamePreview()) != preview {
             self.as_mut().rust_mut().filenamePreview = QString::from(preview.as_str());
             self.as_mut().filenamePreview_changed();
+        }
+    }
+
+    pub fn write_clipboard_group(mut self: Pin<&mut Self>, value: i32) {
+        let Some(group) = config::clipboard_group_from_i32(value) else {
+            return;
+        };
+        config::with_store(|store| {
+            store.settings_mut().general.clipboard_group = group;
+        });
+        if *self.clipboardGroup() != value {
+            self.as_mut().rust_mut().clipboardGroup = value;
+            self.as_mut().clipboardGroup_changed();
         }
     }
 

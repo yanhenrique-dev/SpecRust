@@ -5,7 +5,7 @@ for more information.
 EXPORT_TEST PASS temp_dir_valid
 EXPORT_TEST PASS source_image_saved
 EXPORT_TEST PASS kio_shim_available
-kf.kio.workers.file: copy() QUrl("file:///tmp/spectacle-qt-probe.zzlHst") to QUrl("file:///root/spectacle-export-selftest-695334/kio-remote/nested/remote.png") mode= -1
+kf.kio.workers.file: copy() QUrl("file:///tmp/spectacle.CJISlK") to QUrl("file:///root/spectacle-export-selftest-867053/kio-remote/nested/remote.png") mode= -1
 EXPORT_TEST PASS kio_remote_save_list_mkpath_filecopy
 EXPORT_TEST PASS kio_remote_save_mkpath_error
 EXPORT_TEST PASS shim_plain_png_roundtrip
@@ -15,6 +15,7 @@ EXPORT_TEST PASS shim_qimagewriter_supported_formats
 EXPORT_TEST PASS viewer_engine_loaded
 EXPORT_TEST PASS export_manager_singleton
 EXPORT_TEST PASS inline_message_singleton
+EXPORT_TEST PASS settings_singleton
 EXPORT_TEST PASS empty_image_initial
 Previously registered enum will be overwritten due to name clash: spectacle_qt::InlineMessageModel.Copy
 Possible conflicting items:
@@ -58,16 +59,17 @@ This plugin does not support propagateSizeHints()
 EXPORT_TEST PASS save_as_dialog_cancelled
 EXPORT_TEST PASS context_window_save_exports
 EXPORT_TEST PASS context_window_copy_image_exports
-This plugin does not support QPlatformServices::openDocument() for 'file:///root/spectacle-export-selftest-695334/shots/'.
+This plugin does not support QPlatformServices::openDocument() for 'file:///root/spectacle-export-selftest-867053/shots/'.
 EXPORT_TEST PASS open_default_screenshots_folder_invoked
-EXPORT_TEST_RESULT pass= 50 fail= 0
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
+EXPORT_TEST PASS ksystemclipboard_async_available
+EXPORT_TEST PASS ksystemclipboard_async_update
+EXPORT_TEST PASS settings_clipboard_group_property
+EXPORT_TEST PASS post_screenshot_copy_location_auto
+EXPORT_TEST PASS post_screenshot_copy_location_inline_message
+EXPORT_TEST PASS notifications_shim_available
+EXPORT_TEST PASS gui_exports_do_not_notify
+EXPORT_TEST PASS background_save_notifies
+EXPORT_TEST PASS background_save_copy_path_notifies
+EXPORT_TEST PASS background_copy_image_notifies
+EXPORT_TEST PASS dbus_no_notify_skips_notification_and_inline
+EXPORT_TEST_RESULT pass= 62 fail= 0

@@ -85,6 +85,13 @@ pub mod qobject {
         fn remote_save(encoded: &QByteArray, url: &QString, default_dir_url: &QString) -> QString;
         #[cxx_name = "spectacle_qt_export_add_recent_document"]
         fn add_recent_document(url: &QString);
+        #[cxx_name = "spectacle_qt_export_notify_screenshot"]
+        fn notify_screenshot(
+            actions: i32,
+            save_url: &QString,
+            mode_label: &QString,
+            default_image_save_url: &QString,
+        );
         #[cxx_name = "spectacle_qt_export_open_screenshots_folder"]
         fn open_screenshots_folder(url: &QString) -> bool;
     }
@@ -117,6 +124,9 @@ pub mod qobject {
         #[qproperty(i32, lastExportedActions, READ, NOTIFY)]
         #[qproperty(i32, exportCount, READ, NOTIFY)]
         #[qproperty(QString, tempFile, READ, NOTIFY)]
+        #[qproperty(i32, startMode, READ, WRITE, NOTIFY)]
+        #[qproperty(bool, noNotify, READ, WRITE, NOTIFY)]
+        #[qproperty(QString, captureModeLabel, READ, WRITE, NOTIFY)]
         type ExportManager = super::ExportManagerRust;
 
         #[qsignal]
@@ -182,6 +192,9 @@ pub struct ExportManagerRust {
     lastExportedActions: i32,
     exportCount: i32,
     tempFile: QString,
+    startMode: i32,
+    noNotify: bool,
+    captureModeLabel: QString,
     workspace: Option<TempWorkspace>,
     pendingSaveAs: Option<PendingSaveAs>,
 }
@@ -201,6 +214,9 @@ impl Default for ExportManagerRust {
             lastExportedActions: 0,
             exportCount: 0,
             tempFile: QString::from(""),
+            startMode: 0, // Gui
+            noNotify: false,
+            captureModeLabel: QString::from("All Screens"),
             workspace: None,
             pendingSaveAs: None,
         }
@@ -331,8 +347,10 @@ impl ExportManagerRust {
 
     fn fail_with(&mut self, message: &str, subtype: i32) -> bool {
         self.set_error(message);
-        let text = String::from(&self.lastError);
-        self.push_inline(&text, None, IM_TYPE_ERROR, subtype, 0, 0);
+        if self.startMode == 0 {
+            let text = String::from(&self.lastError);
+            self.push_inline(&text, None, IM_TYPE_ERROR, subtype, 0, 0);
+        }
         false
     }
 
@@ -572,7 +590,9 @@ impl ExportManagerRust {
             let message = error.to_string();
             return self.fail_with(&message, error_subtype);
         }
-        self.push_progress(save_requested, copy_image_action);
+        if self.startMode == 0 {
+            self.push_progress(save_requested, copy_image_action);
+        }
 
         let settings = config::load_settings();
         let preferred = settings
@@ -754,7 +774,18 @@ impl ExportManagerRust {
             self.lastExportedUrl = QString::from(exported_url.as_str());
             self.lastExportedActions = actions.bits() as i32;
             self.exportCount += 1;
-            self.push_success_message(actions, saved_ok, copy_path_wanted, &exported_url);
+            if self.startMode == 0 {
+                self.push_success_message(actions, saved_ok, copy_path_wanted, &exported_url);
+            } else if !self.noNotify {
+                let label = self.captureModeLabel.clone();
+                let default_dir = settings.image_save.image_save_location.clone();
+                qobject::notify_screenshot(
+                    actions.bits() as i32,
+                    &QString::from(exported_url.as_str()),
+                    &label,
+                    &QString::from(default_dir.as_str()),
+                );
+            }
         }
         success
     }

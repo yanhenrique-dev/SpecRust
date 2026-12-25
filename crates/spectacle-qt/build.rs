@@ -156,6 +156,48 @@ fn main() {
             "cargo:warning=spectacle-qt: KIO/KRecentDocument nao encontrado; save remoto/recentes serao no-op"
         );
     }
+    let kf6_gui_addons = [
+        "/usr/lib/libKF6GuiAddons.so",
+        "/usr/lib/x86_64-linux-gnu/libKF6GuiAddons.so",
+        "/usr/lib64/libKF6GuiAddons.so",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists())
+        && std::path::Path::new("/usr/include/KF6/KGuiAddons/ksystemclipboard.h").exists();
+    if kf6_gui_addons {
+        println!("cargo:rustc-link-lib=KF6GuiAddons");
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.include("/usr/include/KF6");
+                cc.include("/usr/include/KF6/KGuiAddons");
+                cc.define("SPECTACLE_QT_KF6_GUIADDONS", None);
+            })
+        };
+    } else {
+        println!("cargo:warning=spectacle-qt: KSystemClipboard nao encontrado; usando QClipboard");
+    }
+    let kf6_notifications = [
+        "/usr/lib/libKF6Notifications.so",
+        "/usr/lib/x86_64-linux-gnu/libKF6Notifications.so",
+        "/usr/lib64/libKF6Notifications.so",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists())
+        && std::path::Path::new("/usr/include/KF6/KNotifications/knotification.h").exists();
+    if kf6_notifications {
+        println!("cargo:rustc-link-lib=KF6Notifications");
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.include("/usr/include/KF6");
+                cc.include("/usr/include/KF6/KNotifications");
+                cc.define("SPECTACLE_QT_KF6_NOTIFICATIONS", None);
+            })
+        };
+    } else {
+        println!(
+            "cargo:warning=spectacle-qt: KNotification nao encontrado; notificacoes serao no-op"
+        );
+    }
     let kf6_i18n_qml = [
         "/usr/lib/libKF6I18nQml.so",
         "/usr/lib/x86_64-linux-gnu/libKF6I18nQml.so",

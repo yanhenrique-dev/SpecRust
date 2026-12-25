@@ -19,7 +19,9 @@
 #include <QPointer>
 #include <QRectF>
 #include <QSet>
+#include <QStandardPaths>
 #include <QTemporaryFile>
+#include <QTimer>
 #include <QTransform>
 #include <QUrl>
 #include <algorithm>
@@ -36,6 +38,20 @@
 #include <KIO/OpenUrlJob>
 #include <KJob>
 #include <KRecentDocument>
+#pragma GCC diagnostic pop
+#endif
+
+#ifdef SPECTACLE_QT_KF6_GUIADDONS
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#include <KSystemClipboard>
+#pragma GCC diagnostic pop
+#endif
+
+#ifdef SPECTACLE_QT_KF6_NOTIFICATIONS
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#include <KNotification>
 #pragma GCC diagnostic pop
 #endif
 
@@ -128,6 +144,61 @@ QImage scaledImageFromSubGeometry(const QImage &image)
 }
 
 thread_local QString g_lastError;
+
+struct LastNotification {
+    int count = 0;
+    QString title;
+    QString text;
+    QStringList urls;
+};
+thread_local LastNotification g_lastNotification;
+
+const QMimeData *currentClipboardMimeData()
+{
+#ifdef SPECTACLE_QT_KF6_GUIADDONS
+    if (auto *ksc = KSystemClipboard::instance()) {
+        return ksc->mimeData(QClipboard::Clipboard);
+    }
+#endif
+    if (auto *clipboard = QGuiApplication::clipboard()) {
+        return clipboard->mimeData(QClipboard::Clipboard);
+    }
+    return nullptr;
+}
+
+bool currentClipboardOwnedByUs()
+{
+#ifdef SPECTACLE_QT_KF6_GUIADDONS
+    if (auto *ksc = KSystemClipboard::instance()) {
+        return ksc->ownsClipboard();
+    }
+#endif
+    if (auto *clipboard = QGuiApplication::clipboard()) {
+        return clipboard->ownsClipboard();
+    }
+    return false;
+}
+
+void setClipboardMimeDataAsync(QMimeData *data)
+{
+#ifdef SPECTACLE_QT_KF6_GUIADDONS
+    if (auto *ksc = KSystemClipboard::instance()) {
+        QMetaObject::invokeMethod(
+            ksc,
+            [ksc, data]() { ksc->setMimeData(data, QClipboard::Clipboard); },
+            Qt::QueuedConnection);
+        return;
+    }
+#endif
+    if (auto *clipboard = QGuiApplication::clipboard()) {
+        QMetaObject::invokeMethod(
+            clipboard,
+            [clipboard, data]() { clipboard->setMimeData(data, QClipboard::Clipboard); },
+            Qt::QueuedConnection);
+        return;
+    }
+    delete data;
+}
 
 } // namespace
 
@@ -244,17 +315,13 @@ QString spectacle_qt_export_last_error()
 
 bool spectacle_qt_export_clipboard_has_same_image(const QVariant &imageVariant)
 {
-    QClipboard *clipboard = QGuiApplication::clipboard();
-    if (!clipboard) {
-        return false;
-    }
     // No offscreen o ownsClipboard() é sempre false; nos demais mantemos a
     // regra do C++ (só deduplica se o app é dono do clipboard).
-    if (!clipboard->ownsClipboard()
+    if (!currentClipboardOwnedByUs()
         && QGuiApplication::platformName() != QStringLiteral("offscreen")) {
         return false;
     }
-    const QMimeData *data = clipboard->mimeData(QClipboard::Clipboard);
+    const QMimeData *data = currentClipboardMimeData();
     if (!data || !data->hasImage()) {
         return false;
     }
@@ -268,10 +335,6 @@ void spectacle_qt_export_clipboard_set_image(const QVariant &imageVariant,
                                              const QString &mimeType,
                                              const QString &suggestedName)
 {
-    QClipboard *clipboard = QGuiApplication::clipboard();
-    if (!clipboard) {
-        return;
-    }
     const QImage image = scaledImageFromSubGeometry(imageFromVariant(imageVariant));
     auto *data = new QMimeData();
     // Primeiro para ser escolhido primeiro.
@@ -281,63 +344,57 @@ void spectacle_qt_export_clipboard_set_image(const QVariant &imageVariant,
     data->setData(QStringLiteral("x-kde-force-image-copy"), QByteArray());
     data->setData(QStringLiteral("application/x-kde-suggestedfilename"),
                   suggestedName.toLocal8Bit());
-    clipboard->setMimeData(data, QClipboard::Clipboard);
+    setClipboardMimeDataAsync(data);
 }
 
 void spectacle_qt_export_clipboard_set_text(const QString &text)
 {
-    QClipboard *clipboard = QGuiApplication::clipboard();
-    if (!clipboard) {
-        return;
-    }
     auto *data = new QMimeData();
     data->setText(text);
-    clipboard->setMimeData(data, QClipboard::Clipboard);
+    setClipboardMimeDataAsync(data);
 }
 
 QString spectacle_qt_export_clipboard_text()
 {
-    QClipboard *clipboard = QGuiApplication::clipboard();
-    if (!clipboard) {
-        return {};
-    }
-    return clipboard->text(QClipboard::Clipboard);
+    const QMimeData *data = currentClipboardMimeData();
+    return data && data->hasText() ? data->text() : QString();
 }
 
 bool spectacle_qt_export_clipboard_has_image()
 {
-    QClipboard *clipboard = QGuiApplication::clipboard();
-    return clipboard && clipboard->mimeData(QClipboard::Clipboard)
-        && clipboard->mimeData(QClipboard::Clipboard)->hasImage();
+    const QMimeData *data = currentClipboardMimeData();
+    return data && data->hasImage();
 }
 
 QStringList spectacle_qt_export_clipboard_formats()
 {
-    QClipboard *clipboard = QGuiApplication::clipboard();
-    if (!clipboard || !clipboard->mimeData(QClipboard::Clipboard)) {
-        return {};
-    }
-    return clipboard->mimeData(QClipboard::Clipboard)->formats();
+    const QMimeData *data = currentClipboardMimeData();
+    return data ? data->formats() : QStringList();
 }
 
 QByteArray spectacle_qt_export_clipboard_data(const QString &format)
 {
-    QClipboard *clipboard = QGuiApplication::clipboard();
-    if (!clipboard || !clipboard->mimeData(QClipboard::Clipboard)) {
-        return {};
-    }
-    return clipboard->mimeData(QClipboard::Clipboard)->data(format);
+    const QMimeData *data = currentClipboardMimeData();
+    return data ? data->data(format) : QByteArray();
 }
 
 QString spectacle_qt_export_clipboard_suggested_name()
 {
-    QClipboard *clipboard = QGuiApplication::clipboard();
-    if (!clipboard || !clipboard->mimeData(QClipboard::Clipboard)) {
+    const QMimeData *data = currentClipboardMimeData();
+    if (!data) {
         return {};
     }
     return QString::fromLocal8Bit(
-        clipboard->mimeData(QClipboard::Clipboard)
-            ->data(QStringLiteral("application/x-kde-suggestedfilename")));
+        data->data(QStringLiteral("application/x-kde-suggestedfilename")));
+}
+
+bool spectacle_qt_export_uses_ksystemclipboard()
+{
+#ifdef SPECTACLE_QT_KF6_GUIADDONS
+    return KSystemClipboard::instance() != nullptr;
+#else
+    return false;
+#endif
 }
 
 void spectacle_qt_export_open_save_dialog(std::size_t ownerAddress,
@@ -497,10 +554,6 @@ void spectacle_qt_export_highlight_in_file_manager(const QString &urlString)
 
 void spectacle_qt_export_clipboard_set_content(const QVariant &content)
 {
-    QClipboard *clipboard = QGuiApplication::clipboard();
-    if (!clipboard) {
-        return;
-    }
     auto *data = new QMimeData();
     if (content.typeId() == QMetaType::QUrl) {
         data->setUrls({content.toUrl()});
@@ -513,5 +566,112 @@ void spectacle_qt_export_clipboard_set_content(const QVariant &content)
         delete data;
         return;
     }
-    clipboard->setMimeData(data, QClipboard::Clipboard);
+    setClipboardMimeDataAsync(data);
+}
+
+bool spectacle_qt_export_notifications_available()
+{
+#ifdef SPECTACLE_QT_KF6_NOTIFICATIONS
+    return true;
+#else
+    return false;
+#endif
+}
+
+void spectacle_qt_export_notify_screenshot(int actions,
+                                           const QString &saveUrlString,
+                                           const QString &modeLabel,
+                                           const QString &defaultImageSaveUrl)
+{
+    const QUrl saveUrl(saveUrlString);
+    const QUrl saveDirUrl = saveUrl.adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash);
+    const QString saveDirPath = saveDirUrl.path();
+    const QString saveFileName = saveUrl.fileName();
+    QUrl saveHighlightUrl = saveDirUrl;
+    saveHighlightUrl.setFragment(QStringLiteral("select=%1").arg(saveFileName));
+    const QString saveHighlightHref = saveHighlightUrl.toString(QUrl::FullyEncoded);
+
+    const int anySave = 1 | 2;
+    QString text;
+    if ((actions & anySave) && !saveFileName.isEmpty()) {
+        if (actions & 8) { // CopyPath
+            text = QStringLiteral(
+                       "A screenshot was saved as '%1' to '<a href='%2'>%3</a>' and the file path of the screenshot has been saved to your clipboard.")
+                       .arg(saveFileName, saveHighlightHref, saveDirPath);
+        } else if (saveDirPath
+                   == QStandardPaths::writableLocation(QStandardPaths::PicturesLocation)) {
+            text = QStringLiteral(
+                       "A screenshot was saved as '%1' to your <a href='%2'>Pictures</a> folder.")
+                       .arg(saveFileName, saveHighlightHref);
+        } else if (saveDirUrl.matches(QUrl(defaultImageSaveUrl), QUrl::StripTrailingSlash)) {
+            text = QStringLiteral(
+                       "A screenshot was saved as '%1' to your <a href='%2'>Screenshots</a> folder.")
+                       .arg(saveFileName, saveHighlightHref);
+        } else {
+            text = QStringLiteral(
+                       "A screenshot was saved as '%1' to '<a href='%2'>%3</a>'.")
+                       .arg(saveFileName, saveHighlightHref, saveDirPath);
+        }
+    } else if (actions & 4) { // CopyImage
+        text = QStringLiteral("A screenshot was saved to your clipboard.");
+    }
+
+    g_lastNotification.count += 1;
+    g_lastNotification.title = modeLabel;
+    g_lastNotification.text = text;
+    g_lastNotification.urls.clear();
+    if (!saveUrlString.isEmpty()) {
+        g_lastNotification.urls.append(saveUrlString);
+    }
+
+#ifdef SPECTACLE_QT_KF6_NOTIFICATIONS
+    // Sem barramento de sessão (ex.: probes offscreen) não há daemon para
+    // receber o evento; os dados ficam registrados acima para os testes.
+    if (!qEnvironmentVariableIsEmpty("DBUS_SESSION_BUS_ADDRESS")) {
+        auto *notification = new KNotification(QStringLiteral("newScreenshotSaved"),
+                                               KNotification::CloseOnTimeout,
+                                               nullptr);
+        notification->setComponentName(QStringLiteral("spectacle"));
+        notification->setTitle(modeLabel);
+        notification->setText(text);
+        if (!saveUrlString.isEmpty()) {
+            notification->setUrls({saveUrl});
+            auto *openAction = notification->addDefaultAction(QStringLiteral("Open"));
+            QPointer<KNotification> guard(notification);
+            QObject::connect(openAction, &KNotificationAction::activated, notification,
+                             [saveUrl, guard]() {
+#ifdef SPECTACLE_QT_KF6_KIO
+                                 auto *job = new KIO::OpenUrlJob(saveUrl);
+                                 job->setStartupId(guard ? guard->xdgActivationToken().toUtf8()
+                                                         : QByteArray());
+                                 job->start();
+#else
+                                 Q_UNUSED(saveUrl);
+#endif
+                             });
+        }
+        QTimer::singleShot(10000, notification, &QObject::deleteLater);
+        notification->sendEvent();
+    }
+#endif
+}
+
+int spectacle_qt_export_notification_count()
+{
+    return g_lastNotification.count;
+}
+
+QString spectacle_qt_export_last_notification_title()
+{
+    return g_lastNotification.title;
+}
+
+QString spectacle_qt_export_last_notification_text()
+{
+    return g_lastNotification.text;
+}
+
+QStringList spectacle_qt_export_last_notification_urls()
+{
+    return g_lastNotification.urls;
 }

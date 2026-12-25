@@ -209,6 +209,7 @@ std::size_t spectacle_qt_create_application()
         static int argc = 1;
         g_application = new QApplication(argc, argv);
         QGuiApplication::setApplicationDisplayName(QStringLiteral("Spectacle"));
+        QGuiApplication::setApplicationName(QStringLiteral("spectacle"));
         QGuiApplication::setDesktopFileName(QStringLiteral("org.kde.spectacle"));
     }
     return reinterpret_cast<std::size_t>(g_application);

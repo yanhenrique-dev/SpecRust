@@ -9,8 +9,9 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 
 use spectacle_config::{
-    CaptureMode, DefaultLocations, RectF as ConfigRectF, RememberSelectionRect as ConfigRemember,
-    Settings, SettingsStore, ShowMagnifier as ConfigShowMagnifier,
+    CaptureMode, ClipboardGroup as ConfigClipboardGroup, DefaultLocations, RectF as ConfigRectF,
+    RememberSelectionRect as ConfigRemember, Settings, SettingsStore,
+    ShowMagnifier as ConfigShowMagnifier,
 };
 use spectacle_domain::VideoFormat;
 use spectacle_domain::geometry::RectF;
@@ -130,6 +131,23 @@ pub fn remember_from_i32(value: i32) -> Option<ConfigRemember> {
         0 => Some(ConfigRemember::Never),
         1 => Some(ConfigRemember::Always),
         2 => Some(ConfigRemember::UntilClosed),
+        _ => None,
+    }
+}
+
+pub fn clipboard_group_to_i32(group: ConfigClipboardGroup) -> i32 {
+    match group {
+        ConfigClipboardGroup::PostScreenshotDoNothing => 0,
+        ConfigClipboardGroup::PostScreenshotCopyImage => 1,
+        ConfigClipboardGroup::PostScreenshotCopyLocation => 2,
+    }
+}
+
+pub fn clipboard_group_from_i32(value: i32) -> Option<ConfigClipboardGroup> {
+    match value {
+        0 => Some(ConfigClipboardGroup::PostScreenshotDoNothing),
+        1 => Some(ConfigClipboardGroup::PostScreenshotCopyImage),
+        2 => Some(ConfigClipboardGroup::PostScreenshotCopyLocation),
         _ => None,
     }
 }
@@ -292,6 +310,11 @@ mod tests {
         }
         assert_eq!(show_magnifier_from_i32(3), None);
         assert_eq!(remember_from_i32(-1), None);
+        for value in 0..=2 {
+            let group = clipboard_group_from_i32(value).unwrap();
+            assert_eq!(clipboard_group_to_i32(group), value);
+        }
+        assert_eq!(clipboard_group_from_i32(3), None);
     }
 
     #[test]

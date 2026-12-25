@@ -268,9 +268,17 @@ int spectacle_qt_export_selftest()
     QObject *inlineMessages = window.engine()->singletonInstance<QObject *>(
         QStringLiteral("org.kde.spectacle.private"), QStringLiteral("InlineMessageModel"));
     check("inline_message_singleton", inlineMessages != nullptr);
-    if (!manager || !inlineMessages) {
+    QObject *settings = window.engine()->singletonInstance<QObject *>(
+        QStringLiteral("org.kde.spectacle.private"), QStringLiteral("Settings"));
+    check("settings_singleton", settings != nullptr);
+    if (!manager || !inlineMessages || !settings) {
         qInfo().noquote() << "EXPORT_TEST_RESULT pass=" << pass << "fail=" << fail;
         return fail;
+    }
+    const QString notifyrcSource =
+        QDir::current().filePath(QStringLiteral("fixtures/desktop/spectacle.notifyrc"));
+    if (QFileInfo::exists(notifyrcSource)) {
+        QFile::copy(notifyrcSource, dataHome + QStringLiteral("/spectacle.notifyrc"));
     }
     auto clearInline = [&]() {
         // Deixa os incubadores de Action do InlineMessageList concluírem antes
@@ -404,7 +412,10 @@ int spectacle_qt_export_selftest()
 
     // 6. CopyImage: MIME, imagem decodificável, suggested filename.
     clearInline();
-    check("copy_image_ok", invokeExport(manager, 4, QString()) && manager->property("exportCount").toInt() == 4,
+    const bool copyImageOk = invokeExport(manager, 4, QString());
+    pump(4);
+    check("copy_image_ok",
+          copyImageOk && manager->property("exportCount").toInt() == 4,
           manager->property("lastError").toString());
     const QStringList formats = spectacle_qt_export_clipboard_formats();
     const QByteArray clipboardPng = spectacle_qt_export_clipboard_data(QStringLiteral("image/png"));
@@ -431,10 +442,12 @@ int spectacle_qt_export_selftest()
     // Limpa o clipboard (texto) para a deduplicação não pular a cópia.
     clearInline();
     spectacle_qt_export_clipboard_set_text(QStringLiteral("reset"));
+    pump(4);
     const QString combinedPath = shotsDir + QStringLiteral("/combined.png");
+    const bool combinedOk = invokeExport(manager, 1 | 4, QStringLiteral("file://") + combinedPath);
+    pump(4);
     check("save_and_copy_combined",
-          invokeExport(manager, 1 | 4, QStringLiteral("file://") + combinedPath)
-              && manager->property("exportCount").toInt() == 5,
+          combinedOk && manager->property("exportCount").toInt() == 5,
           manager->property("lastError").toString());
     check("inline_message_saved_and_copied",
           inlineCount() == 1 && inlineInt("typeAt", 0) == 1
@@ -464,6 +477,7 @@ int spectacle_qt_export_selftest()
         spectacle_qt_export_clipboard_set_image(QVariant::fromValue(loadedSource), encoded,
                                                 QStringLiteral("image/png"),
                                                 QStringLiteral("marker.png"));
+        pump(4);
     }
     check("copy_image_dedupe_export_ok",
           invokeExport(manager, 4, QString()) && manager->property("exportCount").toInt() == 6,
@@ -480,8 +494,10 @@ int spectacle_qt_export_selftest()
                               Q_RETURN_ARG(bool, setOk), Q_ARG(QString, sourcePath));
     QMetaObject::invokeMethod(manager, "setTimestamp", Qt::DirectConnection,
                               Q_ARG(std::int64_t, static_cast<std::int64_t>(timestampMs)));
+    const bool tempCopyOk = invokeExport(manager, 8, QString());
+    pump(4);
     check("copy_path_unsaved_temp",
-          invokeExport(manager, 8, QString()) && manager->property("exportCount").toInt() == 7,
+          tempCopyOk && manager->property("exportCount").toInt() == 7,
           manager->property("lastError").toString());
     const QString tempClipboardPath = spectacle_qt_export_clipboard_text();
     const QFileInfo tempInfo(tempClipboardPath);
@@ -501,8 +517,10 @@ int spectacle_qt_export_selftest()
               .arg(tempInfo.exists()).arg(tempReadOnly));
 
     // 9a. tempSave reutiliza o arquivo temp existente.
+    const bool tempReusedOk = invokeExport(manager, 8, QString());
+    pump(4);
     check("copy_path_temp_reused",
-          invokeExport(manager, 8, QString()) && manager->property("exportCount").toInt() == 8
+          tempReusedOk && manager->property("exportCount").toInt() == 8
               && spectacle_qt_export_clipboard_text() == tempClipboardPath,
           QStringLiteral("clip=%1 expected=%2")
               .arg(spectacle_qt_export_clipboard_text()).arg(tempClipboardPath));
@@ -521,9 +539,11 @@ int spectacle_qt_export_selftest()
     // 10. CopyPath com save copia o caminho salvo.
     clearInline();
     const QString savedPathTest = shotsDir + QStringLiteral("/path-test.png");
+    const bool copyPathSaveOk =
+        invokeExport(manager, 1 | 8, QStringLiteral("file://") + savedPathTest);
+    pump(4);
     check("copy_path_with_save",
-          invokeExport(manager, 1 | 8, QStringLiteral("file://") + savedPathTest)
-              && manager->property("exportCount").toInt() == 9,
+          copyPathSaveOk && manager->property("exportCount").toInt() == 9,
           manager->property("lastError").toString());
     check("copy_path_with_save_clipboard",
           spectacle_qt_export_clipboard_text() == savedPathTest
@@ -552,6 +572,7 @@ int spectacle_qt_export_selftest()
     // 10c. copyToClipboard do InlineMessageModel e openContainingFolder.
     QMetaObject::invokeMethod(inlineMessages, "copyToClipboard", Qt::DirectConnection,
                               Q_ARG(QVariant, QVariant(QStringLiteral("inline-copy-test"))));
+    pump(4);
     check("inline_copy_to_clipboard",
           spectacle_qt_export_clipboard_text() == QStringLiteral("inline-copy-test"),
           spectacle_qt_export_clipboard_text());
@@ -565,12 +586,9 @@ int spectacle_qt_export_selftest()
     bool dialogPropertiesOk = false;
     QString dialogDetail;
     bool dialogSuggestedNameOk = false;
-    QTimer::singleShot(60, [&, saveAsPath]() {
-        QFileDialog *dialog = findFileDialog();
-        if (!dialog) {
-            dialogDetail = QStringLiteral("dialog missing");
-            return;
-        }
+    const bool saveAsStarted = invokeExport(manager, 1 | 2, QString()); // Save|SaveAs
+    pump(3);
+    if (QFileDialog *dialog = findFileDialog()) {
         const QStringList selectedBefore = dialog->selectedFiles();
         dialogSuggestedNameOk = selectedBefore.size() == 1
             && QFileInfo(selectedBefore.constFirst()).fileName()
@@ -592,9 +610,10 @@ int spectacle_qt_export_selftest()
         } else {
             dialog->selectFile(QStringLiteral("save-as-result.png"));
         }
-        QMetaObject::invokeMethod(dialog, "accept", Qt::QueuedConnection);
-    });
-    const bool saveAsStarted = invokeExport(manager, 1 | 2, QString()); // Save|SaveAs
+        QMetaObject::invokeMethod(dialog, "accept", Qt::DirectConnection);
+    } else {
+        dialogDetail = QStringLiteral("dialog missing");
+    }
     const bool saveAsFinished = waitForExport(manager, beforeSaveAs + 1);
     check("save_as_dialog_properties", dialogPropertiesOk, dialogDetail);
     check("save_as_dialog_suggested_name", dialogSuggestedNameOk, dialogDetail);
@@ -613,22 +632,10 @@ int spectacle_qt_export_selftest()
     // 12. Save As cancelado: não salva e mantém o estado.
     const int beforeCancel = manager->property("exportCount").toInt();
     const bool savedBeforeCancel = manager->property("imageSavedNotInTemp").toBool();
-    QTimer::singleShot(60, []() {
-        if (QFileDialog *dialog = findFileDialog()) {
-            QMetaObject::invokeMethod(dialog, "reject", Qt::QueuedConnection);
-        }
-    });
     const bool cancelStarted = invokeExport(manager, 1 | 2, QString());
-    QElapsedTimer cancelTimer;
-    cancelTimer.start();
-    while (cancelTimer.elapsed() < 400) {
-        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
-        QEventLoop loop;
-        QTimer::singleShot(15, &loop, &QEventLoop::quit);
-        loop.exec();
-        if (!findFileDialog()) {
-            break;
-        }
+    pump(3);
+    if (QFileDialog *dialog = findFileDialog()) {
+        QMetaObject::invokeMethod(dialog, "reject", Qt::DirectConnection);
     }
     pump(4);
     check("save_as_dialog_cancelled",
@@ -655,6 +662,7 @@ int spectacle_qt_export_selftest()
               .arg(manager->property("lastExportedActions").toInt())
               .arg(shellSavedUrl));
     window.copyImage();
+    pump(4);
     check("context_window_copy_image_exports",
           manager->property("exportCount").toInt() == beforeShell + 2
               && manager->property("lastExportedActions").toInt() == (4 | 16)
@@ -672,6 +680,124 @@ int spectacle_qt_export_selftest()
     check("open_default_screenshots_folder_invoked",
           folderInvoked && (!kioAvailable || folderStarted),
           QStringLiteral("invoked=%1 started=%2").arg(folderInvoked).arg(folderStarted));
+
+    // 15. KSystemClipboard assíncrono (Klipper-compatible via MIME data).
+    check("ksystemclipboard_async_available", spectacle_qt_export_uses_ksystemclipboard());
+    clearInline();
+    spectacle_qt_export_clipboard_set_text(QStringLiteral("pending-marker"));
+    pump(4);
+    const int beforeAsync = manager->property("exportCount").toInt();
+    const bool asyncExportOk = invokeExport(manager, 4, QString());
+    const QString immediateClipboardText = spectacle_qt_export_clipboard_text();
+    const bool immediateHasImage = spectacle_qt_export_clipboard_has_image();
+    pump(4);
+    check("ksystemclipboard_async_update",
+          asyncExportOk && manager->property("exportCount").toInt() == beforeAsync + 1
+              && immediateClipboardText == QStringLiteral("pending-marker") && !immediateHasImage
+              && spectacle_qt_export_clipboard_has_image(),
+          QStringLiteral("ok=%1 immediateText=%2 immediateImage=%3 afterImage=%4")
+              .arg(asyncExportOk).arg(immediateClipboardText)
+              .arg(immediateHasImage).arg(spectacle_qt_export_clipboard_has_image()));
+
+    // 16. PostScreenshotCopyLocation (Save sem CopyPath explícito copia caminho).
+    settings->setProperty("clipboardGroup", 2);
+    pump(2);
+    check("settings_clipboard_group_property",
+          settings->property("clipboardGroup").toInt() == 2,
+          settings->property("clipboardGroup").toString());
+    clearInline();
+    spectacle_qt_export_clipboard_set_text(QStringLiteral("reset"));
+    pump(4);
+    const QString postLocationPath = shotsDir + QStringLiteral("/post-copy-location.png");
+    const int beforePostLocation = manager->property("exportCount").toInt();
+    const bool postLocationOk =
+        invokeExport(manager, 1, QStringLiteral("file://") + postLocationPath);
+    pump(4);
+    check("post_screenshot_copy_location_auto",
+          postLocationOk
+              && manager->property("exportCount").toInt() == beforePostLocation + 1
+              && spectacle_qt_export_clipboard_text() == postLocationPath
+              && QFileInfo::exists(postLocationPath),
+          QStringLiteral("ok=%1 clip=%2 path=%3").arg(postLocationOk)
+              .arg(spectacle_qt_export_clipboard_text()).arg(postLocationPath));
+    check("post_screenshot_copy_location_inline_message",
+          inlineCount() == 1 && inlineInt("typeAt", 0) == 1
+              && inlineInt("subtypeAt", 0) == 2 && inlineInt("controlsAt", 0) == 1
+              && inlineText(0) == QStringLiteral("The screenshot has been saved as <link url=\"file://%1\">post-copy-location.png</link> and its location has been copied to clipboard").arg(postLocationPath),
+          QStringLiteral("count=%1 text=%2").arg(inlineCount()).arg(inlineText(0)));
+    settings->setProperty("clipboardGroup", 0);
+    pump(2);
+
+    // 17. Notificações/background/DBus (KNotification).
+    check("notifications_shim_available", spectacle_qt_export_notifications_available());
+    check("gui_exports_do_not_notify", spectacle_qt_export_notification_count() == 0,
+          QString::number(spectacle_qt_export_notification_count()));
+    manager->setProperty("startMode", 1); // Background
+    manager->setProperty("noNotify", false);
+    manager->setProperty("captureModeLabel", QStringLiteral("All Screens"));
+    clearInline();
+    const QString bgSavePath = shotsDir + QStringLiteral("/background-save.png");
+    const QString bgSaveUrl = QStringLiteral("file://") + bgSavePath;
+    const int beforeBackground = manager->property("exportCount").toInt();
+    const bool bgSaveOk = invokeExport(manager, 1, bgSaveUrl);
+    const QString bgText = spectacle_qt_export_last_notification_text();
+    check("background_save_notifies",
+          bgSaveOk && manager->property("exportCount").toInt() == beforeBackground + 1
+              && inlineCount() == 0 && spectacle_qt_export_notification_count() == 1
+              && spectacle_qt_export_last_notification_title() == QStringLiteral("All Screens")
+              && bgText.contains(QStringLiteral("A screenshot was saved as 'background-save.png' to your <a href='"))
+              && bgText.contains(QStringLiteral("#select=background-save.png'>Screenshots</a> folder."))
+              && spectacle_qt_export_last_notification_urls().contains(bgSaveUrl),
+          QStringLiteral("ok=%1 inline=%2 notify=%3 title=%4 text=%5 urls=%6")
+              .arg(bgSaveOk).arg(inlineCount())
+              .arg(spectacle_qt_export_notification_count())
+              .arg(spectacle_qt_export_last_notification_title())
+              .arg(bgText)
+              .arg(spectacle_qt_export_last_notification_urls().join(QStringLiteral(","))));
+
+    const QString bgCopyPath = shotsDir + QStringLiteral("/background-copy-path.png");
+    const QString bgCopyPathUrl = QStringLiteral("file://") + bgCopyPath;
+    const bool bgCopyPathOk = invokeExport(manager, 1 | 8, bgCopyPathUrl);
+    pump(4);
+    const QString bgCopyText = spectacle_qt_export_last_notification_text();
+    check("background_save_copy_path_notifies",
+          bgCopyPathOk && inlineCount() == 0
+              && spectacle_qt_export_notification_count() == 2
+              && bgCopyText.contains(QStringLiteral("file path of the screenshot has been saved to your clipboard."))
+              && bgCopyText.contains(QStringLiteral("#select=background-copy-path.png"))
+              && spectacle_qt_export_clipboard_text() == bgCopyPath,
+          QStringLiteral("notify=%1 text=%2 clip=%3")
+              .arg(spectacle_qt_export_notification_count()).arg(bgCopyText)
+              .arg(spectacle_qt_export_clipboard_text()));
+
+    const bool bgCopyImageOk = invokeExport(manager, 4, QString());
+    pump(4);
+    check("background_copy_image_notifies",
+          bgCopyImageOk
+              && spectacle_qt_export_notification_count() == 3
+              && spectacle_qt_export_last_notification_text()
+                  == QStringLiteral("A screenshot was saved to your clipboard.")
+              && spectacle_qt_export_last_notification_urls().contains(bgCopyPathUrl),
+          QStringLiteral("notify=%1 text=%2 urls=%3")
+              .arg(spectacle_qt_export_notification_count())
+              .arg(spectacle_qt_export_last_notification_text())
+              .arg(spectacle_qt_export_last_notification_urls().join(QStringLiteral(","))));
+
+    manager->setProperty("startMode", 2); // DBus
+    manager->setProperty("noNotify", true);
+    clearInline();
+    const int beforeDbus = manager->property("exportCount").toInt();
+    const QString dbusPath = shotsDir + QStringLiteral("/dbus-no-notify.png");
+    const bool dbusOk = invokeExport(manager, 1, QStringLiteral("file://") + dbusPath);
+    check("dbus_no_notify_skips_notification_and_inline",
+          dbusOk && manager->property("exportCount").toInt() == beforeDbus + 1
+              && spectacle_qt_export_notification_count() == 3 && inlineCount() == 0
+              && QFileInfo::exists(dbusPath),
+          QStringLiteral("ok=%1 notify=%2 inline=%3")
+              .arg(dbusOk).arg(spectacle_qt_export_notification_count()).arg(inlineCount()));
+    manager->setProperty("startMode", 0); // Gui
+    manager->setProperty("noNotify", false);
+    pump(2);
 
     qInfo().noquote() << "EXPORT_TEST_RESULT pass=" << pass << "fail=" << fail;
     return fail;

@@ -67,3 +67,16 @@ QStringList spectacle_qt_export_recent_urls();
 bool spectacle_qt_export_open_screenshots_folder(const QString &url);
 void spectacle_qt_export_highlight_in_file_manager(const QString &url);
 void spectacle_qt_export_clipboard_set_content(const QVariant &content);
+bool spectacle_qt_export_uses_ksystemclipboard();
+
+// Notificações (KNotification) e suporte a background/DBus. Os getters de
+// último evento existem para os probes offscreen.
+bool spectacle_qt_export_notifications_available();
+void spectacle_qt_export_notify_screenshot(int actions,
+                                           const QString &save_url,
+                                           const QString &mode_label,
+                                           const QString &default_image_save_url);
+int spectacle_qt_export_notification_count();
+QString spectacle_qt_export_last_notification_title();
+QString spectacle_qt_export_last_notification_text();
+QStringList spectacle_qt_export_last_notification_urls();
