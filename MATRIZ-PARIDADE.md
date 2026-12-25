@@ -12,7 +12,7 @@
 | CLI | 32 | 0 |
 | DB | 21 | 0 |
 | CAP | 36 | 0 |
-| OVL | 38 | 11 |
+| OVL | 38 | 12 |
 | ANN | 40 | 0 |
 | EXP | 46 | 0 |
 | REC | 38 | 0 |
@@ -25,9 +25,10 @@
 | CFG | 45 | 0 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **11** |
+| **Total** | **495** | **12** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
+> **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
 
 ## CLI — linha de comando
 
@@ -137,11 +138,11 @@
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| OVL-01 | Uma CaptureWindow fullscreen por tela (excluding telas fora da imagem quando há recorte), frameless, sem sombra, `MaximizeUsingFullscreenGeometryHint`, `xdg_toplevel` = `region-editor` | CaptureWindow.cpp; SpectacleCore.cpp | WindowHost + QML | [ ] |
+| OVL-01 | Uma CaptureWindow fullscreen por tela (excluding telas fora da imagem quando há recorte), frameless, sem sombra, `MaximizeUsingFullscreenGeometryHint`, `xdg_toplevel` = `region-editor` | CaptureWindow.cpp; SpectacleCore.cpp | WindowHost + QML | [~] |
 | OVL-02 | `allExposed` dispara `SelectionEditor.reset()` (DPRs corretos no Wayland) | CaptureWindow.cpp; SpectacleCore.cpp | WindowHost + SelectionEditor | [ ] |
-| OVL-03 | Máscaras de escurecimento: 0,25 sem seleção; 0,5 com seleção; preto ou branco conforme `useLightMaskColor` | CaptureOverlay.qml | SelectionEditor + QML | [ ] |
-| OVL-04 | Retângulo tracejado (`DashedOutline`) com cor de destaque/ativa e arredondamento por DPR | CaptureOverlay.qml; DashedOutline.qml | SelectionEditor + QML | [ ] |
-| OVL-05 | 8 alças de seleção (cantos e bordas) visíveis quando não arrastando e dentro da tela | CaptureOverlay.qml; Handle.qml | SelectionEditor + QML | [ ] |
+| OVL-03 | Máscaras de escurecimento: 0,25 sem seleção; 0,5 com seleção; preto ou branco conforme `useLightMaskColor` | CaptureOverlay.qml | SelectionEditor + QML | [~] |
+| OVL-04 | Retângulo tracejado (`DashedOutline`) com cor de destaque/ativa e arredondamento por DPR | CaptureOverlay.qml; DashedOutline.qml | SelectionEditor + QML | [~] |
+| OVL-05 | 8 alças de seleção (cantos e bordas) visíveis quando não arrastando e dentro da tela | CaptureOverlay.qml; Handle.qml | SelectionEditor + QML | [~] |
 | OVL-06 | Alça: raio 9 px mouse / 12 px toque; espaçamento mínimo 20 px entre alças; mínimo para drag 4×raio+2×20 | SelectionEditor.cpp | SelectionEditor Rust | [x] |
 | OVL-07 | Mouse fora da seleção: inicia nova seleção arrastando em qualquer direção | SelectionEditor.cpp | SelectionEditor Rust | [x] |
 | OVL-08 | Mouse dentro da seleção: move, limitado a `screensRect` | SelectionEditor.cpp | SelectionEditor Rust | [x] |
@@ -153,9 +154,9 @@
 | OVL-14 | `useReleaseToCapture` / `-k`: soltar botão esquerdo fora da seleção aceita | SelectionEditor.cpp | SelectionEditor Rust | [x] |
 | OVL-15 | Seleção vazia + aceitar: usa a união de todas as telas (`screensRect`) | SelectionEditor.cpp | SelectionEditor Rust | [x] |
 | OVL-16 | Memória da seleção: `Never`, `Always` (persiste `selectionRect`), `UntilClosed` (padrão) | SelectionEditor.cpp; Settings | SelectionEditor + Config | [x] |
-| OVL-17 | Lupa: modos Never / Always / Shift; segue mouse fora ou alça/borda; posicionada dentro de `screensRect` | SelectionEditor.cpp; CaptureOverlay.qml; Magnifier.qml | SelectionEditor + QML | [ ] |
+| OVL-17 | Lupa: modos Never / Always / Shift; segue mouse fora ou alça/borda; posicionada dentro de `screensRect` | SelectionEditor.cpp; CaptureOverlay.qml; Magnifier.qml | SelectionEditor + QML | [~] |
 | OVL-18 | Rótulo de tamanho (`rawSelectionSize`: largura×altura em pixels físicos conforme DPR/região) | CaptureOverlay.qml; SizeLabel.qml | SelectionEditor + QML | [ ] |
-| OVL-19 | Dica "Click and drag to make a selection." quando não há seleção e o cursor está sobre área vazia | CaptureOverlay.qml | QML | [ ] |
+| OVL-19 | Dica "Click and drag to make a selection." quando não há seleção e o cursor está sobre área vazia | CaptureOverlay.qml | QML | [~] |
 | OVL-20 | Dica do Crop ("Click and drag... Double click... Right click...") no viewer quando CropTool está inativo/sem foco | ScreenshotView.qml | QML | [ ] |
 | OVL-21 | Barra principal (sem seleção): tamanho + Accept/Cancel + Save/SaveAs/Copy/OCR/Export (imagem) ou Record/Cancel (vídeo) + separador + menus Nova captura/Nova gravação/Opções | CaptureOverlay.qml | QML + MenuHost | [ ] |
 | OVL-22 | Barra finalizadora (com seleção): mesmas ações de imagem ou Record/Cancel em vídeo | CaptureOverlay.qml | QML + MenuHost | [ ] |
@@ -172,9 +173,9 @@
 | OVL-33 | Título `Unsaved*` durante a seleção; título anterior restaurado ao cancelar | SpectacleCore.cpp; SpectacleWindow.cpp | AppActor + WindowHost | [ ] |
 | OVL-34 | Sincronização de visibilidade/título entre todas as CaptureWindows (múltiplas telas) | CaptureWindow.cpp; SpectacleWindow.cpp | WindowHost | [ ] |
 | OVL-35 | Remoção de tela durante captura remove a CaptureWindow correspondente sem crash | SpectacleCore.cpp (`screenRemoved`) | WindowHost | [ ] |
-| OVL-36 | Arredondamento por DPR do contorno/labels e posições (`dprRound/dprCeil/dprFloor`) | CaptureOverlay.qml; Geometry | domain + QML | [ ] |
+| OVL-36 | Arredondamento por DPR do contorno/labels e posições (`dprRound/dprCeil/dprFloor`) | CaptureOverlay.qml; Geometry | domain + QML | [~] |
 | OVL-37 | Barras/overlay espelhados em RTL | CaptureOverlay.qml | QML | [ ] |
-| OVL-38 | Cursor do sistema coerente (mira/cruz, mão aberta/fechada, resize pelas alças) | SelectionEditor.cpp; CaptureOverlay.qml | SelectionEditor | [ ] |
+| OVL-38 | Cursor do sistema coerente (mira/cruz, mão aberta/fechada, resize pelas alças) | SelectionEditor.cpp; CaptureOverlay.qml | SelectionEditor | [x] |
 ## ANN — Anotação (KQuickImageEditor 0.7 + orquestração)
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |

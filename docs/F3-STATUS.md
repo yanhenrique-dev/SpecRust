@@ -1,8 +1,8 @@
 # F3 — Status (início): casca QML/CXX-Qt, `Settings` e `SelectionEditor`/`Selection`
 
 - **Data:** 2026-12-25
-- **Escopo iniciado:** promoção do spike `cxx-qt-settings` para o crate `crates/spectacle-qt` (módulo QML `org.kde.spectacle.private`), com `Settings`, `SelectionEditor` e `Selection`, sobre um motor puro de seleção em `spectacle-domain::selection`.
-- **Situação:** ponte QML oficial compilando e validada offscreen; lógica de `Selection.cpp`/`SelectionEditor.cpp` portada e testada; `CaptureOverlay.qml` completo ainda não carregado (depende de `Geometry`, `SpectacleCore`, `CaptureWindow`, `AnnotationDocument`, modelos e imagens de plataforma).
+- **Escopo iniciado:** promoção do spike `cxx-qt-settings` para o crate `crates/spectacle-qt` (módulo QML `org.kde.spectacle.private`), com `Settings`, `Geometry`, `SpectacleCore`/`VideoPlatform`, `SelectionEditor` e `Selection`, sobre um motor puro de seleção em `spectacle-domain::selection`.
+- **Situação (F3.2):** `CaptureOverlay.qml` real + 28 QMLs auxiliares portados e carregando offscreen via `CaptureWindow` mínimo (QQuickView + contexto + prelude `AnnotationDocument` + eventFilter C++ → `SelectionEditor`), com selftest de overlay **35/0** e `Geometry` **23/0**. Ainda faltam `DialogPage`/`ViewerPage`, modelos, menus reais, i18n KF6 e snapshots visuais comparados ao C++.
 
 ## Crates e arquivos
 
@@ -42,6 +42,60 @@ Arquivo `crates/spectacle-domain/src/selection.rs` (`#![forbid(unsafe_code)]`):
   - `reset`: `Never` limpa, `Always` aplica a região lembrada (clip + dimensões negativas viram zero), `UntilClosed` mantém;
   - cursor por localização (cruz, resize diagonal/vertical/horizontal, mão aberta/fechada).
 - **12 testes** (total de `spectacle-domain`: **40 testes**), incluindo redimensionamento de cantos e das quatro bordas, toque, cursor e regras de memória da seleção.
+
+## F3.2 — Geometry QML, CaptureOverlay real e eventFilter C++
+
+### `crates/spectacle-qt/src/geometry.rs` (singleton QML `Geometry`)
+
+- Porte de `src/Geometry.cpp` sobre `spectacle-domain::geometry`; sobrecargas QML via mesmo `cxx_name` (Rust usa nomes distintos): `rectIntersects` (2 e 5 args), `rectContains` (2/3/5 args), `rectBounded(x,y,w,h,bounds)`, `ellipseContains` (2 e 6 args), `rectNormalized` (rect / x,y,w,h), `dprRound` (valor / ponto), `dprCeil`, `dprFloor`, `dpx`, `mapFromPlatformValue/Point/Rect`, `mapToPlatformValue/Point/Rect`, `rawSize`, `rectAdjusted`, `rectAdjustedVisually`, `rectScaled`, `rectIntersected`, `rectClipped`.
+- Plataforma detectada por `QT_QPA_PLATFORM`/sessão: offscreen/Wayland = identidade; X11 divide/multiplica a posição por DPR (como `KWindowSystem::isPlatformX11/Wayland`).
+- `qml/GeometryHarness.qml`: **23 PASS, 0 FAIL** (`fixtures/spikes/spectacle-qt-geometry.log`).
+
+### `crates/spectacle-qt/src/core.rs` (`SpectacleCore`, `VideoPlatform`)
+
+- `SpectacleCore` singleton mínimo: `videoMode`, `ocrAvailable`, `ocrStatus`, `videoPlatform` (`CONSTANT`), `annotationDocument` (`QVariant`, writable), `startOcrExtraction()`.
+- `VideoPlatform` (`QML_UNCREATABLE`, criado em `core_factory.cpp`): `isRecording`, `supportedRecordingModes`, `supportedFormats`, `recordingState`, `recordedTime`, `formatSupportsAudio()`, enum `RecordingMode` (`NoRecordingModes` usado pelo overlay).
+- O `AnnotationDocument` real do KQuickImageEditor é criado por um prelude QML no `CaptureWindow` e atribuído a `SpectacleCore.annotationDocument` (validado no selftest: `annotation_document_bound`, `annotation_editor_loaded`).
+
+### QMLs reais portados para `crates/spectacle-qt/qml/`
+
+Copiados verbatim de `../spectacle-master/src/Gui/` (28 arquivos): `CaptureOverlay.qml`, `AnimatedLoader.qml`, `AnnotationEditor.qml`, `AnnotationsToolBarContents.qml`, `AnnotationOptionsToolBarContents.qml`, `TextContextMenuConnection.qml`, `Handle.qml`, `Magnifier.qml`, `DashedOutline.qml`, `Outline.qml`, `SizeLabel.qml`, `FloatingBackground.qml`, `FloatingToolBar.qml`, `ButtonGrid.qml`, `TtToolButton.qml`, `UndoRedoGroup.qml`, `QmlUtils.qml` (singleton), `AcceptAction.qml`, `CancelAction.qml`, `SaveAction.qml`, `SaveAsAction.qml`, `CopyImageAction.qml`, `OcrAction.qml`, `RecordAction.qml`, `ExportMenuButton.qml`, `OptionsMenuButton.qml`, `ScreenshotModeMenuButton.qml`, `RecordingModeMenuButton.qml`.
+
+Stubs F3 apenas para singletons de menu/texto (não são o overlay): `ExportMenu.qml`, `OptionsMenu.qml`, `HelpMenu.qml`, `ScreenshotModeMenu.qml`, `RecordingModeMenu.qml`, `TextContextMenu.qml` (`pragma Singleton`, `visible: false`, `popup()` loga `MENU_STUB_POPUP`), registrados com `QmlFile::singleton(true)`. `QmlUtils.qml` também é registrado como singleton.
+
+### `crates/spectacle-qt/capture_window.h/.cpp` (CaptureWindow mínimo + eventFilter)
+
+- `CaptureWindow : QQuickView`: engine próprio + `I18nContext` mínimo (i18n/i18nc/xi18n/xi18nc/i18np/i18ncp devolvendo o texto fonte com `%1..%n` substituídos; sem KF6/ki18n ainda), contexto filho com `contextWindow` = janela e `setContextObject(this)` (como `SpectacleWindow`), geometria da tela primária e prelude QML do `AnnotationDocument`.
+- Superfície QML usada pelo overlay: `annotating`, `logicalX/Y`, `screenToFollow`, `maxDevicePixelRatio`, `captureWindows` (lista com a própria janela), `dprRound` (valor/ponto), `dprCeil`, `dprFloor`, `baseFileName`; slots `accept`, `cancel`, `save`, `saveAs`, `copyImage`, `copyLocation`, `showPreferencesDialog`, `showColorDialog`, `showPrintDialog`.
+- Carga do overlay via `QQmlComponent` + `m_context` + `createWithInitialProperties` + `setContent` (para o contexto valer, como em `SpectacleWindow::setSource`); `configureScreens(0,0,tela,dpr)` + `reset()` no `SelectionEditor`; conexão do sinal `accepted`; `eventFilter` instalado no `rootObject()`.
+- `eventFilter` (porta de `SelectionEditor::eventFilter`): `dprRound(scenePosition)` + `mapSceneToLogicalGlobalPoint` (`window->position()` mapeado por plataforma) e encaminhamento a `hoverMove`, `mousePress` (`synthesized` = `source != MouseEventNotSynthesized`, ativa raio de toque), `mouseMove`, `mouseRelease`, `mouseDoubleClick`, `keyPress` (Shift/Alt), `keyRelease`; aplica `item->setCursor(editor->cursorShape())`; foca o item em press de esquerdo/direito.
+
+### Selftest do overlay (`overlay_selftest.cpp` + `src/overlay.rs` + `examples/overlay_probe.rs`)
+
+Comando:
+```bash
+: > .tmp/spectacle-qt/overlay-spectaclerc
+QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
+SPECTACLE_CONFIG=.tmp/spectacle-qt/overlay-spectaclerc \
+cargo run -q -p spectacle-qt --example overlay_probe
+```
+
+Evidência (`fixtures/spikes/spectacle-qt-overlay.log`): **35 PASS, 0 FAIL**, sem `ReferenceError`/`TypeError`/warnings QML:
+- `load_overlay`, singleton `SelectionEditor`, `screensRect` 800×800 (offscreen), `viewportRect` igual à tela, seleção vazia, `rawSelectionSize` inicial 800×800;
+- `annotation_document_bound` (AnnotationDocument real do KQuickImageEditor), `annotation_editor_loaded`, `annotation_editor_viewport_type`;
+- QML real instanciado: ≥8 `Handle`, `DashedOutline`, ≥2 `FloatingToolBar`, ≥4 `ToolButton`, `ButtonGrid`, `AnnotationsToolBarContents`, `UndoRedoGroup`; após selecionar: toolbar finalizadora + segundo `ButtonGrid` e `DashedOutline` visível;
+- eventos sintéticos pelo eventFilter: press/move/release fora cria seleção (100,100,201,151), `handlesRect` (91,91,219,169), `rawSelectionSize` QML 201×151; release não aceita; hover dentro → cursor 17 (OpenHand) e `QQuickItem` com `Qt::OpenHandCursor`;
+- teclado: Left → x=85; Shift+Left → x=84 com lupa visível; soltar Shift oculta lupa; Return emite `accepted` com (84,100,201,151) capturado pelo `CaptureWindow`;
+- botão direito limpa; duplo clique com seleção vazia aceita `screensRect` (800×800); `CaptureWindow.accept()` chama `acceptSelection()` e aceita (50,60,70,80).
+
+### Verificação do workspace
+
+```text
+cargo test --workspace  → 101 testes passando (inalterado; selftests QML são exemplos)
+cargo clippy --workspace --all-targets -- -D warnings → limpo
+cargo fmt --all -- --check → limpo
+Harnesses offscreen: Settings (golden F1) · Selection 32/0 · Geometry 23/0 · Overlay 35/0
+```
 
 ## Evidências de execução (offscreen)
 
@@ -108,9 +162,16 @@ cargo fmt --all -- --check → limpo
 8. **`filenamePreview`:** usa timestamp UTC atual e basename sem extensão (o C++ anexa a extensão do formato preferido); `previewForAt` permite comparar com o golden da F1.
 9. **CI:** a job `rust` agora instala `qt6-base-dev`, `qt6-declarative-dev` e `libgl1-mesa-dev` no Ubuntu 24.04 para compilar `spectacle-qt`; os harnesses QML são executados localmente/offscreen (evidências acima), não no CI.
 
+10. **F3.2 — `I18nContext` mínimo:** os textos do overlay são o texto fonte em inglês (sem KF6/ki18n); traduções entram na F7 (i18n).
+11. **F3.2 — menus são stubs QML:** `ExportMenu`, `OptionsMenu`, `HelpMenu`, `ScreenshotModeMenu`, `RecordingModeMenu`, `TextContextMenu` só expõem `visible=false` e `popup()`; os menus reais (MenuHost/C++ ou modelos Rust) ficam para a F3/F7.
+12. **F3.2 — `CaptureWindow` mínimo:** não aplica ainda `MaximizeUsingFullscreenGeometryHint`, `xdg_toplevel` = `region-editor`, múltiplas janelas sincronizadas, `allExposed`, `screenRemoved`, atalhos `QShortcut` Save/SaveAs/Copy/Print, `setScreen`/`syncGeometryWithScreen` completos nem `WindowTransparentForInput` da gravação; `captureWindows` contém só a própria janela.
+13. **F3.2 — `SpectacleCore` mínimo:** só as propriedades lidas pelo overlay; sem captura, exportação, OCR, gravação, retângulo de seleção persistente atualizado no QML `Settings.selectionRect`, etc.
+14. **F3.2 — `VideoPlatform.RecordingMode`:** o qenum do CXX-Qt gera índices 0..3 (o C++ usa bit flags 0,1,2,4); só `NoRecordingModes` (=0) é usado pelo QML carregado hoje; corrigir ao portar `RecordingSettingsColumn`/gravação (F5).
+15. **F3.2 — `Geometry` parcial:** `logicalScreensRect`/`platformUnifiedRect` (dependem de `QGuiApplication::screens()`) e `isEmpty`/`isNull`/`rectContains(rect, valor, orientations)` ainda não expostos; o overlay atual usa apenas as funções já portadas.
+
 ## Próximos passos da F3
 
-1. Expor `Geometry` como singleton QML (funções usadas por `CaptureOverlay.qml` + arredondamentos por DPR).
-2. Portar `CaptureOverlay.qml` + `Handle.qml`/`Magnifier.qml`/`DashedOutline.qml`/`SizeLabel.qml` para o módulo `org.kde.spectacle.private`, com `CaptureWindow` mínimo (`QQuickView`/`contextWindow`) e `eventFilter` C++ chamando os invokables de `SelectionEditor`.
-3. Portar `SpectacleCore` mínimo + `ImagePlatform`/`VideoPlatform` fake, `CaptureModeModel`/`RecordingModeModel` e `InlineMessageModel` para tornar `DialogPage`/`ViewerPage` navegáveis com backend fake.
-4. Testes de UI (clique por botão, foco/tab order, RTL, tema) e snapshots visuais 1×/1,5×/2×; fechar os itens `UID` e `OVL` da matriz.
+1. Portar `DialogPage`/`ViewerPage`/`CaptureSettingsColumn`/`RecordingSettingsColumn`/`CaptureModeButtonsColumn`/`RecordingModeButtonsColumn` + modelos (`CaptureModeModel`, `RecordingModeModel`, `InlineMessageModel`) e `ImagePlatform` fake, tornando o fluxo diálogo → overlay → viewer navegável com backend fake.
+2. Portar os menus reais (`ExportMenu`, `OptionsMenu`, `HelpMenu`, `ScreenshotModeMenu`, `RecordingModeMenu`, `TextContextMenu`) e `I18nContext` via KF6/ki18n.
+3. Completar `CaptureWindow` (flags fullscreen/multi-tela, sincronização de visibilidade, atalhos, `allExposed`/`reset`, `xdg_toplevel`) e `Geometry` (`logicalScreensRect`/`platformUnifiedRect`/`isEmpty`/`isNull`).
+4. Testes de UI (clique por botão, foco/tab order, RTL, tema) e snapshots visuais do overlay 1×/1,5×/2× comparados ao C++; fechar `UID` e `OVL` restantes.

@@ -1,15 +1,72 @@
-use cxx_qt_build::{CxxQtBuilder, QmlModule};
+use cxx_qt_build::{CppFile, CxxQtBuilder, QmlFile, QmlModule};
+
+fn qml(name: &str) -> QmlFile {
+    QmlFile::from(format!("qml/{name}.qml"))
+}
+
+fn singleton(name: &str) -> QmlFile {
+    qml(name).singleton(true)
+}
 
 fn main() {
-    CxxQtBuilder::new_qml_module(
-        QmlModule::new("org.kde.spectacle.private")
-            .qml_file("qml/SettingsHarness.qml")
-            .qml_file("qml/SelectionHarness.qml"),
-    )
-    .qt_module("Quick")
-    .qt_module("QuickControls2")
-    .cpp_file("qlocale_shim.cpp")
-    .cpp_file("selection_factory.cpp")
-    .files(["src/settings.rs", "src/selection.rs"])
-    .build();
+    let qml_files = vec![
+        // Harnesses de teste offscreen
+        qml("SettingsHarness"),
+        qml("SelectionHarness"),
+        qml("GeometryHarness"),
+        // Overlay real portado de src/Gui (F3)
+        qml("CaptureOverlay"),
+        qml("AnimatedLoader"),
+        qml("AnnotationEditor"),
+        qml("AnnotationsToolBarContents"),
+        qml("AnnotationOptionsToolBarContents"),
+        qml("TextContextMenuConnection"),
+        qml("Handle"),
+        qml("Magnifier"),
+        qml("DashedOutline"),
+        qml("Outline"),
+        qml("SizeLabel"),
+        qml("FloatingBackground"),
+        qml("FloatingToolBar"),
+        qml("ButtonGrid"),
+        qml("TtToolButton"),
+        qml("UndoRedoGroup"),
+        qml("AcceptAction"),
+        qml("CancelAction"),
+        qml("SaveAction"),
+        qml("SaveAsAction"),
+        qml("CopyImageAction"),
+        qml("OcrAction"),
+        qml("RecordAction"),
+        qml("ExportMenuButton"),
+        qml("OptionsMenuButton"),
+        qml("ScreenshotModeMenuButton"),
+        qml("RecordingModeMenuButton"),
+        // Singletons QML (utilitários e stubs de menus)
+        singleton("QmlUtils"),
+        singleton("ExportMenu"),
+        singleton("OptionsMenu"),
+        singleton("HelpMenu"),
+        singleton("ScreenshotModeMenu"),
+        singleton("RecordingModeMenu"),
+        singleton("TextContextMenu"),
+    ];
+
+    CxxQtBuilder::new_qml_module(QmlModule::new("org.kde.spectacle.private").qml_files(qml_files))
+        .qt_module("Quick")
+        .qt_module("QuickControls2")
+        .cpp_file("qlocale_shim.cpp")
+        .cpp_file("selection_factory.cpp")
+        .cpp_file("core_factory.cpp")
+        .cpp_file(CppFile::from("capture_window.h"))
+        .cpp_file("capture_window.cpp")
+        .cpp_file("overlay_selftest.cpp")
+        .files([
+            "src/settings.rs",
+            "src/selection.rs",
+            "src/geometry.rs",
+            "src/core.rs",
+            "src/overlay.rs",
+        ])
+        .build();
 }
