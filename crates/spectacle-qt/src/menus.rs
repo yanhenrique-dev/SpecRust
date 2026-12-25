@@ -93,6 +93,8 @@ pub mod qobject {
         type QObject;
     }
     unsafe extern "C++" {
+        include!("cxx-qt-lib/qstring.h");
+        type QString = cxx_qt_lib::QString;
         include!("cxx-qt-lib/qstringlist.h");
         type QStringList = cxx_qt_lib::QStringList;
         include!("cxx-qt-lib/core/qlist/qlist_i32.h");
@@ -111,6 +113,9 @@ pub mod qobject {
         );
         #[cxx_name = "spectacle_qt_hide_menu"]
         fn spectacle_qt_hide_menu(owner: usize);
+        include!("spectacle-qt/export_shim.h");
+        #[cxx_name = "spectacle_qt_export_open_screenshots_folder"]
+        fn menu_open_screenshots_folder(url: &QString) -> bool;
     }
 
     unsafe extern "RustQt" {
@@ -354,7 +359,18 @@ impl qobject::ExportMenu {
             .get(index.max(0) as usize)
             .copied()
             .unwrap_or(0);
-        eprintln!("EXPORT_MENU_ACTION kind={kind} index={index} checked={checked}");
+        match kind {
+            1 => {
+                let url = config::load_settings().image_save.image_save_location;
+                let url_q = QString::from(url.as_str());
+                qobject::menu_open_screenshots_folder(&url_q);
+                eprintln!("EXPORT_MENU_ACTION open_screenshots_folder url={url}");
+            }
+            2 => eprintln!("EXPORT_MENU_ACTION print (F4.3)"),
+            3 => eprintln!("EXPORT_MENU_ACTION other application (F4.3)"),
+            4 => eprintln!("EXPORT_MENU_ACTION ocr languages (F6)"),
+            _ => eprintln!("EXPORT_MENU_ACTION kind={kind} index={index} checked={checked}"),
+        }
     }
 
     menu_common!(export_menu_closed, write_export_visible);

@@ -10,6 +10,7 @@
 namespace {
 QList<QPointer<QObject>> g_captureModeModels;
 QList<QPointer<QObject>> g_recordingModeModels;
+QPointer<QObject> g_inlineMessageModel;
 
 void registerModel(QList<QPointer<QObject>> &registry, std::size_t address)
 {
@@ -64,4 +65,34 @@ void spectacle_qt_broadcast_capture_modes(int modes)
 void spectacle_qt_broadcast_recording_modes(int modes)
 {
     broadcastModes(g_recordingModeModels, "setRecordingModes", modes);
+}
+
+void spectacle_qt_register_inline_message_model(std::size_t model)
+{
+    auto *object = reinterpret_cast<QObject *>(model);
+    if (object) {
+        g_inlineMessageModel = object;
+    }
+}
+
+void spectacle_qt_inline_message_push(const QString &text,
+                                      const QVariant &data,
+                                      int type,
+                                      int subtype,
+                                      int controls,
+                                      int behaviors)
+{
+    QObject *object = g_inlineMessageModel.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object,
+                              "pushMessage",
+                              Qt::DirectConnection,
+                              Q_ARG(QString, text),
+                              Q_ARG(QVariant, data),
+                              Q_ARG(int, type),
+                              Q_ARG(int, subtype),
+                              Q_ARG(int, controls),
+                              Q_ARG(int, behaviors));
 }

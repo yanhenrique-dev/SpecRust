@@ -19,10 +19,25 @@
 #include <QPointer>
 #include <QRectF>
 #include <QSet>
+#include <QTemporaryFile>
 #include <QTransform>
 #include <QUrl>
 #include <algorithm>
 #include <cmath>
+
+#ifdef SPECTACLE_QT_KF6_KIO
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#include <KIO/FileCopyJob>
+#include <KIO/JobUiDelegateFactory>
+#include <KIO/ListJob>
+#include <KIO/MkpathJob>
+#include <KIO/OpenFileManagerWindowJob>
+#include <KIO/OpenUrlJob>
+#include <KJob>
+#include <KRecentDocument>
+#pragma GCC diagnostic pop
+#endif
 
 namespace {
 
@@ -370,4 +385,133 @@ void spectacle_qt_export_open_save_dialog(std::size_t ownerAddress,
                                                    Q_ARG(QString, selected));
                      });
     dialog->open();
+}
+
+bool spectacle_qt_export_kio_available()
+{
+#ifdef SPECTACLE_QT_KF6_KIO
+    return true;
+#else
+    return false;
+#endif
+}
+
+QString spectacle_qt_export_remote_save(const QByteArray &encoded,
+                                        const QString &urlString,
+                                        const QString &defaultDirUrl)
+{
+#ifdef SPECTACLE_QT_KF6_KIO
+    const QUrl url(urlString);
+    if (!url.isValid() || url.isEmpty()) {
+        return QStringLiteral("Cannot save screenshot. The save filename is invalid.");
+    }
+    // Checka se o diretório remoto existe; se não, cria via MkpathJob.
+    const QUrl dirUrl = url.adjusted(QUrl::RemoveFilename);
+    KIO::ListJob *listJob = KIO::listDir(dirUrl, KIO::HideProgressInfo);
+    listJob->exec();
+    if (listJob->error() != KJob::NoError) {
+        KIO::MkpathJob *mkpathJob = KIO::mkpath(dirUrl, QUrl(defaultDirUrl), KIO::HideProgressInfo);
+        mkpathJob->exec();
+        if (mkpathJob->error() != KJob::NoError) {
+            return QStringLiteral("Cannot save screenshot because creating the remote directory failed:\n%1")
+                .arg(dirUrl.path());
+        }
+    }
+    QTemporaryFile tmpFile;
+    if (!tmpFile.open()) {
+        return QStringLiteral("Cannot save screenshot. Error while writing temporary local file.");
+    }
+    if (tmpFile.write(encoded) != encoded.size() || !tmpFile.flush()) {
+        return QStringLiteral("Cannot save screenshot. Error while writing temporary local file.");
+    }
+    tmpFile.close();
+    KIO::FileCopyJob *copyJob = KIO::file_copy(QUrl::fromLocalFile(tmpFile.fileName()),
+                                               url, -1, KIO::HideProgressInfo);
+    copyJob->exec();
+    if (copyJob->error() != KJob::NoError) {
+        return QStringLiteral("Unable to save image. Could not upload file to remote location.");
+    }
+    return QString();
+#else
+    Q_UNUSED(encoded);
+    Q_UNUSED(urlString);
+    Q_UNUSED(defaultDirUrl);
+    return QStringLiteral("Unable to save image. Could not upload file to remote location.");
+#endif
+}
+
+void spectacle_qt_export_add_recent_document(const QString &urlString)
+{
+#ifdef SPECTACLE_QT_KF6_KIO
+    const QUrl url(urlString);
+    if (url.isValid() && !url.isEmpty()) {
+        KRecentDocument::add(url, QGuiApplication::desktopFileName());
+    }
+#else
+    Q_UNUSED(urlString);
+#endif
+}
+
+QStringList spectacle_qt_export_recent_urls()
+{
+#ifdef SPECTACLE_QT_KF6_KIO
+    QStringList urls;
+    const auto recent = KRecentDocument::recentUrls();
+    for (const QUrl &url : recent) {
+        urls.append(url.toString());
+    }
+    return urls;
+#else
+    return {};
+#endif
+}
+
+bool spectacle_qt_export_open_screenshots_folder(const QString &urlString)
+{
+#ifdef SPECTACLE_QT_KF6_KIO
+    const QUrl url(urlString);
+    if (!url.isValid() || url.isEmpty()) {
+        return false;
+    }
+    auto *job = new KIO::OpenUrlJob(url);
+    job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
+    job->start();
+    return true;
+#else
+    Q_UNUSED(urlString);
+    return false;
+#endif
+}
+
+void spectacle_qt_export_highlight_in_file_manager(const QString &urlString)
+{
+#ifdef SPECTACLE_QT_KF6_KIO
+    const QUrl url(urlString);
+    if (url.isValid() && !url.isEmpty()) {
+        KIO::highlightInFileManager({url});
+    }
+#else
+    Q_UNUSED(urlString);
+#endif
+}
+
+void spectacle_qt_export_clipboard_set_content(const QVariant &content)
+{
+    QClipboard *clipboard = QGuiApplication::clipboard();
+    if (!clipboard) {
+        return;
+    }
+    auto *data = new QMimeData();
+    if (content.typeId() == QMetaType::QUrl) {
+        data->setUrls({content.toUrl()});
+    } else if (content.typeId() == QMetaType::QString) {
+        data->setText(content.toString());
+    } else if (content.typeId() == QMetaType::QByteArray) {
+        data->setData(QStringLiteral("application/octet-stream"), content.toByteArray());
+    } else {
+        qWarning() << "copyToClipboard: Unhandled content type" << content.typeId() << content.typeName();
+        delete data;
+        return;
+    }
+    clipboard->setMimeData(data, QClipboard::Clipboard);
 }

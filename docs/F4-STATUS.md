@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-26
 - **Escopo iniciado:** criação do crate puro `crates/spectacle-export` (`#![forbid(unsafe_code)]`), sem Qt/IO de UI, com as decisões de exportação portadas de `src/ExportManager.cpp` e `SpectacleCore::autoExportActions()` do snapshot C++.
-- **Situação (F4.1):** núcleo puro `spectacle-export` + ponte Qt real: shim C++ `export_shim` (QImageWriter com Quality/Compression e `scaledImageFromSubGeometry`, QClipboard com MIMEData/suggested filename, QFileDialog assíncrono) e singleton QML `ExportManager` em Rust com Save/SaveAs/CopyImage/CopyPath, config `lastImageSave*`, workspace temporário e slots do `CaptureWindow` (Viewer/Diálogo) ligados. Falta KIO remoto, Purpose/Share, impressão, DnD, QR, notificações/inline, recentes, `PostScreenshotCopyLocation` end-to-end, integração background/DBus e `KSystemClipboard` assíncrono.
+- **Situação (F4.2):** núcleo puro `spectacle-export` + ponte Qt real com Save/SaveAs/CopyImage/CopyPath, KIO remoto (`ListJob`/`MkpathJob`/`FileCopyJob`), `KRecentDocument::add`, `Open Default Screenshots Folder` (invokável + menu Export), clipboard/inline messages de salvar/copiar/erro e `InlineMessageModel.copyToClipboard`/`openContainingFolder` (QClipboard/KIO highlight). Falta Purpose/Share, impressão, DnD, QR, KNotification/background/DBus, `PostScreenshotCopyLocation` end-to-end, abrir em aplicativos e `KSystemClipboard` assíncrono/Klipper.
 
 ## Arquivos
 
@@ -52,9 +52,39 @@
 
 `EXP-03` (Save/autosave/imagem vazia), `EXP-04` (Save As + filtros MIME/dir/nome/sufixo), `EXP-05` (cancelar mantém estado), `EXP-06` (PNG/JPEG/WebP/AVIF/JXL conforme handlers), `EXP-07` (qualidade/PNG 50), `EXP-13` (`lastImageSaveLocation`/`AsLocation`), `EXP-22`/`EXP-23` (`tempSave` completo/reuso/limpeza), `EXP-24`/`EXP-26`/`EXP-27` (CopyImage/CopyPath), `EXP-45` (timestamp). `EXP-25`/`EXP-28`/`EXP-44` ficam `[~]` (KSystemClipboard assíncrono/Klipper, `PostScreenshotCopyLocation` end-to-end, título `Saved`).
 
+## F4.2 — KIO remoto, recentes, abrir pasta e mensagens inline
+
+### Shim KIO (`export_shim.cpp` + `build.rs`)
+
+- `build.rs` detecta `libKF6KIOCore.so`/`kio/filecopyjob.h` e define `SPECTACLE_QT_KF6_KIO`, linkando `KF6KIOCore`/`KF6KIOGui`/`KF6CoreAddons`/`KF6Service` (com includes `KIOCore/KIOGui/KIO/KCoreAddons/KConfigCore/KService` e `mkspecs/linux-g++` para `qplatformdefs.h`); sem KIO o build cai em fallback no-op + `cargo:warning`.
+- `spectacle_qt_export_remote_save(encoded, url, default_dir_url)`: `KIO::listDir` (ListJob) no diretório remoto; se falhar, `KIO::mkpath(dirUrl, default_dir)` (MkpathJob) com erro `"Cannot save screenshot because creating the remote directory failed:\n…"`; grava os bytes em `QTemporaryFile` (`"Cannot save screenshot. Error while writing temporary local file."`) e envia com `KIO::file_copy` (FileCopyJob), erro `"Unable to save image. Could not upload file to remote location."`.
+- `spectacle_qt_export_add_recent_document(url)` chama `KRecentDocument::add(QUrl(url), QGuiApplication::desktopFileName())` (desktop file `org.kde.spectacle` no shim de aplicação); `spectacle_qt_export_recent_urls()` lê `KRecentDocument::recentUrls()` para probe.
+- `spectacle_qt_export_open_screenshots_folder(url)` usa `KIO::OpenUrlJob` + `KIO::createDefaultJobUiDelegate` (AutoHandlingEnabled), com fallback `false` sem KIO. `ExportManager.openDefaultScreenshotsFolder()` e a ação `Open Default Screenshots Folder` do `ExportMenu` (`menus.rs`) chamam a shim.
+- `spectacle_qt_export_highlight_in_file_manager(url)` usa `KIO::highlightInFileManager`; `spectacle_qt_export_clipboard_set_content(QVariant)` implementa `QUrl`/`QString`/`QByteArray` como `InlineMessageModel::copyToClipboard` do C++.
+
+### `ExportManager` e mensagens inline
+
+- `export_image_impl` aceita URL remota (não `file://`) para Save: encode via `QImageWriter` (já escalado) → `remote_save`; atualiza `lastImageSaveLocation` com a URL; `add_recent_document` em todo save bem-sucedido (local/remoto); erro remoto/KIO vira `lastError` + mensagem inline.
+- `InlineMessageModel` agora registra a instância no `core_factory` (`spectacle_qt_register_inline_message_model`) e recebe pushes via `spectacle_qt_inline_message_push(text, data, type, subtype, controls, behaviors)`.
+- Mensagens de `exportImage` (textos-fonte do `SpectacleCore.cpp`):
+  - progresso: `"Saving image…"` (Information/Save/Busy+Delay) ou `"Copying image to the clipboard…"` (Information/Copy/Busy+Delay);
+  - sucesso Save: `"The screenshot was saved as <link url=\"…\">arquivo</link>"` (Positive/Save/OpenContainingFolder, data = URL); Save+CopyImage: `"The screenshot was copied to the clipboard and saved as <link…>"`; Save+CopyPath: `"… and its location has been copied to clipboard"`;
+  - sucesso CopyImage isolado: `"The screenshot has been copied to the clipboard."` (Positive/Copy/Timeout);
+  - erro: `lastError` como Error/Save (ou Error/Copy quando a falha ocorre só na cópia), substituindo o progresso do mesmo subtipo.
+- `InlineMessageModel.copyToClipboard`/`openContainingFolder` deixaram de ser no-op (usam as shims de clipboard/KIO highlight); `InlineMessageList.qml` ganhou guarda `&& delegate` no handler assíncrono de incubação (corrige `TypeError: Cannot read property 'actions' of null` quando mensagens são substituídas rapidamente; divergência mínima documentada).
+
+### Evidências F4.2
+
+- `fixtures/spikes/spectacle-qt-export.log`: **50 PASS, 0 FAIL** (novos: `kio_shim_available`, `kio_remote_save_list_mkpath_filecopy`, `kio_remote_save_mkpath_error`, `recent_document_added`, mensagens inline `saved/copied/saved_and_copied/saved_and_copied_location/save_error/empty_image_error`, `inline_copy_to_clipboard`, `open_default_screenshots_folder_invoked`).
+- Regressões reexecutadas: Overlay 49/0, Pages 63/0, Models 39/0, Selection 32/0, Geometry 33/0, Settings golden; workspace **147 testes**, fmt/clippy limpos.
+
+### Itens da matriz cobertos na F4.2
+
+`EXP-11` (KIO remoto List/Mkpath/FileCopy + erros), `EXP-12` (`KRecentDocument::add`), `EXP-32` (mensagens inline de salvar/copiar/erro + botões/copyToClipboard), `EXP-42` (`Open Default Screenshots Folder` via KIO). `EXP-25` (KSystemClipboard assíncrono/Klipper) permanece `[~]`.
+
 ## Próximos passos da F4
 
-1. KIO remoto (List/Mkpath/FileCopy + temp local), `KRecentDocument::add`, `Open Default Screenshots Folder`, abrir em apps `image/png`/Other Application (KService/KIO).
-2. `KSystemClipboard` assíncrono/Klipper + `PostScreenshotCopyLocation` na integração com `SpectacleCore`; notificações/inline de salvar/copiar (spinner 200 ms, sucesso 10 s, erro, botões abrir pasta/copiar), `quitAfterSaveCopyExport`, modos background/DBus sem GUI.
-3. Purpose/Share, impressão (`QPrintDialog`/`QPrinter` com imagem escalada/centralizada), DnD do viewer (imagem/vídeo, temp + URLs + suggested filename), QR via Prison.
-4. Ligar `autoExportActions` real ao `SpectacleCore`/modos de início e título `Saved` na janela (`CaptureWindow::setTitleForAll`); matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.
+1. `KSystemClipboard` assíncrono/Klipper + `PostScreenshotCopyLocation` end-to-end; KNotification/background/DBus sem GUI (`doNotify` com variantes Pictures/Screenshots/Vídeos e link `#select=`), `quitAfterSaveCopyExport`, `RecentDocuments` também para vídeo.
+2. Abrir imagem em apps `image/png` e "Other Application…" (KService/KIO `ApplicationLauncherJob`/`OpenUrlJob`), Purpose/Share, impressão (`QPrintDialog`/`QPrinter` com imagem escalada/centralizada), DnD do viewer (imagem/vídeo, temp + URLs + suggested filename), QR via Prison.
+3. Integração real do `AnnotationBridge`/`syncExportImage` (substituindo imagem fake no Viewer) e `autoExportActions` com modos de início; título `Saved` na janela.
+4. Matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.

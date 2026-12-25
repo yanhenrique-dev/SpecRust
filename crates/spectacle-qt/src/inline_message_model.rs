@@ -7,6 +7,7 @@
 use std::pin::Pin;
 
 use cxx_qt::CxxQtType;
+use cxx_qt::casting::Upcast;
 use cxx_qt_lib::{QHash, QModelIndex, QString, QUrl, QVariant};
 
 pub const DISPLAY_ROLE: i32 = 0;
@@ -83,6 +84,15 @@ pub mod qobject {
         type QUrl = cxx_qt_lib::QUrl;
         include!("cxx-qt-lib/qhash.h");
         type QHash_i32_QByteArray = cxx_qt_lib::QHash<cxx_qt_lib::QHashPair_i32_QByteArray>;
+
+        include!("spectacle-qt/core_factory.h");
+        #[cxx_name = "spectacle_qt_register_inline_message_model"]
+        fn register_inline_message_model(model: usize);
+        include!("spectacle-qt/export_shim.h");
+        #[cxx_name = "spectacle_qt_export_clipboard_set_content"]
+        fn clipboard_set_content(content: &QVariant);
+        #[cxx_name = "spectacle_qt_export_highlight_in_file_manager"]
+        fn highlight_in_file_manager(url: &QString);
     }
 
     #[qenum(InlineMessageModel)]
@@ -203,12 +213,25 @@ pub mod qobject {
         #[cxx_name = "behaviorsAt"]
         fn behaviors_at(&self, row: i32) -> i32;
     }
+
+    impl cxx_qt::Initialize for InlineMessageModel {}
 }
 
 #[derive(Default)]
 pub struct InlineMessageModelRust {
     pub count: i32,
     items: Vec<MessageItem>,
+}
+
+impl cxx_qt::Initialize for qobject::InlineMessageModel {
+    fn initialize(mut self: Pin<&mut Self>) {
+        let owner = {
+            let pinned: Pin<&mut qobject::QAbstractListModel> = self.as_mut().upcast_pin();
+            let obj: &qobject::QAbstractListModel = &pinned;
+            obj as *const qobject::QAbstractListModel as usize
+        };
+        qobject::register_inline_message_model(owner);
+    }
 }
 
 impl qobject::InlineMessageModel {
@@ -314,11 +337,12 @@ impl qobject::InlineMessageModel {
     }
 
     pub fn copy_to_clipboard(&self, content: &QVariant) {
-        let _ = content;
+        qobject::clipboard_set_content(content);
     }
 
     pub fn open_containing_folder(&self, url: &QUrl) {
-        let _ = url;
+        let text = String::from(url.to_qstring());
+        qobject::highlight_in_file_manager(&QString::from(text.as_str()));
     }
 
     pub fn text_at(&self, row: i32) -> QString {

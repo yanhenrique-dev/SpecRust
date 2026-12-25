@@ -118,6 +118,44 @@ fn main() {
             "cargo:warning=spectacle-qt: KWaylandExtras nao encontrado; xdg_toplevel=region-editor sera no-op"
         );
     }
+    let kf6_kio = [
+        "/usr/lib/libKF6KIOCore.so",
+        "/usr/lib/x86_64-linux-gnu/libKF6KIOCore.so",
+        "/usr/lib64/libKF6KIOCore.so",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists())
+        && std::path::Path::new("/usr/include/KF6/KIOCore/kio/filecopyjob.h").exists();
+    if kf6_kio {
+        println!("cargo:rustc-link-lib=KF6KIOCore");
+        println!("cargo:rustc-link-lib=KF6KIOGui");
+        println!("cargo:rustc-link-lib=KF6CoreAddons");
+        println!("cargo:rustc-link-lib=KF6Service");
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.include("/usr/include/KF6");
+                cc.include("/usr/include/KF6/KIOCore");
+                cc.include("/usr/include/KF6/KIOGui");
+                cc.include("/usr/include/KF6/KIO");
+                cc.include("/usr/include/KF6/KCoreAddons");
+                cc.include("/usr/include/KF6/KConfigCore");
+                cc.include("/usr/include/KF6/KService");
+                for mkspecs in [
+                    "/usr/lib/qt6/mkspecs/linux-g++",
+                    "/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++",
+                ] {
+                    if std::path::Path::new(mkspecs).exists() {
+                        cc.include(mkspecs);
+                    }
+                }
+                cc.define("SPECTACLE_QT_KF6_KIO", None);
+            })
+        };
+    } else {
+        println!(
+            "cargo:warning=spectacle-qt: KIO/KRecentDocument nao encontrado; save remoto/recentes serao no-op"
+        );
+    }
     let kf6_i18n_qml = [
         "/usr/lib/libKF6I18nQml.so",
         "/usr/lib/x86_64-linux-gnu/libKF6I18nQml.so",

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <QString>
+#include <QVariant>
 #include <cstddef>
 
 // Cria/destroi os QObjects VideoPlatform/ImagePlatform (propriedades CONSTANT
@@ -14,3 +16,13 @@ void spectacle_qt_register_capture_mode_model(std::size_t model);
 void spectacle_qt_register_recording_mode_model(std::size_t model);
 void spectacle_qt_broadcast_capture_modes(int modes);
 void spectacle_qt_broadcast_recording_modes(int modes);
+
+// InlineMessageModel (singleton QML): registro para pushes a partir do
+// ExportManager/KIO sem depender de engine QML.
+void spectacle_qt_register_inline_message_model(std::size_t model);
+void spectacle_qt_inline_message_push(const QString &text,
+                                      const QVariant &data,
+                                      int type,
+                                      int subtype,
+                                      int controls,
+                                      int behaviors);

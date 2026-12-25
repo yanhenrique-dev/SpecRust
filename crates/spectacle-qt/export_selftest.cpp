@@ -1,7 +1,6 @@
 #include "export_selftest.h"
 
 #include <QApplication>
-#include <QClipboard>
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDebug>
@@ -18,8 +17,8 @@
 #include <QObject>
 #include <QPainter>
 #include <QTimer>
-#include <QTemporaryDir>
 #include <QTimeZone>
+#include <QUrl>
 #include <QVariant>
 #include <cmath>
 #include <cstdint>
@@ -28,6 +27,21 @@
 #include "export_shim.h"
 
 namespace {
+// KRecentDocument ignora locais temporários/hidden; o probe usa um diretório
+// comum sob $HOME e remove no fim.
+struct TestDirectory {
+    QString path;
+    TestDirectory()
+    {
+        path = QDir::home().filePath(
+            QStringLiteral("spectacle-export-selftest-%1")
+                .arg(QCoreApplication::applicationPid()));
+        QDir(path).removeRecursively();
+        QDir().mkpath(path);
+    }
+    ~TestDirectory() { QDir(path).removeRecursively(); }
+};
+
 void pump(int iterations = 8)
 {
     for (int i = 0; i < iterations; ++i) {
@@ -112,15 +126,18 @@ int spectacle_qt_export_selftest()
         }
     };
 
-    QTemporaryDir tempDir;
-    check("temp_dir_valid", tempDir.isValid());
-    if (!tempDir.isValid()) {
+    TestDirectory testDir;
+    const QString &root = testDir.path;
+    check("temp_dir_valid", !root.isEmpty() && QDir(root).exists());
+    if (root.isEmpty()) {
         qInfo().noquote() << "EXPORT_TEST_RESULT pass=" << pass << "fail=" << fail;
         return fail;
     }
-    const QString root = tempDir.path();
     const QString shotsDir = root + QStringLiteral("/shots");
     const QString configPath = root + QStringLiteral("/spectaclerc");
+    const QString dataHome = root + QStringLiteral("/data");
+    QDir().mkpath(dataHome);
+    qputenv("XDG_DATA_HOME", dataHome.toLocal8Bit());
     qputenv("SPECTACLE_CONFIG", configPath.toLocal8Bit());
     {
         QFile configFile(configPath);
@@ -154,6 +171,36 @@ int spectacle_qt_export_selftest()
     const QString sourcePath = root + QStringLiteral("/source.png");
     check("source_image_saved", original.save(sourcePath, "PNG"));
     const QImage loadedSource(sourcePath);
+
+    // KIO remoto (ListJob/MkpathJob/FileCopyJob) via shim; file:// exercita o
+    // mesmo caminho de jobs do KIO sem rede.
+    const bool kioAvailable = spectacle_qt_export_kio_available();
+    check("kio_shim_available", kioAvailable);
+    if (kioAvailable) {
+        const QByteArray remoteBytes = spectacle_qt_export_encode_image(
+            QVariant::fromValue(original), QStringLiteral("png"), -1, 50);
+        const QString remotePath = root + QStringLiteral("/kio-remote/nested/remote.png");
+        const QString remoteUrl = QUrl::fromLocalFile(remotePath).toString();
+        const QString defaultDirUrl = QUrl::fromLocalFile(shotsDir).toString();
+        const QString remoteError = spectacle_qt_export_remote_save(
+            remoteBytes, remoteUrl, defaultDirUrl);
+        QByteArray remoteRead;
+        QFile remoteFile(remotePath);
+        if (remoteFile.open(QIODevice::ReadOnly)) {
+            remoteRead = remoteFile.readAll();
+        }
+        check("kio_remote_save_list_mkpath_filecopy",
+              remoteError.isEmpty() && QFileInfo::exists(remotePath)
+                  && remoteRead == remoteBytes,
+              remoteError);
+        const QString badRemoteUrl = QUrl::fromLocalFile(sourcePath + QStringLiteral("/out.png")).toString();
+        const QString badRemoteError = spectacle_qt_export_remote_save(
+            remoteBytes, badRemoteUrl, defaultDirUrl);
+        check("kio_remote_save_mkpath_error",
+              badRemoteError.startsWith(
+                  QStringLiteral("Cannot save screenshot because creating the remote directory failed:")),
+              badRemoteError);
+    }
 
     // Teste direto da shim (scaledImageFromSubGeometry / Quality / Compression).
     {
@@ -189,8 +236,6 @@ int spectacle_qt_export_selftest()
                   && decodedJpeg.size() == original.size(),
               QStringLiteral("low=%1 high=%2").arg(lowJpeg.size()).arg(highJpeg.size()));
 
-        const QImageWriter probeWriter;
-        Q_UNUSED(probeWriter);
         const auto supported = QImageWriter::supportedImageFormats();
         QStringList checkedFormats;
         bool formatsOk = true;
@@ -220,10 +265,42 @@ int spectacle_qt_export_selftest()
     QObject *manager = window.engine()->singletonInstance<QObject *>(
         QStringLiteral("org.kde.spectacle.private"), QStringLiteral("ExportManager"));
     check("export_manager_singleton", manager != nullptr);
-    if (!manager) {
+    QObject *inlineMessages = window.engine()->singletonInstance<QObject *>(
+        QStringLiteral("org.kde.spectacle.private"), QStringLiteral("InlineMessageModel"));
+    check("inline_message_singleton", inlineMessages != nullptr);
+    if (!manager || !inlineMessages) {
         qInfo().noquote() << "EXPORT_TEST_RESULT pass=" << pass << "fail=" << fail;
         return fail;
     }
+    auto clearInline = [&]() {
+        // Deixa os incubadores de Action do InlineMessageList concluírem antes
+        // de destruir os delegates (evita TypeError no handler onStatusChanged).
+        pump(4);
+        QMetaObject::invokeMethod(inlineMessages, "clear", Qt::DirectConnection);
+        pump(2);
+    };
+    auto inlineCount = [&]() { return inlineMessages->property("count").toInt(); };
+    auto inlineString = [&](const char *method, int row) {
+        QString out;
+        QMetaObject::invokeMethod(inlineMessages, method, Qt::DirectConnection,
+                                  Q_RETURN_ARG(QString, out), Q_ARG(int, row));
+        return out;
+    };
+    auto inlineInt = [&](const char *method, int row) {
+        int out = -1;
+        QMetaObject::invokeMethod(inlineMessages, method, Qt::DirectConnection,
+                                  Q_RETURN_ARG(int, out), Q_ARG(int, row));
+        return out;
+    };
+    auto inlineData = [&](int row) {
+        QVariant out;
+        QMetaObject::invokeMethod(inlineMessages, "dataAt", Qt::DirectConnection,
+                                  Q_RETURN_ARG(QVariant, out), Q_ARG(int, row));
+        return out;
+    };
+    auto inlineText = [&](int row) {
+        return inlineString("textAt", row);
+    };
 
     // O loadViewer carrega a imagem fake no ExportManager; limpa antes do
     // teste de imagem vazia.
@@ -238,6 +315,14 @@ int spectacle_qt_export_selftest()
                   == QStringLiteral("Cannot save an empty screenshot image.")
               && manager->property("exportCount").toInt() == 0,
           manager->property("lastError").toString());
+    check("inline_message_empty_image_error",
+          inlineCount() == 1
+              && inlineText(0) == QStringLiteral("Cannot save an empty screenshot image.")
+              && inlineInt("typeAt", 0) == 2 && inlineInt("subtypeAt", 0) == 2,
+          QStringLiteral("count=%1 text=%2 type=%3 subtype=%4")
+              .arg(inlineCount()).arg(inlineText(0))
+              .arg(inlineInt("typeAt", 0)).arg(inlineInt("subtypeAt", 0)));
+    clearInline();
 
     // 2. Carregar imagem e timestamp determinístico.
     bool setOk = false;
@@ -271,15 +356,26 @@ int spectacle_qt_export_selftest()
           manager->property("lastError").toString());
     const QString firstSavedPath = shotsDir + QStringLiteral("/Screenshot_20261225_140509.png");
     const QImage firstSaved(firstSavedPath);
+    const QString firstSavedUrl = QStringLiteral("file://") + firstSavedPath;
     check("save_autosave_file_and_pixels",
           QFileInfo::exists(firstSavedPath) && firstSaved == loadedSource
-              && manager->property("lastExportedUrl").toString()
-                  == QStringLiteral("file://") + firstSavedPath
+              && manager->property("lastExportedUrl").toString() == firstSavedUrl
               && manager->property("imageSavedNotInTemp").toBool(),
           QStringLiteral("exists=%1 size=%2x%3 url=%4")
               .arg(QFileInfo::exists(firstSavedPath))
               .arg(firstSaved.width()).arg(firstSaved.height())
               .arg(manager->property("lastExportedUrl").toString()));
+    check("inline_message_saved_positive",
+          inlineCount() == 1 && inlineInt("typeAt", 0) == 1
+              && inlineInt("subtypeAt", 0) == 2 && inlineInt("controlsAt", 0) == 1
+              && inlineText(0) == QStringLiteral("The screenshot was saved as <link url=\"%1\">Screenshot_20261225_140509.png</link>").arg(firstSavedUrl)
+              && inlineData(0).toString() == firstSavedUrl,
+          QStringLiteral("count=%1 text=%2 controls=%3 data=%4")
+              .arg(inlineCount()).arg(inlineText(0)).arg(inlineInt("controlsAt", 0))
+              .arg(inlineData(0).toString()));
+    check("recent_document_added",
+          spectacle_qt_export_recent_urls().contains(firstSavedUrl),
+          spectacle_qt_export_recent_urls().join(QStringLiteral(",")));
 
     // 4. Colisão de nome -> -1.
     check("save_collision_increments", invokeExport(manager, 1, QString()) && manager->property("exportCount").toInt() == 2,
@@ -307,6 +403,7 @@ int spectacle_qt_export_selftest()
               .arg(decoderJpeg.width()).arg(decoderJpeg.height()));
 
     // 6. CopyImage: MIME, imagem decodificável, suggested filename.
+    clearInline();
     check("copy_image_ok", invokeExport(manager, 4, QString()) && manager->property("exportCount").toInt() == 4,
           manager->property("lastError").toString());
     const QStringList formats = spectacle_qt_export_clipboard_formats();
@@ -321,15 +418,29 @@ int spectacle_qt_export_selftest()
               && !suggested.isEmpty(),
           QStringLiteral("formats=%1 bytes=%2 suggested=%3")
               .arg(formats.join(QStringLiteral(","))).arg(clipboardPng.size()).arg(suggested));
+    check("inline_message_copied_positive",
+          inlineCount() == 1 && inlineInt("typeAt", 0) == 1
+              && inlineInt("subtypeAt", 0) == 1 && inlineInt("controlsAt", 0) == 0
+              && inlineInt("behaviorsAt", 0) == 1
+              && inlineText(0) == QStringLiteral("The screenshot has been copied to the clipboard."),
+          QStringLiteral("count=%1 text=%2 subtype=%3 behaviors=%4")
+              .arg(inlineCount()).arg(inlineText(0))
+              .arg(inlineInt("subtypeAt", 0)).arg(inlineInt("behaviorsAt", 0)));
 
     // 7. Save + CopyImage no mesmo formato reaproveita os bytes codificados.
     // Limpa o clipboard (texto) para a deduplicação não pular a cópia.
+    clearInline();
     spectacle_qt_export_clipboard_set_text(QStringLiteral("reset"));
     const QString combinedPath = shotsDir + QStringLiteral("/combined.png");
     check("save_and_copy_combined",
           invokeExport(manager, 1 | 4, QStringLiteral("file://") + combinedPath)
               && manager->property("exportCount").toInt() == 5,
           manager->property("lastError").toString());
+    check("inline_message_saved_and_copied",
+          inlineCount() == 1 && inlineInt("typeAt", 0) == 1
+              && inlineInt("subtypeAt", 0) == 2 && inlineInt("controlsAt", 0) == 1
+              && inlineText(0) == QStringLiteral("The screenshot was copied to the clipboard and saved as <link url=\"file://%1\">combined.png</link>").arg(combinedPath),
+          QStringLiteral("count=%1 text=%2").arg(inlineCount()).arg(inlineText(0)));
     const QByteArray savedBytes = [&]() {
         QFile file(combinedPath);
         if (!file.open(QIODevice::ReadOnly)) {
@@ -408,6 +519,7 @@ int spectacle_qt_export_selftest()
               .arg(manager->property("imageSavedNotInTemp").toBool()));
 
     // 10. CopyPath com save copia o caminho salvo.
+    clearInline();
     const QString savedPathTest = shotsDir + QStringLiteral("/path-test.png");
     check("copy_path_with_save",
           invokeExport(manager, 1 | 8, QStringLiteral("file://") + savedPathTest)
@@ -417,6 +529,35 @@ int spectacle_qt_export_selftest()
           spectacle_qt_export_clipboard_text() == savedPathTest
               && QFileInfo::exists(savedPathTest),
           spectacle_qt_export_clipboard_text());
+    check("inline_message_saved_and_copied_location",
+          inlineCount() == 1 && inlineInt("typeAt", 0) == 1
+              && inlineInt("subtypeAt", 0) == 2 && inlineInt("controlsAt", 0) == 1
+              && inlineText(0) == QStringLiteral("The screenshot has been saved as <link url=\"file://%1\">path-test.png</link> and its location has been copied to clipboard").arg(savedPathTest),
+          QStringLiteral("count=%1 text=%2").arg(inlineCount()).arg(inlineText(0)));
+
+    // 10b. Erro de salvamento gera mensagem inline Error.
+    clearInline();
+    const bool badSaveOk = invokeExport(
+        manager, 1, QStringLiteral("file://") + sourcePath + QStringLiteral("/out.png"));
+    const QString badSaveError = manager->property("lastError").toString();
+    check("inline_message_save_error",
+          !badSaveOk
+              && badSaveError.startsWith(
+                  QStringLiteral("Cannot save screenshot because creating the directory failed:"))
+              && inlineCount() == 1 && inlineInt("typeAt", 0) == 2
+              && inlineInt("subtypeAt", 0) == 2 && inlineText(0) == badSaveError,
+          QStringLiteral("ok=%1 count=%2 text=%3 err=%4")
+              .arg(badSaveOk).arg(inlineCount()).arg(inlineText(0)).arg(badSaveError));
+
+    // 10c. copyToClipboard do InlineMessageModel e openContainingFolder.
+    QMetaObject::invokeMethod(inlineMessages, "copyToClipboard", Qt::DirectConnection,
+                              Q_ARG(QVariant, QVariant(QStringLiteral("inline-copy-test"))));
+    check("inline_copy_to_clipboard",
+          spectacle_qt_export_clipboard_text() == QStringLiteral("inline-copy-test"),
+          spectacle_qt_export_clipboard_text());
+    QMetaObject::invokeMethod(inlineMessages, "openContainingFolder", Qt::DirectConnection,
+                              Q_ARG(QUrl, QUrl::fromLocalFile(firstSavedPath)));
+    pump(2);
 
     // 11. Save As: diálogo aceito escolhe outro arquivo.
     const QString saveAsPath = shotsDir + QStringLiteral("/save-as-result.png");
@@ -521,6 +662,16 @@ int spectacle_qt_export_selftest()
           QStringLiteral("count=%1 actions=%2")
               .arg(manager->property("exportCount").toInt())
               .arg(manager->property("lastExportedActions").toInt()));
+
+    // 14. Abrir pasta padrão (KIO OpenUrlJob).
+    bool folderStarted = false;
+    const bool folderInvoked = QMetaObject::invokeMethod(
+        manager, "openDefaultScreenshotsFolder", Qt::DirectConnection,
+        Q_RETURN_ARG(bool, folderStarted));
+    pump(4);
+    check("open_default_screenshots_folder_invoked",
+          folderInvoked && (!kioAvailable || folderStarted),
+          QStringLiteral("invoked=%1 started=%2").arg(folderInvoked).arg(folderStarted));
 
     qInfo().noquote() << "EXPORT_TEST_RESULT pass=" << pass << "fail=" << fail;
     return fail;

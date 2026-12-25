@@ -81,6 +81,25 @@ pub mod qobject {
             filename: &QString,
             preferred_extension: &QString,
         );
+        #[cxx_name = "spectacle_qt_export_remote_save"]
+        fn remote_save(encoded: &QByteArray, url: &QString, default_dir_url: &QString) -> QString;
+        #[cxx_name = "spectacle_qt_export_add_recent_document"]
+        fn add_recent_document(url: &QString);
+        #[cxx_name = "spectacle_qt_export_open_screenshots_folder"]
+        fn open_screenshots_folder(url: &QString) -> bool;
+    }
+
+    unsafe extern "C++" {
+        include!("spectacle-qt/core_factory.h");
+        #[cxx_name = "spectacle_qt_inline_message_push"]
+        fn inline_message_push(
+            text: &QString,
+            data: &QVariant,
+            message_type: i32,
+            subtype: i32,
+            controls: i32,
+            behaviors: i32,
+        );
     }
 
     unsafe extern "RustQt" {
@@ -135,6 +154,10 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "saveAsFinished"]
         fn save_as_finished(self: Pin<&mut Self>, accepted: bool, url: &QString) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "openDefaultScreenshotsFolder"]
+        fn open_default_screenshots_folder(self: Pin<&mut Self>) -> bool;
     }
 
     impl cxx_qt::Initialize for ExportManager {}
@@ -220,6 +243,44 @@ fn normalize_url(url: &str) -> String {
     }
 }
 
+fn url_file_name(url: &str) -> Option<String> {
+    if is_remote_url(url) {
+        let trimmed = url
+            .split(['?', '#'])
+            .next()
+            .unwrap_or(url)
+            .trim_end_matches('/');
+        let name = trimmed.rsplit('/').next().unwrap_or("");
+        (!name.is_empty()).then(|| name.to_string())
+    } else {
+        path_from_url(url)
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+    }
+}
+
+fn suffix_for_url(url: &str, preferred_format: &str) -> String {
+    if is_remote_url(url) {
+        let trimmed = url.split(['?', '#']).next().unwrap_or(url);
+        image_file_suffix(
+            Path::new(trimmed.rsplit('/').next().unwrap_or(trimmed)),
+            preferred_format,
+        )
+    } else {
+        image_file_suffix(&path_from_url(url), preferred_format)
+    }
+}
+
+const IM_TYPE_INFORMATION: i32 = 0;
+const IM_TYPE_POSITIVE: i32 = 1;
+const IM_TYPE_ERROR: i32 = 2;
+const IM_SUBTYPE_COPY: i32 = 1;
+const IM_SUBTYPE_SAVE: i32 = 2;
+const IM_CONTROL_OPEN_FOLDER: i32 = 1;
+const IM_CONTROL_BUSY: i32 = 4;
+const IM_BEHAVIOR_TIMEOUT: i32 = 1;
+const IM_BEHAVIOR_DELAY: i32 = 2;
+
 fn list_dir_files(path: &Path) -> Vec<String> {
     let mut names: Vec<String> = std::fs::read_dir(path)
         .map(|entries| {
@@ -246,6 +307,97 @@ impl ExportManagerRust {
 
     fn reset_error(&mut self) {
         self.lastError = QString::from("");
+    }
+
+    fn push_inline(
+        &self,
+        text: &str,
+        data_url: Option<&str>,
+        message_type: i32,
+        subtype: i32,
+        controls: i32,
+        behaviors: i32,
+    ) {
+        let text_q = QString::from(text);
+        let data = match data_url {
+            Some(url) => {
+                let url_q = QString::from(url);
+                QVariant::from(&url_q)
+            }
+            None => QVariant::default(),
+        };
+        qobject::inline_message_push(&text_q, &data, message_type, subtype, controls, behaviors);
+    }
+
+    fn fail_with(&mut self, message: &str, subtype: i32) -> bool {
+        self.set_error(message);
+        let text = String::from(&self.lastError);
+        self.push_inline(&text, None, IM_TYPE_ERROR, subtype, 0, 0);
+        false
+    }
+
+    fn push_progress(&self, save_requested: bool, copy_image: bool) {
+        if save_requested {
+            self.push_inline(
+                "Saving image…",
+                None,
+                IM_TYPE_INFORMATION,
+                IM_SUBTYPE_SAVE,
+                IM_CONTROL_BUSY,
+                IM_BEHAVIOR_DELAY,
+            );
+        } else if copy_image {
+            self.push_inline(
+                "Copying image to the clipboard…",
+                None,
+                IM_TYPE_INFORMATION,
+                IM_SUBTYPE_COPY,
+                IM_CONTROL_BUSY,
+                IM_BEHAVIOR_DELAY,
+            );
+        }
+    }
+
+    fn push_success_message(
+        &self,
+        actions: ExportAction,
+        saved_ok: bool,
+        copy_path_wanted: bool,
+        exported_url: &str,
+    ) {
+        if saved_ok {
+            let file_name = url_file_name(exported_url).unwrap_or_default();
+            let text = if actions.contains(ExportAction::COPY_IMAGE) {
+                format!(
+                    "The screenshot was copied to the clipboard and saved as <link url=\"{exported_url}\">{file_name}</link>"
+                )
+            } else if copy_path_wanted {
+                format!(
+                    "The screenshot has been saved as <link url=\"{exported_url}\">{file_name}</link> and its location has been copied to clipboard"
+                )
+            } else {
+                format!(
+                    "The screenshot was saved as <link url=\"{exported_url}\">{file_name}</link>"
+                )
+            };
+            self.push_inline(
+                &text,
+                Some(exported_url),
+                IM_TYPE_POSITIVE,
+                IM_SUBTYPE_SAVE,
+                IM_CONTROL_OPEN_FOLDER,
+                0,
+            );
+        } else if actions.contains(ExportAction::COPY_IMAGE) {
+            self.push_inline(
+                "The screenshot has been copied to the clipboard.",
+                None,
+                IM_TYPE_POSITIVE,
+                IM_SUBTYPE_COPY,
+                0,
+                IM_BEHAVIOR_TIMEOUT,
+            );
+        }
     }
 
     fn encode(&self, suffix: &str, quality: i32, compression: i32) -> Option<Vec<u8>> {
@@ -409,83 +561,91 @@ impl ExportManagerRust {
             self.begin_save_as(owner, actions, url);
             return true;
         }
+        let save_requested = actions.intersects(ExportAction::ANY_SAVE);
+        let copy_image_action = actions.contains(ExportAction::COPY_IMAGE);
+        let error_subtype = if save_requested {
+            IM_SUBTYPE_SAVE
+        } else {
+            IM_SUBTYPE_COPY
+        };
         if let Err(error) = self.session.validate_image(actions) {
-            self.set_error(&error.to_string());
-            return false;
+            let message = error.to_string();
+            return self.fail_with(&message, error_subtype);
         }
+        self.push_progress(save_requested, copy_image_action);
+
         let settings = config::load_settings();
         let preferred = settings
             .image_save
             .preferred_image_format
             .to_ascii_lowercase();
         let quality = settings.image_save.image_compression_quality.min(100) as i32;
-        let mut resolved_path: Option<PathBuf> = if url.is_empty() {
+        let mut resolved_url: Option<String> = if url.is_empty() {
             None
-        } else if is_remote_url(url) {
-            // KIO remoto entra junto com o shim KIO; mantém a mensagem do C++.
-            self.set_error(&ExportError::RemoteUpload.to_string());
-            return false;
         } else {
-            Some(path_from_url(url))
+            Some(normalize_url(url))
         };
 
-        let save_requested = actions.intersects(ExportAction::ANY_SAVE);
         let mut saved_ok = false;
         let mut shared_bytes: Option<Vec<u8>> = None;
         if save_requested {
-            let path = match resolved_path.clone() {
-                Some(path) => path,
+            let target = match resolved_url.clone() {
+                Some(target) => target,
                 None => match self.autosave_path(&settings) {
                     Ok(path) => {
-                        resolved_path = Some(path.clone());
-                        path
+                        let target = path_to_file_url(&path);
+                        resolved_url = Some(target.clone());
+                        target
                     }
                     Err(error) => {
-                        self.set_error(&error.to_string());
-                        return false;
+                        let message = error.to_string();
+                        return self.fail_with(&message, IM_SUBTYPE_SAVE);
                     }
                 },
             };
-            let suffix = image_file_suffix(&path, &preferred);
+            let suffix = suffix_for_url(&target, &preferred);
             let compression = writer_compression(&suffix).unwrap_or(-1);
             let bytes = match self.encode(&suffix, quality, compression) {
                 Some(bytes) => bytes,
                 None => {
                     let message =
                         self.writer_error_or("Cannot save screenshot. Error while writing file.");
-                    self.set_error(&message);
-                    return false;
+                    return self.fail_with(&message, IM_SUBTYPE_SAVE);
                 }
             };
-            if actions.contains(ExportAction::COPY_IMAGE)
-                && can_share_encoded_data(&suffix, &preferred)
-            {
+            if copy_image_action && can_share_encoded_data(&suffix, &preferred) {
                 shared_bytes = Some(bytes.clone());
             }
-            if let Err(error) = write_local_file_atomic(&path, &bytes) {
-                self.set_error(&error.to_string());
-                return false;
+            if is_remote_url(&target) {
+                let default_dir_url = settings.image_save.image_save_location.clone();
+                let error = String::from(&qobject::remote_save(
+                    &QByteArray::from(bytes.as_slice()),
+                    &QString::from(target.as_str()),
+                    &QString::from(default_dir_url.as_str()),
+                ));
+                if !error.is_empty() {
+                    return self.fail_with(&error, IM_SUBTYPE_SAVE);
+                }
+            } else if let Err(error) = write_local_file_atomic(&path_from_url(&target), &bytes) {
+                let message = error.to_string();
+                return self.fail_with(&message, IM_SUBTYPE_SAVE);
             }
             self.session.mark_saved_not_in_temp();
             saved_ok = true;
         }
 
         let mut success = saved_ok;
-        let mut copy_image = actions.contains(ExportAction::COPY_IMAGE);
+        let mut copy_image = copy_image_action;
         if copy_image && qobject::clipboard_has_same_image(&self.image) {
             copy_image = false;
             success = true;
         }
         if copy_image {
-            let mut file_name_base = resolved_path
-                .as_ref()
-                .and_then(|path| path.file_name().map(|n| n.to_string_lossy().into_owned()));
+            let mut file_name_base = resolved_url.as_ref().and_then(|url| url_file_name(url));
             if file_name_base.is_none() && self.session.image_saved_not_in_temp() {
                 let last = &settings.image_save.last_image_save_location;
                 if !last.is_empty() {
-                    file_name_base = path_from_url(last)
-                        .file_name()
-                        .map(|n| n.to_string_lossy().into_owned());
+                    file_name_base = url_file_name(last);
                 }
             }
             if file_name_base.is_none()
@@ -511,8 +671,7 @@ impl ExportManagerRust {
                             let message = self.writer_error_or(
                                 "Cannot save screenshot. Error while writing file.",
                             );
-                            self.set_error(&message);
-                            return false;
+                            return self.fail_with(&message, IM_SUBTYPE_COPY);
                         }
                     }
                 }
@@ -531,52 +690,71 @@ impl ExportManagerRust {
             should_copy_path(actions, saved_ok, settings.general.clipboard_group);
         let mut copy_path_path: Option<PathBuf> = None;
         if copy_path_wanted {
-            let path_opt = if saved_ok {
-                resolved_path.clone()
-            } else if let Some(path) = resolved_path.clone() {
-                Some(path)
+            let url_opt = if saved_ok {
+                resolved_url.clone()
+            } else if let Some(url) = resolved_url.clone() {
+                Some(url)
             } else if self.session.image_saved_not_in_temp() {
                 let last = &settings.image_save.last_image_save_location;
                 if last.is_empty() {
                     None
                 } else {
-                    Some(path_from_url(last))
+                    Some(last.clone())
                 }
             } else {
                 None
             };
-            let path = match path_opt {
-                Some(path) => path,
+            let (clipboard_text, local_path) = match url_opt {
+                Some(target) => {
+                    let text = if is_remote_url(&target) {
+                        target.clone()
+                    } else {
+                        path_from_url(&target).to_string_lossy().into_owned()
+                    };
+                    (text, Some(path_from_url(&target)))
+                }
                 None => match self.temp_save_impl() {
-                    Ok(path) => path,
+                    Ok(path) => (path.to_string_lossy().into_owned(), Some(path)),
                     Err(error) => {
-                        self.set_error(&error.to_string());
-                        return false;
+                        let message = error.to_string();
+                        let subtype = if copy_image_action {
+                            IM_SUBTYPE_COPY
+                        } else {
+                            IM_SUBTYPE_SAVE
+                        };
+                        return self.fail_with(&message, subtype);
                     }
                 },
             };
-            let path_string = path.to_string_lossy().into_owned();
-            qobject::clipboard_set_text(&QString::from(path_string.as_str()));
-            copy_path_path = Some(path);
+            qobject::clipboard_set_text(&QString::from(clipboard_text.as_str()));
+            copy_path_path = local_path;
             success = true;
         }
 
         if success {
             self.reset_error();
-            if saved_ok && let Some(path) = &resolved_path {
-                let url = path_to_file_url(path);
+            if saved_ok && let Some(target) = &resolved_url {
                 config::with_store(|store| {
-                    store.settings_mut().image_save.last_image_save_location = url;
+                    store.settings_mut().image_save.last_image_save_location = target.clone();
                 });
                 let _ = config::save();
+                qobject::add_recent_document(&QString::from(target.as_str()));
             }
-            let exported_path = resolved_path.clone().or(copy_path_path);
-            let exported_url = exported_path
-                .map(|path| path_to_file_url(&path))
-                .unwrap_or_default();
+            let mut exported_url = resolved_url
+                .clone()
+                .or_else(|| copy_path_path.as_ref().map(|path| path_to_file_url(path)));
+            if exported_url.is_none()
+                && copy_image_action
+                && self.session.image_saved_not_in_temp()
+                && !settings.image_save.last_image_save_location.is_empty()
+            {
+                exported_url = Some(settings.image_save.last_image_save_location.clone());
+            }
+            let exported_url = exported_url.unwrap_or_default();
             self.lastExportedUrl = QString::from(exported_url.as_str());
             self.lastExportedActions = actions.bits() as i32;
             self.exportCount += 1;
+            self.push_success_message(actions, saved_ok, copy_path_wanted, &exported_url);
         }
         success
     }
@@ -770,6 +948,15 @@ impl qobject::ExportManager {
             let exported_url = self.lastExportedUrl().clone();
             self.as_mut().image_exported(exported_actions, exported_url);
         }
+        result
+    }
+
+    pub fn open_default_screenshots_folder(mut self: Pin<&mut Self>) -> bool {
+        let settings = config::load_settings();
+        let url = settings.image_save.image_save_location.clone();
+        let _ = ensure_location_exists(&url);
+        let result = qobject::open_screenshots_folder(&QString::from(url.as_str()));
+        sync_export_props(self.as_mut());
         result
     }
 

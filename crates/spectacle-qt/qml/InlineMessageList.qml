@@ -83,7 +83,7 @@ ListView {
                 if (incubator.status !== Component.Ready) {
                     actions.push(null)
                     incubator.onStatusChanged = (status) => {
-                        if (status === Component.Ready) {
+                        if (status === Component.Ready && delegate) {
                             delegate.actions[actionIndex] = incubator.object
                         }
                     }

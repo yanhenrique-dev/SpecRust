@@ -55,3 +55,15 @@ void spectacle_qt_export_open_save_dialog(std::size_t owner,
                                           const QString &directory,
                                           const QString &filename,
                                           const QString &preferred_extension);
+
+// KIO/KRecentDocument/KNotification (F4.2). Quando KIO não está no build,
+// kio_available() = false e as operações remotas retornam erro amigável.
+bool spectacle_qt_export_kio_available();
+QString spectacle_qt_export_remote_save(const QByteArray &encoded,
+                                        const QString &url,
+                                        const QString &default_dir_url);
+void spectacle_qt_export_add_recent_document(const QString &url);
+QStringList spectacle_qt_export_recent_urls();
+bool spectacle_qt_export_open_screenshots_folder(const QString &url);
+void spectacle_qt_export_highlight_in_file_manager(const QString &url);
+void spectacle_qt_export_clipboard_set_content(const QVariant &content);
