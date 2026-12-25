@@ -43,6 +43,12 @@ fn main() {
         qml("OptionsMenuButton"),
         qml("ScreenshotModeMenuButton"),
         qml("RecordingModeMenuButton"),
+        qml("CaptureOptions"),
+        qml("RecordOptions"),
+        qml("ShortcutsTextBox"),
+        qml("NewScreenshotToolButton"),
+        qml("HelpMenuButton"),
+        qml("OptionsHarness"),
         // Páginas de diálogo e viewer (F3)
         qml("EmptyPage"),
         qml("InlineMessageList"),
@@ -67,25 +73,53 @@ fn main() {
         singleton("TextContextMenu"),
     ];
 
-    CxxQtBuilder::new_qml_module(QmlModule::new("org.kde.spectacle.private").qml_files(qml_files))
-        .qt_module("Quick")
-        .qt_module("QuickControls2")
-        .cpp_file("qlocale_shim.cpp")
-        .cpp_file("selection_factory.cpp")
-        .cpp_file("core_factory.cpp")
-        .cpp_file(CppFile::from("capture_window.h"))
-        .cpp_file("capture_window.cpp")
-        .cpp_file("overlay_selftest.cpp")
-        .cpp_file("pages_selftest.cpp")
-        .files([
-            "src/settings.rs",
-            "src/selection.rs",
-            "src/geometry.rs",
-            "src/core.rs",
-            "src/overlay.rs",
-            "src/capture_mode_model.rs",
-            "src/recording_mode_model.rs",
-            "src/inline_message_model.rs",
-        ])
-        .build();
+    let mut builder = CxxQtBuilder::new_qml_module(
+        QmlModule::new("org.kde.spectacle.private").qml_files(qml_files),
+    )
+    .qt_module("Quick")
+    .qt_module("QuickControls2")
+    .cpp_file("qlocale_shim.cpp")
+    .cpp_file("selection_factory.cpp")
+    .cpp_file("core_factory.cpp")
+    .cpp_file(CppFile::from("capture_window.h"))
+    .cpp_file("capture_window.cpp")
+    .cpp_file("overlay_selftest.cpp")
+    .cpp_file("screens_shim.cpp")
+    .cpp_file("pages_selftest.cpp")
+    .files([
+        "src/settings.rs",
+        "src/selection.rs",
+        "src/geometry.rs",
+        "src/core.rs",
+        "src/overlay.rs",
+        "src/capture_mode_model.rs",
+        "src/recording_mode_model.rs",
+        "src/inline_message_model.rs",
+    ]);
+    let kf6_i18n_qml = [
+        "/usr/lib/libKF6I18nQml.so",
+        "/usr/lib/x86_64-linux-gnu/libKF6I18nQml.so",
+        "/usr/lib64/libKF6I18nQml.so",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists())
+        && std::path::Path::new("/usr/include/KF6/KI18nQml/klocalizedqmlcontext.h").exists();
+    if kf6_i18n_qml {
+        println!("cargo:rustc-link-lib=KF6I18nQml");
+        println!("cargo:rustc-link-lib=KF6I18n");
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.include("/usr/include/KF6");
+                cc.include("/usr/include/KF6/KI18nQml");
+                cc.include("/usr/include/KF6/KI18n");
+                cc.include("/usr/include/qt6/QtQmlIntegration");
+                cc.define("SPECTACLE_QT_KF6_I18N", None);
+            })
+        };
+    } else {
+        println!(
+            "cargo:warning=spectacle-qt: KF6I18nQml nao encontrado; usando I18nContext minimo"
+        );
+    }
+    builder.build();
 }

@@ -11,6 +11,8 @@
 #include <QKeyEvent>
 #include <QMetaObject>
 #include <QMouseEvent>
+#include <QPalette>
+#include <QShortcut>
 #include <QQuickItem>
 #include <QQmlComponent>
 #include <QStyleHints>
@@ -18,6 +20,11 @@
 #include <cmath>
 
 #include "spectacle-qt/src/selection.cxxqt.h"
+
+#ifdef SPECTACLE_QT_KF6_I18N
+#include <KLocalizedQmlContext>
+#include <KLocalizedString>
+#endif
 
 namespace {
 bool platformIsX11()
@@ -42,12 +49,34 @@ spectacle_qt::SelectionEditor *selectionEditor(QObject *object)
 CaptureWindow::CaptureWindow(QWindow *parent)
     : QQuickView(new QQmlEngine(), parent)
 {
-    setFlag(Qt::FramelessWindowHint, true);
-    setFlag(Qt::NoDropShadowWindowHint, true);
+    Qt::WindowFlags windowFlags = Qt::Window | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
+    windowFlags |= Qt::ExpandedClientAreaHint;
+#else
+    windowFlags |= Qt::MaximizeUsingFullscreenGeometryHint;
+#endif
+    setFlags(windowFlags);
     setColor(Qt::transparent);
 
+    // Atalhos como em CaptureWindow/ViewerWindow do C++.
+    new QShortcut(QKeySequence::Save, this, this, &CaptureWindow::save);
+    new QShortcut(QKeySequence::SaveAs, this, this, &CaptureWindow::saveAs);
+    new QShortcut(QKeySequence::Copy, this, this, &CaptureWindow::copyImage);
+    new QShortcut(QKeySequence::Print, this, this, &CaptureWindow::showPrintDialog);
+
     m_engine = qobject_cast<QQmlEngine *>(engine());
+#ifdef SPECTACLE_QT_KF6_I18N
+    static const bool i18nDomainSet = [] {
+        KLocalizedString::setApplicationDomain(QByteArrayLiteral("spectacle"));
+        return true;
+    }();
+    Q_UNUSED(i18nDomainSet);
+    auto *i18nContext = new KLocalizedQmlContext(m_engine);
+    m_engine->rootContext()->setContextObject(i18nContext);
+    QQmlEngine::setContextForObject(i18nContext, m_engine->rootContext());
+#else
     m_engine->rootContext()->setContextObject(new I18nContext(m_engine));
+#endif
     m_context = new QQmlContext(m_engine->rootContext(), this);
     m_context->setContextProperty(QStringLiteral("contextWindow"), this);
     m_context->setContextObject(this);
@@ -144,6 +173,24 @@ bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool an
     if (captureEvents) {
         rootObject()->installEventFilter(this);
         rootObject()->setFocus(true);
+    }
+
+    const QPalette palette = QGuiApplication::palette();
+    if (qmlFile == QStringLiteral("DialogPage.qml")) {
+        setColor(palette.color(QPalette::Window));
+        const QSize implicitSize{qRound(rootObject()->implicitWidth()),
+                                 qRound(rootObject()->implicitHeight())};
+        if (implicitSize.width() > 0 && implicitSize.height() > 0) {
+            setMinimumSize(implicitSize);
+            setMaximumSize(implicitSize);
+        }
+    } else if (qmlFile == QStringLiteral("ViewerPage.qml")) {
+        setColor(palette.color(QPalette::Base));
+        const QSize minimumSize{rootObject()->property("minimumWidth").toInt(),
+                                rootObject()->property("minimumHeight").toInt()};
+        if (minimumSize.width() > 0 && minimumSize.height() > 0) {
+            setMinimumSize(minimumSize);
+        }
     }
     return true;
 }
@@ -249,28 +296,28 @@ void CaptureWindow::cancel()
 void CaptureWindow::save()
 {
     if (auto *editor = selectionEditor(m_editor)) {
-        editor->acceptSelection(1);
+        editor->acceptSelection(1 | 16); // Save | UserAction
     }
 }
 
 void CaptureWindow::saveAs()
 {
     if (auto *editor = selectionEditor(m_editor)) {
-        editor->acceptSelection(2);
+        editor->acceptSelection(2 | 16); // SaveAs | UserAction
     }
 }
 
 void CaptureWindow::copyImage()
 {
     if (auto *editor = selectionEditor(m_editor)) {
-        editor->acceptSelection(4);
+        editor->acceptSelection(4 | 16); // CopyImage | UserAction
     }
 }
 
 void CaptureWindow::copyLocation()
 {
     if (auto *editor = selectionEditor(m_editor)) {
-        editor->acceptSelection(1 | 8);
+        editor->acceptSelection(1 | 8 | 16); // Save | CopyPath | UserAction
     }
 }
 

@@ -356,6 +356,37 @@ int spectacle_qt_pages_selftest()
     viewer.close();
     pump(2);
 
+    // ---------------- OptionsHarness.qml ----------------
+    CaptureWindow options;
+    options.resize(640, 640);
+    const bool optionsLoaded = options.loadPage(QStringLiteral("OptionsHarness.qml"), false, false);
+    check("options_harness_load", optionsLoaded);
+    if (optionsLoaded) {
+        options.show();
+        pump(6);
+        QQuickItem *optionsRoot = options.overlayRoot();
+        const QStringList optionTexts = collectTexts(optionsRoot);
+        const QString joined = optionTexts.join(QStringLiteral("|"));
+        check("options_capture_column",
+              joined.contains(QStringLiteral("Take a new screenshot"))
+                  && joined.contains(QStringLiteral("Screenshot Settings")),
+              joined);
+        check("options_record_column",
+              joined.contains(QStringLiteral("Recording Settings"))
+                  && joined.contains(QStringLiteral("Finish recording")),
+              joined);
+        check("options_shortcuts_textbox",
+              joined.contains(QStringLiteral("Take Screenshot:"))
+                  && joined.contains(QStringLiteral("Escape")),
+              joined);
+        check("options_new_screenshot_button",
+              joined.contains(QStringLiteral("New Screenshot")),
+              joined);
+        check("options_help_button", joined.contains(QStringLiteral("Help")), joined);
+        options.close();
+        pump(2);
+    }
+
     qInfo().noquote() << "PAGES_TEST_RESULT pass=" << pass << "fail=" << fail;
     return fail;
 }

@@ -28,6 +28,12 @@ pub mod qobject {
         type QSizeF = cxx_qt_lib::QSizeF;
     }
 
+    unsafe extern "C++" {
+        include!("spectacle-qt/screens_shim.h");
+        #[cxx_name = "spectacle_qt_screens_rect"]
+        fn screens_rect(logical: bool) -> QRectF;
+    }
+
     extern "RustQt" {
         #[qobject]
         #[qml_element]
@@ -164,6 +170,43 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "rectIntersects"]
         fn rect_intersects_xywh(&self, rect: &QRectF, x: f64, y: f64, w: f64, h: f64) -> bool;
+        #[qinvokable]
+        #[cxx_name = "logicalScreensRect"]
+        fn logical_screens_rect(&self) -> QRectF;
+
+        #[qinvokable]
+        #[cxx_name = "platformUnifiedRect"]
+        fn platform_unified_rect(&self) -> QRectF;
+
+        #[qinvokable]
+        #[cxx_name = "isEmpty"]
+        fn is_empty_wh(&self, w: f64, h: f64) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "isEmpty"]
+        fn is_empty_size(&self, size: &QSizeF) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "isEmpty"]
+        fn is_empty_rect(&self, rect: &QRectF) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "isNull"]
+        fn is_null_wh(&self, w: f64, h: f64) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "isNull"]
+        fn is_null_size(&self, size: &QSizeF) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "isNull"]
+        fn is_null_rect(&self, rect: &QRectF) -> bool;
+
+        // Extra além do C++ (lá é rectContains(rect, valor, orientations), ambíguo
+        // com rectContains(rect, x, y) no QML). orientations: 1=Horizontal, 2=Vertical.
+        #[qinvokable]
+        #[cxx_name = "rectContainsValue"]
+        fn rect_contains_value(&self, rect: &QRectF, value: f64, orientations: i32) -> bool;
     }
 }
 
@@ -362,5 +405,50 @@ impl qobject::Geometry {
 
     pub fn rect_intersects_xywh(&self, rect: &QRectF, x: f64, y: f64, w: f64, h: f64) -> bool {
         g::rect_intersects_xywh(rect_from_q(rect), x, y, w, h)
+    }
+    pub fn logical_screens_rect(&self) -> QRectF {
+        qobject::screens_rect(true)
+    }
+
+    pub fn platform_unified_rect(&self) -> QRectF {
+        qobject::screens_rect(false)
+    }
+
+    pub fn is_empty_wh(&self, w: f64, h: f64) -> bool {
+        g::is_empty_wh(w, h)
+    }
+
+    pub fn is_empty_size(&self, size: &QSizeF) -> bool {
+        g::is_empty_size(SizeF::new(size.width(), size.height()))
+    }
+
+    pub fn is_empty_rect(&self, rect: &QRectF) -> bool {
+        g::is_empty_rect(rect_from_q(rect))
+    }
+
+    pub fn is_null_wh(&self, w: f64, h: f64) -> bool {
+        g::is_null_wh(w, h)
+    }
+
+    pub fn is_null_size(&self, size: &QSizeF) -> bool {
+        g::is_null_size(SizeF::new(size.width(), size.height()))
+    }
+
+    pub fn is_null_rect(&self, rect: &QRectF) -> bool {
+        g::is_null_rect(rect_from_q(rect))
+    }
+
+    pub fn rect_contains_value(&self, rect: &QRectF, value: f64, orientations: i32) -> bool {
+        let rect = rect_from_q(rect);
+        let mut contains = true;
+        if orientations & 1 != 0 {
+            contains &=
+                rect.left().min(rect.right()) <= value && value <= rect.left().max(rect.right());
+        }
+        if contains && orientations & 2 != 0 {
+            contains &=
+                rect.top().min(rect.bottom()) <= value && value <= rect.top().max(rect.bottom());
+        }
+        contains
     }
 }

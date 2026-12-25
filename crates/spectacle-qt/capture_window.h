@@ -19,8 +19,9 @@
 
 class QQmlComponent;
 
-// Tradução mínima para o overlay F3: devolve o texto fonte (com %1..%n
-// substituídos quando há argumentos). Será trocada por KLocalizedContext/ki18n.
+// Fallback de tradução quando o KF6I18nQml não está disponível no build:
+// devolve o texto fonte (com %1..%n substituídos). Com KF6, o CaptureWindow
+// usa KLocalizedQmlContext (domínio "spectacle") como no SpectacleCore.cpp.
 class I18nContext : public QObject
 {
     Q_OBJECT

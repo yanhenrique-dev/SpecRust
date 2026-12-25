@@ -1,3 +1,7 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
 qml: GEOMETRY_TEST PASS rectIntersects_2args
 qml: GEOMETRY_TEST PASS rectIntersects_2args_false
 qml: GEOMETRY_TEST PASS rectIntersects_5args
@@ -21,4 +25,14 @@ qml: GEOMETRY_TEST PASS rectNormalized_xywh
 qml: GEOMETRY_TEST PASS rectClipped
 qml: GEOMETRY_TEST PASS ellipseContains_rect
 qml: GEOMETRY_TEST PASS ellipseContains_6args
-qml: GEOMETRY_TEST_RESULT pass=23 fail=0
+qml: GEOMETRY_TEST PASS isEmpty_wh
+qml: GEOMETRY_TEST PASS isEmpty_size
+qml: GEOMETRY_TEST PASS isEmpty_rect
+qml: GEOMETRY_TEST PASS isNull_wh
+qml: GEOMETRY_TEST PASS isNull_size
+qml: GEOMETRY_TEST PASS isNull_rect
+qml: GEOMETRY_TEST PASS rectContainsValue_h
+qml: GEOMETRY_TEST PASS rectContainsValue_both
+qml: GEOMETRY_TEST PASS logicalScreensRect
+qml: GEOMETRY_TEST PASS platformUnifiedRect
+qml: GEOMETRY_TEST_RESULT pass=33 fail=0

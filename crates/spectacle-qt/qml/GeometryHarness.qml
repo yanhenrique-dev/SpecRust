@@ -44,6 +44,27 @@ Item {
         check("ellipseContains_rect", Geometry.ellipseContains(Qt.rect(0, 0, 10, 10), 5, 5) === true
               && Geometry.ellipseContains(Qt.rect(0, 0, 10, 10), 20, 5) === false)
         check("ellipseContains_6args", Geometry.ellipseContains(0, 0, 10, 10, 5, 5) === true)
+        check("isEmpty_wh", Geometry.isEmpty(0, 5) === true && Geometry.isEmpty(5, 5) === false)
+        check("isEmpty_size", Geometry.isEmpty(Qt.size(0, 5)) === true && Geometry.isEmpty(Qt.size(5, 5)) === false)
+        check("isEmpty_rect", Geometry.isEmpty(Qt.rect(0, 0, 0, 5)) === true && Geometry.isEmpty(Qt.rect(0, 0, 5, 5)) === false)
+        check("isNull_wh", Geometry.isNull(0, 0) === true && Geometry.isNull(0, 1) === false)
+        check("isNull_size", Geometry.isNull(Qt.size(0, 0)) === true && Geometry.isNull(Qt.size(1, 0)) === false)
+        check("isNull_rect", Geometry.isNull(Qt.rect(0, 0, 0, 0)) === true && Geometry.isNull(Qt.rect(0, 0, 1, 0)) === false)
+        check("rectContainsValue_h",
+              Geometry.rectContainsValue(Qt.rect(10, 10, 50, 50), 30, 1) === true
+              && Geometry.rectContainsValue(Qt.rect(10, 10, 50, 50), 5, 1) === false
+              && Geometry.rectContainsValue(Qt.rect(10, 10, 50, 50), 30, 2) === true
+              && Geometry.rectContainsValue(Qt.rect(10, 10, 50, 50), 5, 2) === false)
+        check("rectContainsValue_both",
+              Geometry.rectContainsValue(Qt.rect(10, 10, 50, 50), 30, 3) === true
+              && Geometry.rectContainsValue(Qt.rect(10, 10, 50, 50), 5, 3) === false)
+        var logical = Geometry.logicalScreensRect()
+        check("logicalScreensRect", logical.width > 0 && logical.height > 0 && logical.x === 0 && logical.y === 0,
+              logical.x + "," + logical.y + " " + logical.width + "x" + logical.height)
+        var unified = Geometry.platformUnifiedRect()
+        check("platformUnifiedRect", unified.width > 0 && unified.height > 0 && unified.x === 0 && unified.y === 0,
+              unified.x + "," + unified.y + " " + unified.width + "x" + unified.height)
+
         console.log("GEOMETRY_TEST_RESULT pass=" + root.pass + " fail=" + root.fail)
         Qt.quit()
     }

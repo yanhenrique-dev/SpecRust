@@ -1,3 +1,7 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
 PAGES_TEST PASS dialog_load
 PAGES_TEST PASS dialog_root_and_settings
 PAGES_TEST PASS dialog_implicit_size
@@ -35,4 +39,10 @@ qrc:/qt/qml/org/kde/spectacle/private/qml/ViewerPage.qml:211:21: QML TextContext
 PAGES_TEST PASS viewer_annotating_state
 PAGES_TEST PASS viewer_annotations_toolbar_present
 PAGES_TEST PASS viewer_normal_state_restored
-PAGES_TEST_RESULT pass= 36 fail= 0
+PAGES_TEST PASS options_harness_load
+PAGES_TEST PASS options_capture_column
+PAGES_TEST PASS options_record_column
+PAGES_TEST PASS options_shortcuts_textbox
+PAGES_TEST PASS options_new_screenshot_button
+PAGES_TEST PASS options_help_button
+PAGES_TEST_RESULT pass= 42 fail= 0
