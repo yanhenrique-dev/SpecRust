@@ -89,3 +89,13 @@ void spectacle_qt_export_schedule_call(std::size_t owner,
                                        int delay_ms,
                                        const QString &method);
 void spectacle_qt_export_close_all_windows();
+
+// Impressão (QPrintDialog/QPrinter) e abrir em aplicativos (KService/KIO).
+bool spectacle_qt_export_print_supported();
+bool spectacle_qt_export_print_to_pdf(const QVariant &image, const QString &path);
+QVariant spectacle_qt_export_print_preview(const QVariant &image, int width, int height);
+bool spectacle_qt_export_open_print_dialog(std::size_t owner, const QVariant &image);
+int spectacle_qt_export_print_dialog_count();
+QStringList spectacle_qt_export_image_application_names();
+bool spectacle_qt_export_open_with_application(int index, const QString &url);
+bool spectacle_qt_export_open_with_dialog(const QString &url);

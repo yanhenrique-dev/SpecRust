@@ -26,3 +26,9 @@ void spectacle_qt_inline_message_push(const QString &text,
                                       int subtype,
                                       int controls,
                                       int behaviors);
+
+// ExportManager real (singleton QML): registro para ações do ExportMenu.
+void spectacle_qt_register_export_manager(std::size_t manager);
+bool spectacle_qt_export_manager_invoke_print();
+bool spectacle_qt_export_manager_invoke_open_with(int index);
+bool spectacle_qt_export_manager_invoke_open_with_dialog();

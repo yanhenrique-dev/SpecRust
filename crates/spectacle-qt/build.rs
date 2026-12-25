@@ -156,6 +156,27 @@ fn main() {
             "cargo:warning=spectacle-qt: KIO/KRecentDocument nao encontrado; save remoto/recentes serao no-op"
         );
     }
+    let kf6_print_support = [
+        "/usr/lib/libQt6PrintSupport.so",
+        "/usr/lib/x86_64-linux-gnu/libQt6PrintSupport.so",
+        "/usr/lib64/libQt6PrintSupport.so",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists())
+        && std::path::Path::new("/usr/include/qt6/QtPrintSupport/QPrintDialog").exists();
+    if kf6_print_support {
+        println!("cargo:rustc-link-lib=Qt6PrintSupport");
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.include("/usr/include/qt6/QtPrintSupport");
+                cc.define("SPECTACLE_QT_PRINTSUPPORT", None);
+            })
+        };
+    } else {
+        println!(
+            "cargo:warning=spectacle-qt: Qt6PrintSupport nao encontrado; impressao sera no-op"
+        );
+    }
     let kf6_gui_addons = [
         "/usr/lib/libKF6GuiAddons.so",
         "/usr/lib/x86_64-linux-gnu/libKF6GuiAddons.so",

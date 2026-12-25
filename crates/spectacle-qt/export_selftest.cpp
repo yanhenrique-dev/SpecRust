@@ -144,9 +144,43 @@ int spectacle_qt_export_selftest()
     const QString shotsDir = root + QStringLiteral("/shots");
     const QString configPath = root + QStringLiteral("/spectaclerc");
     const QString dataHome = root + QStringLiteral("/data");
-    QDir().mkpath(dataHome);
+    const QString cacheHome = root + QStringLiteral("/cache");
+    QDir().mkpath(dataHome + QStringLiteral("/applications"));
+    QDir().mkpath(cacheHome);
     qputenv("XDG_DATA_HOME", dataHome.toLocal8Bit());
+    qputenv("XDG_CACHE_HOME", cacheHome.toLocal8Bit());
     qputenv("SPECTACLE_CONFIG", configPath.toLocal8Bit());
+    const QString markerPath = root + QStringLiteral("/app-opened.marker");
+    const QString launcherScript = root + QStringLiteral("/spectacle-test-viewer.sh");
+    {
+        QFile script(launcherScript);
+        if (script.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            script.write(QStringLiteral("#!/bin/sh\n/usr/bin/touch '%1'\n")
+                             .arg(markerPath)
+                             .toUtf8());
+            script.close();
+            QFile::setPermissions(
+                launcherScript,
+                QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner
+                    | QFileDevice::ReadGroup | QFileDevice::ExeGroup
+                    | QFileDevice::ReadOther | QFileDevice::ExeOther);
+        }
+        QFile desktop(dataHome + QStringLiteral("/applications/spectacle-test-viewer.desktop"));
+        if (desktop.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            desktop.write(QStringLiteral(
+                "[Desktop Entry]\n"
+                "Type=Application\n"
+                "Name=Spectacle Test Viewer\n"
+                "Exec=%1 %U\n"
+                "MimeType=image/png;\n"
+                "NoDisplay=true\n"
+                "Terminal=false\n"
+                "Categories=Graphics;\n")
+                              .arg(launcherScript)
+                              .toUtf8());
+            desktop.close();
+        }
+    }
     {
         QFile configFile(configPath);
         if (!configFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
@@ -877,6 +911,122 @@ int spectacle_qt_export_selftest()
     manager->setProperty("noNotify", false);
     pump(2);
 
+    // 19b. Impressão: PDF via QPrinter, preview escala/centraliza, QPrintDialog.
+    check("print_support_available", spectacle_qt_export_print_supported());
+    const QString pdfPath = root + QStringLiteral("/print-test.pdf");
+    const bool printPdfOk =
+        spectacle_qt_export_print_to_pdf(QVariant::fromValue(loadedSource), pdfPath);
+    QFile pdfFile(pdfPath);
+    QByteArray pdfBytes;
+    if (pdfFile.open(QIODevice::ReadOnly)) {
+        pdfBytes = pdfFile.readAll();
+    }
+    check("print_to_pdf",
+          printPdfOk && pdfBytes.startsWith("%PDF") && pdfBytes.size() > 500,
+          QStringLiteral("ok=%1 bytes=%2").arg(printPdfOk).arg(pdfBytes.size()));
+    const QVariant previewVariant =
+        spectacle_qt_export_print_preview(QVariant::fromValue(loadedSource), 200, 200);
+    const QImage preview = previewVariant.value<QImage>();
+    const QColor white(Qt::white);
+    check("print_scaled_centered_preview",
+          preview.size() == QSize(200, 200)
+              && preview.pixelColor(5, 5) == white
+              && preview.pixelColor(100, 10) == white
+              && preview.pixelColor(100, 190) == white
+              && preview.pixelColor(100, 100) != white,
+          QStringLiteral("size=%1x%2 p5=%3 p10=%4 p190=%5 center=%6")
+              .arg(preview.width()).arg(preview.height())
+              .arg(preview.pixelColor(5, 5).name())
+              .arg(preview.pixelColor(100, 10).name())
+              .arg(preview.pixelColor(100, 190).name())
+              .arg(preview.pixelColor(100, 100).name()));
+    const int dialogsBefore = spectacle_qt_export_print_dialog_count();
+    bool printDialogOpened = false;
+    QMetaObject::invokeMethod(manager, "printImage", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, printDialogOpened));
+    pump(3);
+    QWidget *printDialog = nullptr;
+    for (QWidget *widget : QApplication::topLevelWidgets()) {
+        if (QString::fromLatin1(widget->metaObject()->className())
+                .contains(QStringLiteral("QPrintDialog"))) {
+            printDialog = widget;
+            break;
+        }
+    }
+    check("open_print_dialog",
+          printDialogOpened && printDialog != nullptr
+              && spectacle_qt_export_print_dialog_count() == dialogsBefore + 1,
+          QStringLiteral("opened=%1 dialog=%2 count=%3")
+              .arg(printDialogOpened).arg(printDialog != nullptr)
+              .arg(spectacle_qt_export_print_dialog_count()));
+    if (printDialog) {
+        QMetaObject::invokeMethod(printDialog, "reject", Qt::DirectConnection);
+    }
+    pump(3);
+
+    // 19c. Abrir imagem em aplicativos (KService/ApplicationLauncherJob).
+    const QStringList imageApps = spectacle_qt_export_image_application_names();
+    QStringList managerImageApps;
+    QMetaObject::invokeMethod(manager, "imageApplications", Qt::DirectConnection,
+                              Q_RETURN_ARG(QStringList, managerImageApps));
+    const int testAppIndex = imageApps.indexOf(QStringLiteral("Spectacle Test Viewer"));
+    check("image_application_list",
+          testAppIndex >= 0 && managerImageApps == imageApps,
+          QStringLiteral("index=%1 apps=[%2] manager=[%3]")
+              .arg(testAppIndex).arg(imageApps.join(QStringLiteral(",")))
+              .arg(managerImageApps.join(QStringLiteral(","))));
+    QFile::remove(markerPath);
+    const bool openAppOk =
+        testAppIndex >= 0
+        && spectacle_qt_export_open_with_application(testAppIndex, firstSavedUrl);
+    waitMs(150);
+    for (int i = 0; i < 30 && !QFileInfo::exists(markerPath); ++i) {
+        waitMs(50);
+    }
+    check("open_with_installed_application",
+          openAppOk && QFileInfo::exists(markerPath),
+          QStringLiteral("ok=%1 marker=%2").arg(openAppOk).arg(QFileInfo::exists(markerPath)));
+
+    QFile::remove(markerPath);
+    setOk = false;
+    QMetaObject::invokeMethod(manager, "setImageFromFile", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, setOk), Q_ARG(QString, sourcePath));
+    QMetaObject::invokeMethod(manager, "setTimestamp", Qt::DirectConnection,
+                              Q_ARG(std::int64_t, static_cast<std::int64_t>(timestampMs)));
+    const int beforeOpenInApp = manager->property("exportCount").toInt();
+    bool openInAppOk = false;
+    QMetaObject::invokeMethod(manager, "openInApplication", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, openInAppOk),
+                              Q_ARG(int, testAppIndex));
+    for (int i = 0; i < 30 && !QFileInfo::exists(markerPath); ++i) {
+        waitMs(50);
+    }
+    check("open_in_application_saves_before_launching",
+          openInAppOk && manager->property("exportCount").toInt() == beforeOpenInApp + 1
+              && !manager->property("lastExportedUrl").toString().isEmpty()
+              && QFileInfo::exists(
+                  QUrl(manager->property("lastExportedUrl").toString()).toLocalFile())
+              && QFileInfo::exists(markerPath),
+          QStringLiteral("ok=%1 count=%2 url=%3 marker=%4")
+              .arg(openInAppOk).arg(manager->property("exportCount").toInt())
+              .arg(manager->property("lastExportedUrl").toString())
+              .arg(QFileInfo::exists(markerPath)));
+    QFile::remove(markerPath);
+    const int savedOpenCount = manager->property("exportCount").toInt();
+    openInAppOk = false;
+    QMetaObject::invokeMethod(manager, "openInApplication", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, openInAppOk),
+                              Q_ARG(int, testAppIndex));
+    for (int i = 0; i < 30 && !QFileInfo::exists(markerPath); ++i) {
+        waitMs(50);
+    }
+    check("open_in_application_reuses_saved_file",
+          openInAppOk && manager->property("exportCount").toInt() == savedOpenCount
+              && QFileInfo::exists(markerPath),
+          QStringLiteral("ok=%1 count=%2 marker=%3")
+              .arg(openInAppOk).arg(manager->property("exportCount").toInt())
+              .arg(QFileInfo::exists(markerPath)));
+
     // 20. quitAfterSaveCopyExport: UserAction + setting fecha as janelas.
     {
         CaptureWindow quitWindow;
@@ -905,6 +1055,8 @@ int spectacle_qt_export_selftest()
         settings->setProperty("quitAfterSaveCopyExport", false);
         pump(2);
     }
+    clearInline();
+    pump(8);
 
     qInfo().noquote() << "EXPORT_TEST_RESULT pass=" << pass << "fail=" << fail;
     return fail;

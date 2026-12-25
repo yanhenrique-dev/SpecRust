@@ -11,7 +11,7 @@ use std::pin::Pin;
 use chrono::{TimeZone, Utc};
 use cxx_qt::CxxQtType;
 use cxx_qt::casting::Upcast;
-use cxx_qt_lib::{QByteArray, QString, QVariant};
+use cxx_qt_lib::{QByteArray, QString, QStringList, QVariant};
 use spectacle_config::Settings;
 use spectacle_config::settings::{file_url_to_path, path_to_file_url};
 use spectacle_domain::ExportAction;
@@ -38,6 +38,11 @@ pub mod qobject {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qbytearray.h");
         type QByteArray = cxx_qt_lib::QByteArray;
+    }
+
+    unsafe extern "C++" {
+        include!("cxx-qt-lib/qstringlist.h");
+        type QStringList = cxx_qt_lib::QStringList;
     }
 
     unsafe extern "C++" {
@@ -102,6 +107,18 @@ pub mod qobject {
         fn schedule_call(owner: usize, delay_ms: i32, method: &QString);
         #[cxx_name = "spectacle_qt_export_close_all_windows"]
         fn close_all_windows();
+        #[cxx_name = "spectacle_qt_export_print_preview"]
+        fn print_preview(image: &QVariant, width: i32, height: i32) -> QVariant;
+        #[cxx_name = "spectacle_qt_export_print_to_pdf"]
+        fn print_to_pdf(image: &QVariant, path: &QString) -> bool;
+        #[cxx_name = "spectacle_qt_export_open_print_dialog"]
+        fn open_print_dialog(owner: usize, image: &QVariant) -> bool;
+        #[cxx_name = "spectacle_qt_export_image_application_names"]
+        fn image_application_names() -> QStringList;
+        #[cxx_name = "spectacle_qt_export_open_with_application"]
+        fn open_with_application(index: i32, url: &QString) -> bool;
+        #[cxx_name = "spectacle_qt_export_open_with_dialog"]
+        fn open_with_dialog(url: &QString) -> bool;
     }
 
     unsafe extern "C++" {
@@ -115,6 +132,8 @@ pub mod qobject {
             controls: i32,
             behaviors: i32,
         );
+        #[cxx_name = "spectacle_qt_register_export_manager"]
+        fn register_export_manager(manager: usize);
     }
 
     unsafe extern "RustQt" {
@@ -195,6 +214,26 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "notificationLifecycleDone"]
         fn notification_lifecycle_done(self: Pin<&mut Self>);
+
+        #[qinvokable]
+        #[cxx_name = "printImage"]
+        fn print_image(self: Pin<&mut Self>) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "printFinished"]
+        fn print_finished(self: Pin<&mut Self>, success: bool);
+
+        #[qinvokable]
+        #[cxx_name = "imageApplications"]
+        fn image_applications(&self) -> QStringList;
+
+        #[qinvokable]
+        #[cxx_name = "openInApplication"]
+        fn open_in_application(self: Pin<&mut Self>, index: i32) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "openWithDialog"]
+        fn open_with_dialog(self: Pin<&mut Self>) -> bool;
     }
 
     impl cxx_qt::Initialize for ExportManager {}
@@ -491,6 +530,41 @@ impl ExportManagerRust {
             &mut list_files,
             &mut exists,
         ))
+    }
+
+    fn open_url_for_launch(&mut self, owner: usize) -> Option<String> {
+        let settings = config::load_settings();
+        if self.session.image_saved_not_in_temp()
+            && !settings.image_save.last_image_save_location.is_empty()
+        {
+            return Some(settings.image_save.last_image_save_location.clone());
+        }
+        let path = self.autosave_path(&settings).ok()?;
+        let url = path_to_file_url(&path);
+        if self.export_image_impl(owner, ExportAction::SAVE, &url) {
+            Some(url)
+        } else {
+            let exported = String::from(&self.lastExportedUrl);
+            if exported.is_empty() {
+                None
+            } else {
+                Some(exported)
+            }
+        }
+    }
+
+    fn open_in_application_impl(&mut self, owner: usize, index: i32) -> bool {
+        match self.open_url_for_launch(owner) {
+            Some(url) => qobject::open_with_application(index, &QString::from(url.as_str())),
+            None => false,
+        }
+    }
+
+    fn open_with_dialog_impl(&mut self, owner: usize) -> bool {
+        match self.open_url_for_launch(owner) {
+            Some(url) => qobject::open_with_dialog(&QString::from(url.as_str())),
+            None => false,
+        }
     }
 
     fn temp_save_impl(&mut self) -> Result<PathBuf, ExportError> {
@@ -936,6 +1010,8 @@ fn owner_address(mut obj: Pin<&mut qobject::ExportManager>) -> usize {
 
 impl cxx_qt::Initialize for qobject::ExportManager {
     fn initialize(mut self: Pin<&mut Self>) {
+        let owner = owner_address(self.as_mut());
+        qobject::register_export_manager(owner);
         sync_export_props(self.as_mut());
     }
 }
@@ -1129,5 +1205,92 @@ impl qobject::ExportManager {
         }
         sync_export_props(self.as_mut());
         self.as_mut().all_done();
+    }
+
+    pub fn print_image(mut self: Pin<&mut Self>) -> bool {
+        let owner = owner_address(self.as_mut());
+        let image = {
+            let object = self.as_ref();
+            object.rust().image.clone()
+        };
+        let result = if qobject::image_is_null(&image) {
+            let mut rust = self.as_mut().rust_mut();
+            rust.fail_with(
+                "Printing failed. The printer failed to initialize.",
+                IM_SUBTYPE_SAVE,
+            )
+        } else {
+            let ok = qobject::open_print_dialog(owner, &image);
+            if !ok {
+                let mut rust = self.as_mut().rust_mut();
+                rust.fail_with(
+                    "Printing failed. The printer failed to initialize.",
+                    IM_SUBTYPE_SAVE,
+                )
+            } else {
+                ok
+            }
+        };
+        sync_export_props(self.as_mut());
+        result
+    }
+
+    pub fn print_finished(mut self: Pin<&mut Self>, success: bool) {
+        {
+            let mut rust = self.as_mut().rust_mut();
+            if success {
+                rust.reset_error();
+            } else {
+                rust.fail_with(
+                    "Printing failed. The printer failed to initialize.",
+                    IM_SUBTYPE_SAVE,
+                );
+            }
+        }
+        sync_export_props(self.as_mut());
+    }
+
+    pub fn image_applications(&self) -> QStringList {
+        qobject::image_application_names()
+    }
+
+    pub fn open_in_application(mut self: Pin<&mut Self>, index: i32) -> bool {
+        let owner = owner_address(self.as_mut());
+        let before = *self.exportCount();
+        let before_all_done = *self.allDoneCount();
+        let result = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.open_in_application_impl(owner, index)
+        };
+        sync_export_props(self.as_mut());
+        if *self.allDoneCount() > before_all_done {
+            self.as_mut().all_done();
+        }
+        if *self.exportCount() > before {
+            let exported_actions = *self.lastExportedActions();
+            let exported_url = self.lastExportedUrl().clone();
+            self.as_mut().image_exported(exported_actions, exported_url);
+        }
+        result
+    }
+
+    pub fn open_with_dialog(mut self: Pin<&mut Self>) -> bool {
+        let owner = owner_address(self.as_mut());
+        let before = *self.exportCount();
+        let before_all_done = *self.allDoneCount();
+        let result = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.open_with_dialog_impl(owner)
+        };
+        sync_export_props(self.as_mut());
+        if *self.allDoneCount() > before_all_done {
+            self.as_mut().all_done();
+        }
+        if *self.exportCount() > before {
+            let exported_actions = *self.lastExportedActions();
+            let exported_url = self.lastExportedUrl().clone();
+            self.as_mut().image_exported(exported_actions, exported_url);
+        }
+        result
     }
 }

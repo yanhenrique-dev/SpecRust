@@ -116,6 +116,15 @@ pub mod qobject {
         include!("spectacle-qt/export_shim.h");
         #[cxx_name = "spectacle_qt_export_open_screenshots_folder"]
         fn menu_open_screenshots_folder(url: &QString) -> bool;
+        #[cxx_name = "spectacle_qt_export_image_application_names"]
+        fn menu_image_application_names() -> QStringList;
+        include!("spectacle-qt/core_factory.h");
+        #[cxx_name = "spectacle_qt_export_manager_invoke_print"]
+        fn export_manager_print() -> bool;
+        #[cxx_name = "spectacle_qt_export_manager_invoke_open_with"]
+        fn export_manager_open_with(index: i32) -> bool;
+        #[cxx_name = "spectacle_qt_export_manager_invoke_open_with_dialog"]
+        fn export_manager_open_with_dialog() -> bool;
     }
 
     unsafe extern "RustQt" {
@@ -336,14 +345,21 @@ where
 
 impl qobject::ExportMenu {
     pub fn popup_export(mut self: Pin<&mut Self>, item: *mut cxx_qt::QObject) {
-        let entries = vec![
+        let mut entries = vec![
             action("Open Default Screenshots Folder", -1, true, 1),
             action("Print…", -1, true, 2),
             separator(),
-            action("Other Application…", -1, true, 3),
-            separator(),
-            action("Extract Text by Language", -1, false, 4),
         ];
+        let applications = qobject::menu_image_application_names();
+        if !applications.is_empty() {
+            for (index, name) in applications.iter().enumerate() {
+                entries.push(action(String::from(name), -1, true, 100 + index as i32));
+            }
+            entries.push(separator());
+        }
+        entries.push(action("Other Application…", -1, true, 3));
+        entries.push(separator());
+        entries.push(action("Extract Text by Language", -1, false, 4));
         if begin_popup(self.as_mut(), item, 0, &entries).is_some() {
             self.as_mut().rust_mut().pending = entries.iter().map(|e| e.kind).collect();
             if !*self.visible() {
@@ -366,9 +382,20 @@ impl qobject::ExportMenu {
                 qobject::menu_open_screenshots_folder(&url_q);
                 eprintln!("EXPORT_MENU_ACTION open_screenshots_folder url={url}");
             }
-            2 => eprintln!("EXPORT_MENU_ACTION print (F4.3)"),
-            3 => eprintln!("EXPORT_MENU_ACTION other application (F4.3)"),
+            2 => {
+                let opened = qobject::export_manager_print();
+                eprintln!("EXPORT_MENU_ACTION print opened={opened}");
+            }
+            3 => {
+                let opened = qobject::export_manager_open_with_dialog();
+                eprintln!("EXPORT_MENU_ACTION other application opened={opened}");
+            }
             4 => eprintln!("EXPORT_MENU_ACTION ocr languages (F6)"),
+            kind if kind >= 100 => {
+                let index = kind - 100;
+                let opened = qobject::export_manager_open_with(index);
+                eprintln!("EXPORT_MENU_ACTION open_with index={index} opened={opened}");
+            }
             _ => eprintln!("EXPORT_MENU_ACTION kind={kind} index={index} checked={checked}"),
         }
     }

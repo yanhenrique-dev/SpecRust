@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-26
 - **Escopo iniciado:** criação do crate puro `crates/spectacle-export` (`#![forbid(unsafe_code)]`), sem Qt/IO de UI, com as decisões de exportação portadas de `src/ExportManager.cpp` e `SpectacleCore::autoExportActions()` do snapshot C++.
-- **Situação (F4.4):** núcleo puro `spectacle-export` + ponte Qt real com Save/SaveAs/CopyImage/CopyPath, KIO remoto (`ListJob`/`MkpathJob`/`FileCopyJob`), `KRecentDocument::add`, `Open Default Screenshots Folder`, clipboard via `KSystemClipboard` assíncrono, `PostScreenshotCopyLocation` (propriedade `Settings.clipboardGroup`), KNotification para background/DBus (`startMode`/`noNotify`/`captureModeLabel`), ciclo de vida com `QEventLoopLocker`/atraso de 250 ms e `quitAfterSaveCopyExport`, mensagens inline e `InlineMessageModel.copyToClipboard`/`openContainingFolder`. Falta Purpose/Share, impressão, DnD, QR, abrir em aplicativos, notificações de vídeo (F5) e integração real da captura/AnnotationBridge.
+- **Situação (F4.5):** núcleo puro `spectacle-export` + ponte Qt real com Save/SaveAs/CopyImage/CopyPath, KIO remoto, `KRecentDocument`, abrir pasta, `KSystemClipboard` assíncrono, `PostScreenshotCopyLocation`, KNotification/ciclo de vida background/DBus (`QEventLoopLocker`/250 ms), `quitAfterSaveCopyExport`, mensagens inline, **impressão** (`QPrintDialog`/`QPrinter`, PDF e preview escalado/centralizado) e **abrir em aplicativos** (`KApplicationTrader`/`ApplicationLauncherJob`, salvando antes se necessário; menu Export com apps instalados). Falta Purpose/Share, DnD, QR, verificação offscreen do diálogo “Other Application…”, notificações de vídeo (F5) e integração real da captura/AnnotationBridge.
 
 ## Arquivos
 
@@ -138,9 +138,33 @@
 
 `EXP-33` (`quitAfterSaveCopyExport` fecha janelas em ação de usuário) e `EXP-34` (background/DBus: notificação segura o processo via `QEventLoopLocker` até expirar + 250 ms; `--nonotify` encerra após 250 ms quando copia imagem). `EXP-31` permanece `[~]` até as variantes de vídeo/Recording (F5).
 
+## F4.5 — Impressão (`QPrintDialog`/`QPrinter`) e abrir imagem em aplicativos (`KService`/KIO)
+
+### Impressão (`export_shim.cpp` + `build.rs`)
+
+- `build.rs` detecta `libQt6PrintSupport.so`/`QPrintDialog` e define `SPECTACLE_QT_PRINTSUPPORT` (fallback no-op com mensagem de erro e warning).
+- `printImageToPrinter(printer, image)` porta `ExportManager::doPrint`: `QPrinter::HighResolution`, `QPainter::LosslessImageRendering`, `image.scaled(devRect.size(), KeepAspectRatio, SmoothTransformation)`, `moveCenter` e `drawImage`; erro `"Printing failed. The printer failed to initialize."` se `painter.begin` falhar.
+- Funções: `print_supported`, `print_to_pdf(image, path)` (QPrinter PdfFormat/HighResolution — valida o caminho QPrinter real), `print_preview(image, w, h)` (mesmo helper de escala/centralização em canvas branco, usado para verificar pixels/proporção), `open_print_dialog(owner, image)` (QPrintDialog assíncrono via `open()`; ao aceitar chama `printImageToPrinter` e invoca `printFinished(bool)` no `ExportManager`; contador para probe), `print_dialog_count`.
+- `ExportManager.printImage()` valida imagem/abre o diálogo; `printFinished(success)` limpa/define `lastError` (e mensagem inline de erro no modo GUI). `CaptureWindow::showPrintDialog` em Viewer/Diálogo chama `ExportManager.printImage()`; no overlay aceita a seleção. `ExportMenu` ação `Print…` chama o `ExportManager` via registry do `core_factory`.
+
+### Abrir em aplicativos (`KService` + `KIO::ApplicationLauncherJob`)
+
+- `image_application_names()` usa `KApplicationTrader::queryByMimeType("image/png")` (nomes dos `KService`); `open_with_application(index, url)` cria `KIO::ApplicationLauncherJob(service)` com `AutoHandlingEnabled`, `setUrls({url})` e `start()`; `open_with_dialog(url)` usa `ApplicationLauncherJob()` sem serviço (escolha de aplicativo do KIO). Fallback sem KIO retorna vazio/false.
+- `ExportManager.imageApplications()` expõe a lista; `openInApplication(index)` e `openWithDialog()` garantem o arquivo antes de abrir: se `imageSavedNotInTemp` usa `lastImageSaveLocation`; senão calcula o autosave, grava via `exportImage(Save, url)` e então lança o app (comportamento do `ExportMenu.cpp`).
+- `ExportMenu` (`menus.rs`) ganhou itens dinâmicos para os apps instalados (`kind = 100 + índice`), além de `Print…` (kind 2 → `printImage`) e `Other Application…` (kind 3 → `openWithDialog`); `core_factory` registra o `ExportManager` para o menu chamar as ações mesmo sem engine QML.
+
+### Evidências F4.5
+
+- `fixtures/spikes/spectacle-qt-export.log`: **77 PASS, 0 FAIL** (novos: `print_support_available`, `print_to_pdf` com `%PDF`, `print_scaled_centered_preview` 64×48 em página 200×200 com barras brancas e centro colorido, `open_print_dialog`, `image_application_list`, `open_with_installed_application` executando de fato um desktop file/script temporário via `ApplicationLauncherJob`, `open_in_application_saves_before_launching`, `open_in_application_reuses_saved_file`).
+- Regressões reexecutadas: Overlay 49/0, Pages 63/0, Models 39/0, Selection 32/0, Geometry 33/0, Settings golden; workspace **147 testes**, fmt/clippy limpos.
+
+### Itens da matriz cobertos na F4.5
+
+`EXP-38` (impressão com QPrintDialog/QPrinter alta resolução, escala proporcional/centralizada e erro de inicialização). `EXP-43` fica `[~]`: apps instalados + salvar antes estão implementados e testados de fato; “Other Application…” está ligado ao `ApplicationLauncherJob` sem serviço, mas o diálogo nativo não é exercitado no probe offscreen.
+
 ## Próximos passos da F4
 
-1. Notificação de vídeo/Recording (F5); Klipper real em Plasma; `allDone` ligado ao encerramento do `QApplication`/main na F8.
-2. Abrir imagem em apps `image/png` e "Other Application…" (KService/KIO `ApplicationLauncherJob`/`OpenUrlJob`), Purpose/Share, impressão (`QPrintDialog`/`QPrinter` com imagem escalada/centralizada), DnD do viewer (imagem/vídeo, temp + URLs + suggested filename), QR via Prison.
-3. Integração real do `AnnotationBridge`/`syncExportImage` (substituindo imagem fake no Viewer) e `autoExportActions` com modos de início; título `Saved` na janela.
-4. Matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.
+1. Purpose/Share (`Purpose::Menu`/submenu + sinais), DnD do viewer (imagem/vídeo, temp + URLs + suggested filename, miniatura 256 px), QR via Prison (texto/linkificado, binário, cópia/scan automático), notificação de vídeo/Recording (F5) e verificação do diálogo “Other Application…”.
+2. Integração real do `AnnotationBridge`/`syncExportImage` (substituindo imagem fake no Viewer), `autoExportActions` com modos de início, título `Saved` na janela e `allDone` ligado ao `QApplication`/main (F8).
+3. Klipper real em Plasma; matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.
+4. Fechar pendências F3 (snapshots visuais, atalhos de janela) e iniciar F5–F8.

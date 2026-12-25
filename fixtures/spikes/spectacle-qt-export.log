@@ -5,7 +5,7 @@ for more information.
 EXPORT_TEST PASS temp_dir_valid
 EXPORT_TEST PASS source_image_saved
 EXPORT_TEST PASS kio_shim_available
-kf.kio.workers.file: copy() QUrl("file:///tmp/spectacle.EnAnVl") to QUrl("file:///root/spectacle-export-selftest-882716/kio-remote/nested/remote.png") mode= -1
+kf.kio.workers.file: copy() QUrl("file:///tmp/spectacle.jqzAZJ") to QUrl("file:///root/spectacle-export-selftest-908915/kio-remote/nested/remote.png") mode= -1
 EXPORT_TEST PASS kio_remote_save_list_mkpath_filecopy
 EXPORT_TEST PASS kio_remote_save_mkpath_error
 EXPORT_TEST PASS shim_plain_png_roundtrip
@@ -59,7 +59,7 @@ This plugin does not support propagateSizeHints()
 EXPORT_TEST PASS save_as_dialog_cancelled
 EXPORT_TEST PASS context_window_save_exports
 EXPORT_TEST PASS context_window_copy_image_exports
-This plugin does not support QPlatformServices::openDocument() for 'file:///root/spectacle-export-selftest-882716/shots/'.
+This plugin does not support QPlatformServices::openDocument() for 'file:///root/spectacle-export-selftest-908915/shots/'.
 EXPORT_TEST PASS open_default_screenshots_folder_invoked
 EXPORT_TEST PASS ksystemclipboard_async_available
 EXPORT_TEST PASS ksystemclipboard_async_update
@@ -77,6 +77,16 @@ EXPORT_TEST PASS nonotify_copy_image_delays_all_done_250ms
 EXPORT_TEST PASS notification_holds_event_loop
 EXPORT_TEST PASS notification_expired_waits_250ms_grace
 EXPORT_TEST PASS notification_lifecycle_releases_locker_and_all_done
+EXPORT_TEST PASS print_support_available
+EXPORT_TEST PASS print_to_pdf
+EXPORT_TEST PASS print_scaled_centered_preview
+This plugin does not support propagateSizeHints()
+EXPORT_TEST PASS open_print_dialog
+EXPORT_TEST PASS image_application_list
+kf.kio.gui: Failed to determine systemd version, falling back to extremely legacy forking mode.
+EXPORT_TEST PASS open_with_installed_application
+EXPORT_TEST PASS open_in_application_saves_before_launching
+EXPORT_TEST PASS open_in_application_reuses_saved_file
 EXPORT_TEST PASS quit_after_save_copy_disabled_keeps_window
 EXPORT_TEST PASS quit_after_save_copy_user_action_closes_windows
 QQmlComponent: Cannot create a component in an invalid context
@@ -85,10 +95,4 @@ QQmlComponent: Cannot create a component in an invalid context
 QQmlComponent: Cannot create a component in an invalid context
 QQmlComponent: Cannot create a component in an invalid context
 QQmlComponent: Cannot create a component in an invalid context
-EXPORT_TEST_RESULT pass= 69 fail= 0
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
+EXPORT_TEST_RESULT pass= 77 fail= 0

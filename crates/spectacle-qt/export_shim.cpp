@@ -35,6 +35,8 @@
 #ifdef SPECTACLE_QT_KF6_KIO
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#include <KApplicationTrader>
+#include <KIO/ApplicationLauncherJob>
 #include <KIO/FileCopyJob>
 #include <KIO/JobUiDelegateFactory>
 #include <KIO/ListJob>
@@ -43,6 +45,16 @@
 #include <KIO/OpenUrlJob>
 #include <KJob>
 #include <KRecentDocument>
+#include <KService>
+#pragma GCC diagnostic pop
+#endif
+
+#ifdef SPECTACLE_QT_PRINTSUPPORT
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#include <QPainter>
+#include <QPrintDialog>
+#include <QPrinter>
 #pragma GCC diagnostic pop
 #endif
 
@@ -157,6 +169,7 @@ struct LastNotification {
     QStringList urls;
 };
 thread_local LastNotification g_lastNotification;
+thread_local int g_printDialogCount = 0;
 thread_local std::unique_ptr<QEventLoopLocker> g_eventLoopLocker;
 thread_local bool g_eventLoopLockerHeld = false;
 
@@ -724,4 +737,178 @@ void spectacle_qt_export_close_all_windows()
             captureWindow->close();
         }
     }
+}
+
+namespace {
+#ifdef SPECTACLE_QT_PRINTSUPPORT
+void drawImageScaledCentered(QPainter &painter, const QRect &target, const QImage &image)
+{
+    if (image.isNull() || target.isEmpty()) {
+        return;
+    }
+    const QImage scaled =
+        image.scaled(target.size(), Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QRect srcRect = scaled.rect();
+    srcRect.moveCenter(target.center());
+    painter.drawImage(srcRect.topLeft(), scaled);
+}
+
+bool printImageToPrinter(QPrinter *printer, const QImage &image)
+{
+    QPainter painter;
+    if (!painter.begin(printer)) {
+        g_lastError = QStringLiteral("Printing failed. The printer failed to initialize.");
+        return false;
+    }
+    painter.setRenderHint(QPainter::LosslessImageRendering);
+    const QRect devRect(0, 0, printer->width(), printer->height());
+    drawImageScaledCentered(painter, devRect, image);
+    painter.end();
+    return true;
+}
+#endif
+}
+
+bool spectacle_qt_export_print_supported()
+{
+#ifdef SPECTACLE_QT_PRINTSUPPORT
+    return true;
+#else
+    return false;
+#endif
+}
+
+bool spectacle_qt_export_print_to_pdf(const QVariant &imageVariant, const QString &path)
+{
+#ifdef SPECTACLE_QT_PRINTSUPPORT
+    QPrinter printer(QPrinter::HighResolution);
+    printer.setOutputFormat(QPrinter::PdfFormat);
+    printer.setOutputFileName(path);
+    return printImageToPrinter(&printer, imageFromVariant(imageVariant));
+#else
+    Q_UNUSED(imageVariant);
+    Q_UNUSED(path);
+    g_lastError = QStringLiteral("Printing failed. The printer failed to initialize.");
+    return false;
+#endif
+}
+
+QVariant spectacle_qt_export_print_preview(const QVariant &imageVariant, int width, int height)
+{
+#ifdef SPECTACLE_QT_PRINTSUPPORT
+    if (width <= 0 || height <= 0) {
+        return {};
+    }
+    QImage canvas(width, height, QImage::Format_ARGB32_Premultiplied);
+    canvas.fill(Qt::white);
+    QPainter painter(&canvas);
+    painter.setRenderHint(QPainter::LosslessImageRendering);
+    drawImageScaledCentered(painter, QRect(0, 0, width, height), imageFromVariant(imageVariant));
+    painter.end();
+    return QVariant::fromValue(canvas);
+#else
+    Q_UNUSED(imageVariant);
+    Q_UNUSED(width);
+    Q_UNUSED(height);
+    return {};
+#endif
+}
+
+bool spectacle_qt_export_open_print_dialog(std::size_t ownerAddress,
+                                           const QVariant &imageVariant)
+{
+#ifdef SPECTACLE_QT_PRINTSUPPORT
+    auto *owner = reinterpret_cast<QObject *>(ownerAddress);
+    auto *printer = new QPrinter(QPrinter::HighResolution);
+    auto *dialog = new QPrintDialog(printer);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    const QPointer<QObject> ownerPtr(owner);
+    QObject::connect(dialog, &QDialog::finished, dialog,
+                     [printer, imageVariant, ownerPtr](int result) {
+                         if (result == QDialog::Accepted) {
+                             const bool ok =
+                                 printImageToPrinter(printer, imageFromVariant(imageVariant));
+                             if (ownerPtr) {
+                                 QMetaObject::invokeMethod(ownerPtr.data(),
+                                                           "printFinished",
+                                                           Q_ARG(bool, ok));
+                             }
+                         }
+                         delete printer;
+                     });
+    g_printDialogCount += 1;
+    dialog->open();
+    return true;
+#else
+    Q_UNUSED(ownerAddress);
+    Q_UNUSED(imageVariant);
+    g_lastError = QStringLiteral("Printing failed. The printer failed to initialize.");
+    return false;
+#endif
+}
+
+int spectacle_qt_export_print_dialog_count()
+{
+    return g_printDialogCount;
+}
+
+QStringList spectacle_qt_export_image_application_names()
+{
+#ifdef SPECTACLE_QT_KF6_KIO
+    QStringList names;
+    const KService::List services =
+        KApplicationTrader::queryByMimeType(QStringLiteral("image/png"));
+    for (const KService::Ptr &service : services) {
+        if (service) {
+            names.append(service->name());
+        }
+    }
+    return names;
+#else
+    return {};
+#endif
+}
+
+bool spectacle_qt_export_open_with_application(int index, const QString &urlString)
+{
+#ifdef SPECTACLE_QT_KF6_KIO
+    const QUrl url(urlString);
+    if (!url.isValid() || url.isEmpty()) {
+        return false;
+    }
+    const KService::List services =
+        KApplicationTrader::queryByMimeType(QStringLiteral("image/png"));
+    if (index < 0 || index >= services.size()) {
+        return false;
+    }
+    auto *job = new KIO::ApplicationLauncherJob(services.at(index));
+    job->setUiDelegate(
+        KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
+    job->setUrls({url});
+    job->start();
+    return true;
+#else
+    Q_UNUSED(index);
+    Q_UNUSED(urlString);
+    return false;
+#endif
+}
+
+bool spectacle_qt_export_open_with_dialog(const QString &urlString)
+{
+#ifdef SPECTACLE_QT_KF6_KIO
+    const QUrl url(urlString);
+    if (!url.isValid() || url.isEmpty()) {
+        return false;
+    }
+    auto *job = new KIO::ApplicationLauncherJob();
+    job->setUiDelegate(
+        KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
+    job->setUrls({url});
+    job->start();
+    return true;
+#else
+    Q_UNUSED(urlString);
+    return false;
+#endif
 }

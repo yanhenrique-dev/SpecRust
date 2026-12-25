@@ -14,7 +14,7 @@
 | CAP | 36 | 0 |
 | OVL | 38 | 15 |
 | ANN | 40 | 0 |
-| EXP | 46 | 33 |
+| EXP | 46 | 34 |
 | REC | 38 | 0 |
 | OCR | 28 | 0 |
 | UID | 24 | 3 |
@@ -25,14 +25,14 @@
 | CFG | 45 | 0 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **54** |
+| **Total** | **495** | **55** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
 > **Evidências F3.3:** `fixtures/spikes/spectacle-qt-models.log` (35 checagens) e `fixtures/spikes/spectacle-qt-pages.log` (36 checagens: DialogPage/ViewerPage reais offscreen).
 > **Evidências F3.4:** `docs/F3-STATUS.md` — Geometry 33/0, Pages 42/0 (com OptionsHarness), i18n KF6 via KLocalizedQmlContext, atalhos/paleta/tamanhos do CaptureWindow.
 > **Evidências F3.5:** `fixtures/spikes/spectacle-qt-overlay.log` (49/0: multi-tela, `allExposed`→`reset`, títulos/visibilidade, `screenRemoved`), `spectacle-qt-pages.log` (63/0: Dialog fixo/reativo/paleta, Viewer mínimo/paleta/`[ViewerWindow]`), `spectacle-qt-models.log` (39/0: fiação plataforma→modelos), `spectacle-qt-selection.log` (32/0), `spectacle-qt-geometry.log` (33/0) e `spectacle-qt-settings.log` (golden F1); `kwindowconfig-viewerwindow.log` (chaves `[ViewerWindow]` lidas pelo `KWindowConfig` C++); `docs/F3-STATUS.md` (seção F3.5).
-> **Evidências F4:** `fixtures/spikes/spectacle-export-crate.log` (37 testes do crate `spectacle-export` + 40 do domínio), `fixtures/spikes/spectacle-qt-export.log` (69/0 do `export_probe`: shim QImageWriter/scale, Save/SaveAs/CopyImage/CopyPath, diálogo, clipboard/KSystemClipboard assíncrono, tempSave, KIO remoto List/Mkpath/FileCopy, KRecentDocument, abrir pasta padrão, mensagens inline de salvar/copiar/erro, PostScreenshotCopyLocation, notificações KNotification/background/DBus/noNotify, QEventLoopLocker/250 ms, quitAfterSaveCopyExport, copyToClipboard/highlight, slots do contextWindow) e `docs/F4-STATUS.md`.
+> **Evidências F4:** `fixtures/spikes/spectacle-export-crate.log` (37 testes do crate `spectacle-export` + 40 do domínio), `fixtures/spikes/spectacle-qt-export.log` (77/0 do `export_probe`: shim QImageWriter/scale, Save/SaveAs/CopyImage/CopyPath, diálogo, clipboard/KSystemClipboard assíncrono, tempSave, KIO remoto List/Mkpath/FileCopy, KRecentDocument, abrir pasta padrão, mensagens inline de salvar/copiar/erro, PostScreenshotCopyLocation, notificações KNotification/background/DBus/noNotify, QEventLoopLocker/250 ms, quitAfterSaveCopyExport, impressão QPrinter/QPrintDialog/pdf/preview, abrir em apps via KService/ApplicationLauncherJob, copyToClipboard/highlight, slots do contextWindow) e `docs/F4-STATUS.md`.
 
 ## CLI — linha de comando
 
@@ -266,12 +266,12 @@
 | EXP-35 | QR scan automático após nova captura (Gui/DBus) e ao abrir imagem existente; não em background | SpectacleCore.cpp | AppActor + QrScanner | [ ] |
 | EXP-36 | QR texto: mensagem inline “Code found: …” com URLs http/https/ftp/file linkificadas; conteúdo copiável | SpectacleCore.cpp; InlineMessageModel | QrScanner + InlineMessages | [ ] |
 | EXP-37 | QR binário: mensagem "Found QR code with binary content."; cópia como `application/octet-stream` | SpectacleCore.cpp; InlineMessageModel.cpp | QrScanner + Clipboard | [ ] |
-| EXP-38 | Imprimir: QPrintDialog alta resolução; imagem escalada mantendo proporção e centralizada; erro se printer não iniciar | ExportMenu.cpp; ExportManager.cpp | PrintService (shim) + export | [ ] |
+| EXP-38 | Imprimir: QPrintDialog alta resolução; imagem escalada mantendo proporção e centralizada; erro se printer não iniciar | ExportMenu.cpp; ExportManager.cpp | PrintService (shim) + export | [x] |
 | EXP-39 | Arrastar e soltar imagem: sync, tempSave, QMimeData com URL + suggested filename, portal de URLs, miniatura ≤256 px, `exec(CopyAction)` | ViewerWindow.cpp | Clipboard/DnD shim + export | [ ] |
 | EXP-40 | Arrastar e soltar vídeo: usa vídeo atual, ícone de vídeo, suggested filename | ViewerWindow.cpp | DnD shim | [ ] |
 | EXP-41 | Imagem nula: erro "Cannot save an empty screenshot image." para Save/SaveAs/CopyImage | ExportManager.cpp | export | [x] |
 | EXP-42 | “Open Default Screenshots Folder” abre `imageSaveLocation` via KIO | ExportMenu.cpp | KIO shim | [x] |
-| EXP-43 | Abrir imagem em apps `image/png` instalados (salva antes se necessário) e "Other Application…" | ExportMenu.cpp | KIO/KService shim + export | [ ] |
+| EXP-43 | Abrir imagem em apps `image/png` instalados (salva antes se necessário) e "Other Application…" | ExportMenu.cpp | KIO/KService shim + export | [~] |
 | EXP-44 | Título da janela atualizado para `Saved` com nome do arquivo; `Unsaved*` em nova captura | SpectacleCore.cpp; SpectacleWindow.cpp | AppActor + WindowHost | [~] |
 | EXP-45 | `tempSave()` e export usam timestamp atualizado a cada nova captura/imagem | SpectacleCore.cpp; ExportManager.cpp | AppActor | [x] |
 | EXP-46 | Estrutura de saída de erros de salvamento (criar pasta, abrir, escrever, temp, upload) idêntica | ExportManager.cpp | export + messages | [x] |

@@ -582,7 +582,22 @@ void CaptureWindow::copyLocation()
 void CaptureWindow::showPreferencesDialog() {}
 void CaptureWindow::showFontDialog() {}
 void CaptureWindow::showColorDialog(int option) { Q_UNUSED(option); }
-void CaptureWindow::showPrintDialog() {}
+void CaptureWindow::showPrintDialog()
+{
+    if (m_mode == Overlay) {
+        if (auto *editor = selectionEditor(m_editor)) {
+            editor->acceptSelection(0);
+        }
+        return;
+    }
+    if (QObject *manager = exportManagerFor(m_engine)) {
+        bool result = false;
+        QMetaObject::invokeMethod(manager,
+                                  "printImage",
+                                  Qt::DirectConnection,
+                                  Q_RETURN_ARG(bool, result));
+    }
+}
 
 void CaptureWindow::setBackgroundColorRole(QPalette::ColorRole role)
 {

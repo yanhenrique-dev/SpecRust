@@ -66,7 +66,7 @@ LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
   SPECTACLE_CONFIG=$SPECTACLE_CONFIG target/debug/examples/pages_probe     # pass=63 fail=0 (inclui menus)
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
-  target/debug/examples/export_probe                                        # pass=69 fail=0 (ExportManager real)
+  target/debug/examples/export_probe                                        # pass=77 fail=0 (ExportManager real)
 # Settings (golden precisa de pt_BR para os nomes de data do QLocale):
 printf '[General]\nautoSaveImage=false\n[ImageSave]\nimageFilenameTemplate=Old_<yyyy>\n' > .tmp/settings.spectaclerc
 LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
@@ -99,7 +99,7 @@ LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LO
   sync de visibilidade/títulos, `xdg_toplevel` via KWaylandExtras, `screenRemoved`), `[ViewerWindow]`
   compatível com `KWindowConfig` (`"<L>x<A> screen: Width/Height"`).
   Matriz de paridade: **21/495 verdes** (muitos itens `[~]` parciais). Ver `docs/F3-STATUS.md` (limitações numeradas) e `MATRIZ-PARIDADE.md`.
-- **F4** (exportação): núcleo puro `spectacle-export` (37 testes) + ponte Qt real (`export_shim`/`ExportManager`: QImageWriter/scale, QFileDialog, KSystemClipboard assíncrono, Save/SaveAs/CopyImage/CopyPath, KIO remoto List/Mkpath/FileCopy, KRecentDocument, abrir pasta padrão, PostScreenshotCopyLocation, KNotification background/DBus, QEventLoopLocker/250 ms/noNotify, quitAfterSaveCopyExport, mensagens inline, slots do Viewer; probe `export_probe` 69/0). Falta Purpose/print, DnD, QR, abrir em apps e notificações de vídeo — ver `docs/F4-STATUS.md`. Matriz: **54/495 verdes**.
+- **F4** (exportação): núcleo puro `spectacle-export` (37 testes) + ponte Qt real (`export_shim`/`ExportManager`: QImageWriter/scale, QFileDialog, KSystemClipboard assíncrono, Save/SaveAs/CopyImage/CopyPath, KIO remoto List/Mkpath/FileCopy, KRecentDocument, abrir pasta padrão, PostScreenshotCopyLocation, KNotification background/DBus, QEventLoopLocker/250 ms/noNotify, quitAfterSaveCopyExport, impressão QPrinter/QPrintDialog/pdf/preview, abrir em apps via KService/ApplicationLauncherJob, mensagens inline, slots do Viewer; probe `export_probe` 77/0). Falta Purpose/Share, DnD, QR, “Other Application…” testado e notificações de vídeo — ver `docs/F4-STATUS.md`. Matriz: **55/495 verdes**.
 - **F5–F8**: não iniciadas (gravação, OCR/anotação, integrações KDE, paridade/cutover).
 
 ## Convenções importantes (aprendidas na prática)
