@@ -8,7 +8,9 @@ pub mod capture;
 pub mod error;
 pub mod export;
 pub mod filename;
+pub mod filename_engine;
 
 pub use capture::{CaptureMode, GrabMode, RecordingMode, RecordingState, ShutterMode, VideoFormat};
 pub use error::DomainError;
 pub use export::ExportAction;
+pub use filename_engine::{DateTimeFormatter, EnglishDateTimeFormatter, format_filename};

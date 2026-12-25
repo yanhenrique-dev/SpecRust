@@ -207,7 +207,7 @@ pub const FILENAME_PLACEHOLDERS: &[Placeholder] = &[
         description_en: "Timezone (long name)",
     },
     Placeholder {
-        flags: F::TIME.union(F::EXTRA).union(F::IS_QDATETIME),
+        flags: F::TIME.union(F::EXTRA),
         token: "UnixTime",
         description_en: "Seconds since the Unix epoch",
     },
