@@ -979,6 +979,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "spectacle-export"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "spectacle-config",
+ "spectacle-domain",
+ "tempfile",
+ "thiserror 2.0.24",
+]
+
+[[package]]
 name = "spectacle-qt"
 version = "0.1.0"
 dependencies = [

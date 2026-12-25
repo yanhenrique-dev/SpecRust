@@ -14,7 +14,7 @@
 | CAP | 36 | 0 |
 | OVL | 38 | 15 |
 | ANN | 40 | 0 |
-| EXP | 46 | 0 |
+| EXP | 46 | 9 |
 | REC | 38 | 0 |
 | OCR | 28 | 0 |
 | UID | 24 | 3 |
@@ -25,13 +25,14 @@
 | CFG | 45 | 0 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **21** |
+| **Total** | **495** | **30** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
 > **Evidências F3.3:** `fixtures/spikes/spectacle-qt-models.log` (35 checagens) e `fixtures/spikes/spectacle-qt-pages.log` (36 checagens: DialogPage/ViewerPage reais offscreen).
 > **Evidências F3.4:** `docs/F3-STATUS.md` — Geometry 33/0, Pages 42/0 (com OptionsHarness), i18n KF6 via KLocalizedQmlContext, atalhos/paleta/tamanhos do CaptureWindow.
 > **Evidências F3.5:** `fixtures/spikes/spectacle-qt-overlay.log` (49/0: multi-tela, `allExposed`→`reset`, títulos/visibilidade, `screenRemoved`), `spectacle-qt-pages.log` (63/0: Dialog fixo/reativo/paleta, Viewer mínimo/paleta/`[ViewerWindow]`), `spectacle-qt-models.log` (39/0: fiação plataforma→modelos), `spectacle-qt-selection.log` (32/0), `spectacle-qt-geometry.log` (33/0) e `spectacle-qt-settings.log` (golden F1); `kwindowconfig-viewerwindow.log` (chaves `[ViewerWindow]` lidas pelo `KWindowConfig` C++); `docs/F3-STATUS.md` (seção F3.5).
+> **Evidências F4 (início):** `fixtures/spikes/spectacle-export-crate.log` (37 testes do crate `spectacle-export` + 40 do domínio: EXP-01/02/09/10/14/19/21/41/46) e `docs/F4-STATUS.md`.
 
 ## CLI — linha de comando
 
@@ -228,29 +229,29 @@
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| EXP-01 | Ações `Save`, `SaveAs`, `CopyImage`, `CopyPath`, `UserAction` e máscaras `AnySave`/`AnyAction` | ExportManager.h | domain + export | [ ] |
-| EXP-02 | `autoExportActions` para Gui/DBus/Background (settings + flags; garante Save ou CopyImage em background/DBus) | SpectacleCore.cpp | AppActor | [ ] |
+| EXP-01 | Ações `Save`, `SaveAs`, `CopyImage`, `CopyPath`, `UserAction` e máscaras `AnySave`/`AnyAction` | ExportManager.h | domain + export | [x] |
+| EXP-02 | `autoExportActions` para Gui/DBus/Background (settings + flags; garante Save ou CopyImage em background/DBus) | SpectacleCore.cpp | AppActor | [x] |
 | EXP-03 | Save: salva no URL atual ou gera nome automático; erro se imagem nula | ExportManager.cpp | export + AppActor | [ ] |
 | EXP-04 | Save As: diálogo com filtros MIME suportados, diretório inicial (último Save As → padrão), nome sugerido, sufixo padrão, filtro MIME selecionado | ExportManager.cpp | DialogHost + export | [ ] |
 | EXP-05 | Salvar como: Cancelar não salva e mantém estado; atualiza `lastImageSaveAsLocation` | ExportManager.cpp | AppActor | [ ] |
 | EXP-06 | Codificação PNG (lossless), JPEG, WebP, AVIF, JXL conforme handlers instalados | ExportManager.cpp; ImageSaveOptionsPage.cpp | export (crates de codec) | [ ] |
-| EXP-07 | Qualidade 0–100 (default 90) para formatos com perda; PNG compressão fixa 50 | ExportManager.cpp | export | [ ] |
-| EXP-08 | Formatos sem opção de qualidade (PNG/EXR/outros detectados) desabilitam controle de qualidade | ImageSaveOptionsPage.cpp | Settings page + export | [ ] |
-| EXP-09 | Sufixo do arquivo por MIME/extensão do URL; fallback formato preferido | ExportManager.cpp | export/domain | [ ] |
-| EXP-10 | Salvamento local: cria diretório, escrita atômica com QSaveFile, mensagens de erro específicas | ExportManager.cpp | export | [ ] |
+| EXP-07 | Qualidade 0–100 (default 90) para formatos com perda; PNG compressão fixa 50 | ExportManager.cpp | export | [~] |
+| EXP-08 | Formatos sem opção de qualidade (PNG/EXR/outros detectados) desabilitam controle de qualidade | ImageSaveOptionsPage.cpp | Settings page + export | [~] |
+| EXP-09 | Sufixo do arquivo por MIME/extensão do URL; fallback formato preferido | ExportManager.cpp | export/domain | [x] |
+| EXP-10 | Salvamento local: cria diretório, escrita atômica com QSaveFile, mensagens de erro específicas | ExportManager.cpp | export | [x] |
 | EXP-11 | Salvamento remoto via KIO (ListJob/MkpathJob/FileCopyJob) e erros específicos | ExportManager.cpp | RemoteSaveService (shim KIO) | [ ] |
 | EXP-12 | `KRecentDocument::add(url, desktopFileName)` após salvar | ExportManager.cpp | RecentDocuments (Rust/shim) | [ ] |
 | EXP-13 | Atualiza `lastImageSaveLocation` ao salvar (e `lastImageSaveAsLocation` em Save As) | ExportManager.cpp | Config | [ ] |
-| EXP-14 | Diretório padrão criado se não existir | ExportManager.cpp | domain/export | [ ] |
+| EXP-14 | Diretório padrão criado se não existir | ExportManager.cpp | domain/export | [x] |
 | EXP-15 | Placeholders de data/hora (todos os 32 tokens, incluindo h/hh de 12h, e UnixTime) com locale do sistema | ExportManager.cpp; ExportManager.h | domain/filename | [ ] |
 | EXP-16 | `<title>`: substitui `/` por `_`; vazio remove placeholder e separadores sem quebrar subpastas | ExportManager.cpp | domain/filename | [ ] |
 | EXP-17 | Barras duplicadas removidas; barras iniciais/finais removidas; vazio → "Screenshot"; truncamento 230 | ExportManager.cpp | domain/filename | [ ] |
 | EXP-18 | Numeração sequencial `<#>`… procura maior número existente no diretório/subpasta e usa próximo com padding | ExportManager.cpp | domain/filename | [ ] |
-| EXP-19 | Auto-incremento em colisão: `base-1.ext`, `base-2.ext`… até overflow aleatório | ExportManager.cpp | export | [ ] |
+| EXP-19 | Auto-incremento em colisão: `base-1.ext`, `base-2.ext`… até overflow aleatório | ExportManager.cpp | export | [x] |
 | EXP-20 | Nomes automáticos padrão (Screenshot/Screencast + timestamp) e pastas padrão traduzidas uma vez | spectacle.kcfg | Config + export | [ ] |
-| EXP-21 | Diretório temporário `$TMPDIR/Spectacle.XXXXXX` com lockfile; limpeza assíncrona de diretórios antigos sem lock | ExportManager.cpp | TempWorkspace | [ ] |
-| EXP-22 | `tempSave()`: reutiliza temp existente; gera nome com template; auto-incremento entre usados; QSaveFile; permissão `ReadUser` | ExportManager.cpp | export + TempWorkspace | [ ] |
-| EXP-23 | Qualquer nova imagem remove o temp anterior e marca `imageSavedNotInTemp=false` | ExportManager.cpp | export | [ ] |
+| EXP-21 | Diretório temporário `$TMPDIR/Spectacle.XXXXXX` com lockfile; limpeza assíncrona de diretórios antigos sem lock | ExportManager.cpp | TempWorkspace | [x] |
+| EXP-22 | `tempSave()`: reutiliza temp existente; gera nome com template; auto-incremento entre usados; QSaveFile; permissão `ReadUser` | ExportManager.cpp | export + TempWorkspace | [~] |
+| EXP-23 | Qualquer nova imagem remove o temp anterior e marca `imageSavedNotInTemp=false` | ExportManager.cpp | export | [~] |
 | EXP-24 | Copiar imagem: MIME `image/<formato>`, `setImageData`, `x-kde-force-image-copy`, `application/x-kde-suggestedfilename`; bytes reaproveitados se salvo no mesmo formato | ExportManager.cpp | ClipboardService + export | [ ] |
 | EXP-25 | Copiar imagem: evita recopiar se clipboard já contém a mesma imagem; operação assíncrona (KSystemClipboard) | ExportManager.cpp | ClipboardService | [ ] |
 | EXP-26 | Copiar imagem: imagem sem compressão em `setImageData`; nome sugerido sem extensão + formato preferido | ExportManager.cpp | export | [ ] |
@@ -268,12 +269,12 @@
 | EXP-38 | Imprimir: QPrintDialog alta resolução; imagem escalada mantendo proporção e centralizada; erro se printer não iniciar | ExportMenu.cpp; ExportManager.cpp | PrintService (shim) + export | [ ] |
 | EXP-39 | Arrastar e soltar imagem: sync, tempSave, QMimeData com URL + suggested filename, portal de URLs, miniatura ≤256 px, `exec(CopyAction)` | ViewerWindow.cpp | Clipboard/DnD shim + export | [ ] |
 | EXP-40 | Arrastar e soltar vídeo: usa vídeo atual, ícone de vídeo, suggested filename | ViewerWindow.cpp | DnD shim | [ ] |
-| EXP-41 | Imagem nula: erro "Cannot save an empty screenshot image." para Save/SaveAs/CopyImage | ExportManager.cpp | export | [ ] |
+| EXP-41 | Imagem nula: erro "Cannot save an empty screenshot image." para Save/SaveAs/CopyImage | ExportManager.cpp | export | [x] |
 | EXP-42 | “Open Default Screenshots Folder” abre `imageSaveLocation` via KIO | ExportMenu.cpp | KIO shim | [ ] |
 | EXP-43 | Abrir imagem em apps `image/png` instalados (salva antes se necessário) e "Other Application…" | ExportMenu.cpp | KIO/KService shim + export | [ ] |
 | EXP-44 | Título da janela atualizado para `Saved` com nome do arquivo; `Unsaved*` em nova captura | SpectacleCore.cpp; SpectacleWindow.cpp | AppActor + WindowHost | [ ] |
-| EXP-45 | `tempSave()` e export usam timestamp atualizado a cada nova captura/imagem | SpectacleCore.cpp; ExportManager.cpp | AppActor | [ ] |
-| EXP-46 | Estrutura de saída de erros de salvamento (criar pasta, abrir, escrever, temp, upload) idêntica | ExportManager.cpp | export + messages | [ ] |
+| EXP-45 | `tempSave()` e export usam timestamp atualizado a cada nova captura/imagem | SpectacleCore.cpp; ExportManager.cpp | AppActor | [~] |
+| EXP-46 | Estrutura de saída de erros de salvamento (criar pasta, abrir, escrever, temp, upload) idêntica | ExportManager.cpp | export + messages | [x] |
 ## REC — Gravação de tela, bandeja, notificações e player
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |

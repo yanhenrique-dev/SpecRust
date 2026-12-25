@@ -46,7 +46,7 @@ Se precisar comparar com o C++ original, baixe/extraia o snapshot do Spectacle 6
 
 ```bash
 cargo fmt --all -- --check
-cargo test --workspace                                   # esperado: 110 testes
+cargo test --workspace                                   # esperado: 147 testes
 cargo clippy --workspace --all-targets -- -D warnings
 
 cargo build -p spectacle-qt --examples
@@ -97,7 +97,8 @@ LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LO
   sync de visibilidade/títulos, `xdg_toplevel` via KWaylandExtras, `screenRemoved`), `[ViewerWindow]`
   compatível com `KWindowConfig` (`"<L>x<A> screen: Width/Height"`).
   Matriz de paridade: **21/495 verdes** (muitos itens `[~]` parciais). Ver `docs/F3-STATUS.md` (limitações numeradas) e `MATRIZ-PARIDADE.md`.
-- **F4–F8**: não iniciadas (exportação, gravação, OCR/anotação, integrações KDE, paridade/cutover).
+- **F4** (exportação): iniciada pelo núcleo puro `spectacle-export` (37 testes: formatos/sufixos, qualidade, nomes/auto-incremento, workspace temporário, escrita atômica, erros, `autoExportActions`, plano de exportação); falta a ponte Qt (`QImageWriter`, diálogos, clipboard, KIO/Purpose/print, DnD, QR) — ver `docs/F4-STATUS.md`.
+- **F5–F8**: não iniciadas (gravação, OCR/anotação, integrações KDE, paridade/cutover).
 
 ## Convenções importantes (aprendidas na prática)
 

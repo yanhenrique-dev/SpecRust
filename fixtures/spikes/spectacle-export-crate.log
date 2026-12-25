@@ -1,0 +1,104 @@
+   Compiling spectacle-export v0.1.0 (/home/BaianoUser/Projetos/Open/spectacle-rust/crates/spectacle-export)
+   Compiling spectacle-domain v0.1.0 (/home/BaianoUser/Projetos/Open/spectacle-rust/crates/spectacle-domain)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.43s
+     Running unittests src/lib.rs (target/debug/build/spectacle-domain/3ee452024142cac4/out/spectacle_domain-3ee452024142cac4)
+
+running 40 tests
+test capture::tests::capture_mode_values_match_qml_enum ... ok
+test capture::tests::video_format_round_trips_extension_and_audio ... ok
+test filename::tests::display_tokens_use_angle_brackets ... ok
+test filename::tests::table_has_34_unique_tokens_in_cpp_order ... ok
+test export::tests::masks_match_spectacle_export_manager ... ok
+test filename::tests::hidden_aliases_and_visible_flags_match_cpp ... ok
+test filename_engine::tests::golden_c_fixture_matches_formatter_for_all_tokens ... ok
+test filename_engine::tests::custom_formatter_is_injected_for_locale_tokens ... ok
+test filename_engine::tests::numbering_matches_only_filename_with_padding_and_ignores_low_numbers ... ok
+test filename_engine::tests::combined_matches_cpp_test_combined ... ok
+test filename_engine::tests::numbering_searches_subdirectory_of_template ... ok
+test filename_engine::tests::date_tokens_without_timestamp_are_not_replaced ... ok
+test geometry::tests::adjust_and_scale ... ok
+test geometry::tests::bounded_moves_rect_inside_bounds ... ok
+test geometry::tests::clipped_follows_cpp_exact_rect_math ... ok
+test geometry::tests::dpx_and_dpr_helpers ... ok
+test geometry::tests::ellipse_contains_and_empty_null_helpers ... ok
+test geometry::tests::intersect_contains_and_intersects ... ok
+test geometry::tests::platform_mapping_matches_geometry_cpp ... ok
+test geometry::tests::rectf_edge_semantics_match_qt ... ok
+test geometry::tests::screen_union_helpers ... ok
+test selection::tests::accept_selection_remembers_aligned_rect_when_always ... ok
+test selection::tests::arrow_keys_move_resize_combine_and_accept ... ok
+test selection::tests::double_click_right_click_and_clearing ... ok
+test selection::tests::handles_rect_matches_cpp_update_handle_positions ... ok
+test selection::tests::hover_cursor_matches_location ... ok
+test selection::tests::magnifier_visibility_rules_match_settings ... ok
+test selection::tests::mouse_drag_inside_moves_selection_bounded_to_screens ... ok
+test selection::tests::mouse_drag_outside_creates_selection_and_release_to_capture ... ok
+test selection::tests::reset_applies_remember_selection_rules ... ok
+test selection::tests::resize_corner_uses_opposite_corner_and_hit_testing ... ok
+test selection::tests::selection_property_setters_clip_to_screens_and_normalize ... ok
+test selection::tests::touch_press_uses_larger_handle_radius ... ok
+test filename_engine::tests::truncates_to_230_chars ... ok
+test filename_engine::tests::title_slashes_are_replaced_and_duplicate_slashes_collapsed ... ok
+test filename_engine::tests::strings_match_cpp_test_strings ... ok
+test filename_engine::tests::date_tokens_match_qt_c_locale_golden_with_ms ... ok
+test filename_engine::tests::numbering_port_of_cpp_test_numbering ... ok
+test filename_engine::tests::window_title_matches_cpp_comparisons ... ok
+test filename_engine::tests::date_tokens_match_qt_c_locale_golden_without_ms ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running unittests src/lib.rs (target/debug/build/spectacle-export/033b266c7a14fcb2/out/spectacle_export-033b266c7a14fcb2)
+
+running 37 tests
+test actions::tests::background_output_and_copy_path_require_save ... ok
+test actions::tests::gui_cli_copy_flags_apply ... ok
+test actions::tests::video_mode_forces_save_and_disables_image_copy ... ok
+test error::tests::messages_match_export_manager_cpp ... ok
+test actions::tests::copy_path_after_save_and_quit_rules ... ok
+test actions::tests::background_copy_image_only_does_not_force_save ... ok
+test actions::tests::dbus_matches_background_but_uses_settings_and_output ... ok
+test actions::tests::background_without_flags_always_saves ... ok
+test actions::tests::gui_uses_settings_for_autosave_and_clipboard_group ... ok
+test format::tests::format_metadata_matches_qt_mime_probe ... ok
+test actions::tests::gui_defaults_to_nothing ... ok
+test format::tests::canonical_preferred_and_shared_data_follow_cpp ... ok
+test format::tests::quality_and_compression_rules ... ok
+test naming::tests::auto_increment_starts_at_base_and_uses_hyphen_counter ... ok
+test local_save::tests::create_directory_failure_reports_directory_path ... ok
+test local_save::tests::temp_file_is_atomic_and_readonly_on_unix ... ok
+test local_save::tests::ensure_location_creates_missing_directory ... ok
+test format::tests::image_file_suffix_matches_qmimedatabase_rules ... ok
+test naming::tests::auto_increment_truncates_long_base_before_appending_counter ... ok
+test local_save::tests::atomic_write_creates_directories_and_overwrites ... ok
+test local_save::tests::invalid_filename_is_rejected ... ok
+test session::tests::new_image_discards_temp_and_marks_unsaved ... ok
+test naming::tests::truncates_to_230_chars ... ok
+test session::tests::empty_image_is_export_error_for_save_and_copy_image_only ... ok
+test session::tests::plan_copy_path_uses_save_path_or_last_saved_or_temp ... ok
+test session::tests::reusable_temp_file_checks_existence ... ok
+test session::tests::set_new_image_and_remove_deletes_old_temp_file ... ok
+test session::tests::plan_share_encoded_data_when_formats_match ... ok
+test session::tests::plan_save_generates_autosave_path_when_url_missing ... ok
+test local_save::tests::clean_path_matches_qdir_clean_path ... ok
+test temp_workspace::tests::cleanup_removes_unlocked_and_stale_but_keeps_active ... ok
+test session::tests::plan_clipboard_dedupe_skips_copy_image ... ok
+test temp_workspace::tests::temp_save_path_strips_dirs_appends_suffix_and_increments ... ok
+test temp_workspace::tests::creates_locked_spectacle_directory ... ok
+test naming::tests::autosave_filename_passes_save_location_to_sequential_numbering ... ok
+test session::tests::timestamp_update_and_autosave_path ... ok
+test naming::tests::autosave_filename_formats_and_increments_on_collision ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+   Doc-tests spectacle_domain
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests spectacle_export
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
