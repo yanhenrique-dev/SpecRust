@@ -114,4 +114,4 @@ LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LO
    snapshots visuais do overlay comparados ao C++.
 3. **F4 exportação** → **F5 gravação** → **F6 OCR/anotação** → **F7 integrações/i18n/acessibilidade** → **F8 paridade/cutover**
    (detalhes em `PLANO-MIGRACAO-RUST.md`, seção da fase correspondente).
-4. GTrabalhar sempre com evidência: testes verdes + log de probe salvo em `fixtures/spikes/`.
+4. Trabalhar sempre com evidência: testes verdes + log de probe salvo em `fixtures/spikes/`.
