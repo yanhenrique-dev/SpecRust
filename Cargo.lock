@@ -165,6 +165,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "spectacle-config"
+version = "0.1.0"
+dependencies = [
+ "spectacle-domain",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "spectacle-domain"
 version = "0.1.0"
 dependencies = [

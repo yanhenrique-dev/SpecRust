@@ -1,0 +1,14 @@
+[Test]
+backslash=a\\b
+boolf=false
+boolt=true
+commas=a,b,c
+int=90
+list=eng,pt_BR
+newline=line1\nline2
+plain=abc
+rect=1.5,2.25,300,400
+spaces=a b c
+template=Screenshot_<yyyy><MM><dd>_<HH><mm><ss>
+trail=\sleading and trailing\s
+url=file:///home/next/Imagens/Capturas de tela/

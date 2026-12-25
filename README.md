@@ -44,5 +44,6 @@ Código-fonte de referência extraído em [`../spectacle-master/`](../spectacle-
 - [x] F0: workspace Rust + CI + ADRs 0001–0013 + baseline inicial + 4 spikes técnicos aprovados
 - [ ] F0: fechar pendências (fixtures visuais/config do oráculo, build 6.8.80, ScreenShot3 E2E, codecs/áudio restantes) — ver `docs/F0-STATUS.md`
 - [x] F1 (início): motor de filename portado para Rust com 19 testes e golden do Qt real — ver `docs/F1-STATUS.md`
-- [ ] F1: `spectacle-config` (`spectaclerc`, migrações, ponte `Settings`)
+- [x] F1 (início): crate `spectacle-config` (32 campos tipados, KConfig-compatible, preserva `[Annotations]`/desconhecidos, escrita atômica 0600) — 18 testes
+- [ ] F1: migrações `kconf_update`, ponte QML `Settings`, geometria
 - [ ] F2–F8: execução das fases seguintes

@@ -31,9 +31,24 @@ Arquivo: `crates/spectacle-domain/src/filename_engine.rs` (+ exportações em `l
 - A busca por `fileNames.filter(fileNumberRE)` do C++ é não ancorada; o regex Rust replica isso e usa o grupo 1 como número.
 - `UnixTime` no C++ **não** tem flag `IsQDateTime` (substituído manualmente dentro do bloco de timestamp válido); a tabela Rust foi corrigida (29 tokens `IsQDateTime`, 34 no total).
 
-## Pendências da F1
+## `spectacle-config` (novo)
 
-1. `spectacle-config`: schema completo (`spectaclerc`), defaults, leitura/escrita KConfig-compatível, preservação de chaves desconhecidas, grupo `[Annotations]`.
-2. Migrações dos 5 `kconf_update` (24.02.0 / 24.05.2) com testes de arquivos legados.
-3. Ponte QML `Settings` (CXX-Qt) + formatter de data baseado em `QLocale`.
-4. Testes de propriedades para geometria (`Geometry.cpp`) e integração com export.
+Crate criado em `crates/spectacle-config`:
+
+- `KConfigFile` (`src/kconfig.rs`): parser/renderizador INI compatível com KConfig 6.33, guardando valores **crus** (escapados) para preservar chaves desconhecidas byte a byte; grupos/chaves ordenados como o KConfig; helpers de escape/unescape de strings, listas (`\,`), `RectF` e `Url`.
+- `Settings` (`src/settings.rs`): todos os 32 campos do `spectacle.kcfg` tipados (enums, bools, int, f64, string, lista, `RectF`, `CaptureMode`, `VideoFormat`) com defaults fiéis; aliases legados aceitos (`UseLastUsedCapturemode`, `UntilSpectacleIsClosed`, `DefaultFormat`, valores numéricos); localização padrão via `user-dirs.dirs` (XDG Pictures/Videos, com fallback `$HOME/Pictures`/`Videos`) e respeito a `translatedScreenshotsFolder`/`translatedScreencastsFolder` quando a localização não está definida.
+- `SettingsStore`: abre `spectaclerc` (arquivo ausente → defaults), preserva grupos desconhecidos (`[Annotations]`, `[ViewerWindow]`, futuros), aplica apenas as chaves conhecidas ao salvar, escreve atomicamente (tmp + fsync + rename, permissão `0600` em Unix) e cria diretórios.
+- Ferramenta de inspeção somente leitura: `cargo run -p spectacle-config --example inspect_spectaclerc`.
+
+### Evidências
+
+- `cargo test -p spectacle-config`: **18 testes passando**.
+- Round-trip exato do fixture gerado pelo KConfig 6.33 real (`fixtures/baseline/kconfig-serialization-probe.rc`): escape de string, lista, `RectF(1.5,2.25,300,400)`, URL com espaços, ordenação de grupos/chaves.
+- Teste com `spectaclerc` real do usuário (somente leitura, `inspect_spectaclerc`): 6 grupos reconhecidos, `autoSaveImage=true`, `clipboardGroup=PostScreenshotDoNothing`, template `Captura_de_tela_<yyyy><MM><dd>_<HH><mm><ss> em <title>`, `preferredImageFormat=png`, `imageCompressionQuality=100`, `preferredVideoFormat=WebmVp9` (`WebM_VP9`), `[Annotations]` e `[ViewerWindow]` preservados.
+- Salvar com grupos/valores desconhecidos mantém `[Annotations]`, `[FutureGroup]`, `translatedScreenshotsFolder`, `translatedScreencastsFolder` e `[ViewerWindow]`.
+
+### Pendências restantes da F1
+
+- Migrações dos 5 `kconf_update` (24.02.0 / 24.05.2) sobre `KConfigFile`.
+- Ponte QML `Settings` (CXX-Qt) + formatter de data baseado em `QLocale`.
+- Testes de propriedades para geometria (`Geometry.cpp`) e integração com export.
