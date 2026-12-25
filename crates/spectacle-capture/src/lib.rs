@@ -1,6 +1,8 @@
 //! Platform-agnostic image capture contracts (port of ImagePlatform.h).
 #![forbid(unsafe_code)]
 
+pub mod orchestration;
+
 use thiserror::Error;
 
 /// QImage::Format values that can come from KWin metadata (Qt 6 enum numbers).
@@ -106,6 +108,8 @@ pub enum CaptureError {
     UnsupportedFormat(u32),
     #[error("invalid pixel buffer: {0}")]
     InvalidPixelBuffer(String),
+    #[error("capture failed: {0}")]
+    CaptureFailed(String),
     #[error("I/O error: {0}")]
     Io(String),
 }

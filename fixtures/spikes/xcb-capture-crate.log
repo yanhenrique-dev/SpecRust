@@ -1,0 +1,8 @@
+backend=xcb monitors=1 supported_modes_bits=93 shutters_bits=3
+monitor name=Some("HDMI-A-1") x=0 y=0 width=1920 height=1080
+modes_match=true shutters_match=true
+workspace_error=I/O error: X11: X11 error X11Error { error_kind: Match, error_code: 8, sequence: 5, bad_value: 1033, minor_opcode: 0, major_opcode: 73, extension_name: None, request_name: Some("GetImage") }
+area64_error=I/O error: X11: X11 error X11Error { error_kind: Match, error_code: 8, sequence: 6, bad_value: 1033, minor_opcode: 0, major_opcode: 73, extension_name: None, request_name: Some("GetImage") }
+active_screen_error=I/O error: X11: X11 error X11Error { error_kind: Match, error_code: 8, sequence: 8, bad_value: 1033, minor_opcode: 0, major_opcode: 73, extension_name: None, request_name: Some("GetImage") }
+active_window_capture_error=invalid capture metadata: regiao X11 fora da raiz: -1,-1 1x1
+window_under_cursor_capture_error=I/O error: X11: X11 error X11Error { error_kind: Match, error_code: 8, sequence: 31, bad_value: 1033, minor_opcode: 0, major_opcode: 73, extension_name: None, request_name: Some("GetImage") }

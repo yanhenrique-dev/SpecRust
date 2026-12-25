@@ -7,4 +7,5 @@ license.workspace = true
 publish = false
 
 [dependencies]
+spectacle-domain = { path = "../spectacle-domain" }
 thiserror.workspace = true
