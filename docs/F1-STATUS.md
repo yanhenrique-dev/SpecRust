@@ -64,7 +64,25 @@ Arquivo: `crates/spectacle-config/src/migrations.rs` (+ integração automática
 - `cargo test -p spectacle-config`: **27 testes passando**; workspace: **46 testes** (27 config + 19 domain).
 - Testes cobrem cada migração isoladamente, ordem, idempotência, birth time antigo/novo/ausente, valor existente preservado, token já presente, template vazio, e o fluxo completo `open` (migra) → `save` → `open` (sem migrações).
 
+## Geometria (concluída)
+
+Arquivo: `crates/spectacle-domain/src/geometry.rs` — porte de `Geometry.cpp/Geometry.h`:
+
+- `RectF` com semântica `QRectF` (largura/altura negativas, `set_left/right/top/bottom`, `move_*`, `normalized`, `adjusted`, `contains`, `intersects`, `intersected`, `united`), `PointF`, `SizeF`, `Axes` (Orientações), `Platform { X11, Wayland }`.
+- Todas as funções do header: `dpx`, `dpr_round(_point)`, `dpr_ceil`, `dpr_floor`, mapeamentos `map_from_platform_*`/`map_to_platform_*`, `logical_screens_rect`, `platform_unified_rect`, `raw_size`, `rect_normalized(_xywh)`, `rect_adjusted(_visually)`, `rect_scaled`, `rect_intersected`, `rect_bounded(_xywh)`, `rect_clipped`, `rect_contains_*`, `ellipse_contains_*`, `rect_intersects_*`, `is_empty_*`, `is_null_*`.
+- **9 testes novos** (28 no total em `spectacle-domain`): helpers de DPR, semântica de bordas/negativos, mapeamento X11×Wayland, união de telas (incluindo a regra X11 de escalar só o top-left), ajuste visual, interseção/contains, `rect_bounded` e `rect_clipped` com retângulo vazio Qt (largura negativa), elipse, vazio/nulo.
+
+## Ponte QML `Settings` + formatter `QLocale` (spike validado)
+
+Spike: `spikes/cxx-qt-settings` (CXX-Qt 0.10 + Qt 6.12.1 + Kirigami + QML + shim C++ `qlocale_shim`).
+
+- `QmlSettings` (QObject Rust) lê o `spectaclerc` via `spectacle-config`, expõe propriedades (`autoSaveImage`, `includePointer`, `imageFilenameTemplate`, `filenamePreview`, `savedPath`) e invocáveis (`setAutoSave`, `updateIncludePointer`, `setTemplate`, `saveNow`, `reportReady`).
+- Formatter `QtLocaleDateFormatter` implementa a porta `DateTimeFormatter` chamando `QLocale::system().toString(QDateTime, token)` via shim C++ (`qt_format_date_token`), e o preview usa o motor de filename Rust.
+- Execução offscreen (`QT_QPA_PLATFORM=offscreen LC_ALL=pt_BR.UTF-8`, config isolado): QML leu `autoSave=false template=Old_<yyyy>`, alterou o template para `Foto_<dddd>_<dd>_<MMMM>_<yyyy>_<HH><mm><ss>_<title>`, salvou e o preview retornou **`Foto_sexta-feira_22_março_2019_204325_Spectacle`**; o arquivo salvo ficou com `autoSaveImage=true`, `includePointer=true`, template novo, grupo desconhecido `[Custom] keepMe=1` preservado e permissão `0600`. Log: `fixtures/spikes/cxx-qt-settings.log`.
+- Observações CXX-Qt: métodos invocáveis não podem colidir com setters gerados de `qproperty` (ex.: `setIncludePointer`); parâmetro não pode se chamar `template` (palavra reservada C++); campos de propriedade `camelCase` geram setters `set_...` com a mesma grafia; estado extra mutável usar `RefCell` (DerefMut não é exposto).
+- A promoção do spike para `crates/spectacle-qt` (fonte QML real, todos os campos) acontece na F3; o `spectacle-qt` não entra no workspace ainda para não exigir Qt 6.12 no CI base.
+
 ### Pendências restantes da F1
 
-- Ponte QML `Settings` (CXX-Qt) + formatter de data baseado em `QLocale`.
-- Testes de propriedades para geometria (`Geometry.cpp`) e integração com export.
+- Promover o spike `cxx-qt-settings` para a ponte oficial (`crates/spectacle-qt`) com todos os campos do `Settings` e o formatter `QLocale` ligados ao QML real (F3).
+- Integração do filename/config com o fluxo real de exportação (F4).

@@ -9,6 +9,7 @@ pub mod error;
 pub mod export;
 pub mod filename;
 pub mod filename_engine;
+pub mod geometry;
 
 pub use capture::{CaptureMode, GrabMode, RecordingMode, RecordingState, ShutterMode, VideoFormat};
 pub use error::DomainError;
