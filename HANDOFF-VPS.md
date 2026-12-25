@@ -1,0 +1,117 @@
+# HANDOFF — Continuar a migração do Spectacle (Rust) na VPS
+
+> Documento para o agente que vai continuar este trabalho a partir da VPS.
+> Leia inteiro antes de codar. Responda e documente em **pt-BR** (o usuário é brasileiro).
+> Commits no estilo `feat(f3): ...`, `fix(...): ...` (escopo = fase), como no histórico.
+
+## O que é este projeto
+
+Migração do **KDE Spectacle 6.8.80** (C++/Qt, snapshot de referência em `spectacle-master/`, fora do repo)
+para **Rust**, seguindo o **Trilha A** do plano:
+
+- Toda a lógica em Rust (domínio, config, captura, seleção, modelos, exportação, gravação, OCR);
+- Interface **QML/Kirigami preservada** via **CXX-Qt 0.10** + Qt 6 do sistema;
+- Shims C++ mínimos apenas onde não há equivalente Rust (janelas, `QMenu`, factories de QObject, prelude);
+- `KQuickImageEditor` continua biblioteca externa (não portar o motor de anotação);
+- Sem `unsafe` nos crates puros (`#![forbid(unsafe_code)]`). O crate `spectacle-qt` permite
+  `unsafe` somente na cola CXX-Qt/shims.
+
+## Baixar e preparar o ambiente
+
+```bash
+git clone https://github.com/yanhenrique-dev/spectacle-rust.git
+cd spectacle-rust
+
+# Toolchain Rust (o workspace pede rust-version 1.100)
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+rustup component add rustfmt clippy
+
+# Dependências do sistema (Debian/Ubuntu; ajuste os nomes de pacote à sua distro)
+sudo apt update
+sudo apt install -y qt6-base-dev qt6-declarative-dev qt6-tools-dev libgl1-mesa-dev
+# Runtime QML necessário para os probes (Kirigami + KQuickImageEditor), se disponíveis:
+#   qml6-module-org-kde-kirigami2, libkquickimageeditor0 / libkf6kirigami-dev etc.
+# libkf6i18n-dev é OPCIONAL: se libKF6I18nQml existir, o build usa KLocalizedQmlContext
+# real; senão, cai para um I18nContext mínimo automaticamente (com cargo:warning).
+```
+
+Se precisar comparar com o C++ original, baixe/extraia o snapshot do Spectacle 6.8.80 em
+`../spectacle-master/` (irmão do repo) — os QMLs portados são cópias **verbatim** de `src/Gui/`.
+
+## Verificar o estado (primeira coisa a rodar)
+
+> **Atenção:** o último commit (menus) foi enviado sem build final de conferência.
+> Rode o build primeiro; se algo falhar, corrija antes de continuar.
+
+```bash
+cargo fmt --all -- --check
+cargo test --workspace                                   # esperado: 108 testes
+cargo clippy --workspace --all-targets -- -D warnings
+
+cargo build -p spectacle-qt --examples
+
+# Probes QML offscreen (resultados esperados entre parênteses)
+export SPECTACLE_CONFIG=$PWD/.tmp/vps-spectaclerc; mkdir -p .tmp; : > "$SPECTACLE_CONFIG"
+LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
+  target/debug/examples/qt_bridge_probe SelectionHarness   # SELECTION_TEST_RESULT pass=32 fail=0
+LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
+  target/debug/examples/qt_bridge_probe GeometryHarness    # pass=33 fail=0
+LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
+  target/debug/examples/qt_bridge_probe ModelsHarness       # pass=35 fail=0
+LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
+  SPECTACLE_CONFIG=$SPECTACLE_CONFIG target/debug/examples/overlay_probe   # pass=35 fail=0
+LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
+  SPECTACLE_CONFIG=$SPECTACLE_CONFIG target/debug/examples/pages_probe     # pass=55 fail=0 (inclui menus)
+# Settings (golden precisa de pt_BR para os nomes de data do QLocale):
+printf '[General]\nautoSaveImage=false\n[ImageSave]\nimageFilenameTemplate=Old_<yyyy>\n' > .tmp/settings.spectaclerc
+LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
+  SPECTACLE_CONFIG=$PWD/.tmp/settings.spectaclerc \
+  target/debug/examples/qt_bridge_probe SettingsHarness    # preview golden da F1
+```
+
+## Estrutura do repo
+
+| Caminho | O que é |
+|---|---|
+| `crates/spectacle-domain` | Tipos puros sem Qt/IO: enums, filename engine (34 placeholders), `geometry.rs` (porte de `Geometry.cpp`), `selection.rs` (motor puro de seleção) |
+| `crates/spectacle-config` | `spectaclerc` compatível com KConfig (32 campos + 5 migrações `kconf_update`), escrita atômica 0600 |
+| `crates/spectacle-capture` | Contratos de captura, `orchestration.rs` (modos/atraso/shutter), `composition.rs` (multi-monitor/DPR) |
+| `crates/spectacle-capture-kwin` | Backend KWin ScreenShot3→ScreenShot2 (zbus) |
+| `crates/spectacle-capture-xcb` | Backend X11 via x11rb (RandR/XFixes, cursor, sombra aprox., grab on-click) |
+| `crates/spectacle-qt` | Ponte CXX-Qt/QML: `Settings`, `Geometry`, `SelectionEditor`/`Selection`, modelos, `SpectacleCore`/`VideoPlatform`/`ImagePlatform` **fake**, menus `QMenu` (shim C++), `CaptureWindow` mínimo |
+
+## Estado atual por fase
+
+- **F0** (workspace, CI, ADRs 0001–0013, spikes): concluída, com pendências de baseline/E2E (ver `docs/F0-STATUS.md`).
+- **F1** (filename, config, geometria, ponte Settings/QLocale): concluída (`docs/F1-STATUS.md`).
+- **F2** (captura): implementada; **bloqueios de ambiente** — X11 E2E precisa de Xvfb/Xorg
+  (sob XWayland `GetImage` = `BadMatch`) e ScreenShot3 E2E precisa de KWin ≥ 6.8.80-ish
+  (o local só expõe ScreenShot2). A VPS headless **não** resolve esses dois (`docs/F2-STATUS.md`).
+- **F3** (casca QML): em andamento e bem avançada — overlay/diálogo/viewer reais offscreen,
+  modelos em Rust, menus `QMenu` reais (ações de opções ligadas a `Settings`; exportar/ajuda/preferências ainda só logam), i18n KF6 condicional, `CaptureWindow` com atalhos/paleta/tamanhos.
+  Matriz de paridade: **14/495 verdes** (muitos itens `[~]` parciais). Ver `docs/F3-STATUS.md` (limitações numeradas) e `MATRIZ-PARIDADE.md`.
+- **F4–F8**: não iniciadas (exportação, gravação, OCR/anotação, integrações KDE, paridade/cutover).
+
+## Convenções importantes (aprendidas na prática)
+
+- CXX-Qt 0.10: propriedades camelCase geram campos camelCase e setters `set_<Prop>`;
+  invokáveis não podem colidir com setters gerados; sobrecargas QML usam o mesmo `#[cxx_name]`
+  com nomes Rust distintos; estado mutável extra via `RefCell` ou `rust_mut()`.
+- `QApplication` é **obrigatório** para `QMenu`/Widgets: os exemplos usam o shim
+  `spectacle_qt_create_application()` (o cxx-qt-lib não expõe `QApplication`). Não volte para `QGuiApplication` nos probes que abrem menus.
+- Singleton QML `ImagePlatform`/`VideoPlatform` expõe enums com **bit flags reais** do C++
+  (valores 1/2/4/8…), não sequenciais.
+- Delegates de `Repeater` são `childItems`, não filhos `QObject` — helpers de teste devem percorrer as duas árvores.
+- Rodar probes QML com `LC_ALL=C` (exceto o golden de `Settings`, que precisa de pt_BR)
+  e `SPECTACLE_CONFIG` apontando para um arquivo temporário vazio, para não tocar no `spectaclerc` real do usuário.
+- Ao terminar cada frente: atualizar `docs/Fn-STATUS.md`, a `MATRIZ-PARIDADE.md` (só marcar `[x]` com teste + evidência em `fixtures/spikes/`), o `README.md`, e commitar.
+
+## Próximos passos (em ordem)
+
+1. **Validar o clone**: build + testes + probes acima; corrigir o que quebrar no ambiente novo.
+2. **Fechar a F3**: `CaptureWindow` multi-tela completo (`allExposed`→`reset`, sincronização entre janelas,
+   `xdg_toplevel=region-editor`, `[ViewerWindow]`), fiar `CaptureModeModel`/`RecordingModeModel` às plataformas,
+   snapshots visuais do overlay comparados ao C++.
+3. **F4 exportação** → **F5 gravação** → **F6 OCR/anotação** → **F7 integrações/i18n/acessibilidade** → **F8 paridade/cutover**
+   (detalhes em `PLANO-MIGRACAO-RUST.md`, seção da fase correspondente).
+4. GTrabalhar sempre com evidência: testes verdes + log de probe salvo em `fixtures/spikes/`.

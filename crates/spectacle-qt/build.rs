@@ -65,12 +65,6 @@ fn main() {
         qml("EditAction"),
         // Singletons QML (utilitários e stubs de menus)
         singleton("QmlUtils"),
-        singleton("ExportMenu"),
-        singleton("OptionsMenu"),
-        singleton("HelpMenu"),
-        singleton("ScreenshotModeMenu"),
-        singleton("RecordingModeMenu"),
-        singleton("TextContextMenu"),
     ];
 
     let mut builder = CxxQtBuilder::new_qml_module(
@@ -78,6 +72,7 @@ fn main() {
     )
     .qt_module("Quick")
     .qt_module("QuickControls2")
+    .qt_module("Widgets")
     .cpp_file("qlocale_shim.cpp")
     .cpp_file("selection_factory.cpp")
     .cpp_file("core_factory.cpp")
@@ -85,6 +80,7 @@ fn main() {
     .cpp_file("capture_window.cpp")
     .cpp_file("overlay_selftest.cpp")
     .cpp_file("screens_shim.cpp")
+    .cpp_file("menu_shim.cpp")
     .cpp_file("pages_selftest.cpp")
     .files([
         "src/settings.rs",
@@ -95,6 +91,7 @@ fn main() {
         "src/capture_mode_model.rs",
         "src/recording_mode_model.rs",
         "src/inline_message_model.rs",
+        "src/menus.rs",
     ]);
     let kf6_i18n_qml = [
         "/usr/lib/libKF6I18nQml.so",

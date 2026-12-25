@@ -6,6 +6,10 @@
 #include <QEventLoop>
 #include <QTimer>
 #include <QGuiApplication>
+#include <QAction>
+#include <QApplication>
+#include <QWidget>
+#include <QMenu>
 #include <QMetaObject>
 #include <QObject>
 #include <QPointF>
@@ -95,6 +99,21 @@ QStringList collectTexts(QObject *root)
         }
     }
     return texts;
+}
+
+
+QMenu *findSpectacleMenu(QObject *owner)
+{
+    const QString needle = QStringLiteral("spectacleQtMenu:")
+        + QString::fromLatin1(owner->metaObject()->className());
+    for (QWidget *widget : QApplication::allWidgets()) {
+        if (auto *menu = qobject_cast<QMenu *>(widget)) {
+            if (menu->objectName() == needle) {
+                return menu;
+            }
+        }
+    }
+    return nullptr;
 }
 
 QObject *findByText(QObject *root, const QString &text, const QString &classNeedle = QString())
@@ -385,6 +404,157 @@ int spectacle_qt_pages_selftest()
         check("options_help_button", joined.contains(QStringLiteral("Help")), joined);
         options.close();
         pump(2);
+    }
+
+    // ---------------- Menus reais (QMenu) ----------------
+    {
+        options.show();
+        pump(4);
+        QQmlEngine *menuEngine = options.engine();
+        QObject *anchor = static_cast<QObject *>(options.overlayRoot());
+        QObject *optionsMenu = menuEngine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("OptionsMenu"));
+        check("menu_options_singleton", optionsMenu != nullptr);
+        if (optionsMenu) {
+            const bool invoked = QMetaObject::invokeMethod(
+                optionsMenu, "popup", Q_ARG(QObject *, anchor));
+            check("menu_options_popup_invokable", invoked);
+            pump(6);
+            check("menu_options_visible", optionsMenu->property("visible").toBool(),
+                  optionsMenu->property("visible").toString());
+            QMenu *menu = findSpectacleMenu(optionsMenu);
+            check("menu_options_qmenu_created", menu != nullptr);
+            QStringList actionTexts;
+            QAction *pointerAction = nullptr;
+            bool pointerCheckedBefore = false;
+            if (menu) {
+                for (QAction *action : menu->actions()) {
+                    actionTexts.append(action->text());
+                    if (action->text() == QStringLiteral("Include mouse pointer") && !pointerAction) {
+                        pointerAction = action;
+                        pointerCheckedBefore = action->isChecked();
+                    }
+                }
+            }
+            check("menu_options_actions",
+                  pointerAction != nullptr
+                      && actionTexts.contains(QStringLiteral("Screenshot Settings"))
+                      && actionTexts.contains(QStringLiteral("Recording Settings"))
+                      && actionTexts.contains(QStringLiteral("Capture On Click")),
+                  actionTexts.join(QStringLiteral("|")));
+            if (pointerAction) {
+                pointerAction->trigger();
+            }
+            pump(6);
+            if (menu) {
+                menu->hide();
+            }
+            pump(6);
+            check("menu_options_closed_after_trigger",
+                  !optionsMenu->property("visible").toBool(),
+                  optionsMenu->property("visible").toString());
+            QMetaObject::invokeMethod(optionsMenu, "popup", Q_ARG(QObject *, anchor));
+            pump(6);
+            QMenu *menu2 = findSpectacleMenu(optionsMenu);
+            QAction *pointerAfter = nullptr;
+            if (menu2) {
+                for (QAction *action : menu2->actions()) {
+                    if (action->text() == QStringLiteral("Include mouse pointer") && !pointerAfter) {
+                        pointerAfter = action;
+                    }
+                }
+            }
+            check("menu_options_trigger_updates_settings",
+                  pointerAfter && pointerAfter->isChecked() != pointerCheckedBefore,
+                  QStringLiteral("before=%1 after=%2")
+                      .arg(pointerCheckedBefore)
+                      .arg(pointerAfter ? pointerAfter->isChecked() : false));
+            optionsMenu->setProperty("visible", false);
+            pump(4);
+            check("menu_options_hidden_by_visible_false",
+                  !optionsMenu->property("visible").toBool(),
+                  optionsMenu->property("visible").toString());
+            options.close();
+            pump(2);
+        }
+
+        QObject *modeMenu = menuEngine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("ScreenshotModeMenu"));
+        check("menu_screenshot_modes_singleton", modeMenu != nullptr);
+        if (modeMenu) {
+            options.show();
+            pump(4);
+            QMetaObject::invokeMethod(modeMenu, "popup", Q_ARG(QObject *, anchor));
+            pump(6);
+            QMenu *menu = findSpectacleMenu(modeMenu);
+            QAction *activeWindow = nullptr;
+            QStringList modeTexts;
+            if (menu) {
+                for (QAction *action : menu->actions()) {
+                    modeTexts.append(action->text());
+                    if (action->text() == QStringLiteral("Active Window")) {
+                        activeWindow = action;
+                    }
+                }
+            }
+            check("menu_screenshot_modes_actions",
+                  activeWindow != nullptr
+                      && modeTexts.contains(QStringLiteral("Rectangular Region"))
+                      && modeTexts.contains(QStringLiteral("All Screens")),
+                  modeTexts.join(QStringLiteral("|")));
+            if (activeWindow) {
+                activeWindow->trigger();
+            }
+            pump(6);
+            QMetaObject::invokeMethod(modeMenu, "popup", Q_ARG(QObject *, anchor));
+            pump(6);
+            QMenu *menu2 = findSpectacleMenu(modeMenu);
+            bool activeChecked = false;
+            if (menu2) {
+                for (QAction *action : menu2->actions()) {
+                    if (action->text() == QStringLiteral("Active Window")) {
+                        activeChecked = action->isChecked();
+                    }
+                }
+            }
+            check("menu_screenshot_mode_trigger_sets_capture_mode", activeChecked);
+            modeMenu->setProperty("visible", false);
+            pump(4);
+            QObject *menuSettings = menuEngine->singletonInstance<QObject *>(
+                QStringLiteral("org.kde.spectacle.private"), QStringLiteral("Settings"));
+            if (menuSettings) {
+                menuSettings->setProperty("captureMode", 1);
+                menuSettings->setProperty("includePointer", false);
+            }
+            options.close();
+            pump(2);
+        }
+
+        QObject *exportMenu = menuEngine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("ExportMenu"));
+        check("menu_export_singleton", exportMenu != nullptr);
+        if (exportMenu) {
+            options.show();
+            pump(4);
+            QMetaObject::invokeMethod(exportMenu, "popup", Q_ARG(QObject *, anchor));
+            pump(6);
+            QMenu *menu = findSpectacleMenu(exportMenu);
+            QStringList exportTexts;
+            if (menu) {
+                for (QAction *action : menu->actions()) {
+                    exportTexts.append(action->text());
+                }
+            }
+            check("menu_export_actions",
+                  exportMenu->property("visible").toBool() && menu != nullptr
+                      && exportTexts.contains(QStringLiteral("Open Default Screenshots Folder"))
+                      && exportTexts.contains(QStringLiteral("Print…")),
+                  exportTexts.join(QStringLiteral("|")));
+            exportMenu->setProperty("visible", false);
+            pump(4);
+            options.close();
+            pump(2);
+        }
     }
 
     qInfo().noquote() << "PAGES_TEST_RESULT pass=" << pass << "fail=" << fail;
