@@ -14,7 +14,7 @@
 | CAP | 36 | 0 |
 | OVL | 38 | 15 |
 | ANN | 40 | 0 |
-| EXP | 46 | 31 |
+| EXP | 46 | 33 |
 | REC | 38 | 0 |
 | OCR | 28 | 0 |
 | UID | 24 | 3 |
@@ -25,14 +25,14 @@
 | CFG | 45 | 0 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **52** |
+| **Total** | **495** | **54** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
 > **Evidências F3.3:** `fixtures/spikes/spectacle-qt-models.log` (35 checagens) e `fixtures/spikes/spectacle-qt-pages.log` (36 checagens: DialogPage/ViewerPage reais offscreen).
 > **Evidências F3.4:** `docs/F3-STATUS.md` — Geometry 33/0, Pages 42/0 (com OptionsHarness), i18n KF6 via KLocalizedQmlContext, atalhos/paleta/tamanhos do CaptureWindow.
 > **Evidências F3.5:** `fixtures/spikes/spectacle-qt-overlay.log` (49/0: multi-tela, `allExposed`→`reset`, títulos/visibilidade, `screenRemoved`), `spectacle-qt-pages.log` (63/0: Dialog fixo/reativo/paleta, Viewer mínimo/paleta/`[ViewerWindow]`), `spectacle-qt-models.log` (39/0: fiação plataforma→modelos), `spectacle-qt-selection.log` (32/0), `spectacle-qt-geometry.log` (33/0) e `spectacle-qt-settings.log` (golden F1); `kwindowconfig-viewerwindow.log` (chaves `[ViewerWindow]` lidas pelo `KWindowConfig` C++); `docs/F3-STATUS.md` (seção F3.5).
-> **Evidências F4:** `fixtures/spikes/spectacle-export-crate.log` (37 testes do crate `spectacle-export` + 40 do domínio), `fixtures/spikes/spectacle-qt-export.log` (62/0 do `export_probe`: shim QImageWriter/scale, Save/SaveAs/CopyImage/CopyPath, diálogo, clipboard/KSystemClipboard assíncrono, tempSave, KIO remoto List/Mkpath/FileCopy, KRecentDocument, abrir pasta padrão, mensagens inline de salvar/copiar/erro, PostScreenshotCopyLocation, notificações KNotification/background/DBus/noNotify, copyToClipboard/highlight, slots do contextWindow) e `docs/F4-STATUS.md`.
+> **Evidências F4:** `fixtures/spikes/spectacle-export-crate.log` (37 testes do crate `spectacle-export` + 40 do domínio), `fixtures/spikes/spectacle-qt-export.log` (69/0 do `export_probe`: shim QImageWriter/scale, Save/SaveAs/CopyImage/CopyPath, diálogo, clipboard/KSystemClipboard assíncrono, tempSave, KIO remoto List/Mkpath/FileCopy, KRecentDocument, abrir pasta padrão, mensagens inline de salvar/copiar/erro, PostScreenshotCopyLocation, notificações KNotification/background/DBus/noNotify, QEventLoopLocker/250 ms, quitAfterSaveCopyExport, copyToClipboard/highlight, slots do contextWindow) e `docs/F4-STATUS.md`.
 
 ## CLI — linha de comando
 
@@ -261,8 +261,8 @@
 | EXP-30 | Share (KDE Purpose): submenu só se compilado; envia `tempSave()` com MIME type; erro inline “There was a problem sharing the image: …” | ExportMenu.cpp; ViewerWindow.cpp | Purpose shim | [ ] |
 | EXP-31 | Notificação/inline pós-salvamento: variantes de texto para pasta padrão, Screenshots/Vídeos, outro caminho, com link `#select=arquivo` | SpectacleCore.cpp; InlineMessageModel | Notifier + InlineMessages | [~] |
 | EXP-32 | Mensagens inline: salvando/copiando com spinner (delay 200 ms); sucesso temporário (10 s); erro; botões OpenContainingFolder/Copy/Close | InlineMessageList.qml; InlineMessageModel.cpp | InlineMessages + QML | [x] |
-| EXP-33 | `quitAfterSaveCopyExport`: ação de usuário que salva/copia encerra (fecha janelas) | SpectacleCore.cpp; Settings | AppActor | [ ] |
-| EXP-34 | Modo background/DBus sem GUI: notifica e segura processo até expirar; com `-n` encerra (250 ms após copiar imagem) | SpectacleCore.cpp | AppActor + Notifier | [~] |
+| EXP-33 | `quitAfterSaveCopyExport`: ação de usuário que salva/copia encerra (fecha janelas) | SpectacleCore.cpp; Settings | AppActor | [x] |
+| EXP-34 | Modo background/DBus sem GUI: notifica e segura processo até expirar; com `-n` encerra (250 ms após copiar imagem) | SpectacleCore.cpp | AppActor + Notifier | [x] |
 | EXP-35 | QR scan automático após nova captura (Gui/DBus) e ao abrir imagem existente; não em background | SpectacleCore.cpp | AppActor + QrScanner | [ ] |
 | EXP-36 | QR texto: mensagem inline “Code found: …” com URLs http/https/ftp/file linkificadas; conteúdo copiável | SpectacleCore.cpp; InlineMessageModel | QrScanner + InlineMessages | [ ] |
 | EXP-37 | QR binário: mensagem "Found QR code with binary content."; cópia como `application/octet-stream` | SpectacleCore.cpp; InlineMessageModel.cpp | QrScanner + Clipboard | [ ] |

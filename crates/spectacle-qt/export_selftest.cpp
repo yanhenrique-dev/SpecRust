@@ -52,6 +52,14 @@ void pump(int iterations = 8)
     }
 }
 
+void waitMs(int milliseconds)
+{
+    QEventLoop loop;
+    QTimer::singleShot(milliseconds, &loop, &QEventLoop::quit);
+    loop.exec();
+    QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+}
+
 bool waitForExport(QObject *manager, int expectedCount, int timeoutMs = 3000)
 {
     QElapsedTimer timer;
@@ -735,6 +743,7 @@ int spectacle_qt_export_selftest()
     manager->setProperty("startMode", 1); // Background
     manager->setProperty("noNotify", false);
     manager->setProperty("captureModeLabel", QStringLiteral("All Screens"));
+    manager->setProperty("notificationTimeoutMs", 50);
     clearInline();
     const QString bgSavePath = shotsDir + QStringLiteral("/background-save.png");
     const QString bgSaveUrl = QStringLiteral("file://") + bgSavePath;
@@ -782,22 +791,120 @@ int spectacle_qt_export_selftest()
               .arg(spectacle_qt_export_notification_count())
               .arg(spectacle_qt_export_last_notification_text())
               .arg(spectacle_qt_export_last_notification_urls().join(QStringLiteral(","))));
+    // Deixa as notificações de background expirarem e liberarem o locker antes
+    // dos testes de ciclo de vida/noNotify seguintes.
+    waitMs(450);
+    check("background_notifications_lifecycle_cleaned",
+          manager->property("pendingNotifications").toInt() == 0
+              && !spectacle_qt_export_event_loop_held(),
+          QStringLiteral("pending=%1 held=%2")
+              .arg(manager->property("pendingNotifications").toInt())
+              .arg(spectacle_qt_export_event_loop_held()));
 
     manager->setProperty("startMode", 2); // DBus
     manager->setProperty("noNotify", true);
     clearInline();
     const int beforeDbus = manager->property("exportCount").toInt();
+    const int beforeDbusAllDone = manager->property("allDoneCount").toInt();
     const QString dbusPath = shotsDir + QStringLiteral("/dbus-no-notify.png");
     const bool dbusOk = invokeExport(manager, 1, QStringLiteral("file://") + dbusPath);
     check("dbus_no_notify_skips_notification_and_inline",
           dbusOk && manager->property("exportCount").toInt() == beforeDbus + 1
               && spectacle_qt_export_notification_count() == 3 && inlineCount() == 0
+              && manager->property("allDoneCount").toInt() == beforeDbusAllDone + 1
+              && !spectacle_qt_export_event_loop_held()
               && QFileInfo::exists(dbusPath),
-          QStringLiteral("ok=%1 notify=%2 inline=%3")
-              .arg(dbusOk).arg(spectacle_qt_export_notification_count()).arg(inlineCount()));
+          QStringLiteral("ok=%1 notify=%2 inline=%3 allDone=%4 held=%5")
+              .arg(dbusOk).arg(spectacle_qt_export_notification_count()).arg(inlineCount())
+              .arg(manager->property("allDoneCount").toInt())
+              .arg(spectacle_qt_export_event_loop_held()));
+
+    // 18. --nonotify + CopyImage: allDone atrasado em 250 ms.
+    clearInline();
+    const int beforeDelayedCopy = manager->property("allDoneCount").toInt();
+    const bool delayedCopyOk = invokeExport(manager, 4, QString());
+    const int immediateAllDone = manager->property("allDoneCount").toInt();
+    waitMs(60);
+    const int midAllDone = manager->property("allDoneCount").toInt();
+    waitMs(280);
+    const int finalAllDone = manager->property("allDoneCount").toInt();
+    check("nonotify_copy_image_delays_all_done_250ms",
+          delayedCopyOk && immediateAllDone == beforeDelayedCopy
+              && midAllDone == beforeDelayedCopy && finalAllDone == beforeDelayedCopy + 1
+              && !spectacle_qt_export_event_loop_held(),
+          QStringLiteral("ok=%1 before=%2 immediate=%3 mid=%4 final=%5")
+              .arg(delayedCopyOk).arg(beforeDelayedCopy).arg(immediateAllDone)
+              .arg(midAllDone).arg(finalAllDone));
+
+    // 19. Background/DBus com notificação: EventLoopLocker preso até expirar
+    // (timeout configurável no probe) + 250 ms de carência.
+    manager->setProperty("startMode", 2);
+    manager->setProperty("noNotify", false);
+    manager->setProperty("notificationTimeoutMs", 80);
+    const int beforeNotifyLifecycle = manager->property("exportCount").toInt();
+    const int beforeLifecycleAllDone = manager->property("allDoneCount").toInt();
+    const QString dbusNotifyPath = shotsDir + QStringLiteral("/dbus-notify-lifecycle.png");
+    const bool notifyLifecycleOk =
+        invokeExport(manager, 1, QStringLiteral("file://") + dbusNotifyPath);
+    check("notification_holds_event_loop",
+          notifyLifecycleOk
+              && manager->property("exportCount").toInt() == beforeNotifyLifecycle + 1
+              && spectacle_qt_export_notification_count() == 4
+              && manager->property("pendingNotifications").toInt() == 1
+              && spectacle_qt_export_event_loop_held(),
+          QStringLiteral("ok=%1 notify=%2 pending=%3 held=%4")
+              .arg(notifyLifecycleOk).arg(spectacle_qt_export_notification_count())
+              .arg(manager->property("pendingNotifications").toInt())
+              .arg(spectacle_qt_export_event_loop_held()));
+    waitMs(120);
+    check("notification_expired_waits_250ms_grace",
+          manager->property("pendingNotifications").toInt() == 0
+              && spectacle_qt_export_event_loop_held()
+              && manager->property("allDoneCount").toInt() == beforeLifecycleAllDone,
+          QStringLiteral("pending=%1 held=%2 allDone=%3")
+              .arg(manager->property("pendingNotifications").toInt())
+              .arg(spectacle_qt_export_event_loop_held())
+              .arg(manager->property("allDoneCount").toInt()));
+    waitMs(300);
+    check("notification_lifecycle_releases_locker_and_all_done",
+          !spectacle_qt_export_event_loop_held()
+              && manager->property("allDoneCount").toInt() == beforeLifecycleAllDone + 1,
+          QStringLiteral("held=%1 allDone=%2")
+              .arg(spectacle_qt_export_event_loop_held())
+              .arg(manager->property("allDoneCount").toInt()));
+    manager->setProperty("notificationTimeoutMs", 10000);
     manager->setProperty("startMode", 0); // Gui
     manager->setProperty("noNotify", false);
     pump(2);
+
+    // 20. quitAfterSaveCopyExport: UserAction + setting fecha as janelas.
+    {
+        CaptureWindow quitWindow;
+        const bool quitLoaded = quitWindow.loadViewer();
+        quitWindow.show();
+        pump(4);
+        settings->setProperty("quitAfterSaveCopyExport", false);
+        pump(2);
+        const QString keepOpenPath = shotsDir + QStringLiteral("/quit-keep-open.png");
+        const bool keepOpenOk =
+            invokeExport(manager, 1 | 16, QStringLiteral("file://") + keepOpenPath);
+        check("quit_after_save_copy_disabled_keeps_window",
+              quitLoaded && keepOpenOk && quitWindow.isVisible(),
+              QStringLiteral("loaded=%1 ok=%2 visible=%3")
+                  .arg(quitLoaded).arg(keepOpenOk).arg(quitWindow.isVisible()));
+        settings->setProperty("quitAfterSaveCopyExport", true);
+        pump(2);
+        const QString quitPath = shotsDir + QStringLiteral("/quit-after-save.png");
+        const bool quitOk =
+            invokeExport(manager, 1 | 16, QStringLiteral("file://") + quitPath);
+        pump(2);
+        check("quit_after_save_copy_user_action_closes_windows",
+              quitOk && QFileInfo::exists(quitPath) && !quitWindow.isVisible(),
+              QStringLiteral("ok=%1 exists=%2 visible=%3")
+                  .arg(quitOk).arg(QFileInfo::exists(quitPath)).arg(quitWindow.isVisible()));
+        settings->setProperty("quitAfterSaveCopyExport", false);
+        pump(2);
+    }
 
     qInfo().noquote() << "EXPORT_TEST_RESULT pass=" << pass << "fail=" << fail;
     return fail;

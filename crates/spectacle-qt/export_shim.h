@@ -80,3 +80,12 @@ int spectacle_qt_export_notification_count();
 QString spectacle_qt_export_last_notification_title();
 QString spectacle_qt_export_last_notification_text();
 QStringList spectacle_qt_export_last_notification_urls();
+
+// Ciclo de vida background/DBus: QEventLoopLocker + timers no QObject dono.
+void spectacle_qt_export_hold_event_loop();
+void spectacle_qt_export_release_event_loop();
+bool spectacle_qt_export_event_loop_held();
+void spectacle_qt_export_schedule_call(std::size_t owner,
+                                       int delay_ms,
+                                       const QString &method);
+void spectacle_qt_export_close_all_windows();

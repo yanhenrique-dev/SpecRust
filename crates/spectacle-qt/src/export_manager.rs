@@ -94,6 +94,14 @@ pub mod qobject {
         );
         #[cxx_name = "spectacle_qt_export_open_screenshots_folder"]
         fn open_screenshots_folder(url: &QString) -> bool;
+        #[cxx_name = "spectacle_qt_export_hold_event_loop"]
+        fn hold_event_loop();
+        #[cxx_name = "spectacle_qt_export_release_event_loop"]
+        fn release_event_loop();
+        #[cxx_name = "spectacle_qt_export_schedule_call"]
+        fn schedule_call(owner: usize, delay_ms: i32, method: &QString);
+        #[cxx_name = "spectacle_qt_export_close_all_windows"]
+        fn close_all_windows();
     }
 
     unsafe extern "C++" {
@@ -127,11 +135,18 @@ pub mod qobject {
         #[qproperty(i32, startMode, READ, WRITE, NOTIFY)]
         #[qproperty(bool, noNotify, READ, WRITE, NOTIFY)]
         #[qproperty(QString, captureModeLabel, READ, WRITE, NOTIFY)]
+        #[qproperty(i32, allDoneCount, READ, NOTIFY)]
+        #[qproperty(i32, pendingNotifications, READ, NOTIFY)]
+        #[qproperty(i32, notificationTimeoutMs, READ, WRITE, NOTIFY)]
         type ExportManager = super::ExportManagerRust;
 
         #[qsignal]
         #[cxx_name = "imageExported"]
         fn image_exported(self: Pin<&mut ExportManager>, actions: i32, url: QString);
+
+        #[qsignal]
+        #[cxx_name = "allDone"]
+        fn all_done(self: Pin<&mut ExportManager>);
 
         #[qinvokable]
         #[cxx_name = "setImageFromFile"]
@@ -168,6 +183,18 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "openDefaultScreenshotsFolder"]
         fn open_default_screenshots_folder(self: Pin<&mut Self>) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "notificationExpired"]
+        fn notification_expired(self: Pin<&mut Self>);
+
+        #[qinvokable]
+        #[cxx_name = "allDoneTimeout"]
+        fn all_done_timeout(self: Pin<&mut Self>);
+
+        #[qinvokable]
+        #[cxx_name = "notificationLifecycleDone"]
+        fn notification_lifecycle_done(self: Pin<&mut Self>);
     }
 
     impl cxx_qt::Initialize for ExportManager {}
@@ -195,6 +222,9 @@ pub struct ExportManagerRust {
     startMode: i32,
     noNotify: bool,
     captureModeLabel: QString,
+    allDoneCount: i32,
+    pendingNotifications: i32,
+    notificationTimeoutMs: i32,
     workspace: Option<TempWorkspace>,
     pendingSaveAs: Option<PendingSaveAs>,
 }
@@ -217,6 +247,9 @@ impl Default for ExportManagerRust {
             startMode: 0, // Gui
             noNotify: false,
             captureModeLabel: QString::from("All Screens"),
+            allDoneCount: 0,
+            pendingNotifications: 0,
+            notificationTimeoutMs: 10000,
             workspace: None,
             pendingSaveAs: None,
         }
@@ -774,6 +807,11 @@ impl ExportManagerRust {
             self.lastExportedUrl = QString::from(exported_url.as_str());
             self.lastExportedActions = actions.bits() as i32;
             self.exportCount += 1;
+            if actions.contains(ExportAction::USER_ACTION)
+                && settings.gui.quit_after_save_copy_export
+            {
+                qobject::close_all_windows();
+            }
             if self.startMode == 0 {
                 self.push_success_message(actions, saved_ok, copy_path_wanted, &exported_url);
             } else if !self.noNotify {
@@ -785,6 +823,14 @@ impl ExportManagerRust {
                     &label,
                     &QString::from(default_dir.as_str()),
                 );
+                self.pendingNotifications += 1;
+                qobject::hold_event_loop();
+                let timeout = self.notificationTimeoutMs.max(0);
+                qobject::schedule_call(owner, timeout, &QString::from("notificationExpired"));
+            } else if actions.contains(ExportAction::COPY_IMAGE) {
+                qobject::schedule_call(owner, 250, &QString::from("allDoneTimeout"));
+            } else {
+                self.allDoneCount += 1;
             }
         }
         success
@@ -816,6 +862,8 @@ fn sync_export_props(mut obj: Pin<&mut qobject::ExportManager>) {
             rust.lastExportedActions,
             rust.exportCount,
             rust.tempFile.clone(),
+            rust.allDoneCount,
+            rust.pendingNotifications,
         )
     };
     sync_prop!(obj, hasImage, hasImage, hasImage_changed, snapshot.0);
@@ -864,6 +912,20 @@ fn sync_export_props(mut obj: Pin<&mut qobject::ExportManager>) {
         snapshot.8
     );
     sync_prop!(obj, tempFile, tempFile, tempFile_changed, snapshot.9);
+    sync_prop!(
+        obj,
+        allDoneCount,
+        allDoneCount,
+        allDoneCount_changed,
+        snapshot.10
+    );
+    sync_prop!(
+        obj,
+        pendingNotifications,
+        pendingNotifications,
+        pendingNotifications_changed,
+        snapshot.11
+    );
 }
 
 fn owner_address(mut obj: Pin<&mut qobject::ExportManager>) -> usize {
@@ -969,11 +1031,15 @@ impl qobject::ExportManager {
         let action = ExportAction::from_bits(actions as u8);
         let url_string = String::from(url);
         let before = *self.exportCount();
+        let before_all_done = *self.allDoneCount();
         let result = {
             let mut rust = self.as_mut().rust_mut();
             rust.export_image_impl(owner, action, &url_string)
         };
         sync_export_props(self.as_mut());
+        if *self.allDoneCount() > before_all_done {
+            self.as_mut().all_done();
+        }
         if *self.exportCount() > before {
             let exported_actions = *self.lastExportedActions();
             let exported_url = self.lastExportedUrl().clone();
@@ -1014,16 +1080,54 @@ impl qobject::ExportManager {
         }
         let owner = owner_address(self.as_mut());
         let before = *self.exportCount();
+        let before_all_done = *self.allDoneCount();
         let result = {
             let mut rust = self.as_mut().rust_mut();
             rust.export_image_impl(owner, actions, &final_url)
         };
         sync_export_props(self.as_mut());
+        if *self.allDoneCount() > before_all_done {
+            self.as_mut().all_done();
+        }
         if *self.exportCount() > before {
             let exported_actions = *self.lastExportedActions();
             let exported_url = self.lastExportedUrl().clone();
             self.as_mut().image_exported(exported_actions, exported_url);
         }
         result
+    }
+
+    pub fn notification_expired(mut self: Pin<&mut Self>) {
+        let schedule_done = {
+            let mut rust = self.as_mut().rust_mut();
+            if rust.pendingNotifications > 0 {
+                rust.pendingNotifications -= 1;
+            }
+            rust.pendingNotifications == 0
+        };
+        sync_export_props(self.as_mut());
+        if schedule_done {
+            let owner = owner_address(self.as_mut());
+            qobject::schedule_call(owner, 250, &QString::from("notificationLifecycleDone"));
+        }
+    }
+
+    pub fn notification_lifecycle_done(mut self: Pin<&mut Self>) {
+        qobject::release_event_loop();
+        {
+            let mut rust = self.as_mut().rust_mut();
+            rust.allDoneCount += 1;
+        }
+        sync_export_props(self.as_mut());
+        self.as_mut().all_done();
+    }
+
+    pub fn all_done_timeout(mut self: Pin<&mut Self>) {
+        {
+            let mut rust = self.as_mut().rust_mut();
+            rust.allDoneCount += 1;
+        }
+        sync_export_props(self.as_mut());
+        self.as_mut().all_done();
     }
 }

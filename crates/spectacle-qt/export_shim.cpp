@@ -4,6 +4,8 @@
 #include <QClipboard>
 #include <QDataStream>
 #include <QDir>
+#include <QElapsedTimer>
+#include <QEventLoopLocker>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -26,6 +28,9 @@
 #include <QUrl>
 #include <algorithm>
 #include <cmath>
+#include <memory>
+
+#include "capture_window.h"
 
 #ifdef SPECTACLE_QT_KF6_KIO
 #pragma GCC diagnostic push
@@ -152,6 +157,8 @@ struct LastNotification {
     QStringList urls;
 };
 thread_local LastNotification g_lastNotification;
+thread_local std::unique_ptr<QEventLoopLocker> g_eventLoopLocker;
+thread_local bool g_eventLoopLockerHeld = false;
 
 const QMimeData *currentClipboardMimeData()
 {
@@ -674,4 +681,47 @@ QString spectacle_qt_export_last_notification_text()
 QStringList spectacle_qt_export_last_notification_urls()
 {
     return g_lastNotification.urls;
+}
+
+void spectacle_qt_export_hold_event_loop()
+{
+    if (!g_eventLoopLocker) {
+        g_eventLoopLocker = std::make_unique<QEventLoopLocker>();
+    }
+    g_eventLoopLockerHeld = true;
+}
+
+void spectacle_qt_export_release_event_loop()
+{
+    g_eventLoopLocker.reset();
+    g_eventLoopLockerHeld = false;
+}
+
+bool spectacle_qt_export_event_loop_held()
+{
+    return g_eventLoopLockerHeld;
+}
+
+void spectacle_qt_export_schedule_call(std::size_t ownerAddress,
+                                       int delayMs,
+                                       const QString &method)
+{
+    auto *owner = reinterpret_cast<QObject *>(ownerAddress);
+    if (!owner) {
+        return;
+    }
+    const QByteArray methodName = method.toUtf8();
+    QTimer::singleShot(std::max(0, delayMs), owner, [owner, methodName]() {
+        QMetaObject::invokeMethod(owner, methodName.constData(), Qt::DirectConnection);
+    });
+}
+
+void spectacle_qt_export_close_all_windows()
+{
+    const QList<QWindow *> windows = QGuiApplication::allWindows();
+    for (QWindow *window : windows) {
+        if (auto *captureWindow = qobject_cast<CaptureWindow *>(window)) {
+            captureWindow->close();
+        }
+    }
 }

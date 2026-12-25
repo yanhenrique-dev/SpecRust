@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-26
 - **Escopo iniciado:** criação do crate puro `crates/spectacle-export` (`#![forbid(unsafe_code)]`), sem Qt/IO de UI, com as decisões de exportação portadas de `src/ExportManager.cpp` e `SpectacleCore::autoExportActions()` do snapshot C++.
-- **Situação (F4.3):** núcleo puro `spectacle-export` + ponte Qt real com Save/SaveAs/CopyImage/CopyPath, KIO remoto (`ListJob`/`MkpathJob`/`FileCopyJob`), `KRecentDocument::add`, `Open Default Screenshots Folder`, clipboard via `KSystemClipboard` assíncrono, `PostScreenshotCopyLocation` (propriedade `Settings.clipboardGroup`), KNotification para background/DBus (`startMode`/`noNotify`/`captureModeLabel`), mensagens inline e `InlineMessageModel.copyToClipboard`/`openContainingFolder`. Falta Purpose/Share, impressão, DnD, QR, abrir em aplicativos, ciclo de vida do processo em background (`EventLoopLocker`/250 ms) e integração real da captura/AnnotationBridge.
+- **Situação (F4.4):** núcleo puro `spectacle-export` + ponte Qt real com Save/SaveAs/CopyImage/CopyPath, KIO remoto (`ListJob`/`MkpathJob`/`FileCopyJob`), `KRecentDocument::add`, `Open Default Screenshots Folder`, clipboard via `KSystemClipboard` assíncrono, `PostScreenshotCopyLocation` (propriedade `Settings.clipboardGroup`), KNotification para background/DBus (`startMode`/`noNotify`/`captureModeLabel`), ciclo de vida com `QEventLoopLocker`/atraso de 250 ms e `quitAfterSaveCopyExport`, mensagens inline e `InlineMessageModel.copyToClipboard`/`openContainingFolder`. Falta Purpose/Share, impressão, DnD, QR, abrir em aplicativos, notificações de vídeo (F5) e integração real da captura/AnnotationBridge.
 
 ## Arquivos
 
@@ -113,9 +113,34 @@
 
 `EXP-25` (dedupe + `KSystemClipboard` assíncrono/Klipper-compatible via `x-kde-force-image-copy`) e `EXP-28` (`PostScreenshotCopyLocation` fim-a-fim). `EXP-31` (notificações de vídeo/Recording e integração AppActor) e `EXP-34` (ciclo de vida do processo em background: `EventLoopLocker`/espera de 250 ms no `-n`) ficam `[~]`.
 
+## F4.4 — Ciclo de vida background/DBus (`QEventLoopLocker`, 250 ms, `quitAfterSaveCopyExport`)
+
+### Shim de ciclo de vida (`export_shim.cpp`)
+
+- `spectacle_qt_export_hold_event_loop`/`release_event_loop`/`event_loop_held`: mantém um `QEventLoopLocker` real (thread-local) enquanto há notificações pendentes, liberando quando a última expira; expõe o estado para o probe.
+- `spectacle_qt_export_schedule_call(owner, delay_ms, method)`: `QTimer::singleShot` no QObject dono invocando o método (`notificationExpired`, `notificationLifecycleDone`, `allDoneTimeout`).
+- `spectacle_qt_export_close_all_windows`: fecha todas as `CaptureWindow` abertas (overlay/viewer/diálogo) via `QGuiApplication::allWindows()`.
+
+### `ExportManager` (`export_manager.rs`)
+
+- Novas propriedades: `allDoneCount`, `pendingNotifications`, `notificationTimeoutMs` (default 10000 ms, mesmo timeout do `doNotify` C++; configurável nos testes), sinal `allDone`.
+- **Background/DBus com notificação:** ao exportar com sucesso, notifica e mantém o `QEventLoopLocker` preso (`pendingNotifications++`, timer `notificationTimeoutMs`); `notificationExpired` decrementa pendentes e, quando chega a 0, agenda `notificationLifecycleDone` após **250 ms** de carência (como o `QTimer::singleShot(250)` do `onExpired` C++); então libera o locker, incrementa `allDoneCount`, emite `allDone`.
+- **`--nonotify` (`noNotify=true`) em background/DBus:** sem notificação e sem inline; se `actions` inclui `CopyImage`, agenda `allDoneTimeout` para **250 ms** (tempo de entrega do clipboard, Bug 411263); caso contrário incrementa `allDoneCount`/emite `allDone` imediatamente.
+- **`quitAfterSaveCopyExport`:** no sucesso, se `actions` inclui `UserAction` e `settings.gui.quit_after_save_copy_export` está ligado, chama `close_all_windows()` (fecha janelas do viewer/overlay como `deleteWindows()` do C++).
+- Novo fluxo de regressão do probe cobre notificações de background com expiração limpa antes dos testes seguintes.
+
+### Evidências F4.4
+
+- `fixtures/spikes/spectacle-qt-export.log`: **69 PASS, 0 FAIL** (novos: `background_notifications_lifecycle_cleaned`, `nonotify_copy_image_delays_all_done_250ms`, `notification_holds_event_loop`, `notification_expired_waits_250ms_grace`, `notification_lifecycle_releases_locker_and_all_done`, `quit_after_save_copy_disabled_keeps_window`, `quit_after_save_copy_user_action_closes_windows`; `dbus_no_notify_skips_notification_and_inline` agora verifica `allDoneCount` imediato e locker livre).
+- Regressões reexecutadas: Overlay 49/0, Pages 63/0, Models 39/0, Selection 32/0, Geometry 33/0, Settings golden; workspace **147 testes**, fmt/clippy limpos.
+
+### Itens da matriz cobertos na F4.4
+
+`EXP-33` (`quitAfterSaveCopyExport` fecha janelas em ação de usuário) e `EXP-34` (background/DBus: notificação segura o processo via `QEventLoopLocker` até expirar + 250 ms; `--nonotify` encerra após 250 ms quando copia imagem). `EXP-31` permanece `[~]` até as variantes de vídeo/Recording (F5).
+
 ## Próximos passos da F4
 
-1. Ciclo de vida background/DBus (`EventLoopLocker`/250 ms após copiar imagem com `--nonotify`), `quitAfterSaveCopyExport`, notificação de vídeo/Recording (F5); Klipper real em Plasma.
+1. Notificação de vídeo/Recording (F5); Klipper real em Plasma; `allDone` ligado ao encerramento do `QApplication`/main na F8.
 2. Abrir imagem em apps `image/png` e "Other Application…" (KService/KIO `ApplicationLauncherJob`/`OpenUrlJob`), Purpose/Share, impressão (`QPrintDialog`/`QPrinter` com imagem escalada/centralizada), DnD do viewer (imagem/vídeo, temp + URLs + suggested filename), QR via Prison.
 3. Integração real do `AnnotationBridge`/`syncExportImage` (substituindo imagem fake no Viewer) e `autoExportActions` com modos de início; título `Saved` na janela.
 4. Matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.
