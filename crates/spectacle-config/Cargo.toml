@@ -9,6 +9,7 @@ publish = false
 [dependencies]
 spectacle-domain = { path = "../spectacle-domain" }
 thiserror.workspace = true
+regex.workspace = true
 
 [dev-dependencies]
 tempfile = "3"

@@ -101,6 +101,31 @@ impl KConfigFile {
         self.groups.get(group)
     }
 
+    pub fn group_mut(&mut self, group: &str) -> &mut BTreeMap<String, String> {
+        self.groups.entry(group.to_string()).or_default()
+    }
+
+    /// Remove a whole group, returning its entries.
+    pub fn remove_group(&mut self, group: &str) -> Option<BTreeMap<String, String>> {
+        self.groups.remove(group)
+    }
+
+    /// KConfigGroup::writeEntry(new, readEntry(old)) + deleteEntry(old): the old
+    /// value overwrites the new key (if any) and the old key is removed.
+    pub fn rename_key(&mut self, group: &str, old_key: &str, new_key: &str) -> bool {
+        if old_key == new_key {
+            return false;
+        }
+        let Some(entries) = self.groups.get_mut(group) else {
+            return false;
+        };
+        let Some(value) = entries.remove(old_key) else {
+            return false;
+        };
+        entries.insert(new_key.to_string(), value);
+        true
+    }
+
     pub fn group_names(&self) -> impl Iterator<Item = &str> {
         self.groups.keys().map(String::as_str)
     }

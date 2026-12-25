@@ -168,6 +168,7 @@ dependencies = [
 name = "spectacle-config"
 version = "0.1.0"
 dependencies = [
+ "regex",
  "spectacle-domain",
  "tempfile",
  "thiserror",

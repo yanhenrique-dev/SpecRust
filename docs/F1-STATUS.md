@@ -47,8 +47,24 @@ Crate criado em `crates/spectacle-config`:
 - Teste com `spectaclerc` real do usuário (somente leitura, `inspect_spectaclerc`): 6 grupos reconhecidos, `autoSaveImage=true`, `clipboardGroup=PostScreenshotDoNothing`, template `Captura_de_tela_<yyyy><MM><dd>_<HH><mm><ss> em <title>`, `preferredImageFormat=png`, `imageCompressionQuality=100`, `preferredVideoFormat=WebmVp9` (`WebM_VP9`), `[Annotations]` e `[ViewerWindow]` preservados.
 - Salvar com grupos/valores desconhecidos mantém `[Annotations]`, `[FutureGroup]`, `translatedScreenshotsFolder`, `translatedScreencastsFolder` e `[ViewerWindow]`.
 
+## Migrações `kconf_update` (concluídas)
+
+Arquivo: `crates/spectacle-config/src/migrations.rs` (+ integração automática em `SettingsStore::open`).
+
+- `24.02.0-video_format`: remove `GuiConfig/videoFormat`, esvazia/remove o grupo `Save` (descartando `defaultVideoSaveLocation`, `defaultSaveVideoFormat`, `saveVideoFormat`), copia o restante para `ImageSave` e renomeia `defaultSaveLocation` → `imageSaveLocation`, `compressionQuality` → `imageCompressionQuality`, `defaultSaveImageFormat` → `preferredImageFormat`, `saveFilenameFormat` → `imageFilenameFormat`, `lastSaveLocation` → `lastImageSaveLocation`, `lastSaveAsLocation` → `lastImageSaveAsLocation`.
+- `24.02.0-keep_old_save_location`: se o arquivo foi criado até `2024-02-28T00:00:00Z` (birth time, limiar `1709078400`), preenche `imageSaveLocation` com `Pictures/` e `videoSaveLocation` com `Videos/` quando a chave está ausente/vazia (não sobrescreve valores existentes).
+- `24.02.0-rename_settings`: renomeia as chaves legadas de `General`, `GuiConfig`, `ImageSave`, `VideoSave` e corrige os valores `UseLastUsedCapturemode` → `UseLastUsedCaptureMode` e `UntilSpectacleIsClosed` → `UntilClosed` (semântica de `replaceEntryKeys`/`replaceEntryValues`: sobrescreve o destino e remove a chave antiga).
+- `24.02.0-keep_old_filename_templates`: para arquivos antigos, preenche templates padrão `Screenshot_<...>`/`Screencast_<...>` quando ausentes/vazios.
+- `24.05.2-change_placeholder_format`: converte os 11 tokens `%` no mapa do C++ e `%(\d*)d` → `<#>` com padding. **Achado:** no formato legado `%d` era numeração sequencial (vira `<#>`), não dia; o dia era `%D` → `<dd>`. O teste foi ajustado para o comportamento real do C++.
+- Ordem e idempotência iguais a `kconf_update/spectacle.upd`; `MigrationId::kconf_update_id()` expõe os IDs oficiais; `SettingsStore::applied_migrations()` informa o que foi aplicado em memória na abertura.
+- `SettingsStore::save()` persiste o arquivo já migrado e as chaves tipadas; reabrir não reaplica migrações.
+
+### Evidências (migrações)
+
+- `cargo test -p spectacle-config`: **27 testes passando**; workspace: **46 testes** (27 config + 19 domain).
+- Testes cobrem cada migração isoladamente, ordem, idempotência, birth time antigo/novo/ausente, valor existente preservado, token já presente, template vazio, e o fluxo completo `open` (migra) → `save` → `open` (sem migrações).
+
 ### Pendências restantes da F1
 
-- Migrações dos 5 `kconf_update` (24.02.0 / 24.05.2) sobre `KConfigFile`.
 - Ponte QML `Settings` (CXX-Qt) + formatter de data baseado em `QLocale`.
 - Testes de propriedades para geometria (`Geometry.cpp`) e integração com export.

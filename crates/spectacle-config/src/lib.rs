@@ -7,11 +7,15 @@
 
 pub mod error;
 pub mod kconfig;
+pub mod migrations;
 pub mod settings;
 
 pub use error::ConfigError;
 pub use kconfig::{
     KConfigFile, decode_list, decode_rect, decode_string, encode_list, encode_rect, encode_string,
+};
+pub use migrations::{
+    KEEP_OLD_THRESHOLD_UNIX, MigrationContext, MigrationId, run_all as run_config_migrations,
 };
 pub use settings::{
     ClipboardGroup, DefaultLocations, GeneralSettings, GuiConfigSettings, ImageSaveSettings,

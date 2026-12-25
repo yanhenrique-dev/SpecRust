@@ -45,5 +45,6 @@ Código-fonte de referência extraído em [`../spectacle-master/`](../spectacle-
 - [ ] F0: fechar pendências (fixtures visuais/config do oráculo, build 6.8.80, ScreenShot3 E2E, codecs/áudio restantes) — ver `docs/F0-STATUS.md`
 - [x] F1 (início): motor de filename portado para Rust com 19 testes e golden do Qt real — ver `docs/F1-STATUS.md`
 - [x] F1 (início): crate `spectacle-config` (32 campos tipados, KConfig-compatible, preserva `[Annotations]`/desconhecidos, escrita atômica 0600) — 18 testes
-- [ ] F1: migrações `kconf_update`, ponte QML `Settings`, geometria
+- [x] F1 (início): 5 migrações `kconf_update` (24.02.0 / 24.05.2) portadas e integradas ao `SettingsStore` — 27 testes no config, 46 no workspace
+- [ ] F1: ponte QML `Settings`, geometria (`Geometry.cpp`)
 - [ ] F2–F8: execução das fases seguintes

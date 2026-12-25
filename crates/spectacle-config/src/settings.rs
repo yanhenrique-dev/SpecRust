@@ -12,6 +12,7 @@ use crate::kconfig::{
     KConfigFile, decode_list, decode_rect, decode_string, encode_float, encode_list, encode_rect,
     encode_string,
 };
+use crate::migrations::{MigrationContext, MigrationId, run_all as run_config_migrations};
 
 const GENERAL: &str = "General";
 const GUI: &str = "GuiConfig";
@@ -420,7 +421,7 @@ pub fn file_url_to_path(url: &str) -> PathBuf {
     }
 }
 
-fn location_url_with_trailing_slash(path: &Path) -> String {
+pub(crate) fn location_url_with_trailing_slash(path: &Path) -> String {
     let mut url = path_to_file_url(path);
     if !url.ends_with('/') {
         url.push('/');
@@ -935,24 +936,36 @@ pub struct SettingsStore {
     locations: DefaultLocations,
     file: KConfigFile,
     settings: Settings,
+    applied_migrations: Vec<MigrationId>,
 }
 
 impl SettingsStore {
     /// Open `spectaclerc` (or another KConfig file). A missing file yields defaults.
     pub fn open(path: impl AsRef<Path>, locations: DefaultLocations) -> Result<Self, ConfigError> {
         let path = path.as_ref().to_path_buf();
-        let text = match fs::read_to_string(&path) {
-            Ok(text) => text,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
+        let (text, file_created) = match fs::read_to_string(&path) {
+            Ok(text) => {
+                let created = fs::metadata(&path).ok().and_then(|m| m.created().ok());
+                (text, created)
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => (String::new(), None),
             Err(source) => return Err(ConfigError::Read { path, source }),
         };
-        let file = KConfigFile::parse(&text);
+        let mut file = KConfigFile::parse(&text);
+        let applied_migrations = run_config_migrations(
+            &mut file,
+            &MigrationContext {
+                locations: &locations,
+                file_created,
+            },
+        );
         let settings = Settings::from_kconfig(&file, &locations);
         Ok(Self {
             path: Some(path),
             locations,
             file,
             settings,
+            applied_migrations,
         })
     }
 
@@ -965,7 +978,13 @@ impl SettingsStore {
             locations,
             file,
             settings,
+            applied_migrations: Vec::new(),
         }
+    }
+
+    /// Migrations applied in memory when opening the file (24.02.0 / 24.05.2).
+    pub fn applied_migrations(&self) -> &[MigrationId] {
+        &self.applied_migrations
     }
 
     pub fn locations(&self) -> &DefaultLocations {
@@ -1508,6 +1527,62 @@ keep=\sx\s
         assert_eq!(
             decode_string(file.get_raw("ImageSave", "imageFilenameTemplate").unwrap()),
             " line\nnext "
+        );
+    }
+
+    #[test]
+    fn open_applies_kconf_update_migrations_and_save_persists_them() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("spectaclerc");
+        std::fs::write(
+            &path,
+            "[General]\nonLaunchAction=UseLastUsedCapturemode\nrememberLastRectangularRegion=UntilSpectacleIsClosed\n\n[GuiConfig]\nvideoFormat=1\n\n[Save]\ndefaultSaveLocation=file:///old/\ncompressionQuality=70\ndefaultSaveImageFormat=png\nsaveFilenameFormat=Foto_%Y%m%d_%03d\nlastSaveLocation=file:///old/a.png\nlastSaveAsLocation=file:///old/b.png\n",
+        )
+        .unwrap();
+
+        let mut store = SettingsStore::open(&path, locs()).unwrap();
+        assert_eq!(
+            store.applied_migrations(),
+            &[
+                MigrationId::VideoFormat,
+                MigrationId::RenameSettings,
+                MigrationId::ChangePlaceholderFormat,
+            ]
+        );
+        let s = store.settings();
+        assert_eq!(
+            s.general.launch_action,
+            LaunchAction::UseLastUsedCaptureMode
+        );
+        assert_eq!(
+            s.general.remember_selection_rect,
+            RememberSelectionRect::UntilClosed
+        );
+        assert_eq!(s.image_save.image_save_location, "file:///old/");
+        assert_eq!(s.image_save.image_compression_quality, 70);
+        assert_eq!(s.image_save.preferred_image_format, "png");
+        assert_eq!(
+            s.image_save.image_filename_template,
+            "Foto_<yyyy><mm><#>_<###>"
+        );
+        assert_eq!(s.image_save.last_image_save_location, "file:///old/a.png");
+        assert_eq!(
+            s.image_save.last_image_save_as_location,
+            "file:///old/b.png"
+        );
+
+        store.save().unwrap();
+        let saved = std::fs::read_to_string(&path).unwrap();
+        assert!(!saved.contains("[Save]"));
+        assert!(saved.contains("launchAction=UseLastUsedCaptureMode"));
+        assert!(saved.contains("imageFilenameTemplate=Foto_<yyyy><mm><#>_<###>"));
+        assert!(saved.contains("imageSaveLocation=file:///old/"));
+
+        let reopened = SettingsStore::open(&path, locs()).unwrap();
+        assert!(reopened.applied_migrations().is_empty());
+        assert_eq!(
+            reopened.settings().image_save.image_filename_template,
+            "Foto_<yyyy><mm><#>_<###>"
         );
     }
 }
