@@ -3,6 +3,7 @@
 #![allow(unsafe_code)]
 #![allow(non_snake_case)]
 
+use std::collections::HashMap;
 use std::pin::Pin;
 
 use cxx_qt::CxxQtType;
@@ -13,23 +14,27 @@ pub const DISPLAY_ROLE: i32 = 0;
 pub const CAPTURE_MODE_ROLE: i32 = 257;
 pub const SHORTCUTS_ROLE: i32 = 258;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CaptureModeItem {
     pub mode: i32,
     pub label: &'static str,
-    pub shortcuts: &'static str,
+    pub shortcuts: String,
 }
 
-/// Port of `CaptureModeModel::setGrabModes` (labels in source language;
-/// translations/global shortcuts arrive with i18n/F7).
-pub fn build_capture_items(modes: i32) -> Vec<CaptureModeItem> {
+/// Port of `CaptureModeModel::setGrabModes` com os atalhos atuais dos menus
+/// (KGlobalAccel quando disponível, senão defaults do catálogo).
+pub fn build_capture_items_with_shortcuts(
+    modes: i32,
+    shortcuts: &HashMap<spectacle_ipc::ShortcutActionId, String>,
+) -> Vec<CaptureModeItem> {
     let has_current_screen = modes & 2 != 0;
+    let shortcut = |mode: i32| crate::shortcuts_bridge::capture_mode_shortcut(shortcuts, mode);
     let mut items = Vec::new();
     if modes & 64 != 0 {
         items.push(CaptureModeItem {
             mode: 0,
             label: "Rectangular Region",
-            shortcuts: "",
+            shortcuts: shortcut(0),
         });
     }
     if modes & 1 != 0 {
@@ -40,38 +45,43 @@ pub fn build_capture_items(modes: i32) -> Vec<CaptureModeItem> {
             } else {
                 "Full Screen"
             },
-            shortcuts: "",
+            shortcuts: shortcut(1),
         });
     }
     if modes & 32 != 0 {
         items.push(CaptureModeItem {
             mode: 2,
             label: "All Screens (Scaled to same size)",
-            shortcuts: "",
+            shortcuts: shortcut(2),
         });
     }
     if has_current_screen {
         items.push(CaptureModeItem {
             mode: 3,
             label: "Current Screen",
-            shortcuts: "",
+            shortcuts: shortcut(3),
         });
     }
     if modes & 4 != 0 {
         items.push(CaptureModeItem {
             mode: 4,
             label: "Active Window",
-            shortcuts: "",
+            shortcuts: shortcut(4),
         });
     }
     if modes & 8 != 0 {
         items.push(CaptureModeItem {
             mode: 5,
             label: "Window Under Cursor",
-            shortcuts: "",
+            shortcuts: shortcut(5),
         });
     }
     items
+}
+
+/// Defaults puros (usado por testes e por quem não quer consultar D-Bus).
+pub fn build_capture_items(modes: i32) -> Vec<CaptureModeItem> {
+    build_capture_items_with_shortcuts(modes, &crate::shortcuts_bridge::default_shortcut_texts())
 }
 
 #[cxx_qt::bridge]
@@ -155,7 +165,10 @@ pub struct CaptureModeModelRust {
 impl Default for CaptureModeModelRust {
     fn default() -> Self {
         let modes = crate::core::current_grab_modes();
-        let items = build_capture_items(modes);
+        let items = build_capture_items_with_shortcuts(
+            modes,
+            &crate::shortcuts_bridge::active_shortcut_texts(),
+        );
         Self {
             count: items.len() as i32,
             items,
@@ -194,7 +207,7 @@ impl qobject::CaptureModeModel {
                 QVariant::from(&value)
             }
             SHORTCUTS_ROLE => {
-                let value = QString::from(item.shortcuts);
+                let value = QString::from(item.shortcuts.as_str());
                 QVariant::from(&value)
             }
             _ => QVariant::default(),
@@ -213,7 +226,10 @@ impl qobject::CaptureModeModel {
         if self.as_ref().grab_modes == modes {
             return;
         }
-        let items = build_capture_items(modes);
+        let items = build_capture_items_with_shortcuts(
+            modes,
+            &crate::shortcuts_bridge::active_shortcut_texts(),
+        );
         let count = items.len() as i32;
         self.as_mut().begin_reset_model();
         {
@@ -250,7 +266,7 @@ impl qobject::CaptureModeModel {
     pub fn shortcuts_at(&self, row: i32) -> QString {
         self.items
             .get(row.max(0) as usize)
-            .map(|item| QString::from(item.shortcuts))
+            .map(|item| QString::from(item.shortcuts.as_str()))
             .unwrap_or_default()
     }
 }
@@ -265,6 +281,11 @@ mod tests {
         let m: Vec<i32> = items.iter().map(|i| i.mode).collect();
         assert_eq!(m, vec![0, 1, 3, 4, 5]);
         assert_eq!(items[1].label, "All Screens");
+        assert_eq!(items[0].shortcuts, "Meta+Shift+Print");
+        assert_eq!(items[1].shortcuts, "Shift+Print");
+        assert_eq!(items[2].shortcuts, "");
+        assert_eq!(items[3].shortcuts, "Meta+Print");
+        assert_eq!(items[4].shortcuts, "Meta+Ctrl+Print");
     }
 
     #[test]

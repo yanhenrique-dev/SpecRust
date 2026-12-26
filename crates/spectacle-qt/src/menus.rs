@@ -31,6 +31,7 @@ const HELP_KIND_BASE: i32 = 20;
 struct MenuEntry {
     text: String,
     tooltip: String,
+    shortcut: String,
     /// -1 não verificável, 0 desmarcado, 1 marcado.
     state: i32,
     enabled: bool,
@@ -42,12 +43,18 @@ impl MenuEntry {
         self.tooltip = tooltip.to_owned();
         self
     }
+
+    fn shortcut(mut self, shortcut: &str) -> Self {
+        self.shortcut = shortcut.to_owned();
+        self
+    }
 }
 
 fn section(text: &str) -> MenuEntry {
     MenuEntry {
         text: format!("{SECTION_PREFIX}{text}"),
         tooltip: String::new(),
+        shortcut: String::new(),
         state: -1,
         enabled: true,
         kind: 0,
@@ -58,6 +65,7 @@ fn separator() -> MenuEntry {
     MenuEntry {
         text: SEPARATOR_TEXT.to_owned(),
         tooltip: String::new(),
+        shortcut: String::new(),
         state: -1,
         enabled: true,
         kind: 0,
@@ -68,6 +76,7 @@ fn action(text: impl Into<String>, state: i32, enabled: bool, kind: i32) -> Menu
     MenuEntry {
         text: text.into(),
         tooltip: String::new(),
+        shortcut: String::new(),
         state,
         enabled,
         kind,
@@ -123,6 +132,11 @@ fn show_entries(owner: usize, anchor: *mut cxx_qt::QObject, menu_kind: i32, entr
         .map(|e| QString::from(e.tooltip.as_str()))
         .collect();
     let tooltips: QStringList = qtooltips.iter().collect();
+    let qshortcuts: Vec<QString> = entries
+        .iter()
+        .map(|e| QString::from(e.shortcut.as_str()))
+        .collect();
+    let shortcuts: QStringList = qshortcuts.iter().collect();
     qobject::spectacle_qt_popup_menu(
         owner,
         anchor as usize,
@@ -131,6 +145,7 @@ fn show_entries(owner: usize, anchor: *mut cxx_qt::QObject, menu_kind: i32, entr
         &checked,
         &enabled,
         &tooltips,
+        &shortcuts,
     );
 }
 
@@ -152,6 +167,7 @@ pub mod qobject {
     unsafe extern "C++" {
         include!("spectacle-qt/menu_shim.h");
         #[cxx_name = "spectacle_qt_popup_menu"]
+        #[allow(clippy::too_many_arguments)]
         fn spectacle_qt_popup_menu(
             owner: usize,
             anchor: usize,
@@ -160,6 +176,7 @@ pub mod qobject {
             checked: &QList_i32,
             enabled: &QList_i32,
             tooltips: &QStringList,
+            shortcuts: &QStringList,
         );
         #[cxx_name = "spectacle_qt_hide_menu"]
         fn spectacle_qt_hide_menu(owner: usize);
@@ -197,6 +214,12 @@ pub mod qobject {
         fn settings_sync_bool(name: &QString, value: bool) -> bool;
         #[cxx_name = "spectacle_qt_settings_sync_double"]
         fn settings_sync_double(name: &QString, value: f64) -> bool;
+        #[cxx_name = "spectacle_qt_settings_sync_int"]
+        fn settings_sync_int(name: &QString, value: i32) -> bool;
+        #[cxx_name = "spectacle_qt_core_take_new_screenshot"]
+        fn core_take_new_screenshot();
+        #[cxx_name = "spectacle_qt_core_start_recording_mode"]
+        fn core_start_recording_mode(mode: i32);
     }
 
     unsafe extern "RustQt" {
@@ -757,11 +780,18 @@ impl qobject::ScreenshotModeMenu {
     pub fn popup_screenshot_modes(mut self: Pin<&mut Self>, item: *mut cxx_qt::QObject) {
         let settings = config::load_settings();
         let current = config::capture_mode_to_i32(settings.gui.capture_mode);
+        let shortcut_texts = crate::shortcuts_bridge::active_shortcut_texts();
         let entries: Vec<MenuEntry> =
-            crate::capture_mode_model::build_capture_items(crate::core::current_grab_modes())
-                .iter()
-                .map(|m| action(m.label, if m.mode == current { 1 } else { 0 }, true, m.mode))
-                .collect();
+            crate::capture_mode_model::build_capture_items_with_shortcuts(
+                crate::core::current_grab_modes(),
+                &shortcut_texts,
+            )
+            .iter()
+            .map(|m| {
+                action(m.label, if m.mode == current { 1 } else { 0 }, true, m.mode)
+                    .shortcut(&m.shortcuts)
+            })
+            .collect();
         if begin_popup(self.as_mut(), item, 0, &entries).is_some() {
             self.as_mut().rust_mut().pending = entries.iter().map(|e| e.kind).collect();
             if !*self.visible() {
@@ -772,16 +802,19 @@ impl qobject::ScreenshotModeMenu {
     }
 
     pub fn screenshot_action_triggered(&self, index: i32, checked: i32) {
-        let mode = self
+        let mode_value = self
             .pending
             .get(index.max(0) as usize)
             .copied()
             .unwrap_or(-1);
         let _ = checked;
-        if let Some(mode) = config::capture_mode_from_i32(mode) {
+        if let Some(mode) = config::capture_mode_from_i32(mode_value) {
             config::with_store(|store| {
                 store.settings_mut().gui.capture_mode = mode;
             });
+            let _ = config::save();
+            qobject::settings_sync_int(&QString::from("captureMode"), mode_value);
+            qobject::core_take_new_screenshot();
             eprintln!("SCREENSHOT_MODE_MENU_ACTION takeNewScreenshot(mode={mode:?})");
         }
     }
@@ -791,11 +824,16 @@ impl qobject::ScreenshotModeMenu {
 
 impl qobject::RecordingModeMenu {
     pub fn popup_recording_modes(mut self: Pin<&mut Self>, item: *mut cxx_qt::QObject) {
+        let shortcut_texts = crate::shortcuts_bridge::active_shortcut_texts();
         let entries: Vec<MenuEntry> = crate::recording_mode_model::build_recording_items(
             crate::core::current_recording_modes(),
         )
         .iter()
-        .map(|m| action(m.label, -1, true, m.mode))
+        .map(|m| {
+            let shortcut =
+                crate::shortcuts_bridge::recording_mode_shortcut(&shortcut_texts, m.mode);
+            action(m.label, -1, true, m.mode).shortcut(&shortcut)
+        })
         .collect();
         if begin_popup(self.as_mut(), item, 0, &entries).is_some() {
             self.as_mut().rust_mut().pending = entries.iter().map(|e| e.kind).collect();
@@ -812,6 +850,9 @@ impl qobject::RecordingModeMenu {
             .get(index.max(0) as usize)
             .copied()
             .unwrap_or(-1);
+        if mode >= 0 {
+            qobject::core_start_recording_mode(mode);
+        }
         eprintln!(
             "RECORDING_MODE_MENU_ACTION startRecording(mode={mode} index={index} checked={checked})"
         );

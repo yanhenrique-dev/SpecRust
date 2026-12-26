@@ -31,6 +31,8 @@ pub mod qobject {
         fn finish_recording();
         #[cxx_name = "spectacle_qt_main_set_fake_recording"]
         fn set_fake_recording(enabled: bool);
+        #[cxx_name = "spectacle_qt_main_show_error_message"]
+        fn show_error_message_raw(message: &QString, start_mode: i32);
         #[cxx_name = "spectacle_qt_main_present_capture"]
         #[allow(clippy::too_many_arguments)]
         fn present_capture(
@@ -107,6 +109,11 @@ pub fn capture(
 
 pub fn set_fake_recording(enabled: bool) {
     qobject::set_fake_recording(enabled);
+}
+
+pub fn show_error_message(message: &str, start_mode: i32) {
+    let message = QString::from(message);
+    qobject::show_error_message_raw(&message, start_mode);
 }
 
 #[allow(clippy::too_many_arguments)]

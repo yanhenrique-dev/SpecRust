@@ -18,6 +18,7 @@ class QWindow;
 // - demais                             -> QAction com o texto
 // checked: -1 não verificável, 0 desmarcado, 1 marcado. enabled: 0 desabilitado.
 // tooltips: texto de dica por entrada (vazio = sem dica).
+// shortcuts: atalhos por entrada separados por ", " (vazio = sem atalho).
 // kind: 0 menu normal; 1 menu de contexto de texto (ajusta visibilidade/
 // habilitação a partir das propriedades do editor e invoca undo/redo/cut/
 // copy/paste/remove/selectAll no editor ao disparar).
@@ -30,7 +31,8 @@ void spectacle_qt_popup_menu(std::size_t owner,
                              const QStringList &texts,
                              const QList<int> &checked,
                              const QList<int> &enabled,
-                             const QStringList &tooltips);
+                             const QStringList &tooltips,
+                             const QStringList &shortcuts);
 
 // Cria o QApplication (uma única vez, vazado de propósito para a vida do
 // processo) e executa seu event loop. Necessário para QWidget/QMenu.
@@ -40,6 +42,9 @@ int spectacle_qt_application_exec(std::size_t app);
 // Esconde o menu criado para o owner, se houver.
 void spectacle_qt_hide_menu(std::size_t owner);
 
+// Wayland: aplica as propriedades _q_waylandPopupAnchorRect/Anchor/Gravity/
+// ConstraintAdjustment na janela do menu (X11/offscreen: calcula o ponto
+// global a partir do item âncora e reposiciona se estourar a tela).
 // Janela QQuickWindow/QWindow que ancorou o último menu aberto (usada como
-// parent transiente dos diálogos da ajuda e para o topmost em fullscreen).
+// parent transiente dos diálogos da ajuda/erro e para o topmost em fullscreen).
 QWindow *spectacle_qt_menu_anchor_window();

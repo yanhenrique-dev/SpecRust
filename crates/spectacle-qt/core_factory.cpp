@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <QDir>
+#include <QMessageBox>
 #include <QGuiApplication>
 #include <QList>
 #include <QMetaObject>
@@ -507,6 +508,19 @@ bool spectacle_qt_settings_sync_double(const QString &name, double value)
     return object->setProperty(key.constData(), value);
 }
 
+bool spectacle_qt_settings_sync_int(const QString &name, int value)
+{
+    QObject *object = g_settings.data();
+    if (!object) {
+        return false;
+    }
+    const QByteArray key = name.toUtf8();
+    if (object->property(key.constData()).toInt() == value) {
+        return true;
+    }
+    return object->setProperty(key.constData(), value);
+}
+
 void spectacle_qt_register_selection_editor(std::size_t editor)
 {
     auto *object = reinterpret_cast<QObject *>(editor);
@@ -701,4 +715,116 @@ bool spectacle_qt_core_ocr_config_sync_suspended()
                                                    Qt::DirectConnection,
                                                    Q_RETURN_ARG(bool, suspended));
     return invoked && suspended;
+}
+
+
+void spectacle_qt_core_take_new_screenshot()
+{
+    if (!g_spectacleCore) {
+        return;
+    }
+    QMetaObject::invokeMethod(g_spectacleCore.data(), "takeNewScreenshot", Qt::DirectConnection);
+}
+
+void spectacle_qt_core_set_fake_recording(bool enabled)
+{
+    if (!g_spectacleCore) {
+        return;
+    }
+    const bool invoked = QMetaObject::invokeMethod(g_spectacleCore.data(),
+                                                   "setFakeRecording",
+                                                   Qt::DirectConnection,
+                                                   Q_ARG(bool, enabled));
+    qInfo().noquote() << "SPECTACLE_FAKE_RECORDING enabled=" << enabled
+                      << "invoked=" << invoked;
+}
+
+void spectacle_qt_core_finish_recording()
+{
+    if (!g_spectacleCore) {
+        return;
+    }
+    QMetaObject::invokeMethod(g_spectacleCore.data(), "finishRecording",
+                              Qt::DirectConnection);
+}
+
+void spectacle_qt_core_start_recording_mode(int mode)
+{
+    if (!g_spectacleCore) {
+        return;
+    }
+    const bool include_pointer =
+        g_settings ? g_settings->property("videoIncludePointer").toBool() : false;
+    const bool invoked = QMetaObject::invokeMethod(g_spectacleCore.data(),
+                                                   "startRecording",
+                                                   Qt::DirectConnection,
+                                                   Q_ARG(int, mode),
+                                                   Q_ARG(bool, include_pointer));
+    if (invoked) {
+        QMetaObject::invokeMethod(g_spectacleCore.data(), "recordingTick",
+                                  Qt::DirectConnection);
+    }
+    qInfo().noquote() << "SPECTACLE_RECORDING_MENU_START mode=" << mode
+                      << "pointer=" << include_pointer << "invoked=" << invoked
+                      << "state=" << spectacle_qt_core_recording_state();
+}
+
+int spectacle_qt_core_recording_state()
+{
+    auto *core = qobject_cast<spectacle_qt::SpectacleCore *>(g_spectacleCore.data());
+    if (!core) {
+        return -1;
+    }
+    auto *videoPlatform = core->getVideoPlatform();
+    return videoPlatform ? videoPlatform->getRecordingState() : -1;
+}
+
+int spectacle_qt_export_manager_start_mode()
+{
+    return g_exportManager ? g_exportManager->property("startMode").toInt() : 0;
+}
+
+void spectacle_qt_core_show_error_message(const QString &message, int start_mode)
+{
+    qWarning().noquote() << "SPECTACLE_ERROR_MESSAGE start_mode=" << start_mode
+                         << "message=" << message;
+    if (start_mode != 0 && start_mode != 2) {
+        return; // Background: aviso apenas no stderr (MNU-24).
+    }
+    auto *box = new QMessageBox(QMessageBox::Critical,
+                                QStringLiteral("Spectacle"),
+                                message,
+                                QMessageBox::Ok,
+                                nullptr);
+    box->setObjectName(QStringLiteral("spectacleErrorMessageDialog"));
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    QWindow *anchor = QGuiApplication::focusWindow();
+    if (!anchor) {
+        const auto windows = QGuiApplication::topLevelWindows();
+        for (QWindow *window : windows) {
+            if (!window || !window->isVisible()) {
+                continue;
+            }
+            if (window->type() == Qt::Popup || window->type() == Qt::ToolTip) {
+                continue;
+            }
+            anchor = window;
+            break;
+        }
+    }
+    const bool topmost = anchor
+        && (anchor->visibility() == QWindow::FullScreen
+            || anchor->flags().testFlag(Qt::WindowStaysOnTopHint));
+    if (topmost) {
+        box->setWindowFlag(Qt::WindowStaysOnTopHint, true);
+    }
+    box->winId();
+    if (anchor && box->windowHandle()) {
+        box->windowHandle()->setTransientParent(anchor);
+    }
+    box->show();
+    if (box->windowHandle()) {
+        box->windowHandle()->requestActivate();
+    }
+    qInfo().noquote() << "SPECTACLE_ERROR_DIALOG shown=1 start_mode=" << start_mode;
 }

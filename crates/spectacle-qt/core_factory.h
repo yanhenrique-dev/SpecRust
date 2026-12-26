@@ -84,6 +84,7 @@ void spectacle_qt_settings_sync_ocr(bool close_after_ocr, const QStringList &lan
 // (OptionsMenu) sem duplicar a lógica de escrita/persistência.
 bool spectacle_qt_settings_sync_bool(const QString &name, bool value);
 bool spectacle_qt_settings_sync_double(const QString &name, double value);
+bool spectacle_qt_settings_sync_int(const QString &name, int value);
 void spectacle_qt_register_selection_editor(std::size_t editor);
 bool spectacle_qt_selection_editor_accept(int actions);
 int spectacle_qt_capture_windows_count();
@@ -115,6 +116,15 @@ void spectacle_qt_core_schedule_call(std::size_t owner, int delay_ms, const QStr
 void spectacle_qt_show_preferences_dialog();
 void spectacle_qt_show_help_action(int kind);
 
+// F7.8: menus de modos e mensagens de erro (MNU-09/10/24).
+void spectacle_qt_core_take_new_screenshot();
+void spectacle_qt_core_set_fake_recording(bool enabled);
+void spectacle_qt_core_finish_recording();
+void spectacle_qt_core_start_recording_mode(int mode);
+int spectacle_qt_core_recording_state();
+int spectacle_qt_export_manager_start_mode();
+void spectacle_qt_core_show_error_message(const QString &message, int start_mode);
+
 class QQmlEngine;
 QQmlEngine *spectacle_qt_shared_qml_engine();
 
@@ -134,6 +144,7 @@ void spectacle_qt_main_capture(int grab_mode,
                                bool include_shadow,
                                int start_mode);
 void spectacle_qt_main_set_fake_recording(bool enabled);
+void spectacle_qt_main_show_error_message(const QString &message, int start_mode);
 bool spectacle_qt_main_present_capture(const QByteArray &rgba,
                                        int width,
                                        int height,

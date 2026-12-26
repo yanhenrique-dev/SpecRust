@@ -2,8 +2,31 @@
 //! fallback determinístico `SPECTACLE_CAPTURE_FAKE=1` para probes offscreen).
 #![forbid(unsafe_code)]
 
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+
 use spectacle_capture::{CaptureBackend, CaptureOptions, InteractiveKind};
 use spectacle_capture_kwin::KWinBackend;
+
+fn pending_captures() -> &'static Mutex<VecDeque<i32>> {
+    static PENDING: OnceLock<Mutex<VecDeque<i32>>> = OnceLock::new();
+    PENDING.get_or_init(|| Mutex::new(VecDeque::new()))
+}
+
+/// Fila de pedidos de captura vindos do QML/Core (ex.: botão do DialogPage ou
+/// ScreenshotModeMenu). O loop do binário `spectacle` drena e executa.
+pub fn request_capture(mode: i32) {
+    if let Ok(mut queue) = pending_captures().lock() {
+        queue.push_back(mode);
+    }
+}
+
+pub fn take_pending_capture() -> Option<i32> {
+    pending_captures()
+        .lock()
+        .ok()
+        .and_then(|mut queue| queue.pop_front())
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct CaptureFrame {
@@ -92,5 +115,15 @@ mod tests {
         assert_eq!(frame.rgba.len(), 4 * 3 * 4);
         assert_eq!(&frame.rgba[0..4], &[1, 2, 1, 255]);
         assert_eq!(frame.backend, "fake");
+    }
+
+    #[test]
+    fn pending_capture_queue_roundtrip() {
+        while take_pending_capture().is_some() {}
+        request_capture(4);
+        request_capture(1);
+        assert_eq!(take_pending_capture(), Some(4));
+        assert_eq!(take_pending_capture(), Some(1));
+        assert_eq!(take_pending_capture(), None);
     }
 }

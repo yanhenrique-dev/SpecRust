@@ -17,10 +17,12 @@ pub mod main_runtime;
 pub mod menus;
 pub mod ocr_preferences;
 pub mod overlay;
+pub mod qml_tooltips;
 pub mod recording;
 pub mod recording_mode_model;
 pub mod selection;
 pub mod settings;
+pub mod shortcuts_bridge;
 pub mod shortcuts_editor;
 pub mod video_format_model;
 

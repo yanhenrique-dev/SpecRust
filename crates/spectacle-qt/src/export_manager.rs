@@ -154,6 +154,8 @@ pub mod qobject {
         );
         #[cxx_name = "spectacle_qt_register_export_manager"]
         fn register_export_manager(manager: usize);
+        #[cxx_name = "spectacle_qt_core_show_error_message"]
+        fn report_export_error(message: &QString, start_mode: i32);
     }
 
     unsafe extern "RustQt" {
@@ -506,6 +508,8 @@ fn list_dir_files(path: &Path) -> Vec<String> {
 impl ExportManagerRust {
     fn set_error(&mut self, message: &str) {
         self.lastError = QString::from(message);
+        let message_q = QString::from(message);
+        qobject::report_export_error(&message_q, self.startMode);
     }
 
     fn reset_error(&mut self) {

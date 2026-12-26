@@ -15,6 +15,7 @@
 #include <QImage>
 #include <QImageWriter>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QMetaObject>
 #include <QObject>
 #include <QPainter>
@@ -89,6 +90,26 @@ QFileDialog *findFileDialog()
         }
     }
     return nullptr;
+}
+
+QMessageBox *findErrorDialog()
+{
+    for (QWidget *widget : QApplication::topLevelWidgets()) {
+        if (widget->objectName() == QStringLiteral("spectacleErrorMessageDialog")
+            && widget->isVisible()) {
+            return qobject_cast<QMessageBox *>(widget);
+        }
+    }
+    return nullptr;
+}
+
+void closeErrorDialogs()
+{
+    for (QWidget *widget : QApplication::topLevelWidgets()) {
+        if (widget->objectName() == QStringLiteral("spectacleErrorMessageDialog")) {
+            widget->close();
+        }
+    }
 }
 
 bool invokeExport(QObject *manager, int actions, const QString &url)
@@ -2118,6 +2139,57 @@ int spectacle_qt_export_selftest()
     }
     clearInline();
     pump(8);
+
+    // 21. MNU-24: mensagens de erro GUI/DBus via diálogo; background no stderr.
+    closeErrorDialogs();
+    pump(6);
+    check("error_message_no_leftover_dialog", findErrorDialog() == nullptr);
+    manager->setProperty("startMode", 0);
+    QMetaObject::invokeMethod(manager, "clearImage", Qt::DirectConnection);
+    clearInline();
+    const bool guiErrorOk = invokeExport(manager, 1, QString());
+    pump(4);
+    QMessageBox *guiErrorDialog = findErrorDialog();
+    check("error_message_gui_dialog",
+          !guiErrorOk && guiErrorDialog != nullptr
+              && guiErrorDialog->windowTitle() == QStringLiteral("Spectacle")
+              && guiErrorDialog->text()
+                  == QStringLiteral("Cannot save an empty screenshot image."),
+          QStringLiteral("ok=%1 dialog=%2 text=%3")
+              .arg(guiErrorOk).arg(guiErrorDialog != nullptr)
+              .arg(guiErrorDialog ? guiErrorDialog->text() : QString()));
+    closeErrorDialogs();
+    pump(4);
+    clearInline();
+
+    manager->setProperty("startMode", 2);
+    const bool dbusErrorOk = invokeExport(manager, 1, QString());
+    pump(4);
+    QMessageBox *dbusErrorDialog = findErrorDialog();
+    check("error_message_dbus_dialog",
+          !dbusErrorOk && dbusErrorDialog != nullptr
+              && dbusErrorDialog->text()
+                  == QStringLiteral("Cannot save an empty screenshot image.")
+              && inlineCount() == 0,
+          QStringLiteral("ok=%1 dialog=%2 inline=%3")
+              .arg(dbusErrorOk).arg(dbusErrorDialog != nullptr).arg(inlineCount()));
+    closeErrorDialogs();
+    pump(4);
+    clearInline();
+
+    manager->setProperty("startMode", 1);
+    const bool backgroundErrorOk = invokeExport(manager, 1, QString());
+    pump(4);
+    check("error_message_background_stderr_only",
+          !backgroundErrorOk && findErrorDialog() == nullptr && inlineCount() == 0
+              && manager->property("lastError").toString()
+                  == QStringLiteral("Cannot save an empty screenshot image."),
+          QStringLiteral("ok=%1 dialog=%2 inline=%3 err=%4")
+              .arg(backgroundErrorOk).arg(findErrorDialog() != nullptr)
+              .arg(inlineCount()).arg(manager->property("lastError").toString()));
+    manager->setProperty("startMode", 0);
+    closeErrorDialogs();
+    pump(6);
 
     qInfo().noquote() << "EXPORT_TEST_RESULT pass=" << pass << "fail=" << fail;
     return fail;

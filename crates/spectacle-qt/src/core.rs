@@ -104,6 +104,10 @@ pub mod qobject {
         );
         #[cxx_name = "spectacle_qt_export_manager_image_valid"]
         fn export_manager_image_valid() -> bool;
+        #[cxx_name = "spectacle_qt_export_manager_start_mode"]
+        fn export_manager_start_mode() -> i32;
+        #[cxx_name = "spectacle_qt_core_show_error_message"]
+        fn report_core_error(message: &QString, start_mode: i32);
         #[cxx_name = "spectacle_qt_export_manager_current_image"]
         fn export_manager_current_image() -> QVariant;
         #[cxx_name = "spectacle_qt_export_manager_update_timestamp"]
@@ -562,7 +566,11 @@ impl qobject::VideoPlatform {
                 RecordEvent::RecordingFailed(message) => {
                     eprintln!("RECORDING_EVENT failed: {message}");
                     let text = QString::from(message.as_str());
-                    qobject::inline_message_push_text(&text, 2, 0);
+                    let start_mode = qobject::export_manager_start_mode();
+                    if start_mode == 0 {
+                        qobject::inline_message_push_text(&text, 2, 0);
+                    }
+                    qobject::report_core_error(&text, start_mode);
                     new_state = Some(0);
                 }
                 RecordEvent::RecordingSaved(path) => {
@@ -1277,7 +1285,12 @@ impl qobject::SpectacleCore {
     }
 
     pub fn cancel_screenshot(&self) {}
-    pub fn take_new_screenshot(&self) {}
+    pub fn take_new_screenshot(&self) {
+        let mode =
+            crate::config::capture_mode_to_i32(crate::config::load_settings().gui.capture_mode);
+        crate::capture_flow::request_capture(mode);
+        eprintln!("SPECTACLE_CAPTURE_REQUEST mode={mode}");
+    }
     pub fn start_recording(self: Pin<&mut Self>, mode: i32, with_pointer: bool) {
         let pointer = self.as_ref().rust().videoPlatform;
         if !pointer.is_null() {

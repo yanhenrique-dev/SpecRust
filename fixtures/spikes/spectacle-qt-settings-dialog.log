@@ -58,11 +58,11 @@ This plugin does not support grabbing the keyboard
 This plugin does not support propagateSizeHints()
 This plugin does not support raise()
 HELP_MENU_ACTION kind=5 dialog=about_spectacle
-OPTIONS_MENU_ACTION help kind=5
+HELP_MENU_ACTION kind=5 index=5 checked=0
 SETTINGS_DIALOG_TEST PASS help_menu_about_opens_dialog
 SETTINGS_DIALOG_TEST_RESULT pass= 26 fail= 0
-ObjectCache(0x7f0005da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7effdd8313e0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7f0005da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7effdd830780 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7f0005da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7effdd830ad0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7f0005da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7effdd830e10 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7f0005da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7effdd830ec0 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+ObjectCache(0x7fe3de1a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fe3b58313e0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7fe3de1a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fe3b5830780 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7fe3de1a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fe3b5830ad0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7fe3de1a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fe3b5830e10 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7fe3de1a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fe3b5830ec0 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

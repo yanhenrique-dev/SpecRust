@@ -42,7 +42,12 @@
 #include <QVariant>
 #include <cmath>
 
+#include <QClipboard>
+#include <QTest>
+#include <QtTest/qtestmouse.h>
+
 #include "capture_window.h"
+#include "core_factory.h"
 
 namespace {
 void pump(int iterations = 8)
@@ -1301,6 +1306,403 @@ int spectacle_qt_pages_selftest()
                 optionsMenu->setProperty("visible", false);
                 pump(2);
             }
+        }
+        options.close();
+        pump(2);
+    }
+
+    // ---------------- F7.8: MNU-01 popup, MNU-09/10 modos, MNU-26 contexto de texto ----------------
+    {
+        QQmlEngine *menuEngine = options.engine();
+        QObject *menuSettings = menuEngine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("Settings"));
+        QObject *core = menuEngine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("SpectacleCore"));
+        options.resize(640, 640);
+        options.setFlags(options.flags() & ~Qt::WindowStaysOnTopHint);
+        options.show();
+        pump(6);
+        QQuickItem *rootItem = qobject_cast<QQuickItem *>(options.overlayRoot());
+        QQuickItem *probeAnchor = new QQuickItem(rootItem);
+        probeAnchor->setWidth(90);
+        probeAnchor->setHeight(30);
+        probeAnchor->setX(10);
+        probeAnchor->setY(12);
+
+        QObject *optionsMenu = menuEngine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("OptionsMenu"));
+        if (optionsMenu) {
+            QMetaObject::invokeMethod(optionsMenu, "popup", Q_ARG(QObject *, probeAnchor));
+            pump(8);
+            QMenu *menu = findSpectacleMenu(optionsMenu);
+            const QPoint anchorPoint =
+                probeAnchor->mapToGlobal(QPointF(0, probeAnchor->height())).toPoint();
+            const QRect screenRect = options.screen() ? options.screen()->geometry() : QRect();
+            QPoint expected = anchorPoint;
+            if (menu && screenRect.isValid()) {
+                const QSize hint = menu->sizeHint();
+                if (expected.y() + hint.height() > screenRect.bottom()) {
+                    expected.setY(expected.y() - int(probeAnchor->height()) - hint.height());
+                }
+                if (expected.x() + hint.width() > screenRect.right()) {
+                    expected.setX(expected.x() - hint.width() + int(probeAnchor->width()));
+                }
+            }
+            check("menu_popup_anchor_position",
+                  menu && menu->isVisible() && menu->pos() == expected
+                      && menu->windowHandle() != nullptr
+                      && menu->windowHandle()->transientParent()
+                          == static_cast<QWindow *>(&options),
+                  QStringLiteral("visible=%1 pos=%2,%3 expected=%4,%5 screen=%6x%7 hint=%8x%9")
+                      .arg(menu && menu->isVisible())
+                      .arg(menu ? menu->x() : -1).arg(menu ? menu->y() : -1)
+                      .arg(expected.x()).arg(expected.y())
+                      .arg(screenRect.width()).arg(screenRect.height())
+                      .arg(menu ? menu->sizeHint().width() : -1)
+                      .arg(menu ? menu->sizeHint().height() : -1));
+
+            probeAnchor->setX(rootItem->width() - 50);
+            probeAnchor->setY(rootItem->height() - 25);
+            QMetaObject::invokeMethod(optionsMenu, "popup", Q_ARG(QObject *, probeAnchor));
+            pump(8);
+            QMenu *overflowMenu = findSpectacleMenu(optionsMenu);
+            const QPoint overflowPoint =
+                probeAnchor->mapToGlobal(QPointF(0, probeAnchor->height())).toPoint();
+            QPoint overflowExpected = overflowPoint;
+            if (overflowMenu && screenRect.isValid()) {
+                const QSize hint = overflowMenu->sizeHint();
+                if (overflowExpected.y() + hint.height() > screenRect.bottom()) {
+                    overflowExpected.setY(
+                        overflowExpected.y() - int(probeAnchor->height()) - hint.height());
+                }
+                if (overflowExpected.x() + hint.width() > screenRect.right()) {
+                    overflowExpected.setX(
+                        overflowExpected.x() - hint.width() + int(probeAnchor->width()));
+                }
+            }
+            check("menu_popup_overflow_repositions",
+                  overflowMenu && overflowMenu->isVisible()
+                      && overflowMenu->pos() == overflowExpected
+                      && overflowExpected != overflowPoint,
+                  QStringLiteral("pos=%1,%2 expected=%3,%4 anchor=%5,%6 screen=%7x%8")
+                      .arg(overflowMenu ? overflowMenu->x() : -1)
+                      .arg(overflowMenu ? overflowMenu->y() : -1)
+                      .arg(overflowExpected.x()).arg(overflowExpected.y())
+                      .arg(overflowPoint.x()).arg(overflowPoint.y())
+                      .arg(screenRect.width()).arg(screenRect.height()));
+
+            if (overflowMenu) {
+                QTest::mouseClick(&options, Qt::LeftButton, Qt::NoModifier, QPoint(4, 4), 5);
+                pump(8);
+            }
+            QMenu *afterClickMenu = findSpectacleMenu(optionsMenu);
+            check("menu_popup_closes_on_outside_click",
+                  optionsMenu && !optionsMenu->property("visible").toBool()
+                      && (!afterClickMenu || !afterClickMenu->isVisible()),
+                  QStringLiteral("visible=%1")
+                      .arg(optionsMenu ? optionsMenu->property("visible").toBool() : true));
+            if (afterClickMenu) {
+                afterClickMenu->hide();
+            }
+            optionsMenu->setProperty("visible", false);
+            pump(4);
+
+            probeAnchor->setX(10);
+            probeAnchor->setY(12);
+            qputenv("SPECTACLE_MENU_FORCE_WAYLAND", "1");
+            QMetaObject::invokeMethod(optionsMenu, "popup", Q_ARG(QObject *, probeAnchor));
+            pump(8);
+            QMenu *waylandMenu = findSpectacleMenu(optionsMenu);
+            QWindow *waylandHandle = waylandMenu ? waylandMenu->windowHandle() : nullptr;
+            const QRect anchorRect = waylandHandle
+                ? waylandHandle->property("_q_waylandPopupAnchorRect").toRect()
+                : QRect();
+            const QRect expectedAnchorRect =
+                QRectF{probeAnchor->mapToScene(QPointF(0, 0)), probeAnchor->size()}.toRect();
+            const int anchorEdge =
+                waylandHandle ? waylandHandle->property("_q_waylandPopupAnchor").toInt() : 0;
+            const int gravity =
+                waylandHandle ? waylandHandle->property("_q_waylandPopupGravity").toInt() : 0;
+            const uint adjustment = waylandHandle
+                ? waylandHandle->property("_q_waylandPopupConstraintAdjustment").toUInt()
+                : 0;
+            check("menu_popup_wayland_props",
+                  waylandMenu && waylandMenu->isVisible() && waylandHandle
+                      && anchorRect == expectedAnchorRect
+                      && anchorEdge == int(Qt::BottomEdge | Qt::LeftEdge)
+                      && gravity == int(Qt::BottomEdge | Qt::RightEdge)
+                      && adjustment == (1u | 8u),
+                  QStringLiteral("rect=%1,%2 %3x%4 expected=%5,%6 %7x%8 anchor=%9 gravity=%10 adjust=%11")
+                      .arg(anchorRect.x()).arg(anchorRect.y())
+                      .arg(anchorRect.width()).arg(anchorRect.height())
+                      .arg(expectedAnchorRect.x()).arg(expectedAnchorRect.y())
+                      .arg(expectedAnchorRect.width()).arg(expectedAnchorRect.height())
+                      .arg(anchorEdge).arg(gravity).arg(adjustment));
+            qunsetenv("SPECTACLE_MENU_FORCE_WAYLAND");
+            if (waylandMenu) {
+                waylandMenu->hide();
+            }
+            pump(4);
+            optionsMenu->setProperty("visible", false);
+            pump(2);
+        }
+
+        // MNU-09/10: menus de modos com atalhos globais + ação real.
+        qputenv("SPECTACLE_SHORTCUTS_DEFAULTS_ONLY", "1");
+        QObject *screenshotMenu = menuEngine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("ScreenshotModeMenu"));
+        QObject *recordingMenu = menuEngine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("RecordingModeMenu"));
+        if (menuSettings) {
+            menuSettings->setProperty("captureMode", 1);
+            menuSettings->setProperty("videoIncludePointer", false);
+        }
+        if (screenshotMenu) {
+            QMetaObject::invokeMethod(screenshotMenu, "popup", Q_ARG(QObject *, probeAnchor));
+            pump(8);
+            QMenu *modeMenu = findSpectacleMenu(screenshotMenu);
+            QAction *regionAction = nullptr;
+            QAction *allScreensAction = nullptr;
+            QAction *activeWindowAction = nullptr;
+            if (modeMenu) {
+                for (QAction *action : modeMenu->actions()) {
+                    if (action->text() == QStringLiteral("Rectangular Region")) {
+                        regionAction = action;
+                    } else if (action->text() == QStringLiteral("All Screens")) {
+                        allScreensAction = action;
+                    } else if (action->text() == QStringLiteral("Active Window")) {
+                        activeWindowAction = action;
+                    }
+                }
+            }
+            const auto shortcutText = [](QAction *action) {
+                return action && !action->shortcuts().isEmpty()
+                    ? action->shortcuts().constFirst().toString(QKeySequence::PortableText)
+                    : QString();
+            };
+            check("menu_screenshot_mode_shortcuts",
+                  regionAction && allScreensAction && activeWindowAction
+                      && shortcutText(regionAction) == QStringLiteral("Meta+Shift+Print")
+                      && shortcutText(allScreensAction) == QStringLiteral("Shift+Print")
+                      && shortcutText(activeWindowAction) == QStringLiteral("Meta+Print"),
+                  QStringLiteral("region=%1 all=%2 active=%3")
+                      .arg(shortcutText(regionAction), shortcutText(allScreensAction),
+                           shortcutText(activeWindowAction)));
+            if (activeWindowAction) {
+                activeWindowAction->trigger();
+            }
+            pump(6);
+            check("menu_screenshot_mode_trigger_saves_capture_mode",
+                  menuSettings && menuSettings->property("captureMode").toInt() == 4,
+                  QStringLiteral("captureMode=%1")
+                      .arg(menuSettings ? menuSettings->property("captureMode").toInt() : -1));
+            if (modeMenu) {
+                modeMenu->hide();
+            }
+            pump(2);
+            screenshotMenu->setProperty("visible", false);
+            pump(2);
+        }
+        if (recordingMenu && core) {
+            spectacle_qt_core_set_fake_recording(true);
+            pump(4);
+            check("menu_recording_fake_enabled", spectacle_qt_core_recording_state() == 0,
+                  QStringLiteral("state=%1").arg(spectacle_qt_core_recording_state()));
+            QMetaObject::invokeMethod(recordingMenu, "popup", Q_ARG(QObject *, probeAnchor));
+            pump(8);
+            QMenu *recMenu = findSpectacleMenu(recordingMenu);
+            QAction *regionRec = nullptr;
+            QAction *screenRec = nullptr;
+            QAction *windowRec = nullptr;
+            if (recMenu) {
+                for (QAction *action : recMenu->actions()) {
+                    if (action->text() == QStringLiteral("Rectangular Region")) {
+                        regionRec = action;
+                    } else if (action->text() == QStringLiteral("Full Screen")) {
+                        screenRec = action;
+                    } else if (action->text() == QStringLiteral("Window")) {
+                        windowRec = action;
+                    }
+                }
+            }
+            const auto shortcutText = [](QAction *action) {
+                return action && !action->shortcuts().isEmpty()
+                    ? action->shortcuts().constFirst().toString(QKeySequence::PortableText)
+                    : QString();
+            };
+            const int regionShortcutCount = regionRec ? int(regionRec->shortcuts().size()) : 0;
+            check("menu_recording_mode_shortcuts",
+                  regionRec && screenRec && windowRec
+                      && shortcutText(regionRec) == QStringLiteral("Meta+Shift+R")
+                      && regionShortcutCount == 2
+                      && shortcutText(screenRec) == QStringLiteral("Meta+Alt+R")
+                      && shortcutText(windowRec) == QStringLiteral("Meta+Ctrl+R"),
+                  QStringLiteral("region=%1 count=%2 screen=%3 window=%4")
+                      .arg(shortcutText(regionRec)).arg(regionShortcutCount)
+                      .arg(shortcutText(screenRec), shortcutText(windowRec)));
+            if (screenRec) {
+                screenRec->trigger();
+            }
+            pump(8);
+            check("menu_recording_mode_trigger_starts_recording",
+                  spectacle_qt_core_recording_state() == 1,
+                  QStringLiteral("state=%1").arg(spectacle_qt_core_recording_state()));
+            spectacle_qt_core_finish_recording();
+            pump(6);
+            spectacle_qt_core_set_fake_recording(false);
+            pump(4);
+            if (recMenu) {
+                recMenu->hide();
+            }
+            pump(2);
+            recordingMenu->setProperty("visible", false);
+            pump(2);
+        }
+
+        // MNU-26: menu de contexto de texto (ações, clipboard, delete, readOnly).
+        {
+            QQmlComponent component(menuEngine);
+            component.setData(
+                "import QtQuick\n"
+                "TextEdit { width: 160; height: 36; text: \"Hello Spectacle\"; selectByMouse: true }\n",
+                QUrl(QStringLiteral("qrc:/text-context-probe.qml")));
+            QObject *created = component.create();
+            QQuickItem *editor = qobject_cast<QQuickItem *>(created);
+            check("text_context_editor_created", editor != nullptr, component.errorString());
+            if (editor) {
+                QQmlEngine::setObjectOwnership(editor, QQmlEngine::CppOwnership);
+                editor->setParentItem(rootItem);
+                editor->setX(20);
+                editor->setY(20);
+                QObject *textMenu = menuEngine->singletonInstance<QObject *>(
+                    QStringLiteral("org.kde.spectacle.private"), QStringLiteral("TextContextMenu"));
+                if (textMenu) {
+                    QMetaObject::invokeMethod(editor, "selectAll");
+                    pump(2);
+                    QMetaObject::invokeMethod(textMenu, "popup", Q_ARG(QObject *, editor));
+                    pump(8);
+                    QMenu *textQMenu = findSpectacleMenu(textMenu);
+                    QAction *undoAction = nullptr;
+                    QAction *redoAction = nullptr;
+                    QAction *cutAction = nullptr;
+                    QAction *copyAction = nullptr;
+                    QAction *pasteAction = nullptr;
+                    QAction *deleteAction = nullptr;
+                    QAction *selectAllAction = nullptr;
+                    QStringList textActionLabels;
+                    if (textQMenu) {
+                        for (QAction *action : textQMenu->actions()) {
+                            if (action->isSeparator()) {
+                                continue;
+                            }
+                            textActionLabels.append(action->text());
+                            if (action->text() == QStringLiteral("Undo")) {
+                                undoAction = action;
+                            } else if (action->text() == QStringLiteral("Redo")) {
+                                redoAction = action;
+                            } else if (action->text() == QStringLiteral("Cut")) {
+                                cutAction = action;
+                            } else if (action->text() == QStringLiteral("Copy")) {
+                                copyAction = action;
+                            } else if (action->text() == QStringLiteral("Paste")) {
+                                pasteAction = action;
+                            } else if (action->text() == QStringLiteral("Delete")) {
+                                deleteAction = action;
+                            } else if (action->text() == QStringLiteral("Select All")) {
+                                selectAllAction = action;
+                            }
+                        }
+                    }
+                    check("text_context_menu_actions",
+                          textQMenu && undoAction && redoAction && cutAction && copyAction
+                              && pasteAction && deleteAction && selectAllAction,
+                          textActionLabels.join(QStringLiteral("|")));
+                    check("text_context_menu_selection_state",
+                          copyAction && copyAction->isEnabled() && cutAction
+                              && cutAction->isEnabled() && deleteAction
+                              && deleteAction->isEnabled() && selectAllAction
+                              && selectAllAction->isEnabled() && undoAction
+                              && !undoAction->isEnabled() && redoAction
+                              && !redoAction->isEnabled(),
+                          QStringLiteral("copy=%1 cut=%2 del=%3 sel=%4 undo=%5")
+                              .arg(copyAction ? copyAction->isEnabled() : false)
+                              .arg(cutAction ? cutAction->isEnabled() : false)
+                              .arg(deleteAction ? deleteAction->isEnabled() : false)
+                              .arg(selectAllAction ? selectAllAction->isEnabled() : false)
+                              .arg(undoAction ? undoAction->isEnabled() : false));
+                    if (copyAction) {
+                        copyAction->trigger();
+                    }
+                    pump(4);
+                    const QString clipboardText = QGuiApplication::clipboard()->text();
+                    check("text_context_menu_copy", clipboardText == QStringLiteral("Hello Spectacle"),
+                          clipboardText);
+                    if (deleteAction) {
+                        deleteAction->trigger();
+                    }
+                    pump(4);
+                    check("text_context_menu_delete",
+                          editor->property("text").toString().isEmpty(),
+                          editor->property("text").toString());
+                    if (textQMenu) {
+                        textQMenu->hide();
+                    }
+                    pump(4);
+                    editor->setProperty("readOnly", true);
+                    editor->setProperty("text", QStringLiteral("Somente leitura"));
+                    QMetaObject::invokeMethod(editor, "selectAll");
+                    pump(2);
+                    QMetaObject::invokeMethod(textMenu, "popup", Q_ARG(QObject *, editor));
+                    pump(8);
+                    QMenu *roMenu = findSpectacleMenu(textMenu);
+                    QAction *roUndo = nullptr;
+                    QAction *roRedo = nullptr;
+                    QAction *roCut = nullptr;
+                    QAction *roPaste = nullptr;
+                    QAction *roDelete = nullptr;
+                    QAction *roCopy = nullptr;
+                    QAction *roSelect = nullptr;
+                    if (roMenu) {
+                        for (QAction *action : roMenu->actions()) {
+                            if (action->text() == QStringLiteral("Undo")) roUndo = action;
+                            else if (action->text() == QStringLiteral("Redo")) roRedo = action;
+                            else if (action->text() == QStringLiteral("Cut")) roCut = action;
+                            else if (action->text() == QStringLiteral("Paste")) roPaste = action;
+                            else if (action->text() == QStringLiteral("Delete")) roDelete = action;
+                            else if (action->text() == QStringLiteral("Copy")) roCopy = action;
+                            else if (action->text() == QStringLiteral("Select All")) roSelect = action;
+                        }
+                    }
+                    check("text_context_menu_readonly",
+                          roMenu && roUndo && !roUndo->isVisible()
+                              && roRedo && !roRedo->isVisible()
+                              && roCut && !roCut->isVisible()
+                              && roPaste && !roPaste->isVisible()
+                              && roDelete && !roDelete->isVisible()
+                              && roCopy && roCopy->isVisible() && roCopy->isEnabled()
+                              && roSelect && roSelect->isVisible() && roSelect->isEnabled(),
+                          QStringLiteral("undo=%1 cut=%2 paste=%3 del=%4 copy=%5 sel=%6")
+                              .arg(roUndo ? roUndo->isVisible() : false)
+                              .arg(roCut ? roCut->isVisible() : false)
+                              .arg(roPaste ? roPaste->isVisible() : false)
+                              .arg(roDelete ? roDelete->isVisible() : false)
+                              .arg(roCopy ? roCopy->isVisible() : false)
+                              .arg(roSelect ? roSelect->isVisible() : false));
+                    if (roMenu) {
+                        roMenu->hide();
+                    }
+                    pump(4);
+                    textMenu->setProperty("visible", false);
+                    pump(2);
+                }
+                editor->setParentItem(nullptr);
+                editor->deleteLater();
+                pump(4);
+            }
+        }
+        qunsetenv("SPECTACLE_SHORTCUTS_DEFAULTS_ONLY");
+        if (probeAnchor) {
+            delete probeAnchor;
         }
         options.close();
         pump(2);

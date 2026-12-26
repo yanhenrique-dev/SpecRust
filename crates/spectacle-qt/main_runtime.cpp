@@ -118,9 +118,6 @@ void spectacle_qt_main_capture(int grab_mode,
                       << "decorations=" << include_decorations
                       << "shadow=" << include_shadow
                       << "start_mode=" << start_mode;
-    if (QObject *core = spectacleCoreObject()) {
-        QMetaObject::invokeMethod(core, "takeNewScreenshot", Qt::DirectConnection);
-    }
 }
 
 namespace {
@@ -133,6 +130,11 @@ QObject *exportManagerObject()
     return engine->singletonInstance<QObject *>(
         QStringLiteral("org.kde.spectacle.private"), QStringLiteral("ExportManager"));
 }
+}
+
+void spectacle_qt_main_show_error_message(const QString &message, int start_mode)
+{
+    spectacle_qt_core_show_error_message(message, start_mode);
 }
 
 void spectacle_qt_main_set_fake_recording(bool enabled)

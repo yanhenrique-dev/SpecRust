@@ -6,8 +6,10 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use spectacle_app::{AppActor, AppCommand};
+use spectacle_capture::orchestration::{GrabModeSet, resolve_grab_mode};
 use spectacle_cli::{ParsedAction, StartMode, parse_argv};
 use spectacle_config::Settings;
+use spectacle_domain::GrabMode;
 use spectacle_domain::RecordingMode;
 use spectacle_ipc::{EventQueue, ServiceHandle, ServiceNames, UniqueOutcome, start_unique_service};
 use spectacle_qt::capture_flow;
@@ -23,6 +25,52 @@ fn start_mode_i32(mode: StartMode) -> i32 {
         StartMode::Gui => 0,
         StartMode::Background => 1,
         StartMode::Dbus => 2,
+    }
+}
+
+fn perform_capture(
+    grab_bits: i32,
+    include_pointer: bool,
+    include_decorations: bool,
+    include_shadow: bool,
+    start_mode: StartMode,
+    output: Option<String>,
+    service: Option<&ServiceHandle>,
+) {
+    match capture_flow::capture(
+        grab_bits,
+        include_pointer,
+        include_decorations,
+        include_shadow,
+    ) {
+        Ok(frame) => {
+            let show_viewer = matches!(start_mode, StartMode::Gui);
+            let output_url = output.clone().unwrap_or_default();
+            let ok = spectacle_qt::main_runtime::present_capture(
+                &frame.rgba,
+                frame.width,
+                frame.height,
+                frame.scale,
+                &frame.title,
+                show_viewer,
+                &output_url,
+                start_mode_i32(start_mode),
+            );
+            if let (Some(handle), Some(path)) = (service, output.as_deref()) {
+                let _ = handle.emit_screenshot_taken(path);
+            }
+            eprintln!(
+                "SPECTACLE_MAIN_CAPTURE_RESULT backend={} ok={} width={} height={} viewer={} output={}",
+                frame.backend, ok, frame.width, frame.height, show_viewer, output_url
+            );
+        }
+        Err(error) => {
+            eprintln!("SPECTACLE_MAIN_CAPTURE_ERROR {error}");
+            spectacle_qt::main_runtime::show_error_message(&error, start_mode_i32(start_mode));
+            if let Some(handle) = service.filter(|_| matches!(start_mode, StartMode::Dbus)) {
+                let _ = handle.emit_screenshot_failed(&error);
+            }
+        }
     }
 }
 
@@ -65,38 +113,15 @@ fn execute_commands(
                     include_shadow,
                     start_mode_i32(start_mode),
                 );
-                let grab_bits = grab_mode as u8 as i32;
-                match capture_flow::capture(
-                    grab_bits,
+                perform_capture(
+                    grab_mode as u8 as i32,
                     include_pointer,
                     include_decorations,
                     include_shadow,
-                ) {
-                    Ok(frame) => {
-                        let show_viewer = matches!(start_mode, StartMode::Gui);
-                        let output_url = output.clone().unwrap_or_default();
-                        let ok = spectacle_qt::main_runtime::present_capture(
-                            &frame.rgba,
-                            frame.width,
-                            frame.height,
-                            frame.scale,
-                            &frame.title,
-                            show_viewer,
-                            &output_url,
-                            start_mode_i32(start_mode),
-                        );
-                        if let (Some(handle), Some(path)) = (service, output.as_deref()) {
-                            let _ = handle.emit_screenshot_taken(path);
-                        }
-                        eprintln!(
-                            "SPECTACLE_MAIN_CAPTURE_RESULT backend={} ok={} width={} height={} viewer={} output={}",
-                            frame.backend, ok, frame.width, frame.height, show_viewer, output_url
-                        );
-                    }
-                    Err(error) => {
-                        eprintln!("SPECTACLE_MAIN_CAPTURE_ERROR {error}");
-                    }
-                }
+                    start_mode,
+                    output.clone(),
+                    service,
+                );
             }
             AppCommand::StartRecording {
                 mode,
@@ -302,6 +327,24 @@ fn main() -> ExitCode {
             }
         }
         spectacle_qt::main_runtime::process_events(10);
+        while let Some(mode) = capture_flow::take_pending_capture() {
+            let capture_mode = spectacle_qt::config::capture_mode_from_i32(mode)
+                .unwrap_or(spectacle_config::CaptureMode::AllScreens);
+            let grab = resolve_grab_mode(capture_mode, GrabModeSet::xcb(2))
+                .unwrap_or(GrabMode::AllScreens);
+            let settings = spectacle_qt::config::load_settings();
+            eprintln!("SPECTACLE_MAIN_CMD capture_from_qml mode={mode} grab={grab:?}");
+            stats.commands += 1;
+            perform_capture(
+                grab as u8 as i32,
+                settings.gui.include_pointer,
+                settings.gui.include_decorations,
+                settings.gui.include_shadow,
+                StartMode::Gui,
+                None,
+                service.as_ref(),
+            );
+        }
         let windows = spectacle_qt::main_runtime::window_count();
         if windows > 0 {
             had_window = true;

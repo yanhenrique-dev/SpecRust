@@ -12,6 +12,7 @@
 #include <QMetaObject>
 #include <QPointer>
 #include <QQuickItem>
+#include <QKeySequence>
 #include <QQuickWindow>
 #include <QScreen>
 #include <QWindow>
@@ -20,6 +21,20 @@
 namespace {
 QHash<QObject *, QPointer<QMenu>> g_ownerMenus;
 QPointer<QWindow> g_lastAnchorWindow;
+
+QList<QKeySequence> parseShortcutList(const QString &text)
+{
+    QList<QKeySequence> shortcuts;
+    const QStringList parts = text.split(QStringLiteral(", "), Qt::SkipEmptyParts);
+    for (const QString &part : parts) {
+        const QKeySequence sequence =
+            QKeySequence::fromString(part.trimmed(), QKeySequence::PortableText);
+        if (!sequence.isEmpty()) {
+            shortcuts.append(sequence);
+        }
+    }
+    return shortcuts;
+}
 
 QMenu *findMenu(QObject *owner)
 {
@@ -113,7 +128,8 @@ void spectacle_qt_popup_menu(std::size_t ownerAddress,
                              const QStringList &texts,
                              const QList<int> &checked,
                              const QList<int> &enabled,
-                             const QStringList &tooltips)
+                             const QStringList &tooltips,
+                             const QStringList &shortcuts)
 {
     auto *owner = reinterpret_cast<QObject *>(ownerAddress);
     auto *anchorObject = reinterpret_cast<QObject *>(anchorAddress);
@@ -237,6 +253,9 @@ void spectacle_qt_popup_menu(std::size_t ownerAddress,
         if (i < tooltips.size() && !tooltips.at(i).isEmpty()) {
             action->setToolTip(tooltips.at(i));
         }
+        if (i < shortcuts.size() && !shortcuts.at(i).isEmpty()) {
+            action->setShortcuts(parseShortcutList(shortcuts.at(i)));
+        }
         action->setProperty("spectacleIndex", i);
         const int actionIndex = i;
         QObject::connect(action, &QAction::triggered, menu,
@@ -278,16 +297,42 @@ void spectacle_qt_popup_menu(std::size_t ownerAddress,
     }
 
     auto *menuWindow = anchorItem->window();
-    const QPoint pointF = anchorItem->mapToGlobal(QPointF(0, anchorItem->height())).toPoint();
-    QPoint point = pointF;
-    if (menuWindow->screen()) {
-        const QRect screenRect = menuWindow->screen()->geometry();
-        const QSize sizeHint = menu->sizeHint();
-        if (point.y() + sizeHint.height() > screenRect.bottom()) {
-            point.setY(point.y() - anchorItem->height() - sizeHint.height());
+    const bool wayland =
+        QGuiApplication::platformName().contains(QStringLiteral("wayland"))
+        || qEnvironmentVariableIntValue("SPECTACLE_MENU_FORCE_WAYLAND") != 0;
+    QPoint point;
+    if (wayland) {
+        const QRect anchorRect =
+            QRectF{anchorItem->mapToScene(QPointF(0, 0)), anchorItem->size()}.toRect();
+        Qt::Edges anchor = Qt::BottomEdge | Qt::LeftEdge;
+        Qt::Edges gravity = Qt::BottomEdge | Qt::RightEdge;
+        if (QGuiApplication::layoutDirection() == Qt::RightToLeft) {
+            anchor = Qt::BottomEdge | Qt::RightEdge;
         }
-        if (point.x() + sizeHint.width() > screenRect.right()) {
-            point.setX(point.x() - anchorItem->width() + sizeHint.width());
+        menu->winId();
+        if (QWindow *handle = menu->windowHandle()) {
+            handle->setTransientParent(menuWindow);
+            handle->setProperty("_q_waylandPopupAnchorRect", anchorRect);
+            handle->setProperty("_q_waylandPopupAnchor", int(anchor));
+            handle->setProperty("_q_waylandPopupGravity", int(gravity));
+            // slide_x | flip_y
+            handle->setProperty("_q_waylandPopupConstraintAdjustment", 1u | 8u);
+        }
+    } else {
+        menu->winId();
+        if (QWindow *handle = menu->windowHandle()) {
+            handle->setTransientParent(menuWindow);
+        }
+        point = anchorItem->mapToGlobal(QPointF(0, anchorItem->height())).toPoint();
+        if (menuWindow->screen()) {
+            const QRect screenRect = menuWindow->screen()->geometry();
+            const QSize sizeHint = menu->sizeHint();
+            if (point.y() + sizeHint.height() > screenRect.bottom()) {
+                point.setY(point.y() - anchorItem->height() - sizeHint.height());
+            }
+            if (point.x() + sizeHint.width() > screenRect.right()) {
+                point.setX(point.x() - sizeHint.width() + anchorItem->width());
+            }
         }
     }
 
