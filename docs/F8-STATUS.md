@@ -8,6 +8,8 @@
 
 - **Situação (F8.3):** `AppCommand::Capture` executado de ponta a ponta: `capture_flow::capture` usa `KWinBackend` (ScreenShot3/2; workspace/ativa/tela/janela/interativo conforme `GrabMode`) ou fallback determinístico `SPECTACLE_CAPTURE_FAKE=1`; o frame RGBA é convertido em `QImage` com metadados e entregue ao `ExportManager` via `main_runtime::present_capture` — em GUI abre ViewerPage real com a imagem, em `Background`/`D-Bus` aplica `autoExportActions`/`exportImage` (PNG validado no probe). `StartRecording`/`FinishRecording` seguem para o `VideoPlatform`/KPipeWire runtime (fake validado via `SPECTACLE_RECORD_FAKE=1` + gdbus `RecordScreen`, tray/notificações existentes); `EditExisting` via `editExistingImage`. Melhorias de sistema no main: reset Unity Launcher no primário, registro best-effort dos 10 atalhos `KGlobalAccel` + thread de sinais `pressed` → `EventQueue`, saída automática após captura background e `allDone` via fechamento do viewer/export. `SPECTACLE_MAIN_PROBE_TIMEOUT_MS`/`--help`/`--version`/D-Bus/`--new-instance` cobertos em `fixtures/spikes/spectacle-main-probe.log`. Falta F8.4 (dual-run, empacotamento, cutover) e itens F7 restantes.
 
+- **Situação (F8.4):** empacotamento/instalador e cutover/rollback documentados e testados: `packaging/install.sh` instala binário, `.desktop` materializado (9 ações/Exec), `spectacle.notifyrc`, AppStream, service D-Bus/systemd, docs e 58 locales `.mo` em `PREFIX`/`DESTDIR` com `install-manifest.txt` (SHA-256); `packaging/uninstall.sh` remove pelo manifesto; `packaging/build_tarball.sh` gera tarball + `.sha256`; `docs/CUTOVER-ROLLBACK.md` define dual-run, pacote `spectacle-rs` separado (sem conflitar com C++ até o release final) e rollback preservando o `spectaclerc` compatível. Evidência em `fixtures/spikes/f84-package-probe.log`; `PKG-03/04/07/09/13` verdes, `PKG-01/02/11/12` parciais (falta CI/release workflow, ícones, reinstalação C++ real, changelog).
+
 ## Implementado (F8.1)
 
 Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacle-ipc`, `spectacle-cli`, `spectacle-config`, `spectacle-capture`, `spectacle-domain`).
@@ -35,7 +37,13 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 - `capture_flow` teste unitário `fake_frame_has_expected_rgba_layout`; workspace **440 testes**; `cargo fmt --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
 - Arquivos: `crates/spectacle-qt/src/capture_flow.rs`, `main_runtime.cpp/.rs`, `src/bin/spectacle.rs`, `core_factory.h`, `Cargo.toml` (+ `spectacle-capture-kwin`).
 
+## Evidências F8.4
+
+- `fixtures/spikes/f84-package-probe.log`: instalação em destdir temporário (`total_files=68`, `locales=58`), binário ELF, 9 `Exec=` do `.desktop`, service D-Bus `Name=org.kde.spectacle`, `spectacle --version` → `spectacle 2.0.0 (base Spectacle 6.8.80)`, uninstall → `remaining_files=0`, tarball `spectacle-rs-2.0.0-x86_64.tar.gz` + SHA-256.
+- Arquivos: `packaging/install.sh`, `packaging/uninstall.sh`, `packaging/build_tarball.sh`, `docs/CUTOVER-ROLLBACK.md`.
+- Matriz: **PKG 5/14** (`PKG-03`, `PKG-04`, `PKG-07`, `PKG-09`, `PKG-13`), total **324/495**.
+
 ## Próximos passos F8
 
-1. F8.4 — dual-run C++ × Rust, empacotamento/instalador (Arch/tarball/Flatpak/pacotes), cutover/rollback e itens F7 restantes (MNU/I18N/acessibilidade/tema).
-2. Ajustes finais: overlay de região com imagem real (hoje captura interativa/region via KWin Screen fallback), delay animation + Unity progress, tray/launcher em sessão real, validação ao vivo KWin→PipeWire/encode.
+1. F8.5 — PKG-01/02/05/06/08/10/11/12/14 restantes (CI/release workflow, ícones, PKGBUILD/deb/Flatpak, licenses/changelog), dual-run automatizado C++×Rust e cutover final.
+2. Ajustes finais: overlay de região com imagem real, delay animation + Unity progress, tray/launcher em sessão real, validação ao vivo KWin→PipeWire/encode e itens F7 restantes (MNU/I18N/acessibilidade/tema).

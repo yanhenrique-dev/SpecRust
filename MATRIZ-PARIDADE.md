@@ -24,8 +24,8 @@
 | SYS | 25 | 18 |
 | CFG | 45 | 45 |
 | I18N | 13 | 1 |
-| PKG | 14 | 0 |
-| **Total** | **495** | **319** |
+| PKG | 14 | 5 |
+| **Total** | **495** | **324** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
@@ -33,6 +33,7 @@
 > **Evidências F3.4:** `docs/F3-STATUS.md` — Geometry 33/0, Pages 42/0 (com OptionsHarness), i18n KF6 via KLocalizedQmlContext, atalhos/paleta/tamanhos do CaptureWindow.
 > **Evidências F3.5:** `fixtures/spikes/spectacle-qt-overlay.log` (49/0: multi-tela, `allExposed`→`reset`, títulos/visibilidade, `screenRemoved`), `spectacle-qt-pages.log` (63/0: Dialog fixo/reativo/paleta, Viewer mínimo/paleta/`[ViewerWindow]`), `spectacle-qt-models.log` (39/0: fiação plataforma→modelos), `spectacle-qt-selection.log` (32/0), `spectacle-qt-geometry.log` (33/0) e `spectacle-qt-settings.log` (golden F1); `kwindowconfig-viewerwindow.log` (chaves `[ViewerWindow]` lidas pelo `KWindowConfig` C++); `docs/F3-STATUS.md` (seção F3.5).
 > **Evidências F7.1:** `fixtures/spikes/spectacle-cli-crate.log` (**49 testes** do crate puro `spectacle-cli`: help/help-all/version/author/license,parser clap das 23 opções + alias `-t`, erros no formato do QCommandLineParser com código 1, precedência de modos, defaults Gui/DBus vs Background, captura/gravação, `-E` existente/ausente, `export_actions` e overrides `SPECTACLE_IMAGE_PLATFORM`/`SPECTACLE_VIDEO_PLATFORM`), `fixtures/spikes/spectacle-cli-probe.log` (**20/0** do `cli_probe`: `--help` e `--help-all` idênticos ao oráculo C++ 6.8.4 em inglês normalizado, removendo apenas o alias legado `-t` removido no snapshot 6.8.80; `--version` claro `spectacle 2.0.0 (base Spectacle 6.8.80)`; `--author`/`--license` idênticos ao oráculo; todas as opções curtas/longas/valores/combinadas; `-t` oculto na ajuda + aviso de depreciação; erros `Unknown option`/`Missing value`/`Unexpected value` com exit 1; precedência de modos e defaults por modo; `--scaled` sem `-f`, `-R` inválido, `-w`/delay/KWin vs XCB; `-E` existente/ausente; ações de exportação; overrides de plataforma), `fixtures/help/spectacle-cli-{help-en,help-all-en,version,author,license}.txt` (saídas golden geradas pelo probe) e `docs/F7-STATUS.md`; `docs/adr/0012-cli-compatibilidade.md`.
+> **Evidências F8.4:** `fixtures/spikes/f84-package-probe.log` (`packaging/install.sh` para destdir temporário: binário ELF em `bin/spectacle`, `.desktop` com 9 ações/Exec, `knotifications6/spectacle.notifyrc`, `metainfo/org.kde.spectacle.appdata.xml`, service D-Bus/systemd, docs e **58 locales `.mo`**; `--version` = `spectacle 2.0.0 (base Spectacle 6.8.80)`; `packaging/uninstall.sh` remove pelo manifesto e deixa 0 arquivos; `packaging/build_tarball.sh` gera `spectacle-rs-2.0.0-x86_64.tar.gz` + SHA-256) e `docs/CUTOVER-ROLLBACK.md` (dual-run, pacote `spectacle-rs` separado, rollback lendo o mesmo `spectaclerc`).
 > **Evidências F7.6:** `fixtures/spikes/spectacle-locales.log` (**58 `.po`** em `packaging/locales` exportados por `scripts/export_locales.sh`, todos `msgfmt --check` ok; pt_BR/en_GB com "Text Extracted"; ga/en com cabeçalho PO), `packaging/desktop/org.kde.spectacle.appdata.xml` + teste `appstream_metadata_matches_desktop_and_packaging_contract` no `spectacle-ipc` (**42 testes**), `fixtures/spikes/spectacle-config-crate.log` (**30 testes**: +`update_info_metadata_is_preserved_across_store_save`/CFG-45), auditoria MNU com evidências existentes de `export_probe` 134/0 (`export_menu_*`, `save_as_dialog_*`, `export_video_save_as_dialog_*`, `print_*`, `purpose_*`, `open_with_*`, `open_default_screenshots_folder_invoked`) e `annotation_probe` 71/0/F6 (`color_dialog_*`, `font_dialog_*` para MNU-22/23), `docs/F7-STATUS.md`.
 > **Evidências F7.5:** `fixtures/spikes/spectacle-qt-settings-dialog.log` (**26/0** do `settings_probe`: +`settings_dialog_size_limited_to_screen`, `settings_dialog_topmost_follows_parent` (SET-03), `general_wayland_hides_focus_window_option` (SET-08), botões Browse/FolderDialog de imagem/vídeo (SET-16/24), títulos `Kirigami.Heading` nível 2 (SET-31)), `fixtures/spikes/spectacle-cli-crate.log` (**51 testes**: `wayland_without_kwin_guard_matches_main_cpp`/SYS-20), `fixtures/spikes/spectacle-config-crate.log` (**29 testes**: 32 campos/defaults, XDG, 5 migrações `kconf_update`, preservação de desconhecidos, escrita atômica 0600, arquivo ausente/inválido, `update_info`/ordem de `spectacle.upd` — CFG-01..44; CFG-45 parcial), `docs/F7-STATUS.md`.
 > **Evidências F7.4:** `fixtures/spikes/spectacle-qt-settings-dialog.log` (**23/0** do `settings_probe` offscreen: 4 páginas General/Image Saving/Video Saving/Shortcuts com botões OK/Cancel/Apply/Defaults/Help; General com combos/checkboxes/OCR, Apply/Habilitado, Cancel restaura snapshot, Defaults/Apply; Image com formatos/qualidade condicional/preview/auto-extensão `.webp`/tabela de placeholders expandir e inserir `<yyyy>`/Cancel restaura; Video com VideoFormatModel/preview/auto-extensão `.mp4`/`.gif`/Cancel; Shortcuts com 10 ações internas, edição, Apply/Cancel/Defaults e input inválido rejeitado; Options → Configure Spectacle… abre o SettingsDialog; Help → About Spectacle abre diálogo; sem ReferenceError/TypeError), `fixtures/spikes/spectacle-ipc-crate.log` (**41 testes** do `spectacle-ipc`: `ShortcutEditor` edição/cancel/defaults/apply e roundtrip de listas de teclas), `fixtures/spikes/spectacle-qt-ocr.log` (**63/0**, regressão do probe OCR abrindo o novo SettingsDialog na página General), `fixtures/spikes/spectacle-qt-pages.log` (**78/0**, regressão), `docs/F7-STATUS.md`.
@@ -603,17 +604,17 @@
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| PKG-01 | Build reproduzível com toolchain fixa (Rust 1.100+; Qt 6.11+/KF6 6.30+) e `Cargo.lock` versionado | CMakeLists (referência) | workspace + CI | [ ] |
-| PKG-02 | Instalação do binário `spectacle` e recursos QML/`.ui`/ícones | CMake/install | packaging | [ ] |
-| PKG-03 | Instalação de `.desktop` (9 ações), service D-Bus, `notifyrc`, AppStream, documentação | desktop/; dbus/; doc/ | packaging | [ ] |
-| PKG-04 | Instalação das 58 traduções e `kconf_update`/migrações | po/; kconf_update/ | packaging | [ ] |
+| PKG-01 | Build reproduzível com toolchain fixa (Rust 1.100+; Qt 6.11+/KF6 6.30+) e `Cargo.lock` versionado | CMakeLists (referência) | workspace + CI | [~] |
+| PKG-02 | Instalação do binário `spectacle` e recursos QML/`.ui`/ícones | CMake/install | packaging | [~] |
+| PKG-03 | Instalação de `.desktop` (9 ações), service D-Bus, `notifyrc`, AppStream, documentação | desktop/; dbus/; doc/ | packaging | [x] |
+| PKG-04 | Instalação das 58 traduções e `kconf_update`/migrações | po/; kconf_update/ | packaging | [x] |
 | PKG-05 | Ícones: SVG do app + 3 WebP de gravação (started, pulse, static) e fallback | icons/ | packaging/assets | [ ] |
 | PKG-06 | Pacote Arch/CachyOS (`PKGBUILD`) instalável e funcional | — | packaging/arch | [ ] |
-| PKG-07 | Tarball genérico com script de instalação/desinstalação | — | packaging/tarball | [ ] |
+| PKG-07 | Tarball genérico com script de instalação/desinstalação | — | packaging/tarball | [x] |
 | PKG-08 | Pacotes `.deb`/`.rpm` (CPack) e/ou Flatpak manifest | — | packaging | [ ] |
-| PKG-09 | Conflito/substituição do pacote `spectacle` apenas no release final; pacote `spectacle-rs` separado em alpha/beta | — | packaging | [ ] |
+| PKG-09 | Conflito/substituição do pacote `spectacle` apenas no release final; pacote `spectacle-rs` separado em alpha/beta | — | packaging | [x] |
 | PKG-10 | Workflow de release: build limpo, checksums SHA-256, SBOM, smoke tests em ambiente limpo (Wayland/KWin e X11) | — | .github/workflows/release.yml | [ ] |
-| PKG-11 | Rollback documentado e testado (reinstalar C++ 6.8.x, ler config Rust de volta) | — | docs + QA | [ ] |
-| PKG-12 | Documentação: README, guia de migração/rollback, ADRs, matriz de paridade, changelog | README.md; docs/ | docs/ | [ ] |
-| PKG-13 | Versão e `--version` deixam claro o binário Rust (não finge ser 6.8.80) | — | AppActor/AboutData | [ ] |
+| PKG-11 | Rollback documentado e testado (reinstalar C++ 6.8.x, ler config Rust de volta) | — | docs + QA | [~] |
+| PKG-12 | Documentação: README, guia de migração/rollback, ADRs, matriz de paridade, changelog | README.md; docs/ | docs/ | [~] |
+| PKG-13 | Versão e `--version` deixam claro o binário Rust (não finge ser 6.8.80) | — | AppActor/AboutData | [x] |
 | PKG-14 | Licenças de terceiros (Qt/KF6/KQuickImageEditor/GStreamer/etc.) e avisos de copyright preservados | LICENSES/ | packaging | [ ] |

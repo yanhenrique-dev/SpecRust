@@ -1,0 +1,54 @@
+F8.4 package probe — 2026-12-26T14:18:08Z
+installed bonus_prefix=/usr root=/tmp/tmp.eXc3KVRWY4/usr locales=58 files=71
+/usr/bin/spectacle
+/usr/lib/systemd/user/app-org.kde.spectacle.service
+/usr/share/applications/org.kde.spectacle.desktop
+/usr/share/dbus-1/services/org.kde.spectacle.service
+/usr/share/doc/spectacle-rust/CUTOVER-ROLLBACK.md
+/usr/share/doc/spectacle-rust/F8-STATUS.md
+/usr/share/doc/spectacle-rust/README.md
+/usr/share/knotifications6/spectacle.notifyrc
+/usr/share/locale/ar/LC_MESSAGES/spectacle.mo
+/usr/share/locale/ast/LC_MESSAGES/spectacle.mo
+/usr/share/locale/az/LC_MESSAGES/spectacle.mo
+/usr/share/locale/bg/LC_MESSAGES/spectacle.mo
+/usr/share/locale/ca/LC_MESSAGES/spectacle.mo
+/usr/share/locale/ca@valencia/LC_MESSAGES/spectacle.mo
+/usr/share/locale/cs/LC_MESSAGES/spectacle.mo
+/usr/share/locale/da/LC_MESSAGES/spectacle.mo
+/usr/share/locale/de/LC_MESSAGES/spectacle.mo
+/usr/share/locale/el/LC_MESSAGES/spectacle.mo
+/usr/share/locale/en_GB/LC_MESSAGES/spectacle.mo
+/usr/share/locale/en/LC_MESSAGES/spectacle.mo
+/usr/share/locale/eo/LC_MESSAGES/spectacle.mo
+/usr/share/locale/es/LC_MESSAGES/spectacle.mo
+/usr/share/locale/et/LC_MESSAGES/spectacle.mo
+/usr/share/locale/eu/LC_MESSAGES/spectacle.mo
+/usr/share/locale/fi/LC_MESSAGES/spectacle.mo
+total_files=68 locales=58
+/tmp/tmp.eXc3KVRWY4/usr/bin/spectacle: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 4.4.0, BuildID[sha1]=ba7282ccebfa52f75741ee6854a06d3839a08e57, with debug_info, not stripped
+Exec=/usr/bin/spectacle
+Exec=/usr/bin/spectacle -f
+Exec=/usr/bin/spectacle -m
+Exec=/usr/bin/spectacle -a
+Exec=/usr/bin/spectacle -r
+Exec=/usr/bin/spectacle -u
+Exec=/usr/bin/spectacle -R region
+Exec=/usr/bin/spectacle -R screen
+Exec=/usr/bin/spectacle -R window
+Exec=/usr/bin/spectacle -l
+Name=org.kde.spectacle
+Exec=/usr/bin/spectacle --dbus
+spectacle 2.0.0 (base Spectacle 6.8.80)
+uninstalled removed=67 root=/tmp/tmp.eXc3KVRWY4/usr
+remaining_files=0
+tarball=/tmp/tmp.QT1ZTaZSLN/spectacle-rs-2.0.0-x86_64.tar.gz
+74532935b04445bf0af5d045b674eae3e10bd8ca0235192baffab9203eda569e  spectacle-rs-2.0.0-x86_64.tar.gz
+./
+./usr/
+./usr/lib/
+./usr/lib/systemd/
+./usr/lib/systemd/user/
+./usr/lib/systemd/user/app-org.kde.spectacle.service
+./usr/bin/
+./usr/bin/spectacle
