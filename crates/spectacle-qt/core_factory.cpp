@@ -148,3 +148,17 @@ bool spectacle_qt_export_manager_invoke_open_with_dialog()
                                                    Q_RETURN_ARG(bool, result));
     return invoked && result;
 }
+
+bool spectacle_qt_export_manager_invoke_share()
+{
+    QObject *object = g_exportManager.data();
+    if (!object) {
+        return false;
+    }
+    bool result = false;
+    const bool invoked = QMetaObject::invokeMethod(object,
+                                                   "shareImage",
+                                                   Qt::DirectConnection,
+                                                   Q_RETURN_ARG(bool, result));
+    return invoked && result;
+}

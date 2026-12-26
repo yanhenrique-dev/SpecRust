@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-26
 - **Escopo iniciado:** criação do crate puro `crates/spectacle-export` (`#![forbid(unsafe_code)]`), sem Qt/IO de UI, com as decisões de exportação portadas de `src/ExportManager.cpp` e `SpectacleCore::autoExportActions()` do snapshot C++.
-- **Situação (F4.5):** núcleo puro `spectacle-export` + ponte Qt real com Save/SaveAs/CopyImage/CopyPath, KIO remoto, `KRecentDocument`, abrir pasta, `KSystemClipboard` assíncrono, `PostScreenshotCopyLocation`, KNotification/ciclo de vida background/DBus (`QEventLoopLocker`/250 ms), `quitAfterSaveCopyExport`, mensagens inline, **impressão** (`QPrintDialog`/`QPrinter`, PDF e preview escalado/centralizado) e **abrir em aplicativos** (`KApplicationTrader`/`ApplicationLauncherJob`, salvando antes se necessário; menu Export com apps instalados). Falta Purpose/Share, DnD, QR, verificação offscreen do diálogo “Other Application…”, notificações de vídeo (F5) e integração real da captura/AnnotationBridge.
+- **Situação (F4.6):** núcleo puro `spectacle-export` + ponte Qt real com Save/SaveAs/CopyImage/CopyPath, KIO remoto, `KRecentDocument`, abrir pasta, `KSystemClipboard` assíncrono, `PostScreenshotCopyLocation`, KNotification/ciclo de vida background/DBus, `quitAfterSaveCopyExport`, mensagens inline, impressão (`QPrintDialog`/`QPrinter`), abrir em aplicativos, **Share via KDE Purpose** (`Purpose::Menu`/`AlternativesModel`) e **DnD do viewer** (imagem/vídeo com tempSave/currentVideo, URL, suggested filename, portal KUrlMimeData, miniatura/ícone). Falta QR via Prison, verificação offscreen do diálogo “Other Application…”, notificações de vídeo (F5), integração real do `AnnotationBridge`/`autoExportActions`/`allDone` ao main e snapshots/atalhos F3.
 
 ## Arquivos
 
@@ -162,9 +162,36 @@
 
 `EXP-38` (impressão com QPrintDialog/QPrinter alta resolução, escala proporcional/centralizada e erro de inicialização). `EXP-43` fica `[~]`: apps instalados + salvar antes estão implementados e testados de fato; “Other Application…” está ligado ao `ApplicationLauncherJob` sem serviço, mas o diálogo nativo não é exercitado no probe offscreen.
 
+## F4.6 — KDE Purpose (Share) e Drag & Drop do viewer
+
+### Purpose (`export_shim.cpp` + `build.rs` + `menus.rs`)
+
+- `build.rs` detecta `libKF6Purpose.so`/`libKF6PurposeWidgets.so` e headers (`purpose/alternativesmodel.h`, `purpose/menu.h`), define `SPECTACLE_QT_KF6_PURPOSE` e linka as duas bibliotecas (fallback no-op com warning).
+- `purpose_available()`, `purpose_plugin_names(url)` (cria `Purpose::AlternativesModel`, `pluginType="Export"`, `inputData={mimeType, urls:[url]}`, coleta `ActionDisplayRole`/`DisplayRole`/`PluginIdRole`), `show_purpose_menu(owner, url)` (cria `Purpose::Menu`, configura o model com `tempSave` URL e MIME via `QMimeDatabase`, `reload()`, conecta `finished` → invoca `shareFinished(int error, QString message)` no owner com `message` ou `output["url"]`, `popup()`), `close_purpose_menu`, contadores/getters para probe.
+- `ExportManager.shareImage()` valida imagem, chama `tempSave_impl()` e abre o menu Purpose com a URL temporária; `shareFinished(error, message)` limpa `lastError` em sucesso (0), ignora cancelamento (1) e, para outros erros, define `"There was a problem sharing the image: …"` e empilha mensagem inline `Error`/subtype `Share` no modo GUI.
+- `ExportMenu` inclui a ação `Share` somente quando `purpose_available()` e chama o `ExportManager` via `core_factory` (registry).
+
+### Drag & drop do viewer (`export_shim.cpp` + `capture_window.cpp`)
+
+- `spectacle_qt_export_start_drag(windowObject, image, videoMode, url)`:
+  - valida a URL, monta `QMimeData` com `setUrls({url})`, `application/x-kde-suggestedfilename` (`QFile::encodeName(fileName)`) e `KUrlMimeData::exportUrlsToPortal` (quando KCoreAddons disponível);
+  - imagem: `QPixmap::fromImage`; se largura/altura > 256, `scaled(256, 256, KeepAspectRatio, SmoothTransformation)`;
+  - vídeo: ícone `QIcon::fromTheme("video-x-generic").pixmap(64, 64)` com fallback cinza 64×64 quando não há tema (headless);
+  - `QDrag::exec(Qt::CopyAction)`; getters registram contagem/URLs/suggested/pixmap para o probe.
+- `CaptureWindow::startDrag()` agora faz DnD real no modo Viewer (imagem: `tempSave` + `dragImage` do `ExportManager`; vídeo: `SpectacleCore.videoMode/currentVideo`) em vez de `startSystemMove`; o diálogo continua usando `startSystemMove()` no QML.
+
+### Evidências F4.6
+
+- `fixtures/spikes/spectacle-qt-export.log`: **86 PASS, 0 FAIL** (novos: `purpose_available`, `purpose_plugins_listed` com plugins Purpose reais instalados, `purpose_share_temp_and_mime`, `purpose_share_error_inline`, `purpose_share_cancel_keeps_error`, `purpose_share_success_clears_error`, `viewer_drag_image_temp_url_and_suggested`, `viewer_drag_image_pixmap_scaled_to_256` 640×400→256×160, `viewer_drag_video_url_suggested_and_pixmap`).
+- Regressões reexecutadas: Overlay 49/0, Pages 63/0, Models 39/0, Selection 32/0, Geometry 33/0, Settings golden; workspace **147 testes**, fmt/clippy limpos.
+
+### Itens da matriz cobertos na F4.6
+
+`EXP-30` (Share via Purpose com `tempSave`/MIME e erro inline), `EXP-39` (DnD imagem: URL + suggested filename + portal + miniatura ≤256 + `CopyAction`) e `EXP-40` (DnD vídeo: `currentVideo`, ícone/suggested filename).
+
 ## Próximos passos da F4
 
-1. Purpose/Share (`Purpose::Menu`/submenu + sinais), DnD do viewer (imagem/vídeo, temp + URLs + suggested filename, miniatura 256 px), QR via Prison (texto/linkificado, binário, cópia/scan automático), notificação de vídeo/Recording (F5) e verificação do diálogo “Other Application…”.
+1. QR via Prison (scan automático, texto/linkificado com URLs http/https/ftp/file, binário com “Found QR code with binary content.” e cópia `application/octet-stream`), verificação do diálogo “Other Application…”, notificação de vídeo/Recording (F5) e Klipper real.
 2. Integração real do `AnnotationBridge`/`syncExportImage` (substituindo imagem fake no Viewer), `autoExportActions` com modos de início, título `Saved` na janela e `allDone` ligado ao `QApplication`/main (F8).
-3. Klipper real em Plasma; matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.
+3. Matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.
 4. Fechar pendências F3 (snapshots visuais, atalhos de janela) e iniciar F5–F8.

@@ -25,6 +25,7 @@
 
 #include "spectacle-qt/src/overlay.cxxqt.h"
 #include "spectacle-qt/src/selection.cxxqt.h"
+#include "export_shim.h"
 
 #ifdef SPECTACLE_QT_KF6_I18N
 #include <KLocalizedQmlContext>
@@ -514,7 +515,33 @@ QString CaptureWindow::baseFileName(const QUrl &url) const
 
 void CaptureWindow::startDrag()
 {
-    QWindow::startSystemMove();
+    if (m_mode == Dialog) {
+        return;
+    }
+    bool videoMode = false;
+    QString url;
+    QVariant image;
+    if (m_engine) {
+        if (QObject *core = m_engine->singletonInstance<QObject *>(
+                QStringLiteral("org.kde.spectacle.private"), QStringLiteral("SpectacleCore"))) {
+            videoMode = core->property("videoMode").toBool();
+            if (videoMode) {
+                url = core->property("currentVideo").toUrl().toString();
+            }
+        }
+    }
+    if (!videoMode) {
+        if (QObject *manager = exportManagerFor(m_engine)) {
+            QMetaObject::invokeMethod(manager, "tempSave", Qt::DirectConnection,
+                                      Q_RETURN_ARG(QString, url));
+            QMetaObject::invokeMethod(manager, "dragImage", Qt::DirectConnection,
+                                      Q_RETURN_ARG(QVariant, image));
+        }
+    }
+    if (url.isEmpty()) {
+        return;
+    }
+    spectacle_qt_export_start_drag(reinterpret_cast<std::size_t>(this), image, videoMode, url);
 }
 
 bool CaptureWindow::startSystemMove()

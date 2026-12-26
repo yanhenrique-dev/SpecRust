@@ -2,21 +2,29 @@
 
 #include <QBuffer>
 #include <QClipboard>
+#include <QColor>
+#include <QCursor>
 #include <QDataStream>
 #include <QDir>
+#include <QDrag>
 #include <QElapsedTimer>
 #include <QEventLoopLocker>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QImage>
 #include <QImageIOHandler>
 #include <QImageWriter>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QMap>
+#include <QMenu>
 #include <QMetaObject>
 #include <QMimeData>
 #include <QMimeDatabase>
+#include <QPixmap>
 #include <QPointF>
 #include <QPointer>
 #include <QRectF>
@@ -56,6 +64,18 @@
 #include <QPrintDialog>
 #include <QPrinter>
 #pragma GCC diagnostic pop
+#endif
+
+#ifdef SPECTACLE_QT_KF6_PURPOSE
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#include <purpose/alternativesmodel.h>
+#include <purpose/menu.h>
+#pragma GCC diagnostic pop
+#endif
+
+#ifdef SPECTACLE_QT_KF6_COREADDONS
+#include <KUrlMimeData>
 #endif
 
 #ifdef SPECTACLE_QT_KF6_GUIADDONS
@@ -170,6 +190,14 @@ struct LastNotification {
 };
 thread_local LastNotification g_lastNotification;
 thread_local int g_printDialogCount = 0;
+thread_local int g_purposeMenuCount = 0;
+thread_local QString g_purposeLastUrl;
+thread_local QString g_purposeLastMime;
+thread_local int g_dragCount = 0;
+thread_local QStringList g_dragLastUrls;
+thread_local QString g_dragSuggestedName;
+thread_local int g_dragPixmapWidth = 0;
+thread_local int g_dragPixmapHeight = 0;
 thread_local std::unique_ptr<QEventLoopLocker> g_eventLoopLocker;
 thread_local bool g_eventLoopLockerHeld = false;
 
@@ -911,4 +939,199 @@ bool spectacle_qt_export_open_with_dialog(const QString &urlString)
     Q_UNUSED(urlString);
     return false;
 #endif
+}
+
+namespace {
+thread_local QPointer<QMenu> g_purposeMenu;
+}
+
+bool spectacle_qt_export_purpose_available()
+{
+#ifdef SPECTACLE_QT_KF6_PURPOSE
+    return true;
+#else
+    return false;
+#endif
+}
+
+QStringList spectacle_qt_export_purpose_plugin_names(const QString &urlString)
+{
+#ifdef SPECTACLE_QT_KF6_PURPOSE
+    const QUrl url(urlString);
+    if (!url.isValid() || url.isEmpty()) {
+        return {};
+    }
+    Purpose::AlternativesModel model;
+    model.setPluginType(QStringLiteral("Export"));
+    const QString mimeType =
+        QMimeDatabase().mimeTypeForFile(url.toLocalFile()).name();
+    const QJsonObject inputData{
+        {QStringLiteral("mimeType"), mimeType},
+        {QStringLiteral("urls"), QJsonArray({urlString})},
+    };
+    model.setInputData(inputData);
+    QStringList names;
+    for (int row = 0; row < model.rowCount(); ++row) {
+        const QModelIndex index = model.index(row, 0);
+        QString name = model
+                           .data(index, Purpose::AlternativesModel::ActionDisplayRole)
+                           .toString();
+        if (name.isEmpty()) {
+            name = model.data(index, Qt::DisplayRole).toString();
+        }
+        if (name.isEmpty()) {
+            name = model.data(index, Purpose::AlternativesModel::PluginIdRole).toString();
+        }
+        names.append(name);
+    }
+    return names;
+#else
+    Q_UNUSED(urlString);
+    return {};
+#endif
+}
+
+bool spectacle_qt_export_show_purpose_menu(std::size_t ownerAddress,
+                                           const QString &urlString)
+{
+#ifdef SPECTACLE_QT_KF6_PURPOSE
+    const QUrl url(urlString);
+    if (!url.isValid() || url.isEmpty()) {
+        return false;
+    }
+    const QString mimeType =
+        QMimeDatabase().mimeTypeForFile(url.toLocalFile()).name();
+    g_purposeMenuCount += 1;
+    g_purposeLastUrl = urlString;
+    g_purposeLastMime = mimeType;
+    if (g_purposeMenu) {
+        g_purposeMenu->close();
+    }
+    auto *menu = new Purpose::Menu();
+    auto *owner = reinterpret_cast<QObject *>(ownerAddress);
+    const QPointer<QObject> ownerPtr(owner);
+    const QJsonObject inputData{
+        {QStringLiteral("mimeType"), mimeType},
+        {QStringLiteral("urls"), QJsonArray({urlString})},
+    };
+    menu->model()->setInputData(inputData);
+    menu->model()->setPluginType(QStringLiteral("Export"));
+    menu->reload();
+    QObject::connect(menu, &Purpose::Menu::finished, menu,
+                     [ownerPtr](const QJsonObject &output, int error, const QString &message) {
+                         if (!ownerPtr) {
+                             return;
+                         }
+                         const QString result =
+                             error ? message : output.value(QStringLiteral("url")).toString();
+                         QMetaObject::invokeMethod(ownerPtr.data(),
+                                                   "shareFinished",
+                                                   Q_ARG(int, error),
+                                                   Q_ARG(QString, result));
+                     });
+    QObject::connect(menu, &QMenu::aboutToHide, menu, &QObject::deleteLater);
+    g_purposeMenu = menu;
+    menu->popup(QCursor::pos());
+    return true;
+#else
+    Q_UNUSED(ownerAddress);
+    Q_UNUSED(urlString);
+    return false;
+#endif
+}
+
+void spectacle_qt_export_close_purpose_menu()
+{
+    if (g_purposeMenu) {
+        g_purposeMenu->close();
+    }
+}
+
+int spectacle_qt_export_purpose_menu_count()
+{
+    return g_purposeMenuCount;
+}
+
+QString spectacle_qt_export_purpose_last_url()
+{
+    return g_purposeLastUrl;
+}
+
+QString spectacle_qt_export_purpose_last_mime()
+{
+    return g_purposeLastMime;
+}
+
+bool spectacle_qt_export_start_drag(std::size_t windowObjectAddress,
+                                    const QVariant &imageVariant,
+                                    bool videoMode,
+                                    const QString &urlString)
+{
+    const QUrl tempFile(urlString);
+    if (!tempFile.isValid() || tempFile.isEmpty()) {
+        return false;
+    }
+    auto *windowObject = reinterpret_cast<QObject *>(windowObjectAddress);
+    auto *mimeData = new QMimeData();
+    mimeData->setUrls({tempFile});
+    const QByteArray suggestedName = QFile::encodeName(tempFile.fileName());
+    mimeData->setData(QStringLiteral("application/x-kde-suggestedfilename"), suggestedName);
+#ifdef SPECTACLE_QT_KF6_COREADDONS
+    KUrlMimeData::exportUrlsToPortal(mimeData);
+#endif
+
+    auto *dragHandler = new QDrag(windowObject);
+    dragHandler->setMimeData(mimeData);
+    QSize pixmapSize;
+    if (videoMode) {
+        QPixmap pixmap = QIcon::fromTheme(QStringLiteral("video-x-generic")).pixmap(64, 64);
+        if (pixmap.isNull()) {
+            // Fallback quando não há tema de ícones (ex.: sessão headless).
+            pixmap = QPixmap(64, 64);
+            pixmap.fill(QColor(64, 64, 64));
+        }
+        dragHandler->setPixmap(pixmap);
+        pixmapSize = pixmap.size();
+    } else {
+        const QImage image = imageFromVariant(imageVariant);
+        QPixmap pixmap = QPixmap::fromImage(image);
+        if (image.width() > 256 || image.height() > 256) {
+            pixmap = pixmap.scaled(256, 256, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        }
+        dragHandler->setPixmap(pixmap);
+        pixmapSize = pixmap.size();
+    }
+    g_dragCount += 1;
+    g_dragLastUrls = {tempFile.toString()};
+    g_dragSuggestedName = QFile::decodeName(suggestedName);
+    g_dragPixmapWidth = pixmapSize.width();
+    g_dragPixmapHeight = pixmapSize.height();
+    dragHandler->exec(Qt::CopyAction);
+    delete dragHandler;
+    return true;
+}
+
+int spectacle_qt_export_drag_count()
+{
+    return g_dragCount;
+}
+
+QStringList spectacle_qt_export_drag_last_urls()
+{
+    return g_dragLastUrls;
+}
+
+QString spectacle_qt_export_drag_last_suggested_name()
+{
+    return g_dragSuggestedName;
+}
+
+int spectacle_qt_export_drag_last_pixmap_width()
+{
+    return g_dragPixmapWidth;
+}
+
+int spectacle_qt_export_drag_last_pixmap_height()
+{
+    return g_dragPixmapHeight;
 }

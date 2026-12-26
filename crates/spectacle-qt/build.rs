@@ -118,6 +118,28 @@ fn main() {
             "cargo:warning=spectacle-qt: KWaylandExtras nao encontrado; xdg_toplevel=region-editor sera no-op"
         );
     }
+    let kf6_coreaddons = [
+        "/usr/lib/libKF6CoreAddons.so",
+        "/usr/lib/x86_64-linux-gnu/libKF6CoreAddons.so",
+        "/usr/lib64/libKF6CoreAddons.so",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists())
+        && std::path::Path::new("/usr/include/KF6/KCoreAddons/kurlmimedata.h").exists();
+    if kf6_coreaddons {
+        println!("cargo:rustc-link-lib=KF6CoreAddons");
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.include("/usr/include/KF6");
+                cc.include("/usr/include/KF6/KCoreAddons");
+                cc.define("SPECTACLE_QT_KF6_COREADDONS", None);
+            })
+        };
+    } else {
+        println!(
+            "cargo:warning=spectacle-qt: KCoreAddons/KUrlMimeData nao encontrado; portal DnD sera no-op"
+        );
+    }
     let kf6_kio = [
         "/usr/lib/libKF6KIOCore.so",
         "/usr/lib/x86_64-linux-gnu/libKF6KIOCore.so",
@@ -129,7 +151,6 @@ fn main() {
     if kf6_kio {
         println!("cargo:rustc-link-lib=KF6KIOCore");
         println!("cargo:rustc-link-lib=KF6KIOGui");
-        println!("cargo:rustc-link-lib=KF6CoreAddons");
         println!("cargo:rustc-link-lib=KF6Service");
         builder = unsafe {
             builder.cc_builder(|cc| {
@@ -155,6 +176,29 @@ fn main() {
         println!(
             "cargo:warning=spectacle-qt: KIO/KRecentDocument nao encontrado; save remoto/recentes serao no-op"
         );
+    }
+    let kf6_purpose = [
+        "/usr/lib/libKF6Purpose.so",
+        "/usr/lib/x86_64-linux-gnu/libKF6Purpose.so",
+        "/usr/lib64/libKF6Purpose.so",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists())
+        && std::path::Path::new("/usr/include/KF6/Purpose/purpose/alternativesmodel.h").exists()
+        && std::path::Path::new("/usr/include/KF6/PurposeWidgets/purpose/menu.h").exists();
+    if kf6_purpose {
+        println!("cargo:rustc-link-lib=KF6PurposeWidgets");
+        println!("cargo:rustc-link-lib=KF6Purpose");
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.include("/usr/include/KF6");
+                cc.include("/usr/include/KF6/Purpose");
+                cc.include("/usr/include/KF6/PurposeWidgets");
+                cc.define("SPECTACLE_QT_KF6_PURPOSE", None);
+            })
+        };
+    } else {
+        println!("cargo:warning=spectacle-qt: Purpose nao encontrado; compartilhamento sera no-op");
     }
     let kf6_print_support = [
         "/usr/lib/libQt6PrintSupport.so",

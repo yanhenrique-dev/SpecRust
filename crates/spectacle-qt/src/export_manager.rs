@@ -119,6 +119,8 @@ pub mod qobject {
         fn open_with_application(index: i32, url: &QString) -> bool;
         #[cxx_name = "spectacle_qt_export_open_with_dialog"]
         fn open_with_dialog(url: &QString) -> bool;
+        #[cxx_name = "spectacle_qt_export_show_purpose_menu"]
+        fn show_purpose_menu(owner: usize, url: &QString) -> bool;
     }
 
     unsafe extern "C++" {
@@ -234,6 +236,18 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "openWithDialog"]
         fn open_with_dialog(self: Pin<&mut Self>) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "shareImage"]
+        fn share_image(self: Pin<&mut Self>) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "shareFinished"]
+        fn share_finished(self: Pin<&mut Self>, error: i32, message: &QString);
+
+        #[qinvokable]
+        #[cxx_name = "dragImage"]
+        fn drag_image(self: Pin<&mut Self>) -> QVariant;
     }
 
     impl cxx_qt::Initialize for ExportManager {}
@@ -364,6 +378,7 @@ const IM_TYPE_POSITIVE: i32 = 1;
 const IM_TYPE_ERROR: i32 = 2;
 const IM_SUBTYPE_COPY: i32 = 1;
 const IM_SUBTYPE_SAVE: i32 = 2;
+const IM_SUBTYPE_SHARE: i32 = 3;
 const IM_CONTROL_OPEN_FOLDER: i32 = 1;
 const IM_CONTROL_BUSY: i32 = 4;
 const IM_BEHAVIOR_TIMEOUT: i32 = 1;
@@ -1292,5 +1307,50 @@ impl qobject::ExportManager {
             self.as_mut().image_exported(exported_actions, exported_url);
         }
         result
+    }
+
+    pub fn share_image(mut self: Pin<&mut Self>) -> bool {
+        let owner = owner_address(self.as_mut());
+        let result = {
+            let mut rust = self.as_mut().rust_mut();
+            if !rust.session.image_present() {
+                rust.fail_with("Cannot save an empty screenshot image.", IM_SUBTYPE_SHARE)
+            } else {
+                match rust.temp_save_impl() {
+                    Ok(path) => {
+                        let url = path_to_file_url(&path);
+                        qobject::show_purpose_menu(owner, &QString::from(url.as_str()))
+                    }
+                    Err(error) => {
+                        let message = error.to_string();
+                        rust.fail_with(&message, IM_SUBTYPE_SHARE)
+                    }
+                }
+            }
+        };
+        sync_export_props(self.as_mut());
+        result
+    }
+
+    pub fn share_finished(mut self: Pin<&mut Self>, error: i32, message: &QString) {
+        let message_string = String::from(message);
+        {
+            let mut rust = self.as_mut().rust_mut();
+            if error == 0 {
+                rust.reset_error();
+            } else if error != 1 {
+                let text = format!("There was a problem sharing the image: {message_string}");
+                rust.set_error(&text);
+                if rust.startMode == 0 {
+                    rust.push_inline(&text, None, IM_TYPE_ERROR, IM_SUBTYPE_SHARE, 0, 0);
+                }
+            }
+        }
+        sync_export_props(self.as_mut());
+    }
+
+    pub fn drag_image(self: Pin<&mut Self>) -> QVariant {
+        let object = self.as_ref();
+        object.rust().image.clone()
     }
 }

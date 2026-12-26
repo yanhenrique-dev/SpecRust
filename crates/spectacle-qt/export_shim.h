@@ -99,3 +99,23 @@ int spectacle_qt_export_print_dialog_count();
 QStringList spectacle_qt_export_image_application_names();
 bool spectacle_qt_export_open_with_application(int index, const QString &url);
 bool spectacle_qt_export_open_with_dialog(const QString &url);
+
+// KDE Purpose (Share): menu de plugins Export com tempSave()+MIME.
+bool spectacle_qt_export_purpose_available();
+QStringList spectacle_qt_export_purpose_plugin_names(const QString &url);
+bool spectacle_qt_export_show_purpose_menu(std::size_t owner, const QString &url);
+void spectacle_qt_export_close_purpose_menu();
+int spectacle_qt_export_purpose_menu_count();
+QString spectacle_qt_export_purpose_last_url();
+QString spectacle_qt_export_purpose_last_mime();
+
+// Drag & drop do viewer (imagem/vídeo via tempSave/currentVideo).
+bool spectacle_qt_export_start_drag(std::size_t window_object,
+                                    const QVariant &image,
+                                    bool video_mode,
+                                    const QString &url);
+int spectacle_qt_export_drag_count();
+QStringList spectacle_qt_export_drag_last_urls();
+QString spectacle_qt_export_drag_last_suggested_name();
+int spectacle_qt_export_drag_last_pixmap_width();
+int spectacle_qt_export_drag_last_pixmap_height();

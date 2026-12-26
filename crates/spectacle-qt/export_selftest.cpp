@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QIcon>
 #include <QImage>
 #include <QImageWriter>
 #include <QLineEdit>
@@ -147,6 +148,7 @@ int spectacle_qt_export_selftest()
     const QString cacheHome = root + QStringLiteral("/cache");
     QDir().mkpath(dataHome + QStringLiteral("/applications"));
     QDir().mkpath(cacheHome);
+    QIcon::setThemeName(QStringLiteral("breeze"));
     qputenv("XDG_DATA_HOME", dataHome.toLocal8Bit());
     qputenv("XDG_CACHE_HOME", cacheHome.toLocal8Bit());
     qputenv("SPECTACLE_CONFIG", configPath.toLocal8Bit());
@@ -1026,6 +1028,139 @@ int spectacle_qt_export_selftest()
           QStringLiteral("ok=%1 count=%2 marker=%3")
               .arg(openInAppOk).arg(manager->property("exportCount").toInt())
               .arg(QFileInfo::exists(markerPath)));
+
+    // 19d. KDE Purpose: Share envia tempSave()+MIME e erro vira inline.
+    check("purpose_available", spectacle_qt_export_purpose_available());
+    const QStringList purposePlugins =
+        spectacle_qt_export_purpose_plugin_names(firstSavedUrl);
+    check("purpose_plugins_listed", !purposePlugins.isEmpty(),
+          purposePlugins.join(QStringLiteral(",")));
+    clearInline();
+    const int purposeMenusBefore = spectacle_qt_export_purpose_menu_count();
+    bool shareOk = false;
+    QMetaObject::invokeMethod(manager, "shareImage", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, shareOk));
+    pump(2);
+    const QString purposeTempUrl = spectacle_qt_export_purpose_last_url();
+    check("purpose_share_temp_and_mime",
+          shareOk && spectacle_qt_export_purpose_menu_count() == purposeMenusBefore + 1
+              && spectacle_qt_export_purpose_last_mime() == QStringLiteral("image/png")
+              && purposeTempUrl.startsWith(QStringLiteral("file://"))
+              && QFileInfo::exists(QUrl(purposeTempUrl).toLocalFile()),
+          QStringLiteral("ok=%1 count=%2 mime=%3 url=%4")
+              .arg(shareOk).arg(spectacle_qt_export_purpose_menu_count())
+              .arg(spectacle_qt_export_purpose_last_mime()).arg(purposeTempUrl));
+    spectacle_qt_export_close_purpose_menu();
+    pump(3);
+
+    clearInline();
+    QMetaObject::invokeMethod(manager, "shareFinished", Qt::DirectConnection,
+                              Q_ARG(int, 2), Q_ARG(QString, QStringLiteral("boom")));
+    check("purpose_share_error_inline",
+          manager->property("lastError").toString()
+                  == QStringLiteral("There was a problem sharing the image: boom")
+              && inlineCount() == 1 && inlineInt("typeAt", 0) == 2
+              && inlineInt("subtypeAt", 0) == 3
+              && inlineText(0) == QStringLiteral("There was a problem sharing the image: boom"),
+          QStringLiteral("error=%1 count=%2 text=%3 subtype=%4")
+              .arg(manager->property("lastError").toString()).arg(inlineCount())
+              .arg(inlineText(0)).arg(inlineInt("subtypeAt", 0)));
+    QMetaObject::invokeMethod(manager, "shareFinished", Qt::DirectConnection,
+                              Q_ARG(int, 1), Q_ARG(QString, QStringLiteral("cancelled")));
+    check("purpose_share_cancel_keeps_error",
+          manager->property("lastError").toString()
+              == QStringLiteral("There was a problem sharing the image: boom"),
+          manager->property("lastError").toString());
+    QMetaObject::invokeMethod(manager, "shareFinished", Qt::DirectConnection,
+                              Q_ARG(int, 0), Q_ARG(QString, QString()));
+    check("purpose_share_success_clears_error",
+          manager->property("lastError").toString().isEmpty(),
+          manager->property("lastError").toString());
+    clearInline();
+
+    // 19e. Drag & drop do viewer (imagem, miniatura <=256, vídeo).
+    setOk = false;
+    QMetaObject::invokeMethod(manager, "setImageFromFile", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, setOk), Q_ARG(QString, sourcePath));
+    QMetaObject::invokeMethod(manager, "setTimestamp", Qt::DirectConnection,
+                              Q_ARG(std::int64_t, static_cast<std::int64_t>(timestampMs)));
+    const int dragBeforeImage = spectacle_qt_export_drag_count();
+    window.startDrag();
+    const QStringList imageDragUrls = spectacle_qt_export_drag_last_urls();
+    const QString imageDragPath =
+        imageDragUrls.isEmpty() ? QString() : QUrl(imageDragUrls.constFirst()).toLocalFile();
+    check("viewer_drag_image_temp_url_and_suggested",
+          spectacle_qt_export_drag_count() == dragBeforeImage + 1 && imageDragUrls.size() == 1
+              && QFileInfo::exists(imageDragPath)
+              && spectacle_qt_export_drag_last_suggested_name()
+                  == QFileInfo(imageDragPath).fileName()
+              && imageDragPath.contains(QStringLiteral("Screenshot_20261225_140509"))
+              && imageDragPath.contains(QStringLiteral("Spectacle."))
+              && spectacle_qt_export_drag_last_pixmap_width() == 64
+              && spectacle_qt_export_drag_last_pixmap_height() == 48,
+          QStringLiteral("count=%1 url=%2 suggested=%3 pixmap=%4x%5 exists=%6")
+              .arg(spectacle_qt_export_drag_count()).arg(imageDragUrls.join(QStringLiteral(",")))
+              .arg(spectacle_qt_export_drag_last_suggested_name())
+              .arg(spectacle_qt_export_drag_last_pixmap_width())
+              .arg(spectacle_qt_export_drag_last_pixmap_height())
+              .arg(QFileInfo::exists(imageDragPath)));
+
+    const QString largePath = root + QStringLiteral("/large-640x400.png");
+    {
+        QImage large(640, 400, QImage::Format_ARGB32_Premultiplied);
+        large.fill(QColor(40, 120, 80));
+        large.save(largePath, "PNG");
+    }
+    setOk = false;
+    QMetaObject::invokeMethod(manager, "setImageFromFile", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, setOk), Q_ARG(QString, largePath));
+    QMetaObject::invokeMethod(manager, "setTimestamp", Qt::DirectConnection,
+                              Q_ARG(std::int64_t, static_cast<std::int64_t>(timestampMs)));
+    const int dragBeforeLarge = spectacle_qt_export_drag_count();
+    window.startDrag();
+    check("viewer_drag_image_pixmap_scaled_to_256",
+          spectacle_qt_export_drag_count() == dragBeforeLarge + 1
+              && spectacle_qt_export_drag_last_pixmap_width() == 256
+              && spectacle_qt_export_drag_last_pixmap_height() == 160,
+          QStringLiteral("pixmap=%1x%2")
+              .arg(spectacle_qt_export_drag_last_pixmap_width())
+              .arg(spectacle_qt_export_drag_last_pixmap_height()));
+
+    QObject *core = window.engine()->singletonInstance<QObject *>(
+        QStringLiteral("org.kde.spectacle.private"), QStringLiteral("SpectacleCore"));
+    const QString videoPath = root + QStringLiteral("/video-test.webm");
+    {
+        QFile video(videoPath);
+        if (video.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            video.write("fake-webm");
+        }
+    }
+    if (core) {
+        core->setProperty("videoMode", true);
+        core->setProperty("currentVideo", QUrl::fromLocalFile(videoPath));
+    }
+    const int dragBeforeVideo = spectacle_qt_export_drag_count();
+    window.startDrag();
+    const QStringList videoDragUrls = spectacle_qt_export_drag_last_urls();
+    const bool videoPixmapOk = spectacle_qt_export_drag_last_pixmap_width() > 0
+        && spectacle_qt_export_drag_last_pixmap_height() > 0;
+    if (core) {
+        core->setProperty("videoMode", false);
+        core->setProperty("currentVideo", QUrl());
+    }
+    check("viewer_drag_video_url_suggested_and_pixmap",
+          core != nullptr && spectacle_qt_export_drag_count() == dragBeforeVideo + 1
+              && videoDragUrls
+                  .contains(QUrl::fromLocalFile(videoPath).toString())
+              && spectacle_qt_export_drag_last_suggested_name()
+                  == QStringLiteral("video-test.webm")
+              && videoPixmapOk,
+          QStringLiteral("count=%1 urls=%2 suggested=%3 pixmap=%4x%5")
+              .arg(spectacle_qt_export_drag_count())
+              .arg(videoDragUrls.join(QStringLiteral(",")))
+              .arg(spectacle_qt_export_drag_last_suggested_name())
+              .arg(spectacle_qt_export_drag_last_pixmap_width())
+              .arg(spectacle_qt_export_drag_last_pixmap_height()));
 
     // 20. quitAfterSaveCopyExport: UserAction + setting fecha as janelas.
     {

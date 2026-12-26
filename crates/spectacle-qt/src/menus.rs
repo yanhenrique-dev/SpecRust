@@ -118,6 +118,8 @@ pub mod qobject {
         fn menu_open_screenshots_folder(url: &QString) -> bool;
         #[cxx_name = "spectacle_qt_export_image_application_names"]
         fn menu_image_application_names() -> QStringList;
+        #[cxx_name = "spectacle_qt_export_purpose_available"]
+        fn menu_purpose_available() -> bool;
         include!("spectacle-qt/core_factory.h");
         #[cxx_name = "spectacle_qt_export_manager_invoke_print"]
         fn export_manager_print() -> bool;
@@ -125,6 +127,8 @@ pub mod qobject {
         fn export_manager_open_with(index: i32) -> bool;
         #[cxx_name = "spectacle_qt_export_manager_invoke_open_with_dialog"]
         fn export_manager_open_with_dialog() -> bool;
+        #[cxx_name = "spectacle_qt_export_manager_invoke_share"]
+        fn export_manager_share() -> bool;
     }
 
     unsafe extern "RustQt" {
@@ -348,8 +352,11 @@ impl qobject::ExportMenu {
         let mut entries = vec![
             action("Open Default Screenshots Folder", -1, true, 1),
             action("Print…", -1, true, 2),
-            separator(),
         ];
+        if qobject::menu_purpose_available() {
+            entries.push(action("Share", -1, true, 5));
+        }
+        entries.push(separator());
         let applications = qobject::menu_image_application_names();
         if !applications.is_empty() {
             for (index, name) in applications.iter().enumerate() {
@@ -391,6 +398,10 @@ impl qobject::ExportMenu {
                 eprintln!("EXPORT_MENU_ACTION other application opened={opened}");
             }
             4 => eprintln!("EXPORT_MENU_ACTION ocr languages (F6)"),
+            5 => {
+                let opened = qobject::export_manager_share();
+                eprintln!("EXPORT_MENU_ACTION share opened={opened}");
+            }
             kind if kind >= 100 => {
                 let index = kind - 100;
                 let opened = qobject::export_manager_open_with(index);
