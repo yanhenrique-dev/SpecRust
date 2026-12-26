@@ -1,0 +1,15 @@
+[package]
+name = "spectacle-app"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+spectacle-capture = { path = "../spectacle-capture" }
+spectacle-cli = { path = "../spectacle-cli" }
+spectacle-config = { path = "../spectacle-config" }
+spectacle-domain = { path = "../spectacle-domain" }
+spectacle-ipc = { path = "../spectacle-ipc" }
+thiserror.workspace = true

@@ -966,6 +966,18 @@ name = "spectacle-annotation"
 version = "0.1.0"
 
 [[package]]
+name = "spectacle-app"
+version = "0.1.0"
+dependencies = [
+ "spectacle-capture",
+ "spectacle-cli",
+ "spectacle-config",
+ "spectacle-domain",
+ "spectacle-ipc",
+ "thiserror 2.0.24",
+]
+
+[[package]]
 name = "spectacle-capture"
 version = "0.1.0"
 dependencies = [
