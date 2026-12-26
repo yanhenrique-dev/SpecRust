@@ -325,3 +325,35 @@
 - **Delay não bloqueia o loop:** a captura com atraso vira `PendingCapture` no main e o loop avança a animação a cada quadro (~16 ms), mantendo eventos/QML/D-Bus vivos e emitindo os mesmos 4 tipos de atualização do `SpectacleCore.cpp` (reset no startup, `progress-visible=true` ao iniciar, `progress` 0..1, `progress-visible=false` ao parar).
 - **Keepalive em duas camadas:** `AppActor` contabiliza gravação/notificação/OCR e decide saída via `should_exit`; o runtime C++ continua usando `QEventLoopLocker` (`spectacle_qt_export_hold/release_event_loop`) para notificações/OCR, exposto ao main por `main_runtime::keepalive_active()`. A gravação fake no main mantém `keepalive=recording` no log; notificações/OCR já eram cobertos por `export_probe`/`ocr_probe`.
 - **Restantes F7:** `SYS-16` (RestartNever), `SYS-17` (activation token), `SYS-19`/`SYS-23` (ícone de janela/fallback), `SYS-21` (categoria de log `SPECTACLE_LOG`); F8.6 (PKG parciais, overlay de região real, validação KWin→PipeWire ao vivo, cutover).
+
+## F7.11 — SYS restantes (sessão, activation token, tema/ícone, logging, window icon)
+
+### Arquivos / mudanças (F7.11)
+
+- `crates/spectacle-qt/core_factory.cpp/.h` — `spectacle_qt_install_session_management()` conecta `QGuiApplication::commitDataRequest` e `saveStateRequest` a `QSessionManager::setRestartHint(QSessionManager::RestartNever)` (chamado em `spectacle_qt_create_application`); `spectacle_qt_session_management_connected()`/`_restart_hint()` para probe. `spectacle_qt_capture_activation_token()` lê `XDG_ACTIVATION_TOKEN` e passa a `CaptureWindow::setActivationToken`; `spectacle_qt_main_capture_activation_token()` exposto ao main; `spectacle_qt_configure_logging()` interpreta `SPECTACLE_LOG` (`debug/all/1/true`, `info/warning/warn`, `0/false/off`) com `QLoggingCategory::setFilterRules`, e `spectacle_qt_log_message(level, message)` emite em `SPECTACLE_LOG` (`qCDebug/qCInfo/qCWarning/qCCritical`). `spectacle_qt_core_show_error_message` e `_show_viewer` usam a categoria/activation token.
+- `crates/spectacle-qt/spectacle_debug.h/.cpp` — `Q_DECLARE_LOGGING_CATEGORY(SPECTACLE_LOG)` / `Q_LOGGING_CATEGORY(SPECTACLE_LOG, "spectacle")`, equivalente ao `ecm_qt_declare_logging_category(... IDENTIFIER SPECTACLE_LOG CATEGORY_NAME spectacle)`.
+- `crates/spectacle-qt/capture_window.h/.cpp` — token estático `s_activationToken`/`s_lastAppliedActivationToken` e API `setActivationToken/hasActivationToken/lastAppliedActivationToken`; `showEvent()` define `XDG_ACTIVATION_TOKEN` antes do show base e limpa após; `setVisibilityForAll()` aplica o token a cada janela visível antes de mostrar e limpa ao final (fluxo fullscreen incluso). `spectacle_qt_ensure_icon_theme()` (I18N-10) cobre fallback Breeze + caminhos de ícone; `race`/`AboutData.program_logo="spectacle"` mantido no CLI, sem `setWindowIcon` (window icon nulo).
+- `crates/spectacle-qt/menu_shim.cpp` — `spectacle_qt_create_application()` chama `spectacle_qt_ensure_icon_theme()`, `spectacle_qt_configure_logging()` e `spectacle_qt_install_session_management()` após criar `QApplication`.
+- `crates/spectacle-qt/main_runtime.cpp/.rs` + `src/bin/spectacle.rs` — `capture_activation_token()` chamado no início de `execute_commands` (log `SPECTACLE_MAIN_ACTIVATION_TOKEN captured=1`), antes de `show_dialog`/`present_capture`/`show_viewer`.
+- `crates/spectacle-qt/sys_selftest.cpp/.h`, `examples/sys_probe.rs`, `scripts/sys_probe.sh` — probe SYS-16/17/19/21/23 (7 checagens).
+
+### Evidências F7.11
+
+- `fixtures/spikes/spectacle-sys-probe.log`: **`SYS_TEST_RESULT pass= 7 fail= 0`** (`sys_probe_exit=0`), com `SPECTACLE_LOG=debug`:
+  - `session_management_restart_never` (`SYS_SESSION connected= true restart_hint= 3` = `QSessionManager::RestartNever`);
+  - `logging_category_spectacle_debug_enabled` (`spectacle: SPECTACLE_LOG_CATEGORY name= spectacle env= debug debug_enabled= true`; linhas `spectacle: SPECTACLE_LOG_DEBUG/INFO/WARNING probe=ok`);
+  - `logging_env_toggles_category` (off desabilita debug, debug reabilita);
+  - `activation_token_applied_and_cleared` (`SYS_ACTIVATION_TOKEN applied= sys-probe-token-17 env_after_show_empty= true`) e `activation_token_absent_is_noop`;
+  - `theme_breeze_fallback_and_icons` (`fallback= breeze`, `spectacle_icon= true`, `camera_icon= true`, search paths com `/usr/share/icons`);
+  - `no_window_icon_pixmaps` (`SYS_WINDOW_ICON null= true`); `AboutData.program_logo=spectacle` já coberto por `about_data_matches_main_cpp_metadata` (`spectacle-cli` 50 testes).
+- Regressões: `pages_probe` **113/0**, `export_probe` **138/0**, `settings_probe` **26/0**, `ocr_probe` **63/0**, `i18n_probe` **27/0**, `spectacle-main-probe.log` F8.2/F8.3/F7.10 verde (captura fake GUI/background/atraso Unity/gravação/keepalive).
+- `cargo test --workspace`: **456 testes**; `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
+- `MATRIZ-PARIDADE.md`: **360/495 verdes** (**SYS 25/25**: `SYS-16`, `SYS-17`, `SYS-19`, `SYS-21`, `SYS-23` novos).
+
+### Decisões e observações (F7.11)
+
+- **Sessão:** as duas conexões (`commitDataRequest`, `saveStateRequest`) são instaladas uma única vez em `create_application` e o probe verifica o flag de sucesso + o valor `RestartNever` (3); não é possível construir `QSessionManager` fora do `QGuiApplication` para disparar o sinal no offscreen.
+- **Activation token:** seguindo `SpectacleWindow.cpp`, o token é copiado do ambiente na ativação e reaplicado em `XDG_ACTIVATION_TOKEN` antes de mostrar cada janela, sendo limpo do ambiente e do estado após o show; `setVisibilityForAll` cobre múltiplas janelas/fullscreen.
+- **Logging:** a categoria Qt `spectacle` segue o padrão ECM/`DebugUtils.h`; `SPECTACLE_LOG` funciona como atalho além de `QT_LOGGING_RULES`; warnings/infos relevantes continuam no stderr e os erros do Core passam pela categoria.
+- **Tema/ícone:** `QIcon::fallbackThemeName() == "breeze"` com fallback para `/usr/share/icons`; nenhum `setWindowIcon`/pixmap extra é criado (o logo fica no `AboutData`).
+- **F7 concluída** em SYS/MNU/I18N/SET/CFG/CLI/DB/ANN/OCR; restam apenas `PKG-01/02/06/08/10/11/14` parciais e F8.6 (overlay de região real, validação KWin→PipeWire ao vivo, cutover final).

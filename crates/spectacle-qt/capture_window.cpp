@@ -177,6 +177,8 @@ qreal CaptureWindow::s_maxDevicePixelRatio = 1;
 bool CaptureWindow::s_synchronizingVisibility = false;
 bool CaptureWindow::s_synchronizingTitle = false;
 bool CaptureWindow::s_resetPending = false;
+QByteArray CaptureWindow::s_activationToken;
+QByteArray CaptureWindow::s_lastAppliedActivationToken;
 CaptureWindow::TitlePreset CaptureWindow::s_lastTitlePreset = CaptureWindow::Default;
 QString CaptureWindow::s_previousTitle;
 
@@ -545,6 +547,23 @@ void CaptureWindow::setTitleForAll(TitlePreset preset, const QString &fileName)
     s_synchronizingTitle = false;
 }
 
+void CaptureWindow::setActivationToken(const QByteArray &token)
+{
+    if (!token.isEmpty()) {
+        s_activationToken = token;
+    }
+}
+
+bool CaptureWindow::hasActivationToken()
+{
+    return !s_activationToken.isEmpty();
+}
+
+QByteArray CaptureWindow::lastAppliedActivationToken()
+{
+    return s_lastAppliedActivationToken;
+}
+
 void CaptureWindow::setVisibilityForAll(QWindow::Visibility visibility)
 {
     if (s_synchronizingVisibility || s_captureWindows.isEmpty()) {
@@ -553,8 +572,16 @@ void CaptureWindow::setVisibilityForAll(QWindow::Visibility visibility)
     s_synchronizingVisibility = true;
     const bool visible = visibility != QWindow::Visibility::Hidden
         && visibility != QWindow::Visibility::Minimized;
+    const QByteArray token = s_activationToken;
+    if (visible && !token.isEmpty()) {
+        s_activationToken.clear();
+    }
     const auto windows = s_captureWindows;
     for (CaptureWindow *window : windows) {
+        if (visible && !token.isEmpty()) {
+            qputenv("XDG_ACTIVATION_TOKEN", token);
+            s_lastAppliedActivationToken = token;
+        }
         if (visibility == QWindow::Visibility::FullScreen) {
             window->setWindowStates(Qt::WindowState::WindowFullScreen);
             window->setVisible(true);
@@ -562,7 +589,9 @@ void CaptureWindow::setVisibilityForAll(QWindow::Visibility visibility)
             window->setVisibility(visibility);
         }
     }
-    Q_UNUSED(visible);
+    if (visible && !token.isEmpty()) {
+        qunsetenv("XDG_ACTIVATION_TOKEN");
+    }
     s_synchronizingVisibility = false;
 }
 
@@ -1107,7 +1136,17 @@ void CaptureWindow::exposeEvent(QExposeEvent *event)
 
 void CaptureWindow::showEvent(QShowEvent *event)
 {
+    const bool hadToken = !s_activationToken.isEmpty();
+    const QByteArray token = s_activationToken;
+    if (hadToken) {
+        qputenv("XDG_ACTIVATION_TOKEN", token);
+        s_lastAppliedActivationToken = token;
+    }
     QQuickView::showEvent(event);
+    if (hadToken) {
+        s_activationToken.clear();
+        qunsetenv("XDG_ACTIVATION_TOKEN");
+    }
     if (m_mode == Overlay) {
         syncGeometryWithScreen();
         requestActivate();

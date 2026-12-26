@@ -19,6 +19,8 @@ pub mod qobject {
         fn spectacle_qt_settings_selftest() -> i32;
         include!("spectacle-qt/i18n_selftest.h");
         fn spectacle_qt_i18n_selftest() -> i32;
+        include!("spectacle-qt/sys_selftest.h");
+        fn spectacle_qt_sys_selftest() -> i32;
         include!("spectacle-qt/menu_shim.h");
         #[cxx_name = "spectacle_qt_create_application"]
         fn create_application() -> usize;
@@ -78,6 +80,10 @@ pub fn run_settings_selftest() -> i32 {
 
 pub fn run_i18n_selftest() -> i32 {
     qobject::spectacle_qt_i18n_selftest()
+}
+
+pub fn run_sys_selftest() -> i32 {
+    qobject::spectacle_qt_sys_selftest()
 }
 
 pub fn run_annotation_selftest() -> i32 {

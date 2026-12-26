@@ -55,4 +55,4 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 ## Próximos passos F8
 
 1. F8.6 — fechar PKG parciais (executar release workflow em CI real, `makepkg`/Flatpak build reais, licenças completas de terceiros, rollback com reinstalação C++), overlay de região com imagem real e validação KWin→PipeWire ao vivo.
-2. Itens F7 restantes: SYS-16/17/19/21/23 (sessão sem restauração, activation token, fallback ícone, categoria de log, ícone de janela).
+2. F7 fechada em SYS/MNU/I18N/SET/CFG/CLI/DB/ANN/OCR; restam PKG parciais e F8.6.

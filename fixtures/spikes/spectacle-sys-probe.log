@@ -1,0 +1,30 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+spectacle: SPECTACLE_LOG_CATEGORY name= spectacle env= debug debug_enabled= true
+spectacle: SPECTACLE_SESSION_MANAGEMENT disabled=1 restart_hint=RestartNever
+SYS_TEST PASS session_management_restart_never
+SYS_SESSION connected= true restart_hint= 3
+spectacle: SPECTACLE_LOG_DEBUG probe=ok
+spectacle: SPECTACLE_LOG_INFO probe=ok
+spectacle: SPECTACLE_LOG_WARNING probe=ok
+SYS_TEST PASS logging_category_spectacle_debug_enabled
+spectacle: SPECTACLE_LOG_CATEGORY name= spectacle env= debug debug_enabled= true
+spectacle: SPECTACLE_LOG_CATEGORY name= spectacle env= debug debug_enabled= true
+SYS_TEST PASS logging_env_toggles_category
+SYS_LOGGING category= spectacle debug_enabled= true
+SYS_ACTIVATION_TOKEN applied= sys-probe-token-17 env_after_show_empty= true
+SYS_TEST PASS activation_token_applied_and_cleared
+SYS_TEST PASS activation_token_absent_is_noop
+SYS_ICON_THEME fallback= breeze spectacle_icon= true camera_icon= true search_paths= :/icons:/usr/share/icons:/usr/local/share/icons:/root/.local/share/icons
+SYS_TEST PASS theme_breeze_fallback_and_icons
+SYS_WINDOW_ICON null= true
+SYS_TEST PASS no_window_icon_pixmaps
+SYS_TEST_RESULT pass= 7 fail= 0
+ObjectCache(0x7f2cc9ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f2ca10cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f2cc9ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f2ca10ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f2cc9ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f2ca10cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f2cc9ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f2ca10cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f2cc9ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f2ca10cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+sys_probe_exit=0

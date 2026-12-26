@@ -39,6 +39,7 @@ void spectacle_qt_main_set_desktop_file(const QString &desktop_file)
 
 void spectacle_qt_main_show_dialog()
 {
+    spectacle_qt_capture_activation_token();
     if (g_mainDialog) {
         g_mainDialog->show();
         g_mainDialog->raise();
@@ -172,6 +173,7 @@ bool spectacle_qt_main_present_capture(const QByteArray &rgba,
                               Q_ARG(QVariant, metadataImage));
     QMetaObject::invokeMethod(manager, "updateTimestamp", Qt::DirectConnection);
     if (show_viewer) {
+        spectacle_qt_capture_activation_token();
         spectacle_qt_core_show_viewer();
         qInfo().noquote() << "SPECTACLE_MAIN_CAPTURE applied" << width << "x" << height
                           << "scale=" << scale << "show_viewer=true" << title;

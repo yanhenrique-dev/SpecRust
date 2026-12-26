@@ -95,6 +95,8 @@ fn main() {
     .cpp_file("export_selftest.cpp")
     .cpp_file("settings_selftest.cpp")
     .cpp_file("i18n_selftest.cpp")
+    .cpp_file("sys_selftest.cpp")
+    .cpp_file("spectacle_debug.cpp")
     .cpp_file("main_runtime.cpp")
     .cpp_file("annotation_shim.cpp")
     .cpp_file("annotation_selftest.cpp")

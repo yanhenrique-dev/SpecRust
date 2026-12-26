@@ -366,6 +366,8 @@ std::size_t spectacle_qt_create_application()
         QGuiApplication::setApplicationName(QStringLiteral("spectacle"));
         QGuiApplication::setDesktopFileName(QStringLiteral("org.kde.spectacle"));
         spectacle_qt_ensure_icon_theme();
+        spectacle_qt_configure_logging();
+        spectacle_qt_install_session_management();
     }
     return reinterpret_cast<std::size_t>(g_application);
 }

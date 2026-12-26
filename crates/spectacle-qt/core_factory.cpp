@@ -9,9 +9,11 @@
 #include <QObject>
 #include <QPointer>
 #include <QVariantMap>
+#include <QSessionManager>
 #include <QWindow>
 
 #include "capture_window.h"
+#include "spectacle_debug.h"
 #include "export_shim.h"
 #include "spectacle-qt/src/core.cxxqt.h"
 
@@ -581,6 +583,7 @@ void spectacle_qt_core_handle_selection_accepted(double x,
 
 void spectacle_qt_core_show_viewer()
 {
+    spectacle_qt_capture_activation_token();
     if (g_ocrViewerWindow) {
         g_ocrViewerWindow->show();
         g_ocrViewerWindow->raise();
@@ -796,8 +799,8 @@ int spectacle_qt_export_manager_start_mode()
 
 void spectacle_qt_core_show_error_message(const QString &message, int start_mode)
 {
-    qWarning().noquote() << "SPECTACLE_ERROR_MESSAGE start_mode=" << start_mode
-                         << "message=" << message;
+    qCWarning(SPECTACLE_LOG).noquote()
+        << "SPECTACLE_ERROR_MESSAGE start_mode=" << start_mode << "message=" << message;
     if (start_mode != 0 && start_mode != 2) {
         return; // Background: aviso apenas no stderr (MNU-24).
     }
@@ -836,7 +839,8 @@ void spectacle_qt_core_show_error_message(const QString &message, int start_mode
     if (box->windowHandle()) {
         box->windowHandle()->requestActivate();
     }
-    qInfo().noquote() << "SPECTACLE_ERROR_DIALOG shown=1 start_mode=" << start_mode;
+    qCInfo(SPECTACLE_LOG).noquote()
+        << "SPECTACLE_ERROR_DIALOG shown=1 start_mode=" << start_mode;
 }
 
 
@@ -1043,4 +1047,109 @@ void spectacle_qt_ensure_icon_theme()
 bool spectacle_qt_main_keepalive_active()
 {
     return spectacle_qt_export_event_loop_held();
+}
+
+
+namespace {
+bool g_sessionManagementConnected = false;
+}
+
+bool spectacle_qt_install_session_management()
+{
+    if (g_sessionManagementConnected || !qApp) {
+        return g_sessionManagementConnected;
+    }
+    const QMetaObject::Connection commitConnection = QObject::connect(
+        qApp,
+        &QGuiApplication::commitDataRequest,
+        qApp,
+        [](QSessionManager &sessionManager) {
+            sessionManager.setRestartHint(QSessionManager::RestartNever);
+        });
+    const QMetaObject::Connection saveConnection = QObject::connect(
+        qApp,
+        &QGuiApplication::saveStateRequest,
+        qApp,
+        [](QSessionManager &sessionManager) {
+            sessionManager.setRestartHint(QSessionManager::RestartNever);
+        });
+    g_sessionManagementConnected = bool(commitConnection) && bool(saveConnection);
+    if (g_sessionManagementConnected) {
+        qCInfo(SPECTACLE_LOG).noquote()
+            << "SPECTACLE_SESSION_MANAGEMENT disabled=1 restart_hint=RestartNever";
+    }
+    return g_sessionManagementConnected;
+}
+
+bool spectacle_qt_session_management_connected()
+{
+    return g_sessionManagementConnected;
+}
+
+int spectacle_qt_session_restart_hint()
+{
+    return int(QSessionManager::RestartNever);
+}
+
+void spectacle_qt_log_message(int level, const QString &message)
+{
+    switch (level) {
+    case 0:
+        qCDebug(SPECTACLE_LOG).noquote() << message;
+        break;
+    case 1:
+        qCInfo(SPECTACLE_LOG).noquote() << message;
+        break;
+    case 3:
+        qCCritical(SPECTACLE_LOG).noquote() << message;
+        break;
+    case 2:
+    default:
+        qCWarning(SPECTACLE_LOG).noquote() << message;
+        break;
+    }
+}
+
+void spectacle_qt_configure_logging()
+{
+    const QByteArray env = qgetenv("SPECTACLE_LOG").trimmed().toLower();
+    if (env == "debug" || env == "all" || env == "1" || env == "true") {
+        QLoggingCategory::setFilterRules(
+            QStringLiteral("spectacle.debug=true\nspectacle.info=true"));
+    } else if (env == "info" || env == "warning" || env == "warn") {
+        QLoggingCategory::setFilterRules(
+            QStringLiteral("spectacle.debug=false\nspectacle.info=true"));
+    } else if (env == "0" || env == "false" || env == "off") {
+        QLoggingCategory::setFilterRules(
+            QStringLiteral("spectacle.debug=false\nspectacle.info=false"));
+    }
+    qCInfo(SPECTACLE_LOG).noquote()
+        << "SPECTACLE_LOG_CATEGORY name=" << SPECTACLE_LOG().categoryName()
+        << "env=" << (env.isEmpty() ? QByteArrayLiteral("default") : env)
+        << "debug_enabled=" << SPECTACLE_LOG().isDebugEnabled();
+}
+
+bool spectacle_qt_capture_activation_token()
+{
+    const QByteArray token = qgetenv("XDG_ACTIVATION_TOKEN");
+    if (token.isEmpty()) {
+        return false;
+    }
+    CaptureWindow::setActivationToken(token);
+    return true;
+}
+
+bool spectacle_qt_has_activation_token()
+{
+    return CaptureWindow::hasActivationToken();
+}
+
+QByteArray spectacle_qt_last_applied_activation_token()
+{
+    return CaptureWindow::lastAppliedActivationToken();
+}
+
+bool spectacle_qt_main_capture_activation_token()
+{
+    return spectacle_qt_capture_activation_token();
 }

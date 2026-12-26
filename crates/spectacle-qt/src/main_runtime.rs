@@ -33,6 +33,8 @@ pub mod qobject {
         fn set_fake_recording(enabled: bool);
         #[cxx_name = "spectacle_qt_main_keepalive_active"]
         fn keepalive_active_raw() -> bool;
+        #[cxx_name = "spectacle_qt_main_capture_activation_token"]
+        fn capture_activation_token_raw() -> bool;
         #[cxx_name = "spectacle_qt_main_show_error_message"]
         fn show_error_message_raw(message: &QString, start_mode: i32);
         #[cxx_name = "spectacle_qt_main_present_capture"]
@@ -115,6 +117,10 @@ pub fn set_fake_recording(enabled: bool) {
 
 pub fn keepalive_active() -> bool {
     qobject::keepalive_active_raw()
+}
+
+pub fn capture_activation_token() -> bool {
+    qobject::capture_activation_token_raw()
 }
 
 pub fn show_error_message(message: &str, start_mode: i32) {

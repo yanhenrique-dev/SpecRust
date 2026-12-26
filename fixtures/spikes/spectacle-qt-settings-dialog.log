@@ -2,6 +2,8 @@ Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8
 Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
 If this causes problems, reconfigure your locale. See the locale(1) manual
 for more information.
+spectacle: SPECTACLE_LOG_CATEGORY name= spectacle env= default debug_enabled= true
+spectacle: SPECTACLE_SESSION_MANAGEMENT disabled=1 restart_hint=RestartNever
 OCR_PREFS begin available=false processing=false suspended=false
 SETTINGS_DIALOG_TEST PASS settings_dialog_opens
 SETTINGS_DIALOG_TEST PASS settings_singletons
@@ -61,8 +63,8 @@ HELP_MENU_ACTION kind=5 dialog=about_spectacle
 OPTIONS_MENU_ACTION help kind=5
 SETTINGS_DIALOG_TEST PASS help_menu_about_opens_dialog
 SETTINGS_DIALOG_TEST_RESULT pass= 26 fail= 0
-ObjectCache(0x7fa9245a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fa8f98313e0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7fa9245a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fa8f9830780 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7fa9245a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fa8f9830ad0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7fa9245a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fa8f9830e10 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7fa9245a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fa8f9830ec0 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+ObjectCache(0x7fe377ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fe34d8317d0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7fe377ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fe34d830b70 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7fe377ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fe34d830ec0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7fe377ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fe34d831200 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7fe377ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fe34d8312b0 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

@@ -7,6 +7,18 @@
 #include <cstddef>
 #include <cstdint>
 
+// SYS-16/17/19/21/23: sessão sem restauração, activation token, fallback
+// Breeze, categoria de log `spectacle` (SPECTACLE_LOG) e ausência de window icon.
+bool spectacle_qt_install_session_management();
+bool spectacle_qt_session_management_connected();
+int spectacle_qt_session_restart_hint();
+void spectacle_qt_configure_logging();
+void spectacle_qt_log_message(int level, const QString &message);
+bool spectacle_qt_capture_activation_token();
+bool spectacle_qt_main_capture_activation_token();
+bool spectacle_qt_has_activation_token();
+QByteArray spectacle_qt_last_applied_activation_token();
+
 // Cria/destroi os QObjects VideoPlatform/ImagePlatform (propriedades CONSTANT
 // de SpectacleCore; backend fake da F3).
 std::size_t spectacle_qt_create_video_platform_object();

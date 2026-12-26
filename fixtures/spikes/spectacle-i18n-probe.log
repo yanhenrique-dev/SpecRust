@@ -1,4 +1,6 @@
-i18n_catalogs compiled=58 bad=0 dir=/tmp/tmp.O8Kl49AdZn untranslated_pt_BR=0 untranslated_en=0
+i18n_catalogs compiled=58 bad=0 dir=/tmp/tmp.HokDqWDEsk untranslated_pt_BR=0 untranslated_en=0
+spectacle: SPECTACLE_LOG_CATEGORY name= spectacle env= default debug_enabled= true
+spectacle: SPECTACLE_SESSION_MANAGEMENT disabled=1 restart_hint=RestartNever
 I18N_LANGUAGES count= 59 sample= ar,ast,az,bg,ca,ca@valencia
 I18N_TEST PASS available_languages_58
 I18N_TEST PASS rust_translate_new_f7_strings
@@ -25,9 +27,9 @@ I18N_TEST PASS recording_notification_pt_BR
 I18N_TEST PASS recording_finishing_notification_pt_BR
 I18N_TEST PASS screenshot_notification_pt_BR
 I18N_TEST PASS ocr_notification_pt_BR
-SPECTACLE_ERROR_MESSAGE start_mode= 0 message= Não é possível salvar uma captura de imagem vazia.
+spectacle: SPECTACLE_ERROR_MESSAGE start_mode= 0 message= Não é possível salvar uma captura de imagem vazia.
 This plugin does not support propagateSizeHints()
-SPECTACLE_ERROR_DIALOG shown=1 start_mode= 0
+spectacle: SPECTACLE_ERROR_DIALOG shown=1 start_mode= 0
 Previously registered enum will be overwritten due to name clash: spectacle_qt::InlineMessageModel.Copy
 Possible conflicting items:
     spectacle_qt::InlineMessageModel.SubType.Copy from scope spectacle_qt::InlineMessageModel injected by spectacle_qt::InlineMessageModel
@@ -36,9 +38,9 @@ This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
-This plugin does not support propagateSizeHints()
-This plugin does not support propagateSizeHints()
 I18N_TEST PASS export_error_pt_BR
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
@@ -88,9 +90,9 @@ This plugin does not support propagateSizeHints()
 I18N_TEST PASS theme_breeze_icons_available
 I18N_TEST PASS runtime_language_switch_reloads_texts
 I18N_TEST_RESULT pass= 27 fail= 0
-ObjectCache(0x7f7374da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f73490cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7f7374da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f73490ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7f7374da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f73490cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7f7374da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f73490cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7f7374da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f73490cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+ObjectCache(0x7f8921ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f88f90cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f8921ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f88f90ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f8921ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f88f90cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f8921ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f88f90cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f8921ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f88f90cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
 i18n_probe_exit=0

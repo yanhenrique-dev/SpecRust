@@ -208,6 +208,9 @@ fn execute_commands(
     pending_capture: &mut Option<PendingCapture>,
     service: Option<&ServiceHandle>,
 ) -> Option<i32> {
+    if spectacle_qt::main_runtime::capture_activation_token() {
+        eprintln!("SPECTACLE_MAIN_ACTIVATION_TOKEN captured=1");
+    }
     for command in commands {
         stats.commands += 1;
         match command {

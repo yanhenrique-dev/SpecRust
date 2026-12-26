@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QByteArray>
 #include <QList>
 #include <QObject>
 #include <QPalette>
@@ -143,6 +144,10 @@ public:
     static void setVisibilityForAll(QWindow::Visibility visibility);
     static void setTitleForAll(TitlePreset preset, const QString &fileName = QString());
     static void closeAll();
+    // SYS-17: XDG_ACTIVATION_TOKEN reaplicado ao mostrar e limpo após uso.
+    static void setActivationToken(const QByteArray &token);
+    static bool hasActivationToken();
+    static QByteArray lastAppliedActivationToken();
 
     int acceptedCount() const { return m_acceptedCount; }
     QRectF lastAcceptedRect() const { return m_lastAcceptedRect; }
@@ -242,6 +247,8 @@ private:
     static bool s_synchronizingVisibility;
     static bool s_synchronizingTitle;
     static bool s_resetPending;
+    static QByteArray s_activationToken;
+    static QByteArray s_lastAppliedActivationToken;
     static TitlePreset s_lastTitlePreset;
     static QString s_previousTitle;
 };
