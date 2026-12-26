@@ -298,3 +298,30 @@
 - **Runtime dos 58 catálogos:** `packaging/install.sh` continua compilando os `.po`→`.mo` no prefixo; em execuções fora do prefixo (probes/Flatpak) `SPECTACLE_LOCALE_DIR` adiciona o diretório explicitamente ao domínio `spectacle` do KI18n; `availableDomainTranslations` confirmou os 58 locales (+ `en_US` fonte) no probe.
 - **Troca de idioma:** o diálogo do Help aplica `QLocale::setDefault` + `KLocalizedString::setLanguages` + `LanguageChange` e chama `retranslate()` do engine; o probe confirma textos QML voltando de inglês para pt_BR em runtime.
 - **Restantes F7:** `SYS-15` (animação de atraso/Unity progress) e `SYS-22` (keepalive); F8.6 (PKG parciais, overlay de região real, validação KWin→PipeWire ao vivo, cutover).
+
+## F7.10 — SYS-15 (Unity Launcher + animação de atraso) e SYS-22 (keepalive do processo)
+
+### Arquivos / mudanças (F7.10)
+
+- `crates/spectacle-app/src/launcher.rs` — `LauncherProgress`/`LauncherUpdate`/`LauncherTick` puros: `start(delay_ms)` (Started + Progress(0.0)), `advance(elapsed_ms)` (Progress quando muda, Stopped + `finished` ao atingir a duração), `cancel()` (Stopped), `progress`/`remaining_ms`/`is_running`; delay 0 não mostra progresso. 4 testes unitários.
+- `crates/spectacle-app/src/keepalive.rs` — `KeepaliveCounters`/`KeepaliveKind` (`Notification`/`Recording`/`Ocr`): acquire/release saturantes, total, `is_active`, `active_kinds`; teste unitário.
+- `crates/spectacle-app/src/lib.rs` — `AppActor` ganha `launcher: LauncherProgress` e `keepalive: KeepaliveCounters`; métodos `begin_launcher_delay`/`advance_launcher_delay`/`cancel_launcher_delay`/`launcher_progress`, `acquire_keepalive`/`release_keepalive`/`keepalive_counters`/`keepalive_active`/`active_keepalive_kinds`, `should_exit(had_window, window_count, runtime_keepalive)`. Gravação adquire keepalive `Recording` ao iniciar (CLI/atalho/D-Bus) e libera ao finalizar (qualquer ativação/atalho); notificação/OCR contam separadamente. +3 testes (`actor_recording_keepalive_tracks_start_and_finish`, `should_exit_respects_recording_notification_ocr_and_runtime_keepalive`, `actor_launcher_delay_emits_unity_progress_sequence`).
+- `crates/spectacle-qt/src/bin/spectacle.rs` — `PendingCapture` + `schedule_or_run_capture`/`advance_pending_capture`: `Capture` com `delay_ms > 0` agenda a captura, emite `SPECTACLE_MAIN_DELAY start/done` e traduz `LauncherUpdate` para `spectacle_ipc::reset/started/progress/stopped_properties()` via `emit_unity_launcher_update` no barramento (se primário), com tick limitado a ~16 ms; `Quit`/novo atraso cancelam a animação (`stopped`). O loop drena a captura QML (com `Settings.captureDelay`) pelo mesmo caminho.
+- `crates/spectacle-qt/src/bin/spectacle.rs` + `core_factory.cpp/.h` + `src/main_runtime.rs` — SYS-22: `spectacle_qt_main_keepalive_active()` expõe o `QEventLoopLocker` de notificações/OCR (`spectacle_qt_export_event_loop_held`); o loop só encerra com `actor.should_exit(had_window, windows, runtime_keepalive || pending_capture.is_some())`, registra `SPECTACLE_MAIN_KEEPALIVE active/hold` e inclui `keepalive=` no `SPECTACLE_MAIN_PROBE result=timeout`.
+- `scripts/f82_main_probe.sh` — nova seção SYS-15/SYS-22: `--background -f -d 300 -o delayed.png` + `dbus-monitor` do sinal `com.canonical.Unity.LauncherEntry.Update`, resumo `unity_update_signals/visible_true/false/progress_max`, PNG atrasado; gravação fake via gdbus registra `SPECTACLE_MAIN_KEEPALIVE active=true kinds=recording` e `keepalive=recording`.
+
+### Evidências F7.10
+
+- `fixtures/spikes/spectacle-main-probe.log`:
+  - SYS-15: `SPECTACLE_MAIN_CMD capture ... delay_ms=300 start_mode=Background`, `SPECTACLE_MAIN_DELAY start ms=300`, `SPECTACLE_LAUNCHER_UPDATE kind=started`, **16** `kind=progress` (`0.0000`, `0.0667`, `0.1367`, …), `kind=stopped`, `SPECTACLE_MAIN_DELAY done ms=300`, `SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 viewer=false output=.../delayed.png`, `PNG image data, 320 x 200, 8-bit/color RGBA`.
+  - D-Bus real (`dbus-monitor`): **`unity_update_signals=19`**, path `/org/kde/Spectacle`, interface `com.canonical.Unity.LauncherEntry`, member `Update`; `unity_visible_false=2` (reset + stopped), `visible_true=1`, `progress_max=1`; amostras `double 0` → `0.0666667` → `0.136667` → … → `1`.
+  - SYS-22: `SPECTACLE_MAIN_CMD start_recording mode=Screen ...`, `SPECTACLE_MAIN_KEEPALIVE active=true kinds=recording`, `SPECTACLE_MAIN_PROBE result=timeout commands=1 events=1 dialogs=false windows=0 primary=true recording=screen keepalive=recording`; captura background sem keepalive mantém `result=background commands=1 windows=0` e sai.
+- `crates/spectacle-app`: **16 testes** verdes (4 launcher, 1 keepalive, AppActor +3). `cargo test --workspace`: **456 testes**; `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
+- Regressões: `pages_probe` 113/0, `export_probe` 138/0, `settings_probe` 26/0, `ocr_probe` 63/0, `i18n_probe` 27/0.
+- `MATRIZ-PARIDADE.md`: **355/495 verdes** (**SYS 20/25**: `SYS-15` e `SYS-22` novos).
+
+### Decisões e observações (F7.10)
+
+- **Delay não bloqueia o loop:** a captura com atraso vira `PendingCapture` no main e o loop avança a animação a cada quadro (~16 ms), mantendo eventos/QML/D-Bus vivos e emitindo os mesmos 4 tipos de atualização do `SpectacleCore.cpp` (reset no startup, `progress-visible=true` ao iniciar, `progress` 0..1, `progress-visible=false` ao parar).
+- **Keepalive em duas camadas:** `AppActor` contabiliza gravação/notificação/OCR e decide saída via `should_exit`; o runtime C++ continua usando `QEventLoopLocker` (`spectacle_qt_export_hold/release_event_loop`) para notificações/OCR, exposto ao main por `main_runtime::keepalive_active()`. A gravação fake no main mantém `keepalive=recording` no log; notificações/OCR já eram cobertos por `export_probe`/`ocr_probe`.
+- **Restantes F7:** `SYS-16` (RestartNever), `SYS-17` (activation token), `SYS-19`/`SYS-23` (ícone de janela/fallback), `SYS-21` (categoria de log `SPECTACLE_LOG`); F8.6 (PKG parciais, overlay de região real, validação KWin→PipeWire ao vivo, cutover).

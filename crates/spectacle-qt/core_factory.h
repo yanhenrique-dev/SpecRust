@@ -158,6 +158,7 @@ void spectacle_qt_main_capture(int grab_mode,
                                bool include_shadow,
                                int start_mode);
 void spectacle_qt_main_set_fake_recording(bool enabled);
+bool spectacle_qt_main_keepalive_active();
 void spectacle_qt_main_show_error_message(const QString &message, int start_mode);
 bool spectacle_qt_main_present_capture(const QByteArray &rgba,
                                        int width,

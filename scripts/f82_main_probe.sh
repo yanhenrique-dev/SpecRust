@@ -92,3 +92,27 @@ grep -E "SPECTACLE_|RECORDING_EVENT" "'"$tmp"'/record.log" || true
 ' 2>/dev/null
 )"
 echo "$recout"
+
+echo
+echo "## SYS-15 Unity Launcher progress no atraso (-d) + SYS-22 keepalive"
+delayout="$(
+dbus-run-session -- bash -c '
+export LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen SPECTACLE_CONFIG="'"$tmp"'/spectaclerc"
+export SPECTACLE_CAPTURE_FAKE=1 SPECTACLE_MAIN_NO_KGLOBALACCEL=1
+dbus-monitor --session "type=signal,interface=com.canonical.Unity.LauncherEntry" > "'"$tmp"'/unity.log" 2>&1 &
+mon=$!
+sleep 0.2
+'"$bin"' --background -f -d 300 -o "'"$tmp"'/delayed.png" > "'"$tmp"'/delay.log" 2>&1
+echo delay_exit=$?
+sleep 0.2
+kill "$mon" 2>/dev/null || true
+grep -E "SPECTACLE_MAIN_|SPECTACLE_LAUNCHER_UPDATE" "'"$tmp"'/delay.log" | grep -v "kind=progress" || true
+echo "launcher_progress_updates=$(grep -c "SPECTACLE_LAUNCHER_UPDATE kind=progress" "'"$tmp"'/delay.log" || true)"
+grep -E "SPECTACLE_LAUNCHER_UPDATE kind=progress value=0\.[0-9][0-9]" "'"$tmp"'/delay.log" | head -4 || true
+file "'"$tmp"'/delayed.png" 2>/dev/null || true
+echo "unity_update_signals=$(grep -c "member=Update" "'"$tmp"'/unity.log" || true)"
+echo "unity_visible_false=$(grep -c "boolean false" "'"$tmp"'/unity.log" || true) visible_true=$(grep -c "boolean true" "'"$tmp"'/unity.log" || true) progress_max=$(grep -o "double [0-9.]*" "'"$tmp"'/unity.log" | cut -d" " -f2 | sort -n | tail -1)"
+grep -E "member=Update|progress-visible|boolean|double" "'"$tmp"'/unity.log" | head -22
+' 2>/dev/null
+)"
+echo "$delayout"

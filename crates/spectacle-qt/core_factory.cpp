@@ -1038,3 +1038,9 @@ void spectacle_qt_ensure_icon_theme()
         QIcon::setThemeName(QStringLiteral("breeze"));
     }
 }
+
+
+bool spectacle_qt_main_keepalive_active()
+{
+    return spectacle_qt_export_event_loop_held();
+}

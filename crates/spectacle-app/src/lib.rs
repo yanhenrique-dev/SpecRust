@@ -4,7 +4,13 @@
 //! viewer, quit). Pure Rust, no Qt/IO.
 #![forbid(unsafe_code)]
 
+pub mod keepalive;
+pub mod launcher;
+
 use std::path::Path;
+
+pub use keepalive::{KeepaliveCounters, KeepaliveKind};
+pub use launcher::{LauncherProgress, LauncherTick, LauncherUpdate};
 
 use spectacle_capture::orchestration::{GrabModeSet, ShutterModes, resolve_grab_mode};
 use spectacle_cli::{ActionKind, ActivationPlan, ParsedAction, StartMode, parse_argv, resolve};
@@ -59,6 +65,8 @@ pub struct AppActor {
     grab_modes: GrabModeSet,
     shutter_modes: ShutterModes,
     recording: Option<RecordingMode>,
+    launcher: LauncherProgress,
+    keepalive: KeepaliveCounters,
 }
 
 impl AppActor {
@@ -67,6 +75,8 @@ impl AppActor {
             grab_modes,
             shutter_modes,
             recording: None,
+            launcher: LauncherProgress::new(),
+            keepalive: KeepaliveCounters::new(),
         }
     }
 
@@ -80,6 +90,55 @@ impl AppActor {
 
     pub fn is_recording(&self) -> bool {
         self.recording.is_some()
+    }
+
+    /// SYS-15: delay animation/Unity Launcher state.
+    pub fn begin_launcher_delay(&mut self, delay_ms: i64) -> Vec<LauncherUpdate> {
+        self.launcher.start(delay_ms)
+    }
+
+    pub fn advance_launcher_delay(&mut self, elapsed_ms: i64) -> LauncherTick {
+        self.launcher.advance(elapsed_ms)
+    }
+
+    pub fn cancel_launcher_delay(&mut self) -> Option<LauncherUpdate> {
+        self.launcher.cancel()
+    }
+
+    pub fn launcher_progress(&self) -> &LauncherProgress {
+        &self.launcher
+    }
+
+    /// SYS-22: keepalive counters (notifications/recording/OCR).
+    pub fn acquire_keepalive(&mut self, kind: KeepaliveKind) -> u32 {
+        self.keepalive.acquire(kind)
+    }
+
+    pub fn release_keepalive(&mut self, kind: KeepaliveKind) -> u32 {
+        self.keepalive.release(kind)
+    }
+
+    pub fn keepalive_counters(&self) -> KeepaliveCounters {
+        self.keepalive
+    }
+
+    pub fn keepalive_active(&self) -> bool {
+        self.keepalive.is_active()
+    }
+
+    pub fn active_keepalive_kinds(&self) -> Vec<KeepaliveKind> {
+        self.keepalive.active_kinds()
+    }
+
+    /// Main loop exit decision: closes after the last window only when no
+    /// AppActor/runtime keepalive is held (SYS-22).
+    pub fn should_exit(
+        &self,
+        had_window: bool,
+        window_count: i32,
+        runtime_keepalive: bool,
+    ) -> bool {
+        had_window && window_count == 0 && !self.keepalive_active() && !runtime_keepalive
     }
 
     /// `SpectacleCore::activate(arguments, workingDirectory)`.
@@ -135,6 +194,7 @@ impl AppActor {
     pub fn handle_plan(&mut self, plan: ActivationPlan, settings: &Settings) -> Vec<AppCommand> {
         if self.recording.is_some() {
             self.recording = None;
+            self.keepalive.release(KeepaliveKind::Recording);
             return vec![AppCommand::FinishRecording];
         }
         match plan.action {
@@ -169,6 +229,7 @@ impl AppActor {
                     return vec![AppCommand::Quit];
                 };
                 self.recording = Some(mode);
+                self.keepalive.acquire(KeepaliveKind::Recording);
                 vec![AppCommand::StartRecording {
                     mode,
                     include_pointer: settings.gui.video_include_pointer,
@@ -211,6 +272,7 @@ impl AppActor {
         match effect {
             ShortcutEffect::FinishRecording => {
                 self.recording = None;
+                self.keepalive.release(KeepaliveKind::Recording);
                 vec![AppCommand::FinishRecording]
             }
             ShortcutEffect::Capture(mode) => {
@@ -228,6 +290,7 @@ impl AppActor {
             }
             ShortcutEffect::Record(mode) => {
                 self.recording = Some(mode);
+                self.keepalive.acquire(KeepaliveKind::Recording);
                 vec![AppCommand::StartRecording {
                     mode,
                     include_pointer: settings.gui.video_include_pointer,
@@ -270,6 +333,7 @@ impl AppActor {
                     return Vec::new();
                 }
                 self.recording = Some(mode);
+                self.keepalive.acquire(KeepaliveKind::Recording);
                 vec![AppCommand::StartRecording {
                     mode,
                     include_pointer,
@@ -578,6 +642,109 @@ mod tests {
         assert!(queue.is_empty());
         assert!(valid_shortcut_text("Meta+Shift+R"));
         assert!(!valid_shortcut_text("Meta+Nope"));
+    }
+
+    #[test]
+    fn actor_recording_keepalive_tracks_start_and_finish() {
+        let s = settings();
+        let mut actor = AppActor::with_common_capabilities();
+        assert!(!actor.keepalive_active());
+        let start = actor
+            .handle_activation_args(
+                &["spectacle".into(), "-R".into(), "screen".into()],
+                "/tmp",
+                &s,
+            )
+            .unwrap();
+        assert!(matches!(
+            start.as_slice(),
+            [AppCommand::StartRecording { .. }]
+        ));
+        assert!(actor.keepalive_active());
+        assert_eq!(
+            actor.keepalive_counters().count(KeepaliveKind::Recording),
+            1
+        );
+        assert_eq!(
+            actor.active_keepalive_kinds(),
+            vec![KeepaliveKind::Recording]
+        );
+        // Any activation while recording finishes it and releases the keepalive.
+        let finish = actor
+            .handle_activation_args(&["spectacle".into(), "-f".into()], "/tmp", &s)
+            .unwrap();
+        assert_eq!(finish, vec![AppCommand::FinishRecording]);
+        assert!(!actor.keepalive_active());
+        assert_eq!(
+            actor.keepalive_counters().count(KeepaliveKind::Recording),
+            0
+        );
+        // Notification/OCR counters coexist and are released independently.
+        actor.acquire_keepalive(KeepaliveKind::Notification);
+        actor.acquire_keepalive(KeepaliveKind::Ocr);
+        actor.acquire_keepalive(KeepaliveKind::Ocr);
+        assert_eq!(actor.keepalive_counters().total(), 3);
+        actor.release_keepalive(KeepaliveKind::Notification);
+        actor.release_keepalive(KeepaliveKind::Ocr);
+        assert!(actor.keepalive_active());
+        actor.release_keepalive(KeepaliveKind::Ocr);
+        assert!(!actor.keepalive_active());
+    }
+
+    #[test]
+    fn should_exit_respects_recording_notification_ocr_and_runtime_keepalive() {
+        let s = settings();
+        let mut actor = AppActor::with_common_capabilities();
+        assert!(!actor.should_exit(false, 0, false));
+        assert!(actor.should_exit(true, 0, false));
+        assert!(!actor.should_exit(true, 1, false));
+        assert!(!actor.should_exit(true, 0, true));
+
+        let _ = actor
+            .handle_activation_args(
+                &["spectacle".into(), "-R".into(), "screen".into()],
+                "/tmp",
+                &s,
+            )
+            .unwrap();
+        assert!(!actor.should_exit(true, 0, false));
+        let _ = actor
+            .handle_activation_args(&["spectacle".into(), "-f".into()], "/tmp", &s)
+            .unwrap();
+        assert!(actor.should_exit(true, 0, false));
+
+        actor.acquire_keepalive(KeepaliveKind::Notification);
+        assert!(!actor.should_exit(true, 0, false));
+        actor.release_keepalive(KeepaliveKind::Notification);
+        actor.acquire_keepalive(KeepaliveKind::Ocr);
+        assert!(!actor.should_exit(true, 0, false));
+        actor.release_keepalive(KeepaliveKind::Ocr);
+        assert!(actor.should_exit(true, 0, false));
+    }
+
+    #[test]
+    fn actor_launcher_delay_emits_unity_progress_sequence() {
+        let mut actor = AppActor::with_common_capabilities();
+        assert_eq!(actor.begin_launcher_delay(0), Vec::new());
+        assert_eq!(
+            actor.begin_launcher_delay(400),
+            vec![LauncherUpdate::Started, LauncherUpdate::Progress(0.0)]
+        );
+        let mid = actor.advance_launcher_delay(100);
+        assert_eq!(mid.updates, vec![LauncherUpdate::Progress(0.25)]);
+        assert!(!mid.finished);
+        let done = actor.advance_launcher_delay(400);
+        assert_eq!(
+            done.updates,
+            vec![LauncherUpdate::Progress(1.0), LauncherUpdate::Stopped]
+        );
+        assert!(done.finished);
+        assert!(!actor.launcher_progress().is_running());
+
+        let _ = actor.begin_launcher_delay(500);
+        let _ = actor.advance_launcher_delay(50);
+        assert_eq!(actor.cancel_launcher_delay(), Some(LauncherUpdate::Stopped));
+        assert_eq!(actor.cancel_launcher_delay(), None);
     }
 
     #[test]

@@ -5,7 +5,7 @@
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
-use spectacle_app::{AppActor, AppCommand};
+use spectacle_app::{AppActor, AppCommand, LauncherUpdate};
 use spectacle_capture::orchestration::{GrabModeSet, resolve_grab_mode};
 use spectacle_cli::{ParsedAction, StartMode, parse_argv};
 use spectacle_config::Settings;
@@ -18,6 +18,133 @@ use spectacle_qt::capture_flow;
 struct MainStats {
     commands: u32,
     events: u32,
+}
+
+struct PendingCapture {
+    grab_bits: i32,
+    include_pointer: bool,
+    include_decorations: bool,
+    include_shadow: bool,
+    start_mode: StartMode,
+    output: Option<String>,
+    started: Instant,
+    last_tick: Instant,
+    delay_ms: i64,
+}
+
+fn emit_launcher_update(update: &LauncherUpdate, service: Option<&ServiceHandle>) {
+    let (kind, value, properties) = match update {
+        LauncherUpdate::Reset => ("reset", String::new(), spectacle_ipc::reset_properties()),
+        LauncherUpdate::Started => (
+            "started",
+            String::new(),
+            spectacle_ipc::started_properties(),
+        ),
+        LauncherUpdate::Progress(progress) => (
+            "progress",
+            format!("{progress:.4}"),
+            spectacle_ipc::progress_properties(*progress),
+        ),
+        LauncherUpdate::Stopped => (
+            "stopped",
+            String::new(),
+            spectacle_ipc::stopped_properties(),
+        ),
+    };
+    eprintln!("SPECTACLE_LAUNCHER_UPDATE kind={kind} value={value}");
+    if let Some(handle) = service {
+        let _ = spectacle_ipc::emit_unity_launcher_update(
+            handle.connection(),
+            "org.kde.spectacle",
+            &properties,
+        );
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn schedule_or_run_capture(
+    actor: &mut AppActor,
+    pending_capture: &mut Option<PendingCapture>,
+    grab_bits: i32,
+    delay_ms: i64,
+    include_pointer: bool,
+    include_decorations: bool,
+    include_shadow: bool,
+    start_mode: StartMode,
+    output: Option<String>,
+    service: Option<&ServiceHandle>,
+) {
+    if pending_capture.take().is_some()
+        && let Some(update) = actor.cancel_launcher_delay()
+    {
+        emit_launcher_update(&update, service);
+    }
+    if delay_ms > 0 {
+        eprintln!("SPECTACLE_MAIN_DELAY start ms={delay_ms}");
+        for update in actor.begin_launcher_delay(delay_ms) {
+            emit_launcher_update(&update, service);
+        }
+        *pending_capture = Some(PendingCapture {
+            grab_bits,
+            include_pointer,
+            include_decorations,
+            include_shadow,
+            start_mode,
+            output,
+            started: Instant::now(),
+            last_tick: Instant::now(),
+            delay_ms,
+        });
+    } else {
+        perform_capture(
+            grab_bits,
+            include_pointer,
+            include_decorations,
+            include_shadow,
+            start_mode,
+            output,
+            service,
+        );
+    }
+}
+
+fn advance_pending_capture(
+    actor: &mut AppActor,
+    pending_capture: &mut Option<PendingCapture>,
+    service: Option<&ServiceHandle>,
+) {
+    let Some((started, delay_ms, last_tick)) = pending_capture
+        .as_ref()
+        .map(|pending| (pending.started, pending.delay_ms, pending.last_tick))
+    else {
+        return;
+    };
+    let now = Instant::now();
+    let elapsed_ms = started.elapsed().as_millis() as i64;
+    if elapsed_ms < delay_ms && now.duration_since(last_tick) < Duration::from_millis(16) {
+        return;
+    }
+    if let Some(pending) = pending_capture.as_mut() {
+        pending.last_tick = now;
+    }
+    let tick = actor.advance_launcher_delay(elapsed_ms);
+    for update in &tick.updates {
+        emit_launcher_update(update, service);
+    }
+    if tick.finished
+        && let Some(done) = pending_capture.take()
+    {
+        eprintln!("SPECTACLE_MAIN_DELAY done ms={}", done.delay_ms);
+        perform_capture(
+            done.grab_bits,
+            done.include_pointer,
+            done.include_decorations,
+            done.include_shadow,
+            done.start_mode,
+            done.output,
+            service,
+        );
+    }
 }
 
 fn start_mode_i32(mode: StartMode) -> i32 {
@@ -77,6 +204,8 @@ fn perform_capture(
 fn execute_commands(
     commands: Vec<AppCommand>,
     stats: &mut MainStats,
+    actor: &mut AppActor,
+    pending_capture: &mut Option<PendingCapture>,
     service: Option<&ServiceHandle>,
 ) -> Option<i32> {
     for command in commands {
@@ -113,8 +242,11 @@ fn execute_commands(
                     include_shadow,
                     start_mode_i32(start_mode),
                 );
-                perform_capture(
+                schedule_or_run_capture(
+                    actor,
+                    pending_capture,
                     grab_mode as u8 as i32,
+                    delay_ms,
                     include_pointer,
                     include_decorations,
                     include_shadow,
@@ -132,10 +264,30 @@ fn execute_commands(
                     "SPECTACLE_MAIN_CMD start_recording mode={mode:?} pointer={include_pointer} output={output:?}"
                 );
                 spectacle_qt::main_runtime::start_recording(mode as u8 as i32, include_pointer);
+                let kinds: Vec<&str> = actor
+                    .active_keepalive_kinds()
+                    .into_iter()
+                    .map(|kind| kind.name())
+                    .collect();
+                eprintln!(
+                    "SPECTACLE_MAIN_KEEPALIVE active={} kinds={}",
+                    actor.keepalive_active(),
+                    kinds.join(",")
+                );
             }
             AppCommand::FinishRecording => {
                 eprintln!("SPECTACLE_MAIN_CMD finish_recording");
                 spectacle_qt::main_runtime::finish_recording();
+                let kinds: Vec<&str> = actor
+                    .active_keepalive_kinds()
+                    .into_iter()
+                    .map(|kind| kind.name())
+                    .collect();
+                eprintln!(
+                    "SPECTACLE_MAIN_KEEPALIVE active={} kinds={}",
+                    actor.keepalive_active(),
+                    kinds.join(",")
+                );
             }
             AppCommand::OpenUris { uris } => {
                 eprintln!("SPECTACLE_MAIN_CMD open_uris uris={uris:?}");
@@ -145,6 +297,11 @@ fn execute_commands(
                 return Some(0);
             }
             AppCommand::Quit => {
+                if pending_capture.take().is_some()
+                    && let Some(update) = actor.cancel_launcher_delay()
+                {
+                    emit_launcher_update(&update, service);
+                }
                 return Some(0);
             }
         }
@@ -292,10 +449,17 @@ fn main() -> ExitCode {
             }
         )
     });
-    if let Some(code) = execute_commands(initial, &mut stats, service.as_ref()) {
+    let mut pending_capture: Option<PendingCapture> = None;
+    if let Some(code) = execute_commands(
+        initial,
+        &mut stats,
+        &mut actor,
+        &mut pending_capture,
+        service.as_ref(),
+    ) {
         return ExitCode::from(code as u8);
     }
-    if background_capture {
+    if background_capture && pending_capture.is_none() {
         for _ in 0..8 {
             spectacle_qt::main_runtime::process_events(10);
         }
@@ -313,6 +477,7 @@ fn main() -> ExitCode {
         .and_then(|value| value.parse::<u64>().ok());
     let started = Instant::now();
     let mut had_window = spectacle_qt::main_runtime::window_count() > 0;
+    let mut keepalive_logged = false;
 
     loop {
         if let Some(handle) = service.as_ref() {
@@ -321,12 +486,35 @@ fn main() -> ExitCode {
             if pending > 0 {
                 stats.events += pending;
                 let commands = actor.drain_queue(queue, &settings);
-                if let Some(code) = execute_commands(commands, &mut stats, service.as_ref()) {
+                if let Some(code) = execute_commands(
+                    commands,
+                    &mut stats,
+                    &mut actor,
+                    &mut pending_capture,
+                    service.as_ref(),
+                ) {
                     return ExitCode::from(code as u8);
                 }
             }
         }
         spectacle_qt::main_runtime::process_events(10);
+        advance_pending_capture(&mut actor, &mut pending_capture, service.as_ref());
+        if background_capture
+            && pending_capture.is_none()
+            && !actor.keepalive_active()
+            && !spectacle_qt::main_runtime::keepalive_active()
+        {
+            for _ in 0..4 {
+                spectacle_qt::main_runtime::process_events(10);
+            }
+            eprintln!(
+                "SPECTACLE_MAIN_PROBE result=background commands={} windows={} dialogs={}",
+                stats.commands,
+                spectacle_qt::main_runtime::window_count(),
+                spectacle_qt::main_runtime::dialog_visible()
+            );
+            return ExitCode::SUCCESS;
+        }
         while let Some(mode) = capture_flow::take_pending_capture() {
             let capture_mode = spectacle_qt::config::capture_mode_from_i32(mode)
                 .unwrap_or(spectacle_config::CaptureMode::AllScreens);
@@ -335,8 +523,11 @@ fn main() -> ExitCode {
             let settings = spectacle_qt::config::load_settings();
             eprintln!("SPECTACLE_MAIN_CMD capture_from_qml mode={mode} grab={grab:?}");
             stats.commands += 1;
-            perform_capture(
+            schedule_or_run_capture(
+                &mut actor,
+                &mut pending_capture,
                 grab as u8 as i32,
+                (settings.gui.capture_delay * 1000.0).round() as i64,
                 settings.gui.include_pointer,
                 settings.gui.include_decorations,
                 settings.gui.include_shadow,
@@ -352,19 +543,51 @@ fn main() -> ExitCode {
         let timed_out =
             probe_timeout.is_some_and(|ms| started.elapsed() >= Duration::from_millis(ms));
         if timed_out {
+            let keepalive_kinds: Vec<&str> = actor
+                .active_keepalive_kinds()
+                .into_iter()
+                .map(|kind| kind.name())
+                .collect();
             eprintln!(
-                "SPECTACLE_MAIN_PROBE result=timeout commands={} events={} dialogs={} windows={} primary={} recording={}",
+                "SPECTACLE_MAIN_PROBE result=timeout commands={} events={} dialogs={} windows={} primary={} recording={} keepalive={}",
                 stats.commands,
                 stats.events,
                 spectacle_qt::main_runtime::dialog_visible(),
                 windows,
                 is_primary,
                 recording_name(actor.recording_mode()),
+                if keepalive_kinds.is_empty() {
+                    "none".to_string()
+                } else {
+                    keepalive_kinds.join(",")
+                },
             );
             return ExitCode::SUCCESS;
         }
+        let runtime_keepalive = spectacle_qt::main_runtime::keepalive_active();
         if had_window && windows == 0 {
-            return ExitCode::SUCCESS;
+            if actor.should_exit(
+                had_window,
+                windows,
+                runtime_keepalive || pending_capture.is_some(),
+            ) {
+                return ExitCode::SUCCESS;
+            }
+            if !keepalive_logged {
+                keepalive_logged = true;
+                let kinds: Vec<&str> = actor
+                    .active_keepalive_kinds()
+                    .into_iter()
+                    .map(|kind| kind.name())
+                    .collect();
+                eprintln!(
+                    "SPECTACLE_MAIN_KEEPALIVE hold actor={} runtime={} pending={} kinds={}",
+                    actor.keepalive_active(),
+                    runtime_keepalive,
+                    pending_capture.is_some(),
+                    kinds.join(",")
+                );
+            }
         }
         std::thread::sleep(Duration::from_millis(5));
     }
