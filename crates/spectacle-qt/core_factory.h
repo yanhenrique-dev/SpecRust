@@ -109,3 +109,22 @@ void spectacle_qt_core_release_event_loop();
 void spectacle_qt_core_schedule_call(std::size_t owner, int delay_ms, const QString &method);
 void spectacle_qt_show_preferences_dialog();
 void spectacle_qt_show_help_action(int kind);
+
+class QQmlEngine;
+QQmlEngine *spectacle_qt_shared_qml_engine();
+
+// F8.2: runtime mínimo para o binário `spectacle` (main/AppActor -> QML/Core).
+void spectacle_qt_main_set_desktop_file(const QString &desktop_file);
+void spectacle_qt_main_show_dialog();
+bool spectacle_qt_main_dialog_visible();
+int spectacle_qt_main_window_count();
+void spectacle_qt_main_process_events(int max_ms);
+bool spectacle_qt_main_edit_existing(const QString &path);
+bool spectacle_qt_main_start_recording(int mode, bool with_pointer);
+void spectacle_qt_main_finish_recording();
+void spectacle_qt_main_capture(int grab_mode,
+                               std::int64_t delay_ms,
+                               bool include_pointer,
+                               bool include_decorations,
+                               bool include_shadow,
+                               int start_mode);

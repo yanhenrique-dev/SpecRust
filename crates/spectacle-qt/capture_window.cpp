@@ -777,6 +777,11 @@ void CaptureWindow::showPreferencesDialog()
 {
     spectacle_qt_show_preferences_dialog();
 }
+
+QQmlEngine *spectacle_qt_shared_qml_engine()
+{
+    return sharedQmlEngine();
+}
 void CaptureWindow::showFontDialog()
 {
     spectacle_qt_annotation_show_font_dialog(this, spectacle_qt_annotation_document_variant());

@@ -12,6 +12,7 @@ pub mod core;
 pub mod export_manager;
 pub mod geometry;
 pub mod inline_message_model;
+pub mod main_runtime;
 pub mod menus;
 pub mod ocr_preferences;
 pub mod overlay;

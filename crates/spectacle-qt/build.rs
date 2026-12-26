@@ -94,6 +94,7 @@ fn main() {
     .cpp_file("export_shim.cpp")
     .cpp_file("export_selftest.cpp")
     .cpp_file("settings_selftest.cpp")
+    .cpp_file("main_runtime.cpp")
     .cpp_file("annotation_shim.cpp")
     .cpp_file("annotation_selftest.cpp")
     .cpp_file("ocr_shim.cpp")
@@ -112,6 +113,7 @@ fn main() {
         "src/export_manager.rs",
         "src/ocr_preferences.rs",
         "src/shortcuts_editor.rs",
+        "src/main_runtime.rs",
         "src/video_format_model.rs",
         "src/recording.rs",
     ]);

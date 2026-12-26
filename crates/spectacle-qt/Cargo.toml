@@ -14,6 +14,9 @@ spectacle-config = { path = "../spectacle-config" }
 spectacle-domain = { path = "../spectacle-domain" }
 spectacle-export = { path = "../spectacle-export" }
 spectacle-ipc = { path = "../spectacle-ipc" }
+spectacle-app = { path = "../spectacle-app" }
+spectacle-capture = { path = "../spectacle-capture" }
+spectacle-cli = { path = "../spectacle-cli" }
 spectacle-ocr = { path = "../spectacle-ocr" }
 spectacle-record = { path = "../spectacle-record" }
 spectacle-record-kwin = { path = "../spectacle-record-kwin" }

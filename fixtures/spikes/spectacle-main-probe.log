@@ -1,0 +1,28 @@
+F8.2 main probe — 2026-12-26T13:45:49Z
+$ target/debug/spectacle --version
+spectacle 2.0.0 (base Spectacle 6.8.80)
+exit=0
+$ target/debug/spectacle --help | head -3
+Usage: target/debug/spectacle [options]
+KDE Screenshot Utility
+
+$ target/debug/spectacle --bogus (stderr, exit esperado 1)
+target/debug/spectacle: Unknown option 'bogus'.
+exit=1
+
+## D-Bus primário + gdbus OpenWithoutScreenshot + segunda instância -l
+gdbus_exit=0
+second_exit=0
+primary_exit=0
+--- primary log (SPECTACLE_*)
+SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle
+SPECTACLE_MAIN_CMD open_dialog start_mode=Gui
+SPECTACLE_MAIN_CMD open_dialog start_mode=Gui
+SPECTACLE_MAIN_PROBE result=timeout commands=2 events=2 dialogs=true windows=1 primary=true recording=none
+--- second log
+
+## --new-instance independente (sem D-Bus, primary=false)
+new_instance_exit=0
+SPECTACLE_MAIN_READY primary=false new_instance=true
+SPECTACLE_MAIN_CMD open_dialog start_mode=Gui
+SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=true windows=1 primary=false recording=none
