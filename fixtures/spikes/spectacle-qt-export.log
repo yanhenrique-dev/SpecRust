@@ -5,7 +5,7 @@ for more information.
 EXPORT_TEST PASS temp_dir_valid
 EXPORT_TEST PASS source_image_saved
 EXPORT_TEST PASS kio_shim_available
-kf.kio.workers.file: copy() QUrl("file:///tmp/spectacle.KDNsFg") to QUrl("file:///root/spectacle-export-selftest-1045662/kio-remote/nested/remote.png") mode= -1
+kf.kio.workers.file: copy() QUrl("file:///tmp/spectacle.VCPFFR") to QUrl("file:///root/spectacle-export-selftest-1126455/kio-remote/nested/remote.png") mode= -1
 EXPORT_TEST PASS kio_remote_save_list_mkpath_filecopy
 EXPORT_TEST PASS kio_remote_save_mkpath_error
 EXPORT_TEST PASS shim_plain_png_roundtrip
@@ -59,7 +59,7 @@ This plugin does not support propagateSizeHints()
 EXPORT_TEST PASS save_as_dialog_cancelled
 EXPORT_TEST PASS context_window_save_exports
 EXPORT_TEST PASS context_window_copy_image_exports
-This plugin does not support QPlatformServices::openDocument() for 'file:///root/spectacle-export-selftest-1045662/shots/'.
+This plugin does not support QPlatformServices::openDocument() for 'file:///root/spectacle-export-selftest-1126455/shots/'.
 EXPORT_TEST PASS open_default_screenshots_folder_invoked
 EXPORT_TEST PASS ksystemclipboard_async_available
 EXPORT_TEST PASS ksystemclipboard_async_update
@@ -101,10 +101,18 @@ qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version n9.1 GPL version 3
 qt.multimedia.pipewire.registry: Failed to connect to pipewire instance "Host is down"
 PulseAudioService: pa_context_connect() failed
 EXPORT_TEST PASS viewer_drag_video_url_suggested_and_pixmap
-[matroska,webm @ 0x7f59304d7ec0] Format matroska,webm detected only with low score of 1, misdetection possible!
+EXPORT_TEST PASS qr_prison_available
+[matroska,webm @ 0x7f852c043140] Format matroska,webm detected only with low score of 1, misdetection possible!
 Truncating packet of size 11109 to 5
-[matroska,webm @ 0x7f59304d7ec0] EBML header parsing failed
+[matroska,webm @ 0x7f852c043140] EBML header parsing failed
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
+EXPORT_TEST PASS qr_text_image_generated
+EXPORT_TEST PASS qr_text_auto_scan_on_open_gui
+EXPORT_TEST PASS qr_text_copy_to_clipboard
+EXPORT_TEST PASS qr_no_auto_scan_in_background
+EXPORT_TEST PASS qr_binary_auto_scan_on_open_dbus
+EXPORT_TEST PASS qr_binary_copy_octet_stream
+EXPORT_TEST PASS qr_scan_qr_code_invokable_after_capture
 EXPORT_TEST PASS quit_after_save_copy_disabled_keeps_window
 EXPORT_TEST PASS quit_after_save_copy_user_action_closes_windows
 QQmlComponent: Cannot create a component in an invalid context
@@ -113,4 +121,4 @@ QQmlComponent: Cannot create a component in an invalid context
 QQmlComponent: Cannot create a component in an invalid context
 QQmlComponent: Cannot create a component in an invalid context
 QQmlComponent: Cannot create a component in an invalid context
-EXPORT_TEST_RESULT pass= 86 fail= 0
+EXPORT_TEST_RESULT pass= 94 fail= 0

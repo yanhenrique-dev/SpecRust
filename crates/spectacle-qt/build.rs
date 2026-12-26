@@ -72,6 +72,7 @@ fn main() {
     )
     .qt_module("Quick")
     .qt_module("QuickControls2")
+    .qt_module("Concurrent")
     .qt_module("Widgets")
     .cpp_file("qlocale_shim.cpp")
     .cpp_file("selection_factory.cpp")
@@ -175,6 +176,38 @@ fn main() {
     } else {
         println!(
             "cargo:warning=spectacle-qt: KIO/KRecentDocument nao encontrado; save remoto/recentes serao no-op"
+        );
+    }
+    let kf6_prison = [
+        "/usr/lib/libKF6PrisonScanner.so",
+        "/usr/lib/x86_64-linux-gnu/libKF6PrisonScanner.so",
+        "/usr/lib64/libKF6PrisonScanner.so",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists())
+        && [
+            "/usr/lib/libKF6Prison.so",
+            "/usr/lib/x86_64-linux-gnu/libKF6Prison.so",
+            "/usr/lib64/libKF6Prison.so",
+        ]
+        .iter()
+        .any(|path| std::path::Path::new(path).exists())
+        && std::path::Path::new("/usr/include/KF6/PrisonScanner/Prison/imagescanner.h").exists()
+        && std::path::Path::new("/usr/include/KF6/Prison/Prison/barcode.h").exists();
+    if kf6_prison {
+        println!("cargo:rustc-link-lib=KF6PrisonScanner");
+        println!("cargo:rustc-link-lib=KF6Prison");
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.include("/usr/include/KF6");
+                cc.include("/usr/include/KF6/Prison");
+                cc.include("/usr/include/KF6/PrisonScanner");
+                cc.define("SPECTACLE_QT_KF6_PRISON", None);
+            })
+        };
+    } else {
+        println!(
+            "cargo:warning=spectacle-qt: Prison/PrisonScanner nao encontrado; leitura de QR sera no-op"
         );
     }
     let kf6_purpose = [

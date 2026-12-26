@@ -1,6 +1,7 @@
 #include "export_selftest.h"
 
 #include <QApplication>
+#include <QByteArray>
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDebug>
@@ -352,6 +353,18 @@ int spectacle_qt_export_selftest()
     };
     auto inlineText = [&](int row) {
         return inlineString("textAt", row);
+    };
+    auto waitForInlineCount = [&](int expected, int timeoutMs = 4000) {
+        QElapsedTimer timer;
+        timer.start();
+        while (timer.elapsed() < timeoutMs) {
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+            if (inlineCount() >= expected) {
+                return true;
+            }
+            waitMs(20);
+        }
+        return inlineCount() >= expected;
     };
 
     // O loadViewer carrega a imagem fake no ExportManager; limpa antes do
@@ -1161,6 +1174,136 @@ int spectacle_qt_export_selftest()
               .arg(spectacle_qt_export_drag_last_suggested_name())
               .arg(spectacle_qt_export_drag_last_pixmap_width())
               .arg(spectacle_qt_export_drag_last_pixmap_height()));
+
+    // 19f. QR via Prison: texto linkificado, binário e scan automático.
+    check("qr_prison_available", spectacle_qt_export_qr_available());
+    const QString qrText = QStringLiteral(
+        "Veja https://example.org/a?b=1 e ftp://files.example.org/f.txt e file:///tmp/x.png <fim>");
+    const QString expectedQrTextHtml = QStringLiteral(
+        "<html>Code found: Veja <a href=\"https://example.org/a?b=1\">https://example.org/a?b=1</a>"
+        " e <a href=\"ftp://files.example.org/f.txt\">ftp://files.example.org/f.txt</a>"
+        " e <a href=\"file:///tmp/x.png\">file:///tmp/x.png</a> &lt;fim&gt;</html>");
+    const QImage qrTextImage =
+        spectacle_qt_export_make_qr_code(QVariant::fromValue(qrText), 256).value<QImage>();
+    const QString qrTextPath = root + QStringLiteral("/qr-text.png");
+    const bool qrTextImageSaved =
+        !qrTextImage.isNull() && qrTextImage.save(qrTextPath, "PNG");
+    check("qr_text_image_generated", qrTextImageSaved,
+          QStringLiteral("size=%1x%2").arg(qrTextImage.width()).arg(qrTextImage.height()));
+
+    clearInline();
+    manager->setProperty("startMode", 0); // Gui
+    const int qrScanBeforeGui = spectacle_qt_export_qr_scan_count();
+    setOk = false;
+    QMetaObject::invokeMethod(manager, "setImageFromFile", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, setOk), Q_ARG(QString, qrTextPath));
+    const bool qrTextScanned = waitForInlineCount(1);
+    const QVariant qrTextData = inlineData(0);
+    check("qr_text_auto_scan_on_open_gui",
+          qrTextImageSaved && setOk && qrTextScanned
+              && spectacle_qt_export_qr_scan_count() == qrScanBeforeGui + 1
+              && inlineCount() == 1 && inlineInt("typeAt", 0) == 1
+              && inlineInt("subtypeAt", 0) == 4
+              && (inlineInt("controlsAt", 0) & 2) == 2
+              && inlineText(0) == expectedQrTextHtml
+              && qrTextData.typeId() == QMetaType::QString
+              && qrTextData.toString() == qrText,
+          QStringLiteral("saved=%1 set=%2 scanned=%3 count=%4 scans=%5 text=%6 type=%7 subtype=%8 controls=%9 dataType=%10")
+              .arg(qrTextImageSaved).arg(setOk).arg(qrTextScanned)
+              .arg(inlineCount()).arg(spectacle_qt_export_qr_scan_count())
+              .arg(inlineText(0)).arg(inlineInt("typeAt", 0))
+              .arg(inlineInt("subtypeAt", 0)).arg(inlineInt("controlsAt", 0))
+              .arg(qrTextData.typeName()));
+
+    QMetaObject::invokeMethod(inlineMessages, "copyToClipboard", Qt::DirectConnection,
+                              Q_ARG(QVariant, qrTextData));
+    pump(4);
+    check("qr_text_copy_to_clipboard",
+          spectacle_qt_export_clipboard_text() == qrText
+              && spectacle_qt_export_clipboard_formats().contains(QStringLiteral("text/plain")),
+          QStringLiteral("clip=%1 formats=%2").arg(spectacle_qt_export_clipboard_text())
+              .arg(spectacle_qt_export_clipboard_formats().join(QStringLiteral(","))));
+
+    clearInline();
+    manager->setProperty("startMode", 1); // Background
+    const int qrScanBeforeBackground = spectacle_qt_export_qr_scan_count();
+    setOk = false;
+    QMetaObject::invokeMethod(manager, "setImageFromFile", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, setOk), Q_ARG(QString, qrTextPath));
+    waitMs(150);
+    pump(2);
+    check("qr_no_auto_scan_in_background",
+          setOk && spectacle_qt_export_qr_scan_count() == qrScanBeforeBackground
+              && inlineCount() == 0,
+          QStringLiteral("set=%1 scans=%2 count=%3")
+              .arg(setOk).arg(spectacle_qt_export_qr_scan_count()).arg(inlineCount()));
+
+    // 19g. QR binário via DBus (scan automático) e cópia application/octet-stream.
+    const QByteArray qrBinary = QByteArray::fromHex("89504e470d0a1a0a00ff10");
+    const QImage qrBinaryImage =
+        spectacle_qt_export_make_qr_code(QVariant::fromValue(qrBinary), 256).value<QImage>();
+    const QString qrBinaryPath = root + QStringLiteral("/qr-binary.png");
+    const bool qrBinaryImageSaved =
+        !qrBinaryImage.isNull() && qrBinaryImage.save(qrBinaryPath, "PNG");
+    clearInline();
+    manager->setProperty("startMode", 2); // DBus
+    const int qrScanBeforeDbus = spectacle_qt_export_qr_scan_count();
+    setOk = false;
+    QMetaObject::invokeMethod(manager, "setImageFromFile", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, setOk), Q_ARG(QString, qrBinaryPath));
+    const bool qrBinaryScanned = waitForInlineCount(1);
+    const QVariant qrBinaryData = inlineData(0);
+    check("qr_binary_auto_scan_on_open_dbus",
+          qrBinaryImageSaved && setOk && qrBinaryScanned
+              && spectacle_qt_export_qr_scan_count() == qrScanBeforeDbus + 1
+              && inlineCount() == 1 && inlineInt("typeAt", 0) == 1
+              && inlineInt("subtypeAt", 0) == 4
+              && (inlineInt("controlsAt", 0) & 2) == 2
+              && inlineText(0) == QStringLiteral("Found QR code with binary content.")
+              && qrBinaryData.typeId() == QMetaType::QByteArray
+              && qrBinaryData.toByteArray() == qrBinary,
+          QStringLiteral("saved=%1 set=%2 scanned=%3 count=%4 scans=%5 text=%6 dataType=%7 data=%8")
+              .arg(qrBinaryImageSaved).arg(setOk).arg(qrBinaryScanned)
+              .arg(inlineCount()).arg(spectacle_qt_export_qr_scan_count())
+              .arg(inlineText(0)).arg(qrBinaryData.typeName())
+              .arg(QString::fromLatin1(qrBinaryData.toByteArray().toHex())));
+
+    QMetaObject::invokeMethod(inlineMessages, "copyToClipboard", Qt::DirectConnection,
+                              Q_ARG(QVariant, qrBinaryData));
+    pump(4);
+    check("qr_binary_copy_octet_stream",
+          spectacle_qt_export_clipboard_formats().contains(
+              QStringLiteral("application/octet-stream"))
+              && spectacle_qt_export_clipboard_data(
+                     QStringLiteral("application/octet-stream")) == qrBinary
+              && spectacle_qt_export_clipboard_text().isEmpty(),
+          QStringLiteral("formats=%1 data=%2 text=%3")
+              .arg(spectacle_qt_export_clipboard_formats().join(QStringLiteral(",")))
+              .arg(QString::fromLatin1(
+                  spectacle_qt_export_clipboard_data(
+                      QStringLiteral("application/octet-stream")).toHex()))
+              .arg(spectacle_qt_export_clipboard_text()));
+
+    // 19h. scanQRCode() explícito (gatilho de nova captura, Gui/DBus).
+    clearInline();
+    manager->setProperty("startMode", 1);
+    setOk = false;
+    QMetaObject::invokeMethod(manager, "setImageFromFile", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, setOk), Q_ARG(QString, qrTextPath));
+    manager->setProperty("startMode", 0);
+    const int qrScanBeforeManual = spectacle_qt_export_qr_scan_count();
+    QMetaObject::invokeMethod(manager, "scanQRCode", Qt::DirectConnection);
+    const bool qrManualScanned = waitForInlineCount(1);
+    check("qr_scan_qr_code_invokable_after_capture",
+          setOk && qrManualScanned
+              && spectacle_qt_export_qr_scan_count() == qrScanBeforeManual + 1
+              && inlineCount() == 1 && inlineInt("typeAt", 0) == 1
+              && inlineInt("subtypeAt", 0) == 4
+              && inlineText(0) == expectedQrTextHtml,
+          QStringLiteral("set=%1 scanned=%2 count=%3 scans=%4 text=%5")
+              .arg(setOk).arg(qrManualScanned).arg(inlineCount())
+              .arg(spectacle_qt_export_qr_scan_count()).arg(inlineText(0)));
+    clearInline();
 
     // 20. quitAfterSaveCopyExport: UserAction + setting fecha as janelas.
     {

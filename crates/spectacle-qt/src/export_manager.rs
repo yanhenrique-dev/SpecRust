@@ -121,6 +121,10 @@ pub mod qobject {
         fn open_with_dialog(url: &QString) -> bool;
         #[cxx_name = "spectacle_qt_export_show_purpose_menu"]
         fn show_purpose_menu(owner: usize, url: &QString) -> bool;
+        #[cxx_name = "spectacle_qt_export_scan_qr_async"]
+        fn scan_qr_async(image: &QVariant, owner: usize);
+        #[cxx_name = "spectacle_qt_export_qr_message_text"]
+        fn qr_message_text(content: &QVariant) -> QString;
     }
 
     unsafe extern "C++" {
@@ -248,6 +252,14 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "dragImage"]
         fn drag_image(self: Pin<&mut Self>) -> QVariant;
+
+        #[qinvokable]
+        #[cxx_name = "scanQRCode"]
+        fn scan_qr_code(self: Pin<&mut Self>);
+
+        #[qinvokable]
+        #[cxx_name = "qrCodeScanned"]
+        fn qr_code_scanned(self: Pin<&mut Self>, content: &QVariant);
     }
 
     impl cxx_qt::Initialize for ExportManager {}
@@ -379,7 +391,9 @@ const IM_TYPE_ERROR: i32 = 2;
 const IM_SUBTYPE_COPY: i32 = 1;
 const IM_SUBTYPE_SAVE: i32 = 2;
 const IM_SUBTYPE_SHARE: i32 = 3;
+const IM_SUBTYPE_SCAN: i32 = 4;
 const IM_CONTROL_OPEN_FOLDER: i32 = 1;
+const IM_CONTROL_COPY: i32 = 2;
 const IM_CONTROL_BUSY: i32 = 4;
 const IM_BEHAVIOR_TIMEOUT: i32 = 1;
 const IM_BEHAVIOR_DELAY: i32 = 2;
@@ -412,6 +426,19 @@ impl ExportManagerRust {
         self.lastError = QString::from("");
     }
 
+    fn push_inline_variant(
+        &self,
+        text: &str,
+        data: &QVariant,
+        message_type: i32,
+        subtype: i32,
+        controls: i32,
+        behaviors: i32,
+    ) {
+        let text_q = QString::from(text);
+        qobject::inline_message_push(&text_q, data, message_type, subtype, controls, behaviors);
+    }
+
     fn push_inline(
         &self,
         text: &str,
@@ -421,7 +448,6 @@ impl ExportManagerRust {
         controls: i32,
         behaviors: i32,
     ) {
-        let text_q = QString::from(text);
         let data = match data_url {
             Some(url) => {
                 let url_q = QString::from(url);
@@ -429,7 +455,7 @@ impl ExportManagerRust {
             }
             None => QVariant::default(),
         };
-        qobject::inline_message_push(&text_q, &data, message_type, subtype, controls, behaviors);
+        self.push_inline_variant(text, &data, message_type, subtype, controls, behaviors);
     }
 
     fn fail_with(&mut self, message: &str, subtype: i32) -> bool {
@@ -1055,7 +1081,11 @@ impl qobject::ExportManager {
             rust.imageDevicePixelRatio = dpr;
             rust.reset_error();
         }
-        sync_export_props(self);
+        let scan_after_open = *self.startMode() != 1; // Background não escaneia QR.
+        sync_export_props(self.as_mut());
+        if scan_after_open {
+            self.as_mut().scan_qr_code();
+        }
         true
     }
 
@@ -1352,5 +1382,31 @@ impl qobject::ExportManager {
     pub fn drag_image(self: Pin<&mut Self>) -> QVariant {
         let object = self.as_ref();
         object.rust().image.clone()
+    }
+
+    pub fn scan_qr_code(mut self: Pin<&mut Self>) {
+        let owner = owner_address(self.as_mut());
+        let image = {
+            let object = self.as_ref();
+            object.rust().image.clone()
+        };
+        qobject::scan_qr_async(&image, owner);
+    }
+
+    pub fn qr_code_scanned(mut self: Pin<&mut Self>, content: &QVariant) {
+        let text = qobject::qr_message_text(content);
+        let text_string = String::from(&text);
+        {
+            let object = self.as_ref();
+            object.rust().push_inline_variant(
+                &text_string,
+                content,
+                IM_TYPE_POSITIVE,
+                IM_SUBTYPE_SCAN,
+                IM_CONTROL_COPY,
+                0,
+            );
+        }
+        sync_export_props(self.as_mut());
     }
 }

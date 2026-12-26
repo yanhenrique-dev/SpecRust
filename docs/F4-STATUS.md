@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-26
 - **Escopo iniciado:** criação do crate puro `crates/spectacle-export` (`#![forbid(unsafe_code)]`), sem Qt/IO de UI, com as decisões de exportação portadas de `src/ExportManager.cpp` e `SpectacleCore::autoExportActions()` do snapshot C++.
-- **Situação (F4.6):** núcleo puro `spectacle-export` + ponte Qt real com Save/SaveAs/CopyImage/CopyPath, KIO remoto, `KRecentDocument`, abrir pasta, `KSystemClipboard` assíncrono, `PostScreenshotCopyLocation`, KNotification/ciclo de vida background/DBus, `quitAfterSaveCopyExport`, mensagens inline, impressão (`QPrintDialog`/`QPrinter`), abrir em aplicativos, **Share via KDE Purpose** (`Purpose::Menu`/`AlternativesModel`) e **DnD do viewer** (imagem/vídeo com tempSave/currentVideo, URL, suggested filename, portal KUrlMimeData, miniatura/ícone). Falta QR via Prison, verificação offscreen do diálogo “Other Application…”, notificações de vídeo (F5), integração real do `AnnotationBridge`/`autoExportActions`/`allDone` ao main e snapshots/atalhos F3.
+- **Situação (F4.7):** núcleo puro `spectacle-export` + ponte Qt real com Save/SaveAs/CopyImage/CopyPath, KIO remoto, `KRecentDocument`, abrir pasta, `KSystemClipboard` assíncrono, `PostScreenshotCopyLocation`, KNotification/ciclo de vida background/DBus, `quitAfterSaveCopyExport`, mensagens inline, impressão (`QPrintDialog`/`QPrinter`), abrir em aplicativos, Share via KDE Purpose, DnD do viewer e **QR via Prison** (`Prison::ImageScanner`/`Barcode`: scan assíncrono automático em Gui/DBus ao abrir imagem e via `scanQRCode()` para nova captura, sem scan em background; texto linkificado e binário com cópia `application/octet-stream`). Falta verificação offscreen do diálogo “Other Application…”, notificações de vídeo (F5), integração real do `AnnotationBridge`/`autoExportActions`/`allDone` ao main e snapshots/atalhos F3.
 
 ## Arquivos
 
@@ -189,9 +189,27 @@
 
 `EXP-30` (Share via Purpose com `tempSave`/MIME e erro inline), `EXP-39` (DnD imagem: URL + suggested filename + portal + miniatura ≤256 + `CopyAction`) e `EXP-40` (DnD vídeo: `currentVideo`, ícone/suggested filename).
 
+## F4.7 — QR via Prison (scan automático e mensagens inline)
+
+### Implementação (`build.rs` + `export_shim.cpp` + `export_manager.rs`)
+
+- `build.rs` detecta `libKF6PrisonScanner.so`, `libKF6Prison.so` e headers `Prison/imagescanner.h`/`Prison/barcode.h`, define `SPECTACLE_QT_KF6_PRISON`, linka as bibliotecas e habilita o módulo Qt `Concurrent` (fallback no-op com warning).
+- `spectacle_qt_export_qr_available()`, `scan_qr_code(image)` síncrono (para probe/uso direto), `scan_qr_async(image, owner)` (worker via `QtConcurrent::run` + `Prison::ImageScanner::scan`; entrega `qrCodeScanned(QVariant)` enfileirado no `ExportManager`), contador de scans e `make_qr_code(content, size)` usando `Prison::Barcode::create(Prison::QRCode)` (texto ou binário) para os testes offscreen.
+- `qr_message_text(content)` reproduz `SpectacleCore.cpp`: texto passa por `toHtmlEscaped()` e pela regex de URLs `http/https/ftp/file` (case-insensitive) substituída por `<a href="…">…</a>`, resultando em `<html>Code found: …</html>`; `QByteArray` resulta em `"Found QR code with binary content."`.
+- `ExportManager.scanQRCode()` dispara o scan assíncrono da imagem atual; `ExportManager.setImageFromFile()` dispara automaticamente quando `startMode != Background` (Gui/DBus); `ExportManager.qrCodeScanned(QVariant)` empilha mensagem inline `Positive`/subtype `Scan`, com `data` = payload original (`QString` ou `QByteArray`) e controle `Copy` (habilita o botão “Copy to Clipboard” do `InlineMessageList`). `InlineMessageModel.copyToClipboard` já copia `QString` como `text/plain` e `QByteArray` como `application/octet-stream`.
+
+### Evidências F4.7
+
+- `fixtures/spikes/spectacle-qt-export.log`: **94 PASS, 0 FAIL** (novos: `qr_prison_available`, `qr_text_image_generated`, `qr_text_auto_scan_on_open_gui` com `https://`, `ftp://`, `file://`, HTML escapado e controle Copy, `qr_text_copy_to_clipboard`, `qr_no_auto_scan_in_background`, `qr_binary_auto_scan_on_open_dbus`, `qr_binary_copy_octet_stream`, `qr_scan_qr_code_invokable_after_capture`).
+- Regressões reexecutadas: Overlay 49/0, Pages 63/0, Models 39/0, Selection 32/0, Geometry 33/0, Settings golden; workspace **147 testes**, fmt/clippy limpos.
+
+### Itens da matriz cobertos na F4.7
+
+`EXP-35` (scan automático em Gui/DBus ao abrir imagem e via `scanQRCode()` para nova captura; background ignora), `EXP-36` (QR texto com “Code found: …”, URLs linkificadas e cópia) e `EXP-37` (QR binário com mensagem inline e cópia `application/octet-stream`).
+
 ## Próximos passos da F4
 
-1. QR via Prison (scan automático, texto/linkificado com URLs http/https/ftp/file, binário com “Found QR code with binary content.” e cópia `application/octet-stream`), verificação do diálogo “Other Application…”, notificação de vídeo/Recording (F5) e Klipper real.
+1. Verificação do diálogo “Other Application…”, notificação de vídeo/Recording (F5) e Klipper real.
 2. Integração real do `AnnotationBridge`/`syncExportImage` (substituindo imagem fake no Viewer), `autoExportActions` com modos de início, título `Saved` na janela e `allDone` ligado ao `QApplication`/main (F8).
 3. Matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.
 4. Fechar pendências F3 (snapshots visuais, atalhos de janela) e iniciar F5–F8.

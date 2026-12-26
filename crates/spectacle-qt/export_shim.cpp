@@ -28,6 +28,7 @@
 #include <QPointF>
 #include <QPointer>
 #include <QRectF>
+#include <QRegularExpression>
 #include <QSet>
 #include <QStandardPaths>
 #include <QTemporaryFile>
@@ -71,6 +72,16 @@
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #include <purpose/alternativesmodel.h>
 #include <purpose/menu.h>
+#pragma GCC diagnostic pop
+#endif
+
+#ifdef SPECTACLE_QT_KF6_PRISON
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#include <Prison/Barcode>
+#include <Prison/ImageScanner>
+#include <Prison/ScanResult>
+#include <QtConcurrent/QtConcurrentRun>
 #pragma GCC diagnostic pop
 #endif
 
@@ -198,6 +209,7 @@ thread_local QStringList g_dragLastUrls;
 thread_local QString g_dragSuggestedName;
 thread_local int g_dragPixmapWidth = 0;
 thread_local int g_dragPixmapHeight = 0;
+thread_local int g_qrScanCount = 0;
 thread_local std::unique_ptr<QEventLoopLocker> g_eventLoopLocker;
 thread_local bool g_eventLoopLockerHeld = false;
 
@@ -943,6 +955,119 @@ bool spectacle_qt_export_open_with_dialog(const QString &urlString)
 
 namespace {
 thread_local QPointer<QMenu> g_purposeMenu;
+}
+
+bool spectacle_qt_export_qr_available()
+{
+#ifdef SPECTACLE_QT_KF6_PRISON
+    return true;
+#else
+    return false;
+#endif
+}
+
+QVariant spectacle_qt_export_scan_qr_code(const QVariant &imageVariant)
+{
+#ifdef SPECTACLE_QT_KF6_PRISON
+    const QImage image = imageFromVariant(imageVariant);
+    if (image.isNull()) {
+        return QVariant();
+    }
+    ++g_qrScanCount;
+    const Prison::ScanResult result = Prison::ImageScanner::scan(image);
+    if (result.hasText()) {
+        return QVariant(result.text());
+    }
+    if (result.hasBinaryData()) {
+        return QVariant(result.binaryData());
+    }
+#else
+    Q_UNUSED(imageVariant);
+#endif
+    return QVariant();
+}
+
+void spectacle_qt_export_scan_qr_async(const QVariant &imageVariant, std::size_t ownerAddress)
+{
+#ifdef SPECTACLE_QT_KF6_PRISON
+    const QImage image = imageFromVariant(imageVariant);
+    auto *owner = reinterpret_cast<QObject *>(ownerAddress);
+    if (image.isNull() || !owner) {
+        return;
+    }
+    ++g_qrScanCount;
+    (void)QtConcurrent::run([image, owner]() {
+        const Prison::ScanResult result = Prison::ImageScanner::scan(image);
+        QVariant content;
+        if (result.hasText()) {
+            content = result.text();
+        } else if (result.hasBinaryData()) {
+            content = result.binaryData();
+        } else {
+            return;
+        }
+        QMetaObject::invokeMethod(owner,
+                                  "qrCodeScanned",
+                                  Qt::QueuedConnection,
+                                  Q_ARG(QVariant, content));
+    });
+#else
+    Q_UNUSED(imageVariant);
+    Q_UNUSED(ownerAddress);
+#endif
+}
+
+QString spectacle_qt_export_qr_message_text(const QVariant &content)
+{
+    if (content.typeId() == QMetaType::QString) {
+        // Mesma regex/linkificação de SpectacleCore.cpp: URLs http/https/ftp/file.
+        static const QRegularExpression urlRegex(
+            QStringLiteral("(\\b(https?|ftp|file)://[-A-Z0-9+&@#/%?=~_|!:,.;]*[-A-Z0-9+&@#/%=~_|])"),
+            QRegularExpression::CaseInsensitiveOption);
+        QString text = content.toString().toHtmlEscaped();
+        text.replace(urlRegex, QStringLiteral("<a href=\"\\1\">\\1</a>"));
+        return QStringLiteral("<html>Code found: %1</html>").arg(text);
+    }
+    return QStringLiteral("Found QR code with binary content.");
+}
+
+QVariant spectacle_qt_export_make_qr_code(const QVariant &content, int size)
+{
+#ifdef SPECTACLE_QT_KF6_PRISON
+    auto barcode = Prison::Barcode::create(Prison::QRCode);
+    if (!barcode) {
+        return QVariant();
+    }
+    if (content.typeId() == QMetaType::QString) {
+        barcode->setData(content.toString());
+    } else if (content.typeId() == QMetaType::QByteArray) {
+        barcode->setData(content.toByteArray());
+    } else {
+        return QVariant();
+    }
+    QImage image;
+    if (size > 0) {
+        const QSizeF minimum = barcode->minimumSize();
+        const qreal dimension =
+            std::max<qreal>(size, std::max(minimum.width(), minimum.height()));
+        image = barcode->toImage(QSizeF(dimension, dimension));
+    } else {
+        image = barcode->toImage(barcode->preferredSize(1.0));
+    }
+    if (image.isNull()) {
+        return QVariant();
+    }
+    return QVariant::fromValue(image);
+#else
+    Q_UNUSED(content);
+    Q_UNUSED(size);
+    return QVariant();
+#endif
+}
+
+int spectacle_qt_export_qr_scan_count()
+{
+    return g_qrScanCount;
 }
 
 bool spectacle_qt_export_purpose_available()
