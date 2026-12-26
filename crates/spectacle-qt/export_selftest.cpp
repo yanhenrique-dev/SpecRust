@@ -1886,6 +1886,149 @@ int spectacle_qt_export_selftest()
               .arg(beforeVideoCancel));
     clearInline();
 
+    // 19n. F5.4: autoExportActions no exportRecordedVideo e ações de vídeo do Viewer.
+    settings->setProperty("clipboardGroup", 2); // PostScreenshotCopyLocation
+    manager->setProperty("startMode", 0); // Gui
+    manager->setProperty("noNotify", false);
+    pump(2);
+    clearInline();
+    QString composeTempUrl;
+    QMetaObject::invokeMethod(manager, "tempVideoUrl", Qt::DirectConnection,
+                              Q_RETURN_ARG(QString, composeTempUrl),
+                              Q_ARG(QString, QStringLiteral("Screencast_compose")));
+    const QString composeSource = QUrl(composeTempUrl).toLocalFile();
+    {
+        QFile file(composeSource);
+        (void)file.open(QIODevice::WriteOnly | QIODevice::Truncate);
+        file.write(videoPayload);
+    }
+    spectacle_qt_export_clipboard_set_text(QStringLiteral("reset-compose"));
+    pump(4);
+    QString composeExported;
+    QMetaObject::invokeMethod(manager, "exportRecordedVideo", Qt::DirectConnection,
+                              Q_RETURN_ARG(QString, composeExported),
+                              Q_ARG(QString, composeTempUrl),
+                              Q_ARG(QString, QStringLiteral("Full Screen")));
+    pump(4);
+    const QString composeTarget = shotsDir + QStringLiteral("/Screencast_compose.webm");
+    check("export_recorded_video_auto_export_actions_gui",
+          composeExported == QUrl::fromLocalFile(composeTarget).toString()
+              && QFileInfo::exists(composeTarget)
+              && manager->property("lastExportedActions").toInt() == (1 | 8)
+              && spectacle_qt_export_clipboard_text() == composeTarget
+              && inlineCount() == 1
+              && inlineText(0).contains(QStringLiteral("and its location has been copied to clipboard")),
+          QStringLiteral("exported=%1 exists=%2 actions=%3 clip=%4 inline=%5 text=%6")
+              .arg(composeExported).arg(QFileInfo::exists(composeTarget))
+              .arg(manager->property("lastExportedActions").toInt())
+              .arg(spectacle_qt_export_clipboard_text()).arg(inlineCount())
+              .arg(inlineText(0)));
+
+    settings->setProperty("clipboardGroup", 0);
+    manager->setProperty("startMode", 1); // Background
+    manager->setProperty("noNotify", false);
+    manager->setProperty("notificationTimeoutMs", 50);
+    pump(2);
+    clearInline();
+    QString composeBgTempUrl;
+    QMetaObject::invokeMethod(manager, "tempVideoUrl", Qt::DirectConnection,
+                              Q_RETURN_ARG(QString, composeBgTempUrl),
+                              Q_ARG(QString, QStringLiteral("Screencast_compose_bg")));
+    {
+        QFile file(QUrl(composeBgTempUrl).toLocalFile());
+        (void)file.open(QIODevice::WriteOnly | QIODevice::Truncate);
+        file.write(videoPayload);
+    }
+    const int beforeComposeBgNotif = spectacle_qt_export_notification_count();
+    QString composeBgExported;
+    QMetaObject::invokeMethod(manager, "exportRecordedVideo", Qt::DirectConnection,
+                              Q_RETURN_ARG(QString, composeBgExported),
+                              Q_ARG(QString, composeBgTempUrl),
+                              Q_ARG(QString, QStringLiteral("Rectangular Region")));
+    const QString composeBgTarget = shotsDir + QStringLiteral("/Screencast_compose_bg.webm");
+    check("export_recorded_video_auto_export_actions_background_notify",
+          composeBgExported == QUrl::fromLocalFile(composeBgTarget).toString()
+              && QFileInfo::exists(composeBgTarget)
+              && manager->property("lastExportedActions").toInt() == 1
+              && inlineCount() == 0
+              && spectacle_qt_export_notification_count() == beforeComposeBgNotif + 1
+              && spectacle_qt_export_last_notification_event() == QStringLiteral("recordingSaved")
+              && spectacle_qt_export_last_notification_title()
+                  == QStringLiteral("Rectangular Region")
+              && spectacle_qt_export_last_notification_text().contains(
+                  QStringLiteral("A recording was saved as 'Screencast_compose_bg.webm'")),
+          QStringLiteral("exported=%1 exists=%2 actions=%3 inline=%4 notif=%5 event=%6 title=%7 text=%8")
+              .arg(composeBgExported).arg(QFileInfo::exists(composeBgTarget))
+              .arg(manager->property("lastExportedActions").toInt()).arg(inlineCount())
+              .arg(spectacle_qt_export_notification_count())
+              .arg(spectacle_qt_export_last_notification_event())
+              .arg(spectacle_qt_export_last_notification_title())
+              .arg(spectacle_qt_export_last_notification_text()));
+    waitMs(500);
+    manager->setProperty("startMode", 0);
+    manager->setProperty("notificationTimeoutMs", 10000);
+    pump(2);
+
+    const QString viewerVideoPath = shotsDir + QStringLiteral("/viewer-video.webm");
+    {
+        QFile file(viewerVideoPath);
+        (void)file.open(QIODevice::WriteOnly | QIODevice::Truncate);
+        file.write(videoPayload);
+    }
+    clearInline();
+    core->setProperty("videoMode", true);
+    core->setProperty("currentVideo", QUrl::fromLocalFile(viewerVideoPath));
+    pump(2);
+    spectacle_qt_export_clipboard_set_text(QStringLiteral("reset-viewer-video"));
+    pump(4);
+    const int beforeViewerCopyLocation = manager->property("exportCount").toInt();
+    window.copyLocation();
+    pump(4);
+    check("viewer_video_copy_location_uses_export_video",
+          manager->property("exportCount").toInt() == beforeViewerCopyLocation + 1
+              && manager->property("lastExportedActions").toInt() == (8 | 16)
+              && spectacle_qt_export_clipboard_text() == viewerVideoPath
+              && inlineCount() == 1
+              && inlineText(0) == QStringLiteral("The video location has been copied to the clipboard."),
+          QStringLiteral("count=%1 actions=%2 clip=%3 inline=%4 text=%5")
+              .arg(manager->property("exportCount").toInt())
+              .arg(manager->property("lastExportedActions").toInt())
+              .arg(spectacle_qt_export_clipboard_text()).arg(inlineCount())
+              .arg(inlineText(0)));
+
+    clearInline();
+    const int beforeViewerSaveAs = manager->property("exportCount").toInt();
+    window.saveAs();
+    pump(3);
+    QFileDialog *viewerSaveAsDialog = findFileDialog();
+    bool viewerSaveAsDialogOk = false;
+    if (viewerSaveAsDialog) {
+        viewerSaveAsDialogOk =
+            viewerSaveAsDialog->defaultSuffix() == QStringLiteral("webm")
+            && viewerSaveAsDialog->mimeTypeFilters().contains(QStringLiteral("video/webm"));
+        if (auto *edit = viewerSaveAsDialog->findChild<QLineEdit *>(QStringLiteral("fileNameEdit"))) {
+            edit->setText(QStringLiteral("viewer-save-as"));
+        } else {
+            viewerSaveAsDialog->selectFile(QStringLiteral("viewer-save-as.webm"));
+        }
+        QMetaObject::invokeMethod(viewerSaveAsDialog, "accept", Qt::DirectConnection);
+    }
+    const bool viewerSaveAsFinished = waitForExport(manager, beforeViewerSaveAs + 1);
+    const QString viewerSaveAsPath = shotsDir + QStringLiteral("/viewer-save-as.webm");
+    check("viewer_video_save_as_uses_export_video",
+          viewerSaveAsDialogOk && viewerSaveAsFinished
+              && QFileInfo::exists(viewerSaveAsPath)
+              && manager->property("lastExportedActions").toInt() == (1 | 16),
+          QStringLiteral("dialog=%1 finished=%2 exists=%3 actions=%4 err=%5")
+              .arg(viewerSaveAsDialogOk).arg(viewerSaveAsFinished)
+              .arg(QFileInfo::exists(viewerSaveAsPath))
+              .arg(manager->property("lastExportedActions").toInt())
+              .arg(manager->property("lastError").toString()));
+    core->setProperty("videoMode", false);
+    core->setProperty("currentVideo", QUrl());
+    pump(2);
+    clearInline();
+
     // 20. quitAfterSaveCopyExport: UserAction + setting fecha as janelas.
     {
         CaptureWindow quitWindow;

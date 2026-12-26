@@ -2,9 +2,13 @@
 
 #include <QCoreApplication>
 #include <QDebug>
+#include <QDir>
+#include <QProcess>
 #include <QQmlComponent>
 #include <QEventLoop>
+#include <QTemporaryDir>
 #include <QTimer>
+#include <QUrl>
 #include <QGuiApplication>
 #include <QAction>
 #include <QApplication>
@@ -455,6 +459,281 @@ int spectacle_qt_pages_selftest()
                   .arg(restoredViewer.width()).arg(restoredViewer.height())
                   .arg(savedViewerSize.width()).arg(savedViewerSize.height()));
         restoredViewer.close();
+        pump(2);
+    }
+
+    // ---------------- ViewerPage.qml em modo vídeo + RecordingView/player ----------------
+    {
+        QTemporaryDir mediaDir;
+        const QString mediaRoot = mediaDir.path();
+        auto generateMedia = [&](const QString &name, const QStringList &args) {
+            QStringList fullArgs{QStringLiteral("-y"), QStringLiteral("-loglevel"),
+                                  QStringLiteral("error")};
+            fullArgs.append(args);
+            fullArgs.append(mediaRoot + QStringLiteral("/") + name);
+            return QProcess::execute(QStringLiteral("ffmpeg"), fullArgs) == 0;
+        };
+        const bool mediaGenerated =
+            generateMedia(QStringLiteral("anim.gif"),
+                          {QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+                           QStringLiteral("testsrc=size=64x64:rate=5:duration=0.6")})
+            && generateMedia(QStringLiteral("anim.webp"),
+                             {QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+                              QStringLiteral("testsrc=size=64x64:rate=5:duration=0.6"),
+                              QStringLiteral("-c:v"), QStringLiteral("libwebp_anim")})
+            && generateMedia(QStringLiteral("clip.webm"),
+                             {QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+                              QStringLiteral("testsrc=size=64x64:rate=10:duration=1"),
+                              QStringLiteral("-c:v"), QStringLiteral("libvpx-vp9"),
+                              QStringLiteral("-b:v"), QStringLiteral("80k")})
+            && generateMedia(QStringLiteral("clip.mp4"),
+                             {QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+                              QStringLiteral("testsrc=size=64x64:rate=10:duration=1"),
+                              QStringLiteral("-c:v"), QStringLiteral("libx264"),
+                              QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p")});
+        check("viewer_video_media_fixtures_generated", mediaGenerated,
+              QStringLiteral("dir=%1").arg(mediaRoot));
+        CaptureWindow videoViewer;
+        videoViewer.resize(820, 620);
+        const bool videoViewerLoaded = videoViewer.loadViewer();
+        videoViewer.show();
+        pump(8);
+        QQuickItem *videoRoot = videoViewer.overlayRoot();
+        QQmlEngine *videoEngine = videoViewer.engine();
+        QObject *videoCore = videoEngine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("SpectacleCore"));
+        check("viewer_video_load",
+              videoViewerLoaded && videoRoot != nullptr && videoCore != nullptr);
+        if (videoViewerLoaded && videoRoot && videoCore) {
+            videoCore->setProperty("videoMode", true);
+            videoCore->setProperty("currentVideo",
+                                   QUrl::fromLocalFile(mediaRoot + QStringLiteral("/clip.webm")));
+            pump(6);
+            check("viewer_video_mode_uses_recording_view",
+                  countClass(videoRoot, QStringLiteral("RecordingView")) >= 1
+                      && countClass(videoRoot, QStringLiteral("ScreenshotView")) == 0,
+                  QStringLiteral("RecordingView=%1 ScreenshotView=%2")
+                      .arg(countClass(videoRoot, QStringLiteral("RecordingView")))
+                      .arg(countClass(videoRoot, QStringLiteral("ScreenshotView"))));
+
+            auto findActionWithText = [&](const QString &text) -> QObject * {
+                for (QObject *object : allObjects(videoRoot)) {
+                    const QMetaObject *mo = object->metaObject();
+                    if (mo->indexOfProperty("enabled") >= 0
+                        && mo->indexOfProperty("text") >= 0
+                        && object->property("text").toString() == text) {
+                        return object;
+                    }
+                }
+                return nullptr;
+            };
+            QObject *saveAction = findActionWithText(QStringLiteral("Save"));
+            QObject *saveAsAction = findActionWithText(QStringLiteral("Save As…"));
+            QObject *copyAction = findActionWithText(QStringLiteral("Copy"));
+            QObject *copyLocationAction = findActionWithText(QStringLiteral("Copy Location"));
+            QObject *editAction = findActionWithText(QStringLiteral("Edit…"));
+            QObject *exportButton = findByText(videoRoot, QStringLiteral("Export"));
+            check("viewer_video_actions_state",
+                  saveAction && !saveAction->property("enabled").toBool()
+                      && saveAsAction && saveAsAction->property("enabled").toBool()
+                      && copyAction && !copyAction->property("enabled").toBool()
+                      && copyLocationAction && copyLocationAction->property("enabled").toBool()
+                      && editAction && !editAction->property("enabled").toBool()
+                      && exportButton && !exportButton->property("visible").toBool(),
+                  QStringLiteral("save=%1 saveAs=%2 copy=%3 copyLoc=%4 edit=%5 exportVis=%6")
+                      .arg(saveAction ? saveAction->property("enabled").toString() : QStringLiteral("?"))
+                      .arg(saveAsAction ? saveAsAction->property("enabled").toString() : QStringLiteral("?"))
+                      .arg(copyAction ? copyAction->property("enabled").toString() : QStringLiteral("?"))
+                      .arg(copyLocationAction ? copyLocationAction->property("enabled").toString() : QStringLiteral("?"))
+                      .arg(editAction ? editAction->property("enabled").toString() : QStringLiteral("?"))
+                      .arg(exportButton ? exportButton->property("visible").toString() : QStringLiteral("?")));
+
+            QObject *recordingView = nullptr;
+            QObject *mediaPlayer = nullptr;
+            QObject *seekSlider = nullptr;
+            QObject *floatingToolBar = nullptr;
+            for (QObject *object : allObjects(videoRoot)) {
+                const QMetaObject *mo = object->metaObject();
+                const QString className = QString::fromLatin1(mo->className());
+                if (!recordingView && mo->indexOfProperty("hasAnimatedImage") >= 0
+                    && mo->indexOfProperty("hasContent") >= 0) {
+                    recordingView = object;
+                }
+                if (!mediaPlayer && mo->indexOfProperty("playbackState") >= 0
+                    && mo->indexOfProperty("duration") >= 0
+                    && mo->indexOfProperty("hasVideo") >= 0
+                    && mo->indexOfProperty("position") >= 0) {
+                    mediaPlayer = object;
+                }
+                if (!seekSlider && className.contains(QStringLiteral("Slider"))
+                    && mo->indexOfProperty("from") >= 0 && mo->indexOfProperty("to") >= 0
+                    && mo->indexOfProperty("value") >= 0) {
+                    seekSlider = object;
+                }
+                if (!floatingToolBar && className.contains(QStringLiteral("FloatingToolBar"))) {
+                    floatingToolBar = object;
+                }
+            }
+            auto waitFor = [&](const std::function<bool()> &predicate, int iterations = 200) {
+                for (int i = 0; i < iterations; ++i) {
+                    if (predicate()) {
+                        return true;
+                    }
+                    pump(1);
+                }
+                return predicate();
+            };
+            check("recording_view_player_objects_found",
+                  recordingView && mediaPlayer && seekSlider && floatingToolBar,
+                  QStringLiteral("view=%1 player=%2 slider=%3 toolbar=%4")
+                      .arg(recordingView != nullptr).arg(mediaPlayer != nullptr)
+                      .arg(seekSlider != nullptr).arg(floatingToolBar != nullptr));
+            if (recordingView && mediaPlayer && seekSlider) {
+                // A FloatingToolBar só aparece no hover; força sua exibição para
+                // inspecionar a barra de seek/label em offscreen.
+                if (floatingToolBar) {
+                    floatingToolBar->setProperty("visible", true);
+                    floatingToolBar->setProperty("opacity", 1.0);
+                    pump(2);
+                }
+                const bool webmLoaded = waitFor([&] {
+                    return !recordingView->property("hasAnimatedImage").toBool()
+                        && recordingView->property("hasContent").toBool()
+                        && mediaPlayer->property("hasVideo").toBool()
+                        && mediaPlayer->property("duration").toLongLong() > 0;
+                });
+                const qint64 webmDuration = mediaPlayer->property("duration").toLongLong();
+                check("recording_view_webm_loads_media_player",
+                      webmLoaded && webmDuration >= 900
+                          && seekSlider->property("visible").toBool(),
+                      QStringLiteral("loaded=%1 duration=%2 visible=%3")
+                          .arg(webmLoaded).arg(webmDuration)
+                          .arg(seekSlider->property("visible").toBool()));
+                bool hasTimeLabel = false;
+                for (QObject *object : allObjects(videoRoot)) {
+                    if (object->metaObject()->indexOfProperty("text") >= 0
+                        && object->property("text").toString().contains(QStringLiteral(" / "))) {
+                        hasTimeLabel = true;
+                        break;
+                    }
+                }
+                check("recording_view_webm_time_label", hasTimeLabel,
+                      collectTexts(videoRoot).join(QStringLiteral("|")));
+                check("recording_view_webm_paused_after_load",
+                      !recordingView->property("playing").toBool(),
+                      recordingView->property("playing").toString());
+
+                QMetaObject::invokeMethod(mediaPlayer, "setPosition", Qt::DirectConnection,
+                                          Q_ARG(qint64, 500));
+                const bool seekOk = waitFor([&] {
+                    const qint64 position = mediaPlayer->property("position").toLongLong();
+                    return position >= 350 && position <= 850;
+                }, 60);
+                check("recording_view_webm_seek_updates_position",
+                      seekOk && std::abs(seekSlider->property("value").toDouble()
+                                         - mediaPlayer->property("position").toDouble()) < 1.0,
+                      QStringLiteral("position=%1 slider=%2")
+                          .arg(mediaPlayer->property("position").toLongLong())
+                          .arg(seekSlider->property("value").toDouble()));
+
+                QMetaObject::invokeMethod(recordingView, "togglePlay", Qt::DirectConnection);
+                const bool playOk = waitFor([&] {
+                    return recordingView->property("playing").toBool()
+                        && mediaPlayer->property("playbackState").toInt() == 1;
+                }, 60);
+                QMetaObject::invokeMethod(recordingView, "togglePlay", Qt::DirectConnection);
+                const bool pauseOk = waitFor([&] {
+                    return !recordingView->property("playing").toBool();
+                }, 60);
+                check("recording_view_webm_play_pause_toggle", playOk && pauseOk,
+                      QStringLiteral("play=%1 pause=%2 state=%3")
+                          .arg(playOk).arg(pauseOk)
+                          .arg(mediaPlayer->property("playbackState").toInt()));
+
+                videoCore->setProperty(
+                    "currentVideo",
+                    QUrl::fromLocalFile(mediaRoot + QStringLiteral("/clip.mp4")));
+                const bool mp4Loaded = waitFor([&] {
+                    return !recordingView->property("hasAnimatedImage").toBool()
+                        && recordingView->property("hasContent").toBool()
+                        && mediaPlayer->property("hasVideo").toBool()
+                        && mediaPlayer->property("duration").toLongLong() > 0;
+                });
+                check("recording_view_mp4_loads_media_player",
+                      mp4Loaded && mediaPlayer->property("duration").toLongLong() >= 900
+                          && seekSlider->property("visible").toBool(),
+                      QStringLiteral("loaded=%1 duration=%2")
+                          .arg(mp4Loaded).arg(mediaPlayer->property("duration").toLongLong()));
+                check("recording_view_video_output_present",
+                      countClass(videoRoot, QStringLiteral("VideoOutput")) >= 1
+                          && countClass(videoRoot, QStringLiteral("AudioOutput")) >= 1,
+                      QStringLiteral("videoOutput=%1 audioOutput=%2")
+                          .arg(countClass(videoRoot, QStringLiteral("VideoOutput")))
+                          .arg(countClass(videoRoot, QStringLiteral("AudioOutput"))));
+
+                videoCore->setProperty(
+                    "currentVideo",
+                    QUrl::fromLocalFile(mediaRoot + QStringLiteral("/anim.gif")));
+                const bool gifLoaded = waitFor([&] {
+                    return recordingView->property("hasAnimatedImage").toBool()
+                        && recordingView->property("hasContent").toBool();
+                });
+                const bool gifPlayingBefore = recordingView->property("playing").toBool();
+                QMetaObject::invokeMethod(recordingView, "togglePlay", Qt::DirectConnection);
+                pump(3);
+                const bool gifPaused = !recordingView->property("playing").toBool();
+                QMetaObject::invokeMethod(recordingView, "togglePlay", Qt::DirectConnection);
+                pump(3);
+                const bool gifResumed = recordingView->property("playing").toBool();
+                check("recording_view_gif_uses_animated_image",
+                      gifLoaded && !seekSlider->property("visible").toBool()
+                          && gifPlayingBefore && gifPaused && gifResumed,
+                      QStringLiteral("loaded=%1 sliderVisible=%2 playing=%3/%4/%5")
+                          .arg(gifLoaded).arg(seekSlider->property("visible").toBool())
+                          .arg(gifPlayingBefore).arg(gifPaused).arg(gifResumed));
+
+                videoCore->setProperty(
+                    "currentVideo",
+                    QUrl::fromLocalFile(mediaRoot + QStringLiteral("/anim.webp")));
+                const bool webpLoaded = waitFor([&] {
+                    return recordingView->property("hasAnimatedImage").toBool()
+                        && recordingView->property("hasContent").toBool();
+                });
+                check("recording_view_webp_uses_animated_image",
+                      webpLoaded && !seekSlider->property("visible").toBool(),
+                      QStringLiteral("loaded=%1 sliderVisible=%2")
+                          .arg(webpLoaded).arg(seekSlider->property("visible").toBool()));
+
+                videoCore->setProperty(
+                    "currentVideo",
+                    QUrl::fromLocalFile(mediaRoot + QStringLiteral("/clip.webm")));
+                waitFor([&] {
+                    return !recordingView->property("hasAnimatedImage").toBool()
+                        && mediaPlayer->property("hasVideo").toBool();
+                }, 80);
+                QMetaObject::invokeMethod(videoCore, "setFakeRecording", Qt::DirectConnection,
+                                          Q_ARG(bool, true));
+                QMetaObject::invokeMethod(videoCore, "startRecording", Qt::DirectConnection,
+                                          Q_ARG(int, 1), Q_ARG(bool, true));
+                QMetaObject::invokeMethod(videoCore, "recordingTick", Qt::DirectConnection);
+                pump(4);
+                bool recordingHeadingOk = false;
+                for (const QString &text : collectTexts(videoRoot)) {
+                    if (text.startsWith(QStringLiteral("Recording:"))) {
+                        recordingHeadingOk = true;
+                        break;
+                    }
+                }
+                check("recording_view_shows_recording_heading", recordingHeadingOk,
+                      collectTexts(videoRoot).join(QStringLiteral("|")));
+                QMetaObject::invokeMethod(videoCore, "setFakeRecording", Qt::DirectConnection,
+                                          Q_ARG(bool, false));
+            }
+            videoCore->setProperty("videoMode", false);
+            videoCore->setProperty("currentVideo", QUrl());
+            pump(4);
+        }
+        videoViewer.close();
         pump(2);
     }
 

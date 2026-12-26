@@ -237,6 +237,14 @@ pub mod qobject {
         ) -> bool;
 
         #[qinvokable]
+        #[cxx_name = "exportRecordedVideo"]
+        fn export_recorded_video(
+            self: Pin<&mut Self>,
+            input_url: &QString,
+            mode_label: &QString,
+        ) -> QString;
+
+        #[qinvokable]
         #[cxx_name = "videoSaveAsFinished"]
         fn video_save_as_finished(self: Pin<&mut Self>, accepted: bool, url: &QString) -> bool;
 
@@ -895,6 +903,7 @@ impl ExportManagerRust {
         actions: i32,
         input_url: &str,
         output_url: &str,
+        recording_label: Option<&str>,
     ) -> bool {
         let action = ExportAction::from_bits(actions as u8);
         let any_save = action.intersects(ExportAction::ANY_SAVE);
@@ -1043,7 +1052,10 @@ impl ExportManagerRust {
                     );
                 }
             } else if !self.noNotify {
-                let label = self.captureModeLabel.clone();
+                let label = match recording_label {
+                    Some(label) => QString::from(label),
+                    None => self.captureModeLabel.clone(),
+                };
                 let default_dir = settings.video_save.video_save_location.clone();
                 qobject::notify_recording(
                     actions,
@@ -1594,7 +1606,7 @@ impl qobject::ExportManager {
         let before_all_done = *self.allDoneCount();
         let result = {
             let mut rust = self.as_mut().rust_mut();
-            rust.export_video_impl(owner, actions, &input, &output)
+            rust.export_video_impl(owner, actions, &input, &output, None)
         };
         sync_export_props(self.as_mut());
         if *self.allDoneCount() > before_all_done {
@@ -1606,6 +1618,51 @@ impl qobject::ExportManager {
             self.as_mut().video_exported(exported_actions, exported_url);
         }
         result
+    }
+
+    pub fn export_recorded_video(
+        mut self: Pin<&mut Self>,
+        input_url: &QString,
+        mode_label: &QString,
+    ) -> QString {
+        let owner = owner_address(self.as_mut());
+        let input = String::from(input_url);
+        let label = String::from(mode_label);
+        let start_mode = match *self.startMode() {
+            1 => spectacle_export::StartMode::Background,
+            2 => spectacle_export::StartMode::Dbus,
+            _ => spectacle_export::StartMode::Gui,
+        };
+        let settings = config::load_settings();
+        let actions = spectacle_export::auto_export_actions(
+            start_mode,
+            spectacle_export::CliExportOptions::default(),
+            spectacle_export::AutoExportSettings {
+                video_mode: true,
+                auto_save_image: settings.general.auto_save_image,
+                clipboard_group: settings.general.clipboard_group,
+            },
+        ) | ExportAction::SAVE;
+        let before = *self.exportCount();
+        let before_all_done = *self.allDoneCount();
+        let result = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.export_video_impl(owner, actions.bits() as i32, &input, "", Some(&label))
+        };
+        sync_export_props(self.as_mut());
+        if *self.allDoneCount() > before_all_done {
+            self.as_mut().all_done();
+        }
+        let exported = if *self.exportCount() > before {
+            let exported_actions = *self.lastExportedActions();
+            let exported_url = self.lastExportedUrl().clone();
+            self.as_mut()
+                .video_exported(exported_actions, exported_url.clone());
+            exported_url
+        } else {
+            QString::from("")
+        };
+        if result { exported } else { QString::from("") }
     }
 
     pub fn video_save_as_finished(mut self: Pin<&mut Self>, accepted: bool, url: &QString) -> bool {
@@ -1638,7 +1695,7 @@ impl qobject::ExportManager {
         let before_all_done = *self.allDoneCount();
         let result = {
             let mut rust = self.as_mut().rust_mut();
-            rust.export_video_impl(owner, actions, &pending.input_url, &final_output)
+            rust.export_video_impl(owner, actions, &pending.input_url, &final_output, None)
         };
         sync_export_props(self.as_mut());
         if *self.allDoneCount() > before_all_done {

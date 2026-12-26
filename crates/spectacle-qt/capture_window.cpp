@@ -79,6 +79,44 @@ bool invokeExport(QObject *manager, int actions, const QString &url = QString())
     return invoked && result;
 }
 
+QObject *spectacleCoreFor(QQmlEngine *engine)
+{
+    if (!engine) {
+        return nullptr;
+    }
+    return engine->singletonInstance<QObject *>(
+        QStringLiteral("org.kde.spectacle.private"), QStringLiteral("SpectacleCore"));
+}
+
+bool coreVideoMode(QQmlEngine *engine)
+{
+    QObject *core = spectacleCoreFor(engine);
+    return core && core->property("videoMode").toBool();
+}
+
+QString coreCurrentVideo(QQmlEngine *engine)
+{
+    QObject *core = spectacleCoreFor(engine);
+    return core ? core->property("currentVideo").toUrl().toString() : QString();
+}
+
+bool invokeExportVideo(QObject *manager, int actions, const QString &input)
+{
+    if (!manager) {
+        return false;
+    }
+    bool result = false;
+    const bool invoked = QMetaObject::invokeMethod(
+        manager,
+        "exportVideo",
+        Qt::DirectConnection,
+        Q_RETURN_ARG(bool, result),
+        Q_ARG(int, actions),
+        Q_ARG(QString, input),
+        Q_ARG(QString, QString()));
+    return invoked && result;
+}
+
 QQmlEngine *sharedQmlEngine()
 {
     static QPointer<QQmlEngine> shared;
@@ -570,6 +608,9 @@ void CaptureWindow::save()
         }
         return;
     }
+    if (coreVideoMode(m_engine)) {
+        return; // vídeo é salvo automaticamente; SaveAction fica desabilitado
+    }
     invokeExport(exportManagerFor(m_engine), 1 | 16); // Save | UserAction
 }
 
@@ -579,6 +620,10 @@ void CaptureWindow::saveAs()
         if (auto *editor = selectionEditor(m_editor)) {
             editor->acceptSelection(2 | 16); // SaveAs | UserAction
         }
+        return;
+    }
+    if (coreVideoMode(m_engine)) {
+        invokeExportVideo(exportManagerFor(m_engine), 2 | 16, coreCurrentVideo(m_engine));
         return;
     }
     invokeExport(exportManagerFor(m_engine), 2 | 16); // SaveAs | UserAction
@@ -592,6 +637,9 @@ void CaptureWindow::copyImage()
         }
         return;
     }
+    if (coreVideoMode(m_engine)) {
+        return;
+    }
     invokeExport(exportManagerFor(m_engine), 4 | 16); // CopyImage | UserAction
 }
 
@@ -601,6 +649,10 @@ void CaptureWindow::copyLocation()
         if (auto *editor = selectionEditor(m_editor)) {
             editor->acceptSelection(1 | 8 | 16); // Save | CopyPath | UserAction
         }
+        return;
+    }
+    if (coreVideoMode(m_engine)) {
+        invokeExportVideo(exportManagerFor(m_engine), 8 | 16, coreCurrentVideo(m_engine));
         return;
     }
     invokeExport(exportManagerFor(m_engine), 8 | 16); // CopyPath | UserAction

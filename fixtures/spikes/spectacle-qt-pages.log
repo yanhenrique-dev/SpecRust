@@ -65,6 +65,108 @@ PAGES_TEST PASS viewer_normal_state_restored
 This plugin does not support propagateSizeHints()
 PAGES_TEST PASS viewer_window_size_saved
 PAGES_TEST PASS viewer_window_size_restored
+PAGES_TEST PASS viewer_video_media_fixtures_generated
+PAGES_TEST PASS viewer_video_load
+qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version n9.1 GPL version 3 or later
+qt.multimedia.pipewire.registry: Failed to connect to pipewire instance "Host is down"
+PulseAudioService: pa_context_connect() failed
+Input #0, matroska,webm, from '/tmp/spectacle-ssvaVk/clip.webm':
+  Metadata:
+    ENCODER         : Lavf63.16.100
+  Duration: 00:00:01.00, start: 0.000000, bitrate: 27 kb/s
+Input #0, matroska,webm, from '/tmp/spectacle-ssvaVk/clip.webm':
+  Metadata:
+    ENCODER         : Lavf63.16.100
+  Duration: 00:00:01.00, start: 0.000000, bitrate: 27 kb/s  Stream #0:0: Video: vp9 (Profile 1), gbrp(pc, gbr/unknown/unknown, progressive), 64x64, SAR 1:1 DAR 1:1, 10 fps, 10 tbr, 1k tbn
+    Metadata:
+      ENCODER         : Lavc63.24.100 libvpx-vp9
+      DURATION        : 00:00:01.000000000
+
+  Stream #0:0: Video: vp9 (Profile 1), gbrp(pc, gbr/unknown/unknown, progressive), 64x64, SAR 1:1 DAR 1:1, 10 fps, 10 tbr, 1k tbn
+    Metadata:
+      ENCODER         : Lavc63.24.100 libvpx-vp9
+      DURATION        : 00:00:01.000000000
+qt.multimedia.playbackengine.codec: "No HW decoder found"
+[vp9 @ 0x563ab4087800] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x563ab4087800] Failed setup for format vaapi: hwaccel initialisation returned error.
+[vp9 @ 0x563ab4087800] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x563ab4087800] Failed setup for format vulkan: hwaccel initialisation returned error.
+qt.multimedia.playbackengine.codec: "No HW decoder found"
+[vp9 @ 0x563ab400c940] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x563ab400c940] Failed setup for format vaapi: hwaccel initialisation returned error.
+[vp9 @ 0x563ab400c940] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x563ab400c940] Failed setup for format vulkan: hwaccel initialisation returned error.
+This plugin does not support propagateSizeHints()
+PAGES_TEST PASS viewer_video_mode_uses_recording_view
+PAGES_TEST PASS viewer_video_actions_state
+PAGES_TEST PASS recording_view_player_objects_found
+PAGES_TEST PASS recording_view_webm_loads_media_player
+PAGES_TEST PASS recording_view_webm_time_label
+PAGES_TEST PASS recording_view_webm_paused_after_load
+PAGES_TEST PASS recording_view_webm_seek_updates_position
+PAGES_TEST PASS recording_view_webm_play_pause_toggle
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-ssvaVk/clip.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.16.100
+  Duration: 00:00:01.00, start: 0.000000, bitrate: 22 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 64x64 [SAR 1:1 DAR 1:1], 14 kb/s, 10 fps, 10 tbr, 10240 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.24.100 libx264
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-ssvaVk/clip.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.16.100
+  Duration: 00:00:01.00, start: 0.000000, bitrate: 22 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 64x64 [SAR 1:1 DAR 1:1], 14 kb/s, 10 fps, 10 tbr, 10240 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.24.100 libx264
+PAGES_TEST PASS recording_view_mp4_loads_media_player
+PAGES_TEST PASS recording_view_video_output_present
+qt.multimedia.playbackengine.codec: "No HW decoder found"
+Input #0, gif, from '/tmp/spectacle-ssvaVk/anim.gif':
+  Duration: 00:00:00.60, start: 0.000000, bitrate: 41 kb/s
+  Stream #0:0: Video: gif, bgra, 64x64 [SAR 64:64 DAR 1:1], 5 fps, 5 tbr, 100 tbn
+qt.multimedia.playbackengine.codec: "No HW decoder found"
+Input #0, gif, from '/tmp/spectacle-ssvaVk/anim.gif':
+  Duration: 00:00:00.60, start: 0.000000, bitrate: 41 kb/s
+  Stream #0:0: Video: gif, bgra, 64x64 [SAR 64:64 DAR 1:1], 5 fps, 5 tbr, 100 tbn
+PAGES_TEST PASS recording_view_gif_uses_animated_image
+PAGES_TEST PASS recording_view_webp_uses_animated_image
+Input #0, matroska,webm, from '/tmp/spectacle-ssvaVk/clip.webm':
+  Metadata:
+    ENCODER         : Lavf63.16.100
+  Duration: 00:00:01.00, start: 0.000000, bitrate: 27 kb/s
+  Stream #0:0: Video: vp9 (Profile 1), gbrp(pc, gbr/unknown/unknown, progressive), 64x64, SAR 1:1 DAR 1:1, 10 fps, 10 tbr, 1k tbn
+Input #0, matroska,webm, from '/tmp/spectacle-ssvaVk/clip.webm':
+  Metadata:
+    ENCODER         : Lavf63.16.100
+  Duration: 00:00:01.00, start: 0.000000, bitrate: 27 kb/s
+    Metadata:
+      ENCODER         : Lavc63.24.100 libvpx-vp9
+      DURATION        : 00:00:01.000000000
+  Stream #0:0: Video: vp9 (Profile 1), gbrp(pc, gbr/unknown/unknown, progressive), 64x64, SAR 1:1 DAR 1:1, 10 fps, 10 tbr, 1k tbn
+    Metadata:
+      ENCODER         : Lavc63.24.100 libvpx-vp9
+      DURATION        : 00:00:01.000000000
+qt.multimedia.playbackengine.codec: "No HW decoder found"
+qt.multimedia.playbackengine.codec: "No HW decoder found"
+[vp9 @ 0x563ab3bee040] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x563ab3bee040] Failed setup for format vaapi: hwaccel initialisation returned error.
+[vp9 @ 0x563ab3bee040] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x563ab3bee040] Failed setup for format vulkan: hwaccel initialisation returned error.
+[vp9 @ 0x563ab40d8500] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x563ab40d8500] Failed setup for format vaapi: hwaccel initialisation returned error.
+[vp9 @ 0x563ab40d8500] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x563ab40d8500] Failed setup for format vulkan: hwaccel initialisation returned error.
+PAGES_TEST PASS recording_view_shows_recording_heading
+This plugin does not support propagateSizeHints()
 PAGES_TEST PASS options_harness_load
 PAGES_TEST PASS options_capture_column
 PAGES_TEST PASS options_record_column
@@ -92,4 +194,4 @@ PAGES_TEST PASS menu_screenshot_mode_trigger_sets_capture_mode
 PAGES_TEST PASS menu_export_singleton
 This plugin does not support raise()
 PAGES_TEST PASS menu_export_actions
-PAGES_TEST_RESULT pass= 63 fail= 0
+PAGES_TEST_RESULT pass= 78 fail= 0

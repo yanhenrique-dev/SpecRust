@@ -143,24 +143,21 @@ void spectacle_qt_core_set_recording_video(const QString &path)
                               Q_ARG(QString, path));
 }
 
-QString spectacle_qt_export_manager_export_recording(const QString &inputUrl)
+QString spectacle_qt_export_manager_export_recording(const QString &inputUrl,
+                                                      const QString &modeLabel)
 {
     QObject *object = g_exportManager.data();
     if (!object) {
         return QString();
     }
-    bool ok = false;
+    QString exported;
     const bool invoked = QMetaObject::invokeMethod(object,
-                                                   "exportVideo",
+                                                   "exportRecordedVideo",
                                                    Qt::DirectConnection,
-                                                   Q_RETURN_ARG(bool, ok),
-                                                   Q_ARG(int, 1), // Save
+                                                   Q_RETURN_ARG(QString, exported),
                                                    Q_ARG(QString, inputUrl),
-                                                   Q_ARG(QString, QString()));
-    if (!invoked || !ok) {
-        return QString();
-    }
-    return object->property("lastExportedUrl").toString();
+                                                   Q_ARG(QString, modeLabel));
+    return invoked ? exported : QString();
 }
 
 void spectacle_qt_inline_message_push_text(const QString &text, int type, int subtype)

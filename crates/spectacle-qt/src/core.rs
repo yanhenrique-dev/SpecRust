@@ -79,7 +79,7 @@ pub mod qobject {
         #[cxx_name = "spectacle_qt_core_set_recording_video"]
         fn core_set_recording_video(path: &QString);
         #[cxx_name = "spectacle_qt_export_manager_export_recording"]
-        fn export_manager_export_recording(input_url: &QString) -> QString;
+        fn export_manager_export_recording(input_url: &QString, mode_label: &QString) -> QString;
         #[cxx_name = "spectacle_qt_inline_message_push_text"]
         fn inline_message_push_text(text: &QString, message_type: i32, subtype: i32);
     }
@@ -378,7 +378,12 @@ impl qobject::VideoPlatform {
                 RecordEvent::RecordingSaved(path) => {
                     let temp_text = path.to_string_lossy().into_owned();
                     let temp_q = QString::from(temp_text.as_str());
-                    let exported = qobject::export_manager_export_recording(&temp_q);
+                    let mode_label = match self.as_ref().rust().runtime.mode() {
+                        Some(mode) => spectacle_record::recording_mode_label(mode),
+                        None => "Full Screen",
+                    };
+                    let label_q = QString::from(mode_label);
+                    let exported = qobject::export_manager_export_recording(&temp_q, &label_q);
                     let exported_text = String::from(&exported);
                     if exported_text.is_empty() {
                         eprintln!("RECORDING_EVENT saved: {temp_text}");

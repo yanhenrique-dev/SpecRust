@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-26
 - **Escopo iniciado:** criação do crate puro `crates/spectacle-record` (`#![forbid(unsafe_code)]`), sem Qt/IO, com as decisões de `src/Platforms/VideoPlatform.{h,cpp}`, `RecordingModeModel.cpp`, `VideoFormatModel.cpp` e `VideoPlatformWayland.cpp` (frame budget, encoders, áudio).
-- **Situação (F5.3):** núcleo puro (`spectacle-record`) + `VideoFormatModel` QML + backend `spectacle-record-kwin` + **Recorder real via KPipeWire** (`recording_shim.cpp`: `PipeWireRecord`, encoders sugeridos, configure/start/stop/estado/áudio), **integrado ao `VideoPlatform`/`SpectacleCore`/QML** (estado/tempo reais, `startRecording`/`finishRecording`/`recordingTick`, notificações `recordingStarted`/`recordingSaveInProgress`, bandeja `KStatusNotifierItem`, overlay/`videoMode` + `currentVideo`, fluxo `RecordingSaved` → `exportVideo`) e **`tempVideoUrl`/`exportVideo`** no `ExportManager` (Save local, mover de temp, Save As com QDialog/filtro de vídeo, CopyPath, erros e inline/notificações). Falta o player completo (GIF/WebP/WebM/MP4 com controles) e validação ao vivo KWin→PipeWire→encode em sessão gráfica (a VPS é headless; o pipeline real KPipeWire foi compilado/verificado pela disponibilidade e máscara de encoders, e o fluxo de estado foi validado com transporte fake determinístico).
+- **Situação (F5.4):** núcleo puro (`spectacle-record`) + `VideoFormatModel` + `spectacle-record-kwin` + Recorder real KPipeWire + runtime integrado (`VideoPlatform`/`SpectacleCore`/QML, notificações, bandeja, `RecordingSaved`→`exportVideo`) + `tempVideoUrl`/`exportVideo` + **Viewer/RecordingView em modo vídeo**: actions state (Save desabilitado, Save As com texto, Copy Location visível, Copy/Edit/OCR desabilitados, Export oculto), `CaptureWindow.saveAs`/`copyLocation` de vídeo, player WebM/MP4 (`MediaPlayer`+`VideoOutput`+`AudioOutput`, duração/posição/seek, pausa ao carregar, play/pause) e GIF/WebP (`AnimatedImage`, toggle sem seek), heading “Recording:\n%1”, e `recordingSaved` compondo `autoExportActions | Save` (GUI/background, notificação `recordingSaved` com título pelo modo). Falta validação ao vivo KWin→PipeWire em sessão gráfica, ícones animados da bandeja (REC-26), `recordingSaveInProgress`/event loop locker da gravação, overlay de vídeo Region, `VideoPlatform` X11/Null e o restante de F6–F8.
 
 ## Arquivos
 
@@ -96,9 +96,36 @@
 - Novos `[x]`: `REC-19` (stream created → node/recorder/Recording + mapeamento de estado), `REC-27` (subtítulos da bandeja em Recording/Rendering), `REC-28` (`recordingStarted`), `REC-29` (`recordingSaveInProgress`), `REC-36` (`exportVideo` Save/SaveAs/move/cópia/CopyPath/erros) e `REC-37` (estado/tempo/labels expostos ao QML); `SYS-08` e `SYS-09`.
 - Parciais (`[~]`): `REC-23` (fluxo `finish→Rendering→Finished→RecordingSaved→exportVideo` funciona com Save fixo; falta compor `autoExportActions` em background/DBus), `REC-25` (bandeja SNI criada/limpa com categoria/ações/tooltip, sem watcher visual no headless), `REC-35` (Viewer muda para modo vídeo e mostra `RecordingView`; faltam ações Save As/Copy Location específicas e player completo), `REC-05`, `REC-08`, `REC-16`, `REC-17`.
 
+## F5.4 — Viewer/RecordingView em modo vídeo, ações de vídeo e `autoExportActions` no `recordingSaved`
+
+### Player e Viewer (`RecordingView.qml`, `ViewerPage.qml`, `capture_window.cpp`)
+
+- `RecordingView.qml`/`ViewerPage.qml` são os QMLs verbatim do snapshot; o probe agora exercita o fluxo real em offscreen com fixtures ffmpeg geradas no teste (GIF, WebP animado, WebM/VP9 e MP4/H.264):
+  - **WebM/MP4:** `MediaPlayer` + `VideoOutput` + `AudioOutput`, `duration`/`position` (>0), label `posição / duração` via `SpectacleCore.timeFromMilliseconds`, barra de seek visível/ligada, pausa automática ao carregar (`onHasVideoChanged`), `setPosition` refletido na barra, play/pause via `togglePlay()` e estado `PlayingState`.
+  - **GIF/WebP:** `AnimatedImage` (via `formatForPath`), sem seek (slider oculto), `togglePlay()` pausa/retoma (`playing`).
+  - **Gravação em andamento:** `RecordingView` mostra o heading `"Recording:\n%1"` a partir de `videoPlatform.isRecording`/`SpectacleCore.recordedTime`.
+- **Ações no Viewer:** probe verifica `Save` desabilitado, `Save As…` habilitado com texto ao lado do ícone em vídeo, `Copy` desabilitado, `Copy Location` visível/habilitado, `Edit…` desabilitado e `Export` oculto.
+- **`CaptureWindow` (`capture_window.cpp`):** `saveAs()` e `copyLocation()` agora detectam `SpectacleCore.videoMode` e chamam `ExportManager.exportVideo` (`SaveAs|UserAction = 2|16` / `CopyPath|UserAction = 8|16`) com `currentVideo`; `save()`/`copyImage()` viram no-op em vídeo (botões desabilitados).
+
+### `autoExportActions` no `recordingSaved` (`export_manager.rs` + `core_factory.cpp` + `core.rs`)
+
+- Novo invocable `ExportManager.exportRecordedVideo(inputUrl, modeLabel) -> QString`: compõe `auto_export_actions(startMode, default CLI, video_mode=true, autoSaveImage, clipboardGroup) | Save`, executa `exportVideo` (Saída vazia → pasta de vídeos configurada; `CopyPath` conforme `clipboardGroup`; background usa `notify_recording` com o título pelo modo de gravação) e retorna a URL exportada.
+- `core_factory` (`spectacle_qt_export_manager_export_recording`) passa o label do modo (`recording_mode_label`) ao ExportManager; `RecordingSaved` no `SpectacleCore` atualiza `currentVideo`/`videoMode` com a URL exportada.
+- `export_video_impl` aceita `recording_label` opcional para a notificação `recordingSaved` (título = modo de gravação).
+
+### Evidências F5.4
+
+- `fixtures/spikes/spectacle-qt-pages.log`: **78 PASS, 0 FAIL** (novos: `viewer_video_media_fixtures_generated`, `viewer_video_load`, `viewer_video_mode_uses_recording_view`, `viewer_video_actions_state`, `recording_view_player_objects_found`, `recording_view_webm_loads_media_player`, `recording_view_webm_time_label`, `recording_view_webm_paused_after_load`, `recording_view_webm_seek_updates_position`, `recording_view_webm_play_pause_toggle`, `recording_view_mp4_loads_media_player`, `recording_view_video_output_present`, `recording_view_gif_uses_animated_image`, `recording_view_webp_uses_animated_image`, `recording_view_shows_recording_heading`).
+- `fixtures/spikes/spectacle-qt-export.log`: **130 PASS, 0 FAIL** (novos: `export_recorded_video_auto_export_actions_gui`, `export_recorded_video_auto_export_actions_background_notify`, `viewer_video_copy_location_uses_export_video`, `viewer_video_save_as_uses_export_video`).
+- Regressões: Models 44/0, Selection 32/0, Geometry 33/0, Overlay 49/0, Settings golden; `spectacle-record` 38 testes, `spectacle-record-kwin` 42 testes, workspace **231 testes**; fmt/clippy limpos.
+
+## Itens da matriz cobertos na F5.4
+
+- Novos `[x]`: `REC-23` (`finishRecording` → Rendering → Finished → `RecordingSaved` → `exportVideo(autoExportActions | Save)`), `REC-25` (bandeja SNI durante gravação/renderização com categoria/ações/tooltips e limpeza), `REC-33` (player GIF/WebP), `REC-34` (player WebM/MP4 com play/pause/seek/posição/duração) e `REC-35` (Viewer em modo vídeo com ações e heading de gravação).
+- Parciais (`[~]`): `REC-38` (bandeja/timer limpos ao finalizar/errar; falta `QEventLoopLocker` dedicado à gravação e cancelamento de futuro), `SYS-22` (locker de notificações implementado; falta contabilizar gravação/OCR) e `REC-05/08/16/17`.
+
 ## Próximos passos F5
 
-1. F5.4: completar Viewer em modo vídeo e player (`RecordingView`: GIF/WebP via AnimatedImage; WebM/MP4 via MediaPlayer/VideoOutput/AudioOutput com play/pause/seek/posição/duração, pausa ao carregar), ações Copy Location/Save As do vídeo, e `autoExportActions` no `recordingSaved` (background/DBus com CopyPath/notificações).
+1. Fechar parciais da F5: ícones animados WebP da bandeja (REC-26), `recordingStarted`/`recordingSaveInProgress`/locker de gravação no `QEventLoopLocker` (REC-38/SYS-22), X11/Null “Screen recording is not available on X11.” (REC-32), overlay de vídeo para Region (REC-05) e `autoExportActions` com flags CLI (`-o/--copy-image/--copy-path`) no `exportRecordedVideo`.
 2. Validar em sessão KDE Wayland real a gravação ao vivo KWin→PipeWire→KPipeWire/FFmpeg (VP9/WebM, H.264/MP4, WebP/GIF, áudio sistema/microfone).
-3. Fechar F5.2 parciais: overlay de vídeo para Region, mapeamento de `wl_output` por nome, `tempVideoUrl` com template/caption do vídeo.
-4. Depois: integrar `AnnotationBridge`/`allDone` ao main (F8), Klipper real e pendências F3/F6/F7.
+3. Iniciar F6 (OCR/anotação) ou F8 (integração `AnnotationBridge`/`allDone` ao main); Klipper real e pendências F3/F7.
