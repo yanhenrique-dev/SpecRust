@@ -1,4 +1,4 @@
-F8.2 main probe — 2026-12-26T13:45:49Z
+F8.2 main probe — 2026-12-26T14:13:10Z
 $ target/debug/spectacle --version
 spectacle 2.0.0 (base Spectacle 6.8.80)
 exit=0
@@ -16,6 +16,7 @@ second_exit=0
 primary_exit=0
 --- primary log (SPECTACLE_*)
 SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle
+SPECTACLE_MAIN_KGLOBALACCEL unavailable=D-Bus error: org.freedesktop.DBus.Error.ServiceUnknown: The name org.kde.kglobalaccel was not provided by any .service files
 SPECTACLE_MAIN_CMD open_dialog start_mode=Gui
 SPECTACLE_MAIN_CMD open_dialog start_mode=Gui
 SPECTACLE_MAIN_PROBE result=timeout commands=2 events=2 dialogs=true windows=1 primary=true recording=none
@@ -26,3 +27,21 @@ new_instance_exit=0
 SPECTACLE_MAIN_READY primary=false new_instance=true
 SPECTACLE_MAIN_CMD open_dialog start_mode=Gui
 SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=true windows=1 primary=false recording=none
+
+## F8.3 captura real->viewer (fake capture), export background e gravação fake
+capture_gui_exit=0
+SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle
+SPECTACLE_MAIN_CMD capture grab_mode=AllScreens delay_ms=0 start_mode=Gui
+SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 viewer=true output=
+SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=false windows=1 primary=true recording=none
+capture_bg_exit=0
+SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle
+SPECTACLE_MAIN_CMD capture grab_mode=AllScreens delay_ms=0 start_mode=Background
+SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 viewer=false output=/tmp/tmp.tgzPMyPkhU/capture-bg.png
+SPECTACLE_MAIN_PROBE result=background commands=1 windows=0 dialogs=false
+/tmp/tmp.tgzPMyPkhU/capture-bg.png: PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
+record_gdbus_exit=0
+record_primary_exit=0
+SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle
+SPECTACLE_MAIN_CMD start_recording mode=Screen pointer=false output=None
+SPECTACLE_MAIN_PROBE result=timeout commands=1 events=1 dialogs=false windows=0 primary=true recording=screen

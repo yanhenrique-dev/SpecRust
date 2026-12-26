@@ -6,6 +6,7 @@
 //! apenas a cola QObject/QML e shims C++ mínimos.
 #![deny(unsafe_code)]
 
+pub mod capture_flow;
 pub mod capture_mode_model;
 pub mod config;
 pub mod core;

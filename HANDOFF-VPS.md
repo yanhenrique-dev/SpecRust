@@ -46,7 +46,7 @@ Se precisar comparar com o C++ original, baixe/extraia o snapshot do Spectacle 6
 
 ```bash
 cargo fmt --all -- --check
-cargo test --workspace                                   # esperado: 439 testes
+cargo test --workspace                                   # esperado: 440 testes
 cargo clippy --workspace --all-targets -- -D warnings
 
 cargo build -p spectacle-qt --examples
@@ -63,7 +63,7 @@ dbus-run-session -- target/debug/examples/ipc_probe           # IPC_TEST_RESULT 
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
   SPECTACLE_CONFIG=$PWD/.tmp/vps-spectaclerc target/debug/examples/settings_probe # pass=26 fail=0
 
-# Binário/main + D-Bus/instância única/QML (F8.2)
+# Binário/main + D-Bus/instância única/QML/captura (F8.2/F8.3)
 scripts/f82_main_probe.sh > /tmp/main-probe.log   # log de referência em fixtures/spikes/spectacle-main-probe.log
 
 # Probes QML offscreen (resultados esperados entre parênteses)

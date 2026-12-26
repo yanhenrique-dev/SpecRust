@@ -11,6 +11,10 @@
 #include <QQmlEngine>
 #include <QQuickView>
 #include <QWindow>
+#include <QImage>
+#include <QVariant>
+
+#include "export_shim.h"
 
 namespace {
 QPointer<CaptureWindow> g_mainDialog;
@@ -117,4 +121,71 @@ void spectacle_qt_main_capture(int grab_mode,
     if (QObject *core = spectacleCoreObject()) {
         QMetaObject::invokeMethod(core, "takeNewScreenshot", Qt::DirectConnection);
     }
+}
+
+namespace {
+QObject *exportManagerObject()
+{
+    QQmlEngine *engine = spectacle_qt_shared_qml_engine();
+    if (!engine) {
+        return nullptr;
+    }
+    return engine->singletonInstance<QObject *>(
+        QStringLiteral("org.kde.spectacle.private"), QStringLiteral("ExportManager"));
+}
+}
+
+void spectacle_qt_main_set_fake_recording(bool enabled)
+{
+    if (QObject *core = spectacleCoreObject()) {
+        QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
+                                  Q_ARG(bool, enabled));
+    }
+}
+
+bool spectacle_qt_main_present_capture(const QByteArray &rgba,
+                                       int width,
+                                       int height,
+                                       double scale,
+                                       const QString &title,
+                                       bool show_viewer,
+                                       const QString &output_url,
+                                       int start_mode)
+{
+    if (width <= 0 || height <= 0 || rgba.size() < width * height * 4) {
+        return false;
+    }
+    QImage image(width, height, QImage::Format_RGBA8888);
+    for (int y = 0; y < height; ++y) {
+        memcpy(image.scanLine(y), rgba.constData() + y * width * 4, width * 4);
+    }
+    const QVariant metadataImage =
+        spectacle_qt_export_with_metadata(QVariant::fromValue(image), scale, 0.0, 0.0, {}, title);
+    QObject *manager = exportManagerObject();
+    if (!manager) {
+        return false;
+    }
+    manager->setProperty("startMode", start_mode);
+    QMetaObject::invokeMethod(manager, "setImage", Qt::DirectConnection,
+                              Q_ARG(QVariant, metadataImage));
+    QMetaObject::invokeMethod(manager, "updateTimestamp", Qt::DirectConnection);
+    if (show_viewer) {
+        spectacle_qt_core_show_viewer();
+        qInfo().noquote() << "SPECTACLE_MAIN_CAPTURE applied" << width << "x" << height
+                          << "scale=" << scale << "show_viewer=true" << title;
+        return true;
+    }
+    int actions = 0;
+    QMetaObject::invokeMethod(manager, "autoExportActions", Qt::DirectConnection,
+                              Q_RETURN_ARG(int, actions),
+                              Q_ARG(bool, false), Q_ARG(bool, false),
+                              Q_ARG(bool, !output_url.isEmpty()), Q_ARG(bool, false));
+    bool exported = false;
+    QMetaObject::invokeMethod(manager, "exportImage", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, exported),
+                              Q_ARG(int, actions), Q_ARG(QString, output_url));
+    qInfo().noquote() << "SPECTACLE_MAIN_CAPTURE applied" << width << "x" << height
+                      << "scale=" << scale << "show_viewer=false actions=" << actions
+                      << "exported=" << exported << "url=" << output_url;
+    return exported;
 }

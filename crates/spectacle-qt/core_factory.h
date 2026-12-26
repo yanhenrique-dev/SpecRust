@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QByteArray>
 #include <QString>
 #include <QStringList>
 #include <QVariant>
@@ -128,3 +129,12 @@ void spectacle_qt_main_capture(int grab_mode,
                                bool include_decorations,
                                bool include_shadow,
                                int start_mode);
+void spectacle_qt_main_set_fake_recording(bool enabled);
+bool spectacle_qt_main_present_capture(const QByteArray &rgba,
+                                       int width,
+                                       int height,
+                                       double scale,
+                                       const QString &title,
+                                       bool show_viewer,
+                                       const QString &output_url,
+                                       int start_mode);

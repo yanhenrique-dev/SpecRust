@@ -58,3 +58,37 @@ echo new_instance_exit=$?
 )"
 echo "$debout"
 grep -E 'SPECTACLE_' "$tmp/new-instance.log" || true
+
+echo
+echo "## F8.3 captura real->viewer (fake capture), export background e gravação fake"
+capout="$(
+dbus-run-session -- bash -c '
+export LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen SPECTACLE_CONFIG="'"$tmp"'/spectaclerc"
+export SPECTACLE_CAPTURE_FAKE=1 SPECTACLE_MAIN_NO_KGLOBALACCEL=1
+SPECTACLE_MAIN_PROBE_TIMEOUT_MS=500 '"$bin"' -f > "'"$tmp"'/capture-gui.log" 2>&1
+echo capture_gui_exit=$?
+grep -E "SPECTACLE_" "'"$tmp"'/capture-gui.log" || true
+'"$bin"' --background -f -o "'"$tmp"'/capture-bg.png" > "'"$tmp"'/capture-bg.log" 2>&1
+echo capture_bg_exit=$?
+grep -E "SPECTACLE_" "'"$tmp"'/capture-bg.log" || true
+file "'"$tmp"'/capture-bg.png"
+' 2>/dev/null
+)"
+echo "$capout"
+
+recout="$(
+dbus-run-session -- bash -c '
+export LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen SPECTACLE_CONFIG="'"$tmp"'/spectaclerc"
+export SPECTACLE_RECORD_FAKE=1 SPECTACLE_MAIN_NO_KGLOBALACCEL=1
+SPECTACLE_MAIN_PROBE_TIMEOUT_MS=900 '"$bin"' --dbus > "'"$tmp"'/record.log" 2>&1 &
+pid=$!
+sleep 0.4
+gdbus call --session --dest org.kde.Spectacle --object-path / \
+  --method org.kde.Spectacle.RecordScreen 0 >/dev/null 2>&1
+echo record_gdbus_exit=$?
+wait "$pid"
+echo record_primary_exit=$?
+grep -E "SPECTACLE_|RECORDING_EVENT" "'"$tmp"'/record.log" || true
+' 2>/dev/null
+)"
+echo "$recout"

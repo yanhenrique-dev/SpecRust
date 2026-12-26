@@ -1,13 +1,15 @@
 //! F8.2: ponte do binário `spectacle` para janelas/core QML.
 #![allow(unsafe_code)]
 
-use cxx_qt_lib::QString;
+use cxx_qt_lib::{QByteArray, QString};
 
 #[cxx_qt::bridge]
 pub mod qobject {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
         type QString = cxx_qt_lib::QString;
+        include!("cxx-qt-lib/qbytearray.h");
+        type QByteArray = cxx_qt_lib::QByteArray;
     }
     unsafe extern "C++" {
         include!("spectacle-qt/core_factory.h");
@@ -27,6 +29,20 @@ pub mod qobject {
         fn start_recording(mode: i32, with_pointer: bool) -> bool;
         #[cxx_name = "spectacle_qt_main_finish_recording"]
         fn finish_recording();
+        #[cxx_name = "spectacle_qt_main_set_fake_recording"]
+        fn set_fake_recording(enabled: bool);
+        #[cxx_name = "spectacle_qt_main_present_capture"]
+        #[allow(clippy::too_many_arguments)]
+        fn present_capture(
+            rgba: &QByteArray,
+            width: i32,
+            height: i32,
+            scale: f64,
+            title: &QString,
+            show_viewer: bool,
+            output_url: &QString,
+            start_mode: i32,
+        ) -> bool;
         #[cxx_name = "spectacle_qt_main_capture"]
         fn capture(
             grab_mode: i32,
@@ -87,4 +103,32 @@ pub fn capture(
         include_shadow,
         start_mode,
     );
+}
+
+pub fn set_fake_recording(enabled: bool) {
+    qobject::set_fake_recording(enabled);
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn present_capture(
+    rgba: &[u8],
+    width: u32,
+    height: u32,
+    scale: f64,
+    title: &str,
+    show_viewer: bool,
+    output_url: &str,
+    start_mode: i32,
+) -> bool {
+    let bytes = QByteArray::from(rgba);
+    qobject::present_capture(
+        &bytes,
+        width as i32,
+        height as i32,
+        scale,
+        &QString::from(title),
+        show_viewer,
+        &QString::from(output_url),
+        start_mode,
+    )
 }

@@ -1069,6 +1069,7 @@ dependencies = [
  "qt-build-utils",
  "spectacle-app",
  "spectacle-capture",
+ "spectacle-capture-kwin",
  "spectacle-cli",
  "spectacle-config",
  "spectacle-domain",

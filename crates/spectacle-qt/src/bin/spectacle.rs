@@ -10,6 +10,7 @@ use spectacle_cli::{ParsedAction, StartMode, parse_argv};
 use spectacle_config::Settings;
 use spectacle_domain::RecordingMode;
 use spectacle_ipc::{EventQueue, ServiceHandle, ServiceNames, UniqueOutcome, start_unique_service};
+use spectacle_qt::capture_flow;
 
 #[derive(Default)]
 struct MainStats {
@@ -25,7 +26,11 @@ fn start_mode_i32(mode: StartMode) -> i32 {
     }
 }
 
-fn execute_commands(commands: Vec<AppCommand>, stats: &mut MainStats) -> Option<i32> {
+fn execute_commands(
+    commands: Vec<AppCommand>,
+    stats: &mut MainStats,
+    service: Option<&ServiceHandle>,
+) -> Option<i32> {
     for command in commands {
         stats.commands += 1;
         match command {
@@ -46,6 +51,7 @@ fn execute_commands(commands: Vec<AppCommand>, stats: &mut MainStats) -> Option<
                 include_decorations,
                 include_shadow,
                 start_mode,
+                output,
                 ..
             } => {
                 eprintln!(
@@ -59,6 +65,38 @@ fn execute_commands(commands: Vec<AppCommand>, stats: &mut MainStats) -> Option<
                     include_shadow,
                     start_mode_i32(start_mode),
                 );
+                let grab_bits = grab_mode as u8 as i32;
+                match capture_flow::capture(
+                    grab_bits,
+                    include_pointer,
+                    include_decorations,
+                    include_shadow,
+                ) {
+                    Ok(frame) => {
+                        let show_viewer = matches!(start_mode, StartMode::Gui);
+                        let output_url = output.clone().unwrap_or_default();
+                        let ok = spectacle_qt::main_runtime::present_capture(
+                            &frame.rgba,
+                            frame.width,
+                            frame.height,
+                            frame.scale,
+                            &frame.title,
+                            show_viewer,
+                            &output_url,
+                            start_mode_i32(start_mode),
+                        );
+                        if let (Some(handle), Some(path)) = (service, output.as_deref()) {
+                            let _ = handle.emit_screenshot_taken(path);
+                        }
+                        eprintln!(
+                            "SPECTACLE_MAIN_CAPTURE_RESULT backend={} ok={} width={} height={} viewer={} output={}",
+                            frame.backend, ok, frame.width, frame.height, show_viewer, output_url
+                        );
+                    }
+                    Err(error) => {
+                        eprintln!("SPECTACLE_MAIN_CAPTURE_ERROR {error}");
+                    }
+                }
             }
             AppCommand::StartRecording {
                 mode,
@@ -153,6 +191,43 @@ fn main() -> ExitCode {
                 handle.names().unique,
                 handle.names().public
             );
+            let _ = spectacle_ipc::emit_unity_launcher_update(
+                handle.connection(),
+                "org.kde.spectacle",
+                &spectacle_ipc::reset_properties(),
+            );
+            if std::env::var_os("SPECTACLE_MAIN_NO_KGLOBALACCEL").is_none() {
+                match spectacle_ipc::KGlobalAccelClient::connect() {
+                    Ok(client) => match client.register_defaults() {
+                        Ok(registered) => {
+                            eprintln!(
+                                "SPECTACLE_MAIN_KGLOBALACCEL registered={}",
+                                registered.len()
+                            );
+                            if let Ok(iter) = client.pressed_iterator() {
+                                let queue = handle.events().clone();
+                                std::thread::spawn(move || {
+                                    for message in iter {
+                                        if let Ok(pressed) =
+                                            spectacle_ipc::parse_pressed_signal(&message)
+                                        {
+                                            queue.push(spectacle_ipc::IpcEvent::Action(
+                                                spectacle_ipc::ActionRequest {
+                                                    action_name: pressed.action_id,
+                                                    parameter: Vec::new(),
+                                                    platform_data: Default::default(),
+                                                },
+                                            ));
+                                        }
+                                    }
+                                });
+                            }
+                        }
+                        Err(error) => eprintln!("SPECTACLE_MAIN_KGLOBALACCEL unavailable={error}"),
+                    },
+                    Err(error) => eprintln!("SPECTACLE_MAIN_KGLOBALACCEL unavailable={error}"),
+                }
+            }
             service = Some(handle);
             is_primary = true;
         }
@@ -169,6 +244,9 @@ fn main() -> ExitCode {
     }
 
     let settings: Settings = spectacle_qt::config::load_settings();
+    if std::env::var_os("SPECTACLE_RECORD_FAKE").is_some() {
+        spectacle_qt::main_runtime::set_fake_recording(true);
+    }
     let mut actor = AppActor::with_common_capabilities();
     let mut stats = MainStats::default();
 
@@ -180,8 +258,29 @@ fn main() -> ExitCode {
             return ExitCode::from(1);
         }
     };
-    if let Some(code) = execute_commands(initial, &mut stats) {
+    let background_capture = initial.iter().any(|command| {
+        matches!(
+            command,
+            AppCommand::Capture {
+                start_mode: StartMode::Background | StartMode::Dbus,
+                ..
+            }
+        )
+    });
+    if let Some(code) = execute_commands(initial, &mut stats, service.as_ref()) {
         return ExitCode::from(code as u8);
+    }
+    if background_capture {
+        for _ in 0..8 {
+            spectacle_qt::main_runtime::process_events(10);
+        }
+        eprintln!(
+            "SPECTACLE_MAIN_PROBE result=background commands={} windows={} dialogs={}",
+            stats.commands,
+            spectacle_qt::main_runtime::window_count(),
+            spectacle_qt::main_runtime::dialog_visible()
+        );
+        return ExitCode::SUCCESS;
     }
 
     let probe_timeout = std::env::var("SPECTACLE_MAIN_PROBE_TIMEOUT_MS")
@@ -197,7 +296,7 @@ fn main() -> ExitCode {
             if pending > 0 {
                 stats.events += pending;
                 let commands = actor.drain_queue(queue, &settings);
-                if let Some(code) = execute_commands(commands, &mut stats) {
+                if let Some(code) = execute_commands(commands, &mut stats, service.as_ref()) {
                     return ExitCode::from(code as u8);
                 }
             }

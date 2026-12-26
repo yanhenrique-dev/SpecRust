@@ -6,6 +6,8 @@
 
 - **Situação (F8.2):** binário/main `spectacle` criado em `crates/spectacle-qt/src/bin/spectacle.rs` ligando `AppActor` + `EventQueue` + `KDBusService`/`org.kde.Spectacle` ao `SpectacleCore`/QML/CXX-Qt (via `main_runtime.cpp`/`main_runtime.rs`). CLI (`--version`/`--help`/erros), instância única/encaminhamento de ativação, gdbus `OpenWithoutScreenshot`, `--new-instance`, abertura do DialogPage (QML real offscreen) e handlers de captura/gravação/edição existente passam pelo ator; probe em `scripts/f82_main_probe.sh`/`fixtures/spikes/spectacle-main-probe.log`. Captura real de pixels/gravação/exportação pelo AppCommand ainda é stub no `SpectacleCore` (próxima frente F8.3), assim como dual-run, empacotamento e cutover.
 
+- **Situação (F8.3):** `AppCommand::Capture` executado de ponta a ponta: `capture_flow::capture` usa `KWinBackend` (ScreenShot3/2; workspace/ativa/tela/janela/interativo conforme `GrabMode`) ou fallback determinístico `SPECTACLE_CAPTURE_FAKE=1`; o frame RGBA é convertido em `QImage` com metadados e entregue ao `ExportManager` via `main_runtime::present_capture` — em GUI abre ViewerPage real com a imagem, em `Background`/`D-Bus` aplica `autoExportActions`/`exportImage` (PNG validado no probe). `StartRecording`/`FinishRecording` seguem para o `VideoPlatform`/KPipeWire runtime (fake validado via `SPECTACLE_RECORD_FAKE=1` + gdbus `RecordScreen`, tray/notificações existentes); `EditExisting` via `editExistingImage`. Melhorias de sistema no main: reset Unity Launcher no primário, registro best-effort dos 10 atalhos `KGlobalAccel` + thread de sinais `pressed` → `EventQueue`, saída automática após captura background e `allDone` via fechamento do viewer/export. `SPECTACLE_MAIN_PROBE_TIMEOUT_MS`/`--help`/`--version`/D-Bus/`--new-instance` cobertos em `fixtures/spikes/spectacle-main-probe.log`. Falta F8.4 (dual-run, empacotamento, cutover) e itens F7 restantes.
+
 ## Implementado (F8.1)
 
 Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacle-ipc`, `spectacle-cli`, `spectacle-config`, `spectacle-capture`, `spectacle-domain`).
@@ -23,17 +25,17 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 - `fixtures/spikes/spectacle-app-crate.log`: `cargo test -p spectacle-app` — **8 passed, 0 failed** (`activation_args_capture_and_help`, `activation_while_recording_finishes_recording`, `dbus_commands_map_to_commands_with_resolved_settings`, `start_agent_and_open_without_screenshot_open_dialog`, `action_shortcuts_capture_record_and_toggle`, `activation_forwarded_command_line_uses_cli_plan`, `open_request_and_queue_drain_preserve_order`, `activation_record_video_and_edit_existing`).
 - Workspace **439 testes**; `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
 
-## Evidências F8.2
+## Evidências F8.3
 
-- `fixtures/spikes/spectacle-main-probe.log` (`scripts/f82_main_probe.sh`):
-  - `target/debug/spectacle --version` → `spectacle 2.0.0 (base Spectacle 6.8.80)`, exit 0;
-  - `--help` imprime `Usage: target/debug/spectacle [options]`; `--bogus` → `Unknown option 'bogus'.`, exit 1;
-  - primário `--dbus` sob `dbus-run-session` + offscreen: `SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle`, `gdbus org.kde.Spectacle.OpenWithoutScreenshot` e segunda instância `-l` encaminhada → `SPECTACLE_MAIN_CMD open_dialog` (2x), `SPECTACLE_MAIN_PROBE result=timeout commands=2 events=2 dialogs=true windows=1 primary=true recording=none`;
-  - `--new-instance -l`: `SPECTACLE_MAIN_READY primary=false new_instance=true`, `SPECTACLE_MAIN_CMD open_dialog`, `dialogs=true windows=1`, exit 0.
-- `cargo build -p spectacle-qt --bin spectacle` ok; workspace **439 testes**; fmt/clippy limpos.
-- Arquivos: `crates/spectacle-qt/src/bin/spectacle.rs`, `src/main_runtime.rs`, `main_runtime.cpp`, `core_factory.h`, `capture_window.cpp` (`spectacle_qt_shared_qml_engine`), `Cargo.toml` (+ `spectacle-app`/`spectacle-capture`/`spectacle-cli`).
+- `fixtures/spikes/spectacle-main-probe.log`:
+  - captura GUI `SPECTACLE_CAPTURE_FAKE=1 spectacle -f` → `SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 viewer=true`, `windows=1` (ViewerPage real);
+  - captura background `--background -f -o .../capture-bg.png` → `backend=fake ok=true viewer=false`, `SPECTACLE_MAIN_PROBE result=background commands=1 windows=0`, arquivo `PNG image data, 320 x 200, 8-bit/color RGBA`;
+  - gravação fake `--dbus` + `gdbus org.kde.Spectacle.RecordScreen 0` → `SPECTACLE_MAIN_CMD start_recording mode=Screen`, `SPECTACLE_MAIN_PROBE result=timeout commands=1 events=1 recording=screen`;
+  - `SPECTACLE_MAIN_KGLOBALACCEL unavailable=...` logado quando não há daemon, sem quebrar o main; `--new-instance`, gdbus `OpenWithoutScreenshot` e segunda instância `-l` continuam verdes.
+- `capture_flow` teste unitário `fake_frame_has_expected_rgba_layout`; workspace **440 testes**; `cargo fmt --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
+- Arquivos: `crates/spectacle-qt/src/capture_flow.rs`, `main_runtime.cpp/.rs`, `src/bin/spectacle.rs`, `core_factory.h`, `Cargo.toml` (+ `spectacle-capture-kwin`).
 
 ## Próximos passos F8
 
-1. F8.3 — handlers reais de `AppCommand::Capture`/`StartRecording`/`FinishRecording`/`EditExisting` no `SpectacleCore` (captura KWin/XCB, overlay/viewer com imagem real, gravação/exportação), tray/launcher/atalhos e fechamento `allDone`.
-2. F8.4 — dual-run C++ × Rust, empacotamento/instalador, cutover/rollback e itens F7 restantes (MNU/I18N/acessibilidade/tema).
+1. F8.4 — dual-run C++ × Rust, empacotamento/instalador (Arch/tarball/Flatpak/pacotes), cutover/rollback e itens F7 restantes (MNU/I18N/acessibilidade/tema).
+2. Ajustes finais: overlay de região com imagem real (hoje captura interativa/region via KWin Screen fallback), delay animation + Unity progress, tray/launcher em sessão real, validação ao vivo KWin→PipeWire/encode.
