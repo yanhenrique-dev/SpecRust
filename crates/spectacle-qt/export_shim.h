@@ -91,6 +91,13 @@ QString spectacle_qt_export_last_notification_event();
 QString spectacle_qt_export_last_notification_title();
 QString spectacle_qt_export_last_notification_text();
 QStringList spectacle_qt_export_last_notification_urls();
+QStringList spectacle_qt_export_last_notification_actions();
+void spectacle_qt_export_set_fake_notification_actions(bool enabled);
+bool spectacle_qt_export_activate_last_notification_action(const QString &label);
+QString spectacle_qt_export_last_notification_action_invoked();
+QString spectacle_qt_export_last_notification_action_url();
+QString spectacle_qt_export_last_annotate_program();
+QStringList spectacle_qt_export_last_annotate_args();
 
 // Ciclo de vida background/DBus: QEventLoopLocker + timers no QObject dono.
 void spectacle_qt_export_hold_event_loop();

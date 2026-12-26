@@ -27,6 +27,7 @@
 #include <QPixmap>
 #include <QPointF>
 #include <QPointer>
+#include <QProcess>
 #include <QRectF>
 #include <QRegularExpression>
 #include <QSet>
@@ -200,8 +201,14 @@ struct LastNotification {
     QString title;
     QString text;
     QStringList urls;
+    QStringList actions;
 };
 thread_local LastNotification g_lastNotification;
+thread_local bool g_fakeNotificationActions = false;
+thread_local QString g_lastNotificationActionInvoked;
+thread_local QString g_lastNotificationActionUrl;
+thread_local QString g_lastAnnotateProgram;
+thread_local QStringList g_lastAnnotateArgs;
 thread_local int g_printDialogCount = 0;
 thread_local int g_purposeMenuCount = 0;
 thread_local QString g_purposeLastUrl;
@@ -760,8 +767,13 @@ void notifySaved(bool recording,
     g_lastNotification.title = modeLabel;
     g_lastNotification.text = text;
     g_lastNotification.urls.clear();
+    g_lastNotification.actions.clear();
     if (!saveUrlString.isEmpty()) {
         g_lastNotification.urls.append(saveUrlString);
+        g_lastNotification.actions.append(QStringLiteral("Open"));
+        if (!recording) {
+            g_lastNotification.actions.append(QStringLiteral("Annotate"));
+        }
     }
 
 #ifdef SPECTACLE_QT_KF6_NOTIFICATIONS
@@ -788,6 +800,19 @@ void notifySaved(bool recording,
                                  Q_UNUSED(saveUrl);
 #endif
                              });
+            if (!recording) {
+                auto *annotateAction = notification->addAction(QStringLiteral("Annotate"));
+                QObject::connect(annotateAction, &KNotificationAction::activated, notification,
+                                 [saveUrl]() {
+                                     QProcess newInstance;
+                                     newInstance.setProgram(QCoreApplication::applicationFilePath());
+                                     newInstance.setArguments({
+                                         QStringLiteral("--new-instance"),
+                                         QStringLiteral("--edit-existing"),
+                                         saveUrl.toLocalFile()});
+                                     newInstance.startDetached();
+                                 });
+            }
         }
         QTimer::singleShot(10000, notification, &QObject::deleteLater);
         notification->sendEvent();
@@ -836,6 +861,68 @@ QString spectacle_qt_export_last_notification_text()
 QStringList spectacle_qt_export_last_notification_urls()
 {
     return g_lastNotification.urls;
+}
+
+QStringList spectacle_qt_export_last_notification_actions()
+{
+    return g_lastNotification.actions;
+}
+
+void spectacle_qt_export_set_fake_notification_actions(bool enabled)
+{
+    g_fakeNotificationActions = enabled;
+}
+
+bool spectacle_qt_export_activate_last_notification_action(const QString &label)
+{
+    if (!g_lastNotification.actions.contains(label)) {
+        return false;
+    }
+    g_lastNotificationActionInvoked = label;
+    g_lastNotificationActionUrl =
+        g_lastNotification.urls.isEmpty() ? QString() : g_lastNotification.urls.first();
+    if (label == QStringLiteral("Annotate")) {
+        const QUrl url(g_lastNotificationActionUrl);
+        const QString localPath = url.isLocalFile() ? url.toLocalFile() : url.toString();
+        g_lastAnnotateProgram = QCoreApplication::applicationFilePath();
+        g_lastAnnotateArgs = {QStringLiteral("--new-instance"),
+                              QStringLiteral("--edit-existing"),
+                              localPath};
+        if (!g_fakeNotificationActions) {
+            QProcess::startDetached(g_lastAnnotateProgram, g_lastAnnotateArgs);
+        }
+        return true;
+    }
+    if (label == QStringLiteral("Open")) {
+        if (!g_fakeNotificationActions && !g_lastNotificationActionUrl.isEmpty()) {
+#ifdef SPECTACLE_QT_KF6_KIO
+            auto *job = new KIO::OpenUrlJob(QUrl(g_lastNotificationActionUrl));
+            job->start();
+#endif
+        }
+        return true;
+    }
+    return false;
+}
+
+QString spectacle_qt_export_last_notification_action_invoked()
+{
+    return g_lastNotificationActionInvoked;
+}
+
+QString spectacle_qt_export_last_notification_action_url()
+{
+    return g_lastNotificationActionUrl;
+}
+
+QString spectacle_qt_export_last_annotate_program()
+{
+    return g_lastAnnotateProgram;
+}
+
+QStringList spectacle_qt_export_last_annotate_args()
+{
+    return g_lastAnnotateArgs;
 }
 
 void spectacle_qt_export_hold_event_loop()

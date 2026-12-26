@@ -17,6 +17,7 @@ pub mod kdbus;
 pub mod packaging;
 pub mod service;
 pub mod shortcuts;
+pub mod unity;
 
 pub use events::{ActionRequest, ActivationRequest, EventQueue, IpcEvent, OpenRequest};
 pub use interface::{DbusCommand, ResolvedCommand, SpectacleIface, SpectacleObject, TriBool};
@@ -26,9 +27,10 @@ pub use kdbus::{
 };
 pub use packaging::{
     DBUS_SERVICE_FILE, DEFAULT_BINDIR, DESKTOP_ENTRY_CMAKE, DbusServiceFile, DesktopActionEntry,
-    DesktopEntry, PackagingError, SYSTEMD_SERVICE_TEMPLATE, SystemdServiceFile,
-    activation_from_desktop_action, cli_args_for_action, desktop_action_cli_args, materialize,
-    parse_dbus_service_file, parse_desktop_entry, parse_systemd_service_file,
+    DesktopEntry, NOTIFY_EVENT_IDS, NOTIFYRC_FILE, NotifyEvent, NotifyRc, PackagingError,
+    SYSTEMD_SERVICE_TEMPLATE, SystemdServiceFile, activation_from_desktop_action,
+    cli_args_for_action, desktop_action_cli_args, materialize, parse_dbus_service_file,
+    parse_desktop_entry, parse_notifyrc, parse_systemd_service_file,
 };
 pub use service::{
     IpcError, PUBLIC_SERVICE_NAME, ServiceHandle, ServiceNames, UNIQUE_SERVICE_NAME, UniqueOutcome,
@@ -42,4 +44,8 @@ pub use shortcuts::{
     SHORTCUT_FLAG_SET_PRESENT, ShortcutAction, ShortcutActionId, ShortcutEffect, action_by_id,
     action_by_name, action_id, action_id_for, effect_for_action, effect_for_action_name,
     parse_pressed_signal,
+};
+pub use unity::{
+    UNITY_INTERFACE, UNITY_PATH, UNITY_UPDATE_MEMBER, emit_unity_launcher_update,
+    progress_properties, reset_properties, started_properties, stopped_properties,
 };

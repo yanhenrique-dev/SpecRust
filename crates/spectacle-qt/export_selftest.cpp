@@ -1489,6 +1489,65 @@ int spectacle_qt_export_selftest()
               && customRec2Text.endsWith(QStringLiteral("</a>'.")),
           customRec2Text);
 
+    // 19i.2 Ações "Open"/"Annotate" da notificação: screenshot com arquivo
+    // tem Open + Annotate (--new-instance --edit-existing <arquivo>);
+    // recording só tem Open; sem arquivo (CopyImage) não tem ações.
+    spectacle_qt_export_set_fake_notification_actions(true);
+    spectacle_qt_export_notify_screenshot(
+        1, customShotUrl, QStringLiteral("All Screens"), defaultSaveDirUrl);
+    const QStringList shotActions = spectacle_qt_export_last_notification_actions();
+    const bool annotateActivated =
+        spectacle_qt_export_activate_last_notification_action(QStringLiteral("Annotate"));
+    const QString annotateExecutable = spectacle_qt_export_last_annotate_program();
+    const QStringList annotateArgs = spectacle_qt_export_last_annotate_args();
+    const QString annotateUrl = spectacle_qt_export_last_notification_action_url();
+    const QString annotateInvoked = spectacle_qt_export_last_notification_action_invoked();
+    check("notification_screenshot_actions_and_annotate_command",
+          shotActions == QStringList{QStringLiteral("Open"), QStringLiteral("Annotate")}
+              && annotateActivated
+              && !annotateExecutable.isEmpty()
+              && annotateArgs
+                  == QStringList{QStringLiteral("--new-instance"),
+                                 QStringLiteral("--edit-existing"),
+                                 QUrl(customShotUrl).toLocalFile()}
+              && annotateUrl == customShotUrl
+              && annotateInvoked == QStringLiteral("Annotate"),
+          QStringLiteral("actions=[%1] ok=%2 program=%3 args=[%4] url=%5 invoked=%6")
+              .arg(shotActions.join(QStringLiteral(",")))
+              .arg(annotateActivated)
+              .arg(annotateExecutable)
+              .arg(annotateArgs.join(QStringLiteral("|")))
+              .arg(annotateUrl)
+              .arg(annotateInvoked));
+    const bool openActivated =
+        spectacle_qt_export_activate_last_notification_action(QStringLiteral("Open"));
+    check("notification_open_action_invokes_saved_url",
+          openActivated
+              && spectacle_qt_export_last_notification_action_invoked()
+                  == QStringLiteral("Open")
+              && spectacle_qt_export_last_notification_action_url() == customShotUrl,
+          QStringLiteral("ok=%1 invoked=%2 url=%3")
+              .arg(openActivated)
+              .arg(spectacle_qt_export_last_notification_action_invoked())
+              .arg(spectacle_qt_export_last_notification_action_url()));
+    spectacle_qt_export_notify_recording(
+        1, screencastUrl, QStringLiteral("Full Screen"), defaultSaveDirUrl);
+    const QStringList recordingActions = spectacle_qt_export_last_notification_actions();
+    check("notification_recording_has_only_open_action",
+          recordingActions == QStringList{QStringLiteral("Open")}
+              && !spectacle_qt_export_activate_last_notification_action(
+                  QStringLiteral("Annotate")),
+          QStringLiteral("actions=[%1]").arg(recordingActions.join(QStringLiteral(","))));
+    spectacle_qt_export_notify_screenshot(
+        4, QString(), QStringLiteral("All Screens"), defaultSaveDirUrl);
+    const QStringList copyImageActions = spectacle_qt_export_last_notification_actions();
+    check("notification_copy_image_has_no_file_actions",
+          copyImageActions.isEmpty()
+              && !spectacle_qt_export_activate_last_notification_action(
+                  QStringLiteral("Open")),
+          QStringLiteral("actions=[%1]").arg(copyImageActions.join(QStringLiteral(","))));
+    spectacle_qt_export_set_fake_notification_actions(false);
+
     // 19j. autoExportActions (bridge QML sobre spectacle-export::auto_export_actions).
     settings->setProperty("autoSaveImage", false);
     settings->setProperty("clipboardGroup", 0);

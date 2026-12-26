@@ -28,6 +28,9 @@ pub struct AboutData {
     pub desktop_file_name: String,
     pub authors: Vec<(&'static str, &'static str)>,
     pub bug_address: String,
+    pub organization_domain: String,
+    pub program_logo: String,
+    pub license_name: String,
 }
 
 impl Default for AboutData {
@@ -44,6 +47,9 @@ impl Default for AboutData {
                 ("Noah Davis", "noahadvs@gmail.com"),
             ],
             bug_address: "https://bugs.kde.org".to_string(),
+            organization_domain: "kde.org".to_string(),
+            program_logo: "spectacle".to_string(),
+            license_name: "GPL v2".to_string(),
         }
     }
 }
@@ -294,6 +300,29 @@ mod tests {
         }
         assert!(help_all.contains("--qmljsdebugger <value>"));
         assert!(help_all.contains("--session <session>"));
+    }
+
+    #[test]
+    fn about_data_matches_main_cpp_metadata() {
+        let about = AboutData::default();
+        assert_eq!(about.component_name, "spectacle");
+        assert_eq!(about.display_name, "Spectacle");
+        assert_eq!(about.version, "2.0.0");
+        assert_eq!(about.short_description, "KDE Screenshot Utility");
+        assert_eq!(about.desktop_file_name, "org.kde.spectacle");
+        assert_eq!(about.bug_address, "https://bugs.kde.org");
+        assert_eq!(about.organization_domain, "kde.org");
+        assert_eq!(about.program_logo, "spectacle");
+        assert_eq!(about.license_name, "GPL v2");
+        assert_eq!(
+            about.authors,
+            vec![
+                ("Boudhayan Gupta", "bgupta@kde.org"),
+                ("David Redondo", "kde@david-redondo.de"),
+                ("Noah Davis", "noahadvs@gmail.com"),
+            ]
+        );
+        assert!(license_text().contains("GNU GENERAL PUBLIC LICENSE"));
     }
 
     #[test]

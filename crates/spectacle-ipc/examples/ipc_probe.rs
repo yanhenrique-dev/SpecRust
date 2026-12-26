@@ -11,8 +11,10 @@ use spectacle_domain::{CaptureMode, RecordingMode};
 use spectacle_ipc::{
     ActionRequest, ActivationRequest, DbusCommand, IpcEvent, KGlobalAccelClient, KeySequence,
     OpenRequest, SHORTCUT_ACTIONS, ServiceHandle, ServiceNames, SpectacleObject, TriBool,
-    UniqueOutcome, action_id_for, effect_for_action_name, forward_activate,
-    forward_activate_action, forward_open, parse_pressed_signal, start_unique_service,
+    UNITY_INTERFACE, UNITY_PATH, UNITY_UPDATE_MEMBER, UniqueOutcome, action_id_for,
+    effect_for_action_name, emit_unity_launcher_update, forward_activate, forward_activate_action,
+    forward_open, parse_pressed_signal, progress_properties, reset_properties,
+    start_unique_service, started_properties, stopped_properties,
 };
 use zbus::blocking::Connection;
 use zbus::zvariant::{OwnedObjectPath, OwnedValue};
@@ -458,6 +460,71 @@ fn run(c: &mut Checker) -> Result<(), String> {
         "signals_emit_names_and_arguments",
         received == expected_signals,
         format!("received={received:?}"),
+    );
+
+    // Unity Launcher progress updates (SYS-15): reset/start/progress/stop.
+    let unity_conn = Connection::session().map_err(|e| format!("unity observer: {e}"))?;
+    let unity_rule = zbus::MatchRule::builder()
+        .msg_type(zbus::message::Type::Signal)
+        .interface(UNITY_INTERFACE)
+        .map_err(|e| format!("unity rule interface: {e}"))?
+        .member(UNITY_UPDATE_MEMBER)
+        .map_err(|e| format!("unity rule member: {e}"))?
+        .path(UNITY_PATH)
+        .map_err(|e| format!("unity rule path: {e}"))?
+        .build();
+    let mut unity_updates =
+        zbus::blocking::MessageIterator::for_match_rule(unity_rule, &unity_conn, Some(16))
+            .map_err(|e| format!("unity iterator: {e}"))?;
+    emit_unity_launcher_update(conn, "org.kde.spectacle", &reset_properties())
+        .map_err(|e| e.to_string())?;
+    emit_unity_launcher_update(conn, "org.kde.spectacle", &started_properties())
+        .map_err(|e| e.to_string())?;
+    emit_unity_launcher_update(conn, "org.kde.spectacle", &progress_properties(0.25))
+        .map_err(|e| e.to_string())?;
+    emit_unity_launcher_update(conn, "org.kde.spectacle", &stopped_properties())
+        .map_err(|e| e.to_string())?;
+    let mut unity_received = Vec::new();
+    for _ in 0..4 {
+        let msg = unity_updates
+            .next()
+            .ok_or_else(|| "unity signal stream ended".to_string())?
+            .map_err(|e| format!("unity signal: {e}"))?;
+        let member = msg
+            .header()
+            .member()
+            .map(|m| m.to_string())
+            .unwrap_or_default();
+        let (entry, properties): (String, HashMap<String, OwnedValue>) =
+            msg.body().deserialize().map_err(|e| e.to_string())?;
+        unity_received.push((member, entry, properties));
+    }
+    let expected_unity = vec![
+        (
+            "Update".to_string(),
+            "org.kde.spectacle".to_string(),
+            reset_properties(),
+        ),
+        (
+            "Update".to_string(),
+            "org.kde.spectacle".to_string(),
+            started_properties(),
+        ),
+        (
+            "Update".to_string(),
+            "org.kde.spectacle".to_string(),
+            progress_properties(0.25),
+        ),
+        (
+            "Update".to_string(),
+            "org.kde.spectacle".to_string(),
+            stopped_properties(),
+        ),
+    ];
+    c.check(
+        "unity_launcher_update_signals_match_cpp",
+        unity_received == expected_unity,
+        format!("received={unity_received:?}"),
     );
 
     // Duplicate instance forwards CommandLine to primary and returns status.

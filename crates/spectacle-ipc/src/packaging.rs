@@ -12,6 +12,7 @@ use crate::service::IpcError;
 
 pub const DESKTOP_ENTRY_CMAKE: &str =
     include_str!("../../../packaging/desktop/org.kde.spectacle.desktop.cmake");
+pub const NOTIFYRC_FILE: &str = include_str!("../../../packaging/desktop/spectacle.notifyrc");
 pub const DBUS_SERVICE_FILE: &str =
     include_str!("../../../packaging/dbus/org.kde.spectacle.service");
 pub const SYSTEMD_SERVICE_TEMPLATE: &str =
@@ -224,6 +225,60 @@ pub fn parse_systemd_service_file(text: &str) -> Result<SystemdServiceFile, Pack
     })
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NotifyEvent {
+    pub id: String,
+    pub name: String,
+    pub comment: String,
+    pub action: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NotifyRc {
+    pub icon_name: String,
+    pub desktop_entry: String,
+    pub name: String,
+    pub comment: String,
+    pub events: Vec<NotifyEvent>,
+}
+
+/// Notification event order from `spectacle.notifyrc`.
+pub const NOTIFY_EVENT_IDS: [&str; 5] = [
+    "newScreenshotSaved",
+    "recordingStarted",
+    "recordingSaveInProgress",
+    "recordingSaved",
+    "ocrTextExtracted",
+];
+
+pub fn parse_notifyrc(text: &str) -> Result<NotifyRc, PackagingError> {
+    const GLOBAL: &str = "Global";
+    let entries = parse_key_file(text);
+    if !entries.keys().any(|(section, _)| section == GLOBAL) {
+        return Err(PackagingError::MissingSection(GLOBAL.to_string()));
+    }
+    let mut events = Vec::with_capacity(NOTIFY_EVENT_IDS.len());
+    for id in NOTIFY_EVENT_IDS {
+        let section = format!("Event/{id}");
+        if !entries.keys().any(|(s, _)| s == &section) {
+            return Err(PackagingError::MissingSection(section));
+        }
+        events.push(NotifyEvent {
+            id: id.to_string(),
+            name: lookup(&entries, &section, "Name")?.to_string(),
+            comment: lookup(&entries, &section, "Comment")?.to_string(),
+            action: lookup(&entries, &section, "Action")?.to_string(),
+        });
+    }
+    Ok(NotifyRc {
+        icon_name: lookup(&entries, GLOBAL, "IconName")?.to_string(),
+        desktop_entry: lookup(&entries, GLOBAL, "DesktopEntry")?.to_string(),
+        name: lookup(&entries, GLOBAL, "Name")?.to_string(),
+        comment: lookup(&entries, GLOBAL, "Comment")?.to_string(),
+        events,
+    })
+}
+
 /// Parse a D-Bus activation request into the event the AppActor consumes later.
 pub fn activation_from_desktop_action(action_name: &str) -> Option<&'static [&'static str]> {
     cli_args_for_action(action_name)
@@ -366,6 +421,82 @@ mod tests {
         assert!(DESKTOP_ENTRY_CMAKE.contains("Name[pt_BR]=Capturar janela sob o cursor"));
         assert!(DESKTOP_ENTRY_CMAKE.contains("Name[pt_BR]=Iniciar/Parar a gravação de região"));
         assert!(DESKTOP_ENTRY_CMAKE.contains("Name[pt_BR]=Iniciar sem fazer uma captura de tela"));
+    }
+
+    #[test]
+    fn notifyrc_matches_fixture_and_has_five_events() {
+        let fixture = include_str!("../../../fixtures/desktop/spectacle.notifyrc");
+        assert_eq!(NOTIFYRC_FILE, fixture);
+        let notifyrc = parse_notifyrc(NOTIFYRC_FILE).expect("notifyrc parses");
+        assert_eq!(notifyrc.icon_name, "spectacle");
+        assert_eq!(notifyrc.desktop_entry, "org.kde.spectacle");
+        assert_eq!(notifyrc.name, "Spectacle");
+        assert_eq!(notifyrc.comment, "Screenshot Capture Utility");
+        let summary: Vec<(&str, &str, &str, &str)> = notifyrc
+            .events
+            .iter()
+            .map(|event| {
+                (
+                    event.id.as_str(),
+                    event.name.as_str(),
+                    event.comment.as_str(),
+                    event.action.as_str(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            summary,
+            vec![
+                (
+                    "newScreenshotSaved",
+                    "New Screenshot Saved",
+                    "A new screenshot was captured and saved",
+                    "Popup"
+                ),
+                (
+                    "recordingStarted",
+                    "Recording Started",
+                    "A recording was started",
+                    "Popup"
+                ),
+                (
+                    "recordingSaveInProgress",
+                    "Saving Recording",
+                    "A recording is being saved",
+                    "Popup"
+                ),
+                (
+                    "recordingSaved",
+                    "Recording Saved",
+                    "A recording was captured and saved",
+                    "Popup"
+                ),
+                (
+                    "ocrTextExtracted",
+                    "Text Extracted",
+                    "Text has been extracted from image using OCR",
+                    "Popup"
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn notifyrc_keeps_pt_br_translations() {
+        for expected in [
+            "Name[pt_BR]=Nova captura de tela salva",
+            "Comment[pt_BR]=Uma nova imagem foi obtida e salva",
+            "Name[pt_BR]=Gravação iniciada",
+            "Comment[pt_BR]=Uma gravação foi iniciada",
+            "Name[pt_BR]=Salvando a gravação",
+            "Comment[pt_BR]=Uma gravação está sendo salva",
+            "Name[pt_BR]=Gravação salva",
+            "Comment[pt_BR]=Uma nova gravação foi obtida e salva",
+            "Name[pt_BR]=Texto extraído",
+            "Comment[pt_BR]=O texto foi extraído da imagem usando OCR",
+        ] {
+            assert!(NOTIFYRC_FILE.contains(expected), "missing {expected}");
+        }
     }
 
     #[test]
