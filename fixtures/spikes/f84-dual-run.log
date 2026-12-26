@@ -1,0 +1,12 @@
+Dual-run probe — 2026-12-26T14:27:50Z
+$ C++ instalado (/usr/bin/spectacle) --version
+spectacle 6.8.4
+$ Rust (target/debug/spectacle) --version
+spectacle 2.0.0 (base Spectacle 6.8.80)
+$ cli_probe (help/author/license contra oráculo C++ 6.8.4)
+CLI_TEST PASS platform_env_overrides_and_fallbacks
+CLI_TEST_RESULT pass=20 fail=0
+$ config round-trip (mesmo formato KConfig/migrações)
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+$ Rust help smoke
+help_exit=0

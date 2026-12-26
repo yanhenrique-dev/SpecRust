@@ -10,6 +10,8 @@
 
 - **Situação (F8.4):** empacotamento/instalador e cutover/rollback documentados e testados: `packaging/install.sh` instala binário, `.desktop` materializado (9 ações/Exec), `spectacle.notifyrc`, AppStream, service D-Bus/systemd, docs e 58 locales `.mo` em `PREFIX`/`DESTDIR` com `install-manifest.txt` (SHA-256); `packaging/uninstall.sh` remove pelo manifesto; `packaging/build_tarball.sh` gera tarball + `.sha256`; `docs/CUTOVER-ROLLBACK.md` define dual-run, pacote `spectacle-rs` separado (sem conflitar com C++ até o release final) e rollback preservando o `spectaclerc` compatível. Evidência em `fixtures/spikes/f84-package-probe.log`; `PKG-03/04/07/09/13` verdes, `PKG-01/02/11/12` parciais (falta CI/release workflow, ícones, reinstalação C++ real, changelog).
 
+- **Situação (F8.5):** release/assets/CI e dual-run: `.github/workflows/release.yml` (build limpo, testes, tarball, SBOM, SHA-256, smoke test do binário instalado) + `scripts/generate_sbom.py` (CycloneDX 1.4 com 164 componentes do `Cargo.lock`); `packaging/arch/PKGBUILD` e `packaging/flatpak/org.kde.spectacle.rust.yml` validados por sintaxe/YAML; ícones (SVG do app + 3 WebP de gravação, pulse animado), `LICENSES/GPL-2.0-or-later.txt`, `LICENSES/THIRD-PARTY.md` e `CHANGELOG.md` criados e instalados; `scripts/dual_run_probe.sh` compara C++ 6.8.4 instalado × Rust 2.0.0 (`cli_probe` 20/0, `spectacle-config` 30 testes, help smoke). `PKG-05`/`PKG-12` verdes; `PKG-01/02/06/08/10/11/14` parciais (workflows/PKGBUILD/Flatpak não executados em CI/ambiente Arch/Flatpak real, textos completos de licenças de terceiros fora do repo).
+
 ## Implementado (F8.1)
 
 Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacle-ipc`, `spectacle-cli`, `spectacle-config`, `spectacle-capture`, `spectacle-domain`).
@@ -43,7 +45,14 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 - Arquivos: `packaging/install.sh`, `packaging/uninstall.sh`, `packaging/build_tarball.sh`, `docs/CUTOVER-ROLLBACK.md`.
 - Matriz: **PKG 5/14** (`PKG-03`, `PKG-04`, `PKG-07`, `PKG-09`, `PKG-13`), total **324/495**.
 
+## Evidências F8.5
+
+- `fixtures/spikes/f84-release-assets.log`: SBOM CycloneDX 1.4 (`components=164`), YAML de CI/release/Flatpak válido, PKGBUILD/scripts `bash -n`, ícone SVG + 3 WebP (pulse animado 256x256), GPL-2.0 + THIRD-PARTY + CHANGELOG.
+- `fixtures/spikes/f84-dual-run.log`: C++ `/usr/bin/spectacle --version` (`spectacle 6.8.4`) vs Rust (`spectacle 2.0.0 (base Spectacle 6.8.80)`), `cli_probe` **20/0**, `spectacle-config` **30 passed**, `spectacle --help` exit 0.
+- `fixtures/spikes/f84-package-probe.log`: instalador com 75 arquivos (58 locales, 4 ícones, 2 licenças, docs/manifesto), uninstall deixa 0 arquivos, tarball+SHA-256.
+- Matriz: **326/495 verdes** (PKG **7/14**: `PKG-03/04/05/07/09/12/13`; parciais `PKG-01/02/06/08/10/11/14`).
+
 ## Próximos passos F8
 
-1. F8.5 — PKG-01/02/05/06/08/10/11/12/14 restantes (CI/release workflow, ícones, PKGBUILD/deb/Flatpak, licenses/changelog), dual-run automatizado C++×Rust e cutover final.
-2. Ajustes finais: overlay de região com imagem real, delay animation + Unity progress, tray/launcher em sessão real, validação ao vivo KWin→PipeWire/encode e itens F7 restantes (MNU/I18N/acessibilidade/tema).
+1. F8.6 — fechar PKG parciais (executar release workflow em CI real, `makepkg`/Flatpak build reais, licenças completas de terceiros, rollback com reinstalação C++), overlay de região com imagem real, delay+Unity progress e validação KWin→PipeWire ao vivo.
+2. Itens F7 restantes: MNU-01..10/17/18/24..26, I18N-02..05/07..13, acessibilidade/tema/títulos, SYS-15/22.

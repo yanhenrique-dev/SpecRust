@@ -44,6 +44,13 @@ install_file "$render_tmp/app-org.kde.spectacle.service" "lib/systemd/user/app-o
 install_file "$repo_root/README.md" "share/doc/spectacle-rust/README.md"
 install_file "$repo_root/docs/F8-STATUS.md" "share/doc/spectacle-rust/F8-STATUS.md"
 install_file "$repo_root/docs/CUTOVER-ROLLBACK.md" "share/doc/spectacle-rust/CUTOVER-ROLLBACK.md"
+install_file "$repo_root/CHANGELOG.md" "share/doc/spectacle-rust/CHANGELOG.md"
+install_file "$repo_root/LICENSES/GPL-2.0-or-later.txt" "share/licenses/spectacle-rs/GPL-2.0-or-later.txt"
+install_file "$repo_root/LICENSES/THIRD-PARTY.md" "share/licenses/spectacle-rs/THIRD-PARTY.md"
+install_file "$repo_root/packaging/icons/hicolor/scalable/apps/spectacle.svg" "share/icons/hicolor/scalable/apps/spectacle.svg"
+for icon in "$repo_root"/packaging/icons/hicolor/256x256/status/*.webp; do
+    install_file "$icon" "share/icons/hicolor/256x256/status/$(basename "$icon")"
+done
 locale_count=0
 for po in "$repo_root"/packaging/locales/*.po; do
     lang="$(basename "$po" .po)"

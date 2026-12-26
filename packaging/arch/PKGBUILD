@@ -1,0 +1,22 @@
+# Maintainer: spectacle-rust
+pkgname=spectacle-rs
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="KDE Spectacle screenshot utility (Rust migration, base 6.8.80)"
+arch=('x86_64')
+url="https://apps.kde.org/spectacle/"
+license=('GPL-2.0-or-later')
+depends=('qt6-base' 'qt6-declarative' 'tesseract')
+optdepends=('kquickimageeditor' 'kpipewire' 'kconfig' 'ki18n' 'kio' 'knotifications' 'kstatusnotifieritem' 'kglobalaccel')
+# Durante alpha/beta o pacote é separado de `spectacle`; no release final:
+# provides=('spectacle') conflicts=('spectacle') replaces=('spectacle')
+source=("spectacle-rs-$pkgver.tar.gz")
+sha256sums=('SKIP')
+package() {
+  install -Dm755 "$srcdir/usr/bin/spectacle" "$pkgdir/usr/bin/spectacle"
+  cp -a "$srcdir/usr/share" "$pkgdir/usr/share"
+  install -Dm644 "$srcdir/usr/lib/systemd/user/app-org.kde.spectacle.service" \
+    "$pkgdir/usr/lib/systemd/user/app-org.kde.spectacle.service"
+  install -Dm644 "$srcdir/usr/share/licenses/spectacle-rs/GPL-2.0-or-later.txt" \
+    "$pkgdir/usr/share/licenses/spectacle-rs/GPL-2.0-or-later.txt"
+}

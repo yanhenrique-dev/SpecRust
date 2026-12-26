@@ -65,6 +65,8 @@ LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
 
 # Binário/main + D-Bus/instância única/QML/captura (F8.2/F8.3)
 scripts/f82_main_probe.sh > /tmp/main-probe.log   # log de referência em fixtures/spikes/spectacle-main-probe.log
+scripts/dual_run_probe.sh > /tmp/dual-run.log      # log em fixtures/spikes/f84-dual-run.log
+python3 scripts/generate_sbom.py Cargo.lock /tmp/spectacle-sbom.cdx.json
 
 # Probes QML offscreen (resultados esperados entre parênteses)
 export SPECTACLE_CONFIG=$PWD/.tmp/vps-spectaclerc; mkdir -p .tmp

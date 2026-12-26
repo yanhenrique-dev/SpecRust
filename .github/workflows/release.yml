@@ -1,0 +1,47 @@
+name: Release (spectacle-rs)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Rust/Qt/KF6 dependencies
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+          sudo apt-get update
+          sudo apt-get install -y qt6-base-dev qt6-declarative-dev qt6-tools-dev libgl1-mesa-dev \
+            gettext libkf6config-dev libkf6i18n-dev libkf6kio-dev libkf6notifications-dev \
+            libkf6statusnotifieritem-dev libkf6globalaccel-dev libkf6windowsystem-dev \
+            libkf6configwidgets-dev libkf6xmlgui-dev libkf6guiaddons-dev libtesseract-dev \
+            libkquickimageeditor-dev libkpipewire-dev
+      - name: Clean build + tests
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+          cargo build -p spectacle-qt --bin spectacle
+      - name: Package tarball + checksums + SBOM
+        run: |
+          packaging/build_tarball.sh "$PWD/target/dist" target/debug/spectacle
+          python3 scripts/generate_sbom.py Cargo.lock target/dist/spectacle-rs-2.0.0-sbom.cdx.json
+          sha256sum target/dist/spectacle-rs-2.0.0-sbom.cdx.json >> target/dist/spectacle-rs-2.0.0-x86_64.tar.gz.sha256
+      - name: Smoke test installed binary
+        run: |
+          dest="$(mktemp -d)"
+          packaging/install.sh --prefix /usr --destdir "$dest" --binary target/debug/spectacle
+          "$dest/usr/bin/spectacle" --version
+          "$dest/usr/bin/spectacle" --help >/dev/null
+          packaging/uninstall.sh --prefix /usr --destdir "$dest"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spectacle-rs-2.0.0
+          path: target/dist/*

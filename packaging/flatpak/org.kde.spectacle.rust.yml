@@ -1,0 +1,20 @@
+app-id: org.kde.spectacle.rust
+runtime: org.kde.Platform
+runtime-version: "6.8"
+sdk: org.kde.Sdk
+command: spectacle
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+modules:
+  - name: spectacle-rs
+    buildsystem: simple
+    build-commands:
+      - cargo build --release -p spectacle-qt --bin spectacle
+      - packaging/install.sh --prefix /app --destdir "" --binary target/release/spectacle
+    sources:
+      - type: dir
+        path: ../..

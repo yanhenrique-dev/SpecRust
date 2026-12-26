@@ -1,0 +1,18 @@
+F8.5 release assets probe — 2026-12-26T14:27:49Z
+$ scripts/generate_sbom.py Cargo.lock /tmp/f85-sbom.cdx.json
+sbom=/tmp/f85-sbom.cdx.json components=164
+bomFormat=CycloneDX specVersion=1.4 components=164
+$ yaml parse ci/release/flatpak
+.github/workflows/ci.yml ok True
+.github/workflows/release.yml ok True
+packaging/flatpak/org.kde.spectacle.rust.yml ok True
+$ PKGBUILD / scripts syntax + icons
+icons/hicolor/scalable/apps/spectacle.svg:                            SVG Scalable Vector Graphics image
+icons/hicolor/256x256/status/256-status-media-recording-pulse.webp:   RIFF (little-endian) data, WebP image, animated, with alpha, 256x256 
+icons/hicolor/256x256/status/256-status-media-recording-started.webp: RIFF (little-endian) data, WebP image, with alpha, 256x256 
+icons/hicolor/256x256/status/256-status-media-recording.webp:         RIFF (little-endian) data, WebP image, with alpha, 256x256 
+CHANGELOG.md
+
+LICENSES:
+GPL-2.0-or-later.txt
+THIRD-PARTY.md
