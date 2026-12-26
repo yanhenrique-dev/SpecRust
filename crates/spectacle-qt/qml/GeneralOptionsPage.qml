@@ -65,24 +65,30 @@ Item {
                 }
             }
 
-            QQC.Label { text: i18n("While Spectacle is running"); font.bold: true; font.pointSize: Math.round(QmlUtils.fontMetrics.font.pointSize * 1.15) }
+            Kirigami.Heading {
+                objectName: "runningTitle"
+                level: 2
+                text: i18n("While Spectacle is running")
+            }
             RowLayout {
                 Layout.fillWidth: true
                 QQC.Label { text: i18n("Press screenshot key to:"); Layout.preferredWidth: 210 }
                 QQC.ComboBox {
                     objectName: "printKeyCombo"
                     Layout.fillWidth: true
-                    model: [
-                        "Take a new Screenshot",
-                        "Open a new Spectacle window",
-                        "Return focus to Spectacle"
-                    ]
-                    currentIndex: Settings.printKeyRunningAction
+                    model: Settings.isWaylandSession()
+                        ? ["Take a new Screenshot", "Open a new Spectacle window"]
+                        : ["Take a new Screenshot", "Open a new Spectacle window", "Return focus to Spectacle"]
+                    currentIndex: Math.min(Settings.printKeyRunningAction, count - 1)
                     onActivated: Settings.printKeyRunningAction = currentIndex
                 }
             }
 
-            QQC.Label { text: i18n("Rectangular Region Selection"); font.bold: true; font.pointSize: Math.round(QmlUtils.fontMetrics.font.pointSize * 1.15) }
+            Kirigami.Heading {
+                objectName: "regionTitle"
+                level: 2
+                text: i18n("Rectangular Region Selection")
+            }
             RowLayout {
                 Layout.fillWidth: true
                 QQC.Label { text: i18n("General:"); Layout.preferredWidth: 210 }
@@ -124,11 +130,10 @@ Item {
                 }
             }
 
-            QQC.Label {
+            Kirigami.Heading {
                 objectName: "ocrSectionTitle"
+                level: 2
                 text: i18n("Text Recognition (OCR)")
-                font.bold: true
-                font.pointSize: Math.round(QmlUtils.fontMetrics.font.pointSize * 1.15)
             }
             QQC.Label {
                 objectName: "ocrLanguageLabel"

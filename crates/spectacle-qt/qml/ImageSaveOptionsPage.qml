@@ -3,6 +3,7 @@
 
 import QtQuick
 import QtQuick.Controls as QQC
+import QtQuick.Dialogs as QQD
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.spectacle.private
@@ -11,6 +12,17 @@ import org.kde.spectacle.private
 Item {
     id: root
     objectName: "imageSaveOptionsPage"
+
+    QQD.FolderDialog {
+        id: imageFolderDialog
+        title: i18n("Select Save Location")
+        onAccepted: {
+            let url = selectedFolder.toString()
+            if (!url.endsWith("/"))
+                url += "/"
+            Settings.imageSaveLocation = url
+        }
+    }
 
     function formatKeys() { return ["png", "jpeg", "webp", "avif", "jxl"] }
     function formatTitle(key) {
@@ -52,6 +64,11 @@ Item {
                     Layout.fillWidth: true
                     text: Settings.imageSaveLocation
                     onEditingFinished: Settings.imageSaveLocation = text
+                }
+                QQC.Button {
+                    objectName: "imageBrowseButton"
+                    text: i18n("Browse…")
+                    onClicked: imageFolderDialog.open()
                 }
             }
 

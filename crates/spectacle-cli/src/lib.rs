@@ -21,8 +21,9 @@ pub use help::{
 pub use options::{Cli, OPTION_COUNT, OptionId};
 pub use parse::{CliError, CliErrorKind, Invocation, ParsedAction, parse_argv};
 pub use platform::{
-    ImagePlatform, PlatformChoice, VideoPlatform, VideoPlatformChoice, select_image_platform,
-    select_video_platform,
+    ImagePlatform, PlatformChoice, VideoPlatform, VideoPlatformChoice,
+    WAYLAND_KWIN_REQUIRED_MESSAGE, WaylandKwinGuard, select_image_platform, select_video_platform,
+    wayland_kwin_guard,
 };
 pub use resolve::{
     ActionKind, ActivationPlan, StartMode, export_actions, resolve, resolve_with_paths,

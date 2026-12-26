@@ -3,6 +3,7 @@
 
 import QtQuick
 import QtQuick.Controls as QQC
+import QtQuick.Dialogs as QQD
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.spectacle.private
@@ -11,6 +12,17 @@ import org.kde.spectacle.private
 Item {
     id: root
     objectName: "videoSaveOptionsPage"
+
+    QQD.FolderDialog {
+        id: videoFolderDialog
+        title: i18n("Select Save Location")
+        onAccepted: {
+            let url = selectedFolder.toString()
+            if (!url.endsWith("/"))
+                url += "/"
+            Settings.videoSaveLocation = url
+        }
+    }
 
     function formatExtension(format) { return Settings.videoFormatExtension(format) }
 
@@ -30,6 +42,11 @@ Item {
                     Layout.fillWidth: true
                     text: Settings.videoSaveLocation
                     onEditingFinished: Settings.videoSaveLocation = text
+                }
+                QQC.Button {
+                    objectName: "videoBrowseButton"
+                    text: i18n("Browse…")
+                    onClicked: videoFolderDialog.open()
                 }
             }
 

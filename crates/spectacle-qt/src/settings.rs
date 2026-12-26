@@ -256,6 +256,10 @@ pub mod qobject {
         fn default_video_save_location(&self) -> QString;
 
         #[qinvokable]
+        #[cxx_name = "isWaylandSession"]
+        fn is_wayland_session(&self) -> bool;
+
+        #[qinvokable]
         #[cxx_name = "saveNow"]
         fn save_now(&self) -> bool;
 
@@ -863,6 +867,13 @@ impl qobject::Settings {
     pub fn default_video_save_location(&self) -> QString {
         let defaults = ConfigSettings::defaults(&DefaultLocations::from_env());
         QString::from(defaults.video_save.video_save_location.as_str())
+    }
+
+    pub fn is_wayland_session(&self) -> bool {
+        std::env::var("XDG_SESSION_TYPE")
+            .map(|value| value.eq_ignore_ascii_case("wayland"))
+            .unwrap_or(false)
+            || std::env::var_os("WAYLAND_DISPLAY").is_some()
     }
 
     pub fn write_close_after_ocr(mut self: Pin<&mut Self>, value: bool) {

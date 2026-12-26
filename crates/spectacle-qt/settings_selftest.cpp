@@ -12,6 +12,7 @@
 #include <QObject>
 #include <QQuickItem>
 #include <QQuickView>
+#include <QScreen>
 #include <QQmlEngine>
 #include <QStringList>
 #include <QVariant>
@@ -194,6 +195,14 @@ int spectacle_qt_settings_selftest()
               .arg(applyButton != nullptr).arg(okButton != nullptr)
               .arg(helpButton != nullptr));
     QObject *ocrTitle = findByName(root, QStringLiteral("ocrSectionTitle"));
+    const int screenMaxHeight =
+        QGuiApplication::primaryScreen()
+            ? QGuiApplication::primaryScreen()->availableGeometry().height()
+            : 10000;
+    check("settings_dialog_size_limited_to_screen",
+          view->height() <= screenMaxHeight && view->width() > 0,
+          QStringLiteral("size=%1x%2 maxHeight=%3")
+              .arg(view->width()).arg(view->height()).arg(screenMaxHeight));
     QObject *launchCombo = findByName(root, QStringLiteral("launchActionCombo"));
     QObject *autoSaveCheck = findByName(root, QStringLiteral("autoSaveImageCheck"));
     QObject *clipboardCombo = findByName(root, QStringLiteral("clipboardGroupCombo"));
@@ -202,6 +211,12 @@ int spectacle_qt_settings_selftest()
     QObject *rememberCombo = findByName(root, QStringLiteral("rememberSelectionRectCombo"));
     check("general_page_controls_and_ocr_section",
           ocrTitle && ocrTitle->property("text").toString() == QStringLiteral("Text Recognition (OCR)")
+              && ocrTitle->property("level").isValid()
+              && ocrTitle->property("level").toInt() == 2
+              && findByName(root, QStringLiteral("runningTitle"))
+              && findByName(root, QStringLiteral("runningTitle"))->property("level").toInt() == 2
+              && findByName(root, QStringLiteral("regionTitle"))
+              && findByName(root, QStringLiteral("regionTitle"))->property("level").toInt() == 2
               && findByName(root, QStringLiteral("ocrLanguageLabel"))
               && findByName(root, QStringLiteral("ocrLanguageScroll"))
               && findByName(root, QStringLiteral("closeAfterOcrCheck"))
@@ -307,6 +322,7 @@ int spectacle_qt_settings_selftest()
             settings->property("imageFilenameTemplate").toString();
         check("image_page_controls_exist",
               findByName(root, QStringLiteral("imageSaveLocationField"))
+                  && findByName(root, QStringLiteral("imageBrowseButton"))
                   && findByName(root, QStringLiteral("imageQualitySlider"))
                   && qualitySpin && formatCombo && preview
                   && findByName(root, QStringLiteral("imageFilenameTemplateField"))
@@ -404,6 +420,7 @@ int spectacle_qt_settings_selftest()
         QObject *preview = findByName(root, QStringLiteral("videoPreviewLabel"));
         check("video_page_format_extension_and_preview",
               findByName(root, QStringLiteral("videoSaveLocationField"))
+                  && findByName(root, QStringLiteral("videoBrowseButton"))
                   && findByName(root, QStringLiteral("videoFilenameTemplateField"))
                   && formatCombo && formatCombo->property("count").toInt() == 4
                   && preview && preview->property("text").toString().contains(QStringLiteral("Clip"))
@@ -529,6 +546,47 @@ int spectacle_qt_settings_selftest()
               QStringLiteral("invalid=%1 defaults=[%2] modified=%3 cancel=[%4]")
                   .arg(invalidOk).arg(keysAfterDefaults).arg(modifiedAfterDefaults)
                   .arg(keysAfterCancel));
+    }
+
+    // 6a. Diálogo topmost quando a janela ativa é topmost (SET-03).
+    {
+        QQuickView topmostParent;
+        topmostParent.setFlag(Qt::WindowStaysOnTopHint, true);
+        topmostParent.resize(120, 90);
+        topmostParent.show();
+        topmostParent.requestActivate();
+        pump(8);
+        view = openPreferences();
+        const bool topmostFollows =
+            view && view->flags().testFlag(Qt::WindowStaysOnTopHint);
+        if (view) {
+            clickByName(view->rootObject(), QStringLiteral("ocrCancelButton"));
+            pump(8);
+        }
+        topmostParent.close();
+        pump(6);
+        check("settings_dialog_topmost_follows_parent", topmostFollows);
+    }
+
+    // 6b. Wayland: opção "Return focus to Spectacle" é removida (SET-08).
+    {
+        const QByteArray oldSession = qgetenv("XDG_SESSION_TYPE");
+        qputenv("XDG_SESSION_TYPE", QByteArrayLiteral("wayland"));
+        view = openPreferences();
+        root = view ? view->rootObject() : nullptr;
+        bool waylandOk = false;
+        if (root) {
+            QObject *printKey = findByName(root, QStringLiteral("printKeyCombo"));
+            waylandOk = printKey && printKey->property("count").toInt() == 2;
+            clickByName(root, QStringLiteral("ocrCancelButton"));
+            pump(8);
+        }
+        if (oldSession.isNull()) {
+            qunsetenv("XDG_SESSION_TYPE");
+        } else {
+            qputenv("XDG_SESSION_TYPE", oldSession);
+        }
+        check("general_wayland_hides_focus_window_option", waylandOk);
     }
 
     // 7. Fiação Options → Configure Spectacle… e Help → About.

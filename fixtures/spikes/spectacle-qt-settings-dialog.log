@@ -7,6 +7,7 @@ SETTINGS_DIALOG_TEST PASS settings_dialog_opens
 SETTINGS_DIALOG_TEST PASS settings_singletons
 SETTINGS_DIALOG_TEST PASS settings_dialog_four_pages
 SETTINGS_DIALOG_TEST PASS settings_dialog_buttons
+SETTINGS_DIALOG_TEST PASS settings_dialog_size_limited_to_screen
 SETTINGS_DIALOG_TEST PASS general_page_controls_and_ocr_section
 SETTINGS_DIALOG_TEST PASS general_changes_enable_apply
 OCR_PREFS cancel suspended=false
@@ -36,6 +37,12 @@ SETTINGS_DIALOG_TEST PASS shortcuts_apply_commits_and_cancel_reverts
 OCR_PREFS begin available=false processing=false suspended=false
 OCR_PREFS cancel suspended=false
 SETTINGS_DIALOG_TEST PASS shortcuts_defaults_and_invalid_rejected
+OCR_PREFS begin available=false processing=false suspended=false
+OCR_PREFS cancel suspended=false
+SETTINGS_DIALOG_TEST PASS settings_dialog_topmost_follows_parent
+OCR_PREFS begin available=false processing=false suspended=false
+OCR_PREFS cancel suspended=false
+SETTINGS_DIALOG_TEST PASS general_wayland_hides_focus_window_option
 SETTINGS_DIALOG_TEST PASS options_harness_load_for_wiring
 This plugin does not support raise()
 This plugin does not support grabbing the keyboard
@@ -50,9 +57,9 @@ This plugin does not support grabbing the keyboard
 This plugin does not support propagateSizeHints()
 HELP_MENU_ACTION kind=2 index=2 checked=0
 SETTINGS_DIALOG_TEST PASS help_menu_about_opens_dialog
-SETTINGS_DIALOG_TEST_RESULT pass= 23 fail= 0
-ObjectCache(0x7fde085a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdddd8313e0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7fde085a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdddd830780 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7fde085a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdddd830ad0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7fde085a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdddd830e10 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7fde085a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdddd830ec0 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+SETTINGS_DIALOG_TEST_RESULT pass= 26 fail= 0
+ObjectCache(0x7f30b93a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f308d8313e0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f30b93a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f308d830780 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f30b93a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f308d830ad0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f30b93a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f308d830e10 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f30b93a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f308d830ec0 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

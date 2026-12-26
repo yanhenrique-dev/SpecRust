@@ -1,5 +1,6 @@
 #include "capture_window.h"
 
+#include <QApplication>
 #include <QColor>
 #include <QCoreApplication>
 #include <QDir>
@@ -17,6 +18,8 @@
 #include <QShortcut>
 #include <QDesktopServices>
 #include <QMessageBox>
+#include <QCursor>
+#include <QScreen>
 #include <QQuickItem>
 #include <QQmlComponent>
 #include <QResizeEvent>
@@ -713,7 +716,27 @@ void spectacle_qt_show_preferences_dialog()
             view->deleteLater();
         }
     });
-    view->resize(800, 620);
+    QWindow *activeWindow = QGuiApplication::focusWindow();
+    if (!activeWindow) {
+        if (auto *widget = QApplication::activeWindow()) {
+            activeWindow = widget->windowHandle();
+        }
+    }
+    if (activeWindow && activeWindow->flags().testFlag(Qt::WindowStaysOnTopHint)) {
+        view->setFlag(Qt::WindowStaysOnTopHint, true);
+    }
+    int width = 800;
+    int height = 620;
+    QScreen *screen = QGuiApplication::screenAt(QCursor::pos());
+    if (!screen) {
+        screen = QGuiApplication::primaryScreen();
+    }
+    if (screen) {
+        const QRect available = screen->availableGeometry();
+        width = std::min(width, available.width());
+        height = std::min(height, available.height());
+    }
+    view->resize(width, height);
     preferencesView = view;
     view->show();
 }

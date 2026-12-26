@@ -6,6 +6,7 @@
 - **Situação (F7.2):** D-Bus/instância única/desktop actions/atalhos globais completos no crate puro `spectacle-ipc` (`#![forbid(unsafe_code)]`, `zbus = "=5.19.0"`). **DB 21/21** e **SYS-01..06 + SYS-25** verdes: serviço `org.kde.Spectacle` em `/` com os 9 métodos do adaptador (Q_NOREPLY, `int` -1/0/1) + `StartAgent` (ADR-0013) e 4 sinais; introspecção XML idêntica ao oráculo C++ (arg names camelCase, anotações NoReply) + StartAgent; `EventQueue` FIFO para o AppActor; `KDBusService` (`CommandLine` em `/MainApplication`) com instância única sem roubo de nome e encaminhamento de argumentos/working dir/exit status; `--new-instance` independente; `org.freedesktop.Application` (`Activate`/`Open`/`ActivateAction`) para D-Bus activation e as 9 Desktop Actions; cliente `KGlobalAccel` com catálogo `ShortcutActions` (10 ações, defaults, rótulos dinâmicos Wayland/X11), registro/leitura via D-Bus, sinais `pressed` e efeitos de `activateAction` (inclusive toggle de gravação); assets de empacotamento `.desktop.cmake` (traduzido, 9 ações), service file D-Bus e unit systemd. Restam na F7: notificações/bandeja completas, telas de Preferências (SET-29/30), menus restantes, i18n/AppStream/acessibilidade e títulos/tema/janelas.
 - **Situação (F7.3):** integrações de sistema restantes em `spectacle-ipc`/`spectacle-qt`/`spectacle-cli`: `spectacle.notifyrc` empacotado e validado por parser/testes (5 eventos, nomes/comentários, `Action=Popup`, traduções pt_BR); `newScreenshotSaved` ganhou as ações `Open` e `Annotate` (somente screenshot com arquivo; `Annotate` monta `--new-instance --edit-existing <arquivo>` com seam fake de processo e `Open` invoca a URL salva; `recordingSaved` só tem `Open`; CopyImage sem ações); `AboutData` completo (componente/display/versão/descrição/autores/domínio `kde.org`/logo `spectacle`/licença GPL v2); helpers Unity Launcher (`progress-visible`/`progress`) e emissão real do sinal `com.canonical.Unity.LauncherEntry.Update`; notificação `ocrTextExtracted`/`Open in Text Editor` já coberta na F6. `SYS-07`, `SYS-11`..`SYS-14`, `SYS-18` verdes; `SYS-15` parcial (helper/sinal testados, animação de atraso no AppActor fica para F8). Restam na F7: Preferências completas (SET), menus/Help restantes (MNU), i18n/AppStream/acessibilidade e títulos/tema/janelas.
 - **Situação (F7.4):** `SettingsDialog.qml` completo com 4 páginas (General, Image Saving, Video Saving, Shortcuts), botões OK/Cancel/Apply/Reset/Help e fiação real em `CaptureWindow::showPreferencesDialog()`/Options → Configure Spectacle…/Help → About. `Settings` singleton ganhou `launchAction`, `printKeyRunningAction`, local/qualidade/formato/template de imagem e vídeo, previews com extensão, detecção automática de extensão no template, lista de placeholders e suporte a formatos/qualidade. Shortcuts usa o modelo puro `spectacle_ipc::ShortcutEditor` + singleton QML `ShortcutsEditor` (10 ações, edição, Defaults, Apply/Cancel — SET-29/30). OCR continua na página General com os mesmos objectNames (probe OCR 63/0). **SET 28/33** verdes; parciais: `SET-08` (combo de 3 opções, falta ocultar Return focus em Wayland), `SET-16`/`SET-24` (TextField em vez de KUrlRequester com navegador), `SET-31` (títulos em negrito, sem níveis KTitleWidget); `SET-03` (topmost/limite de tela) pendente; `MNU-08`/`MNU-17` parciais. Restam na F7: completar SET-03/08/16/24/31 e MNU restantes, i18n/AppStream/acessibilidade e títulos/tema/janelas.
+- **Situação (F7.5):** fechamento da **SET 33/33** e auditoria da configuração **CFG 44/45**: `SettingsDialog` ganhou topmost herdado da janela ativa + altura limitada à tela (`SET-03`), remoção de “Return focus to Spectacle” em sessão Wayland (`SET-08`), botões Browse com `FolderDialog` nos campos de localização (`SET-16`/`SET-24`) e títulos `Kirigami.Heading` nível 2 (`SET-31`). `spectacle-cli::platform::wayland_kwin_guard` implementa a mensagem/comportamento exatos do `Main.cpp` para Wayland sem KWin (`SYS-20`). Itens CFG-01..44 marcados com evidência dos 29 testes de `spectacle-config` (32 campos/defaults, XDG, 5 migrações, preservação de chaves desconhecidas, escrita atômica 0600, arquivo ausente/inválido); `CFG-45` fica `[~]` (ordem/IDs de `spectacle.upd` cobertos; metadados `update_info` não parseados). Restam na F7: menus restantes (MNU), i18n/AppStream/acessibilidade e títulos/tema/janelas.
 
 ## Arquivos (F7.1)
 
@@ -148,7 +149,40 @@
 - **Novos `[x]` — SET (24):** `SET-01`, `SET-02`, `SET-05`..`SET-07`, `SET-09`..`SET-12`, `SET-17`..`SET-23`, `SET-25`..`SET-30`, `SET-32`, `SET-33` (diálogo 4 páginas + botões/Apply/Defaults/Cancel, General, Image Saving, Video Saving, Shortcuts 10 ações/Apply/Cancel, acesso por Options/atalho).
 - **Parciais:** `SET-08` (combo 3 opções; falta remover Return focus em Wayland), `SET-16`/`SET-24` (TextField sem KUrlRequester/navegador), `SET-31` (títulos em negrito sem níveis KTitleWidget), `MNU-08` (Preferences real, Help ainda não é submenu), `MNU-17` (Handbook/About reais; faltam What's This/Report Bug/Switch Language).
 
+## F7.5 — Fechamento das Preferências (SET 33/33), auditoria CFG e guarda Wayland/KWin
+
+### Arquivos / mudanças (F7.5)
+
+- `crates/spectacle-qt/capture_window.cpp` — `spectacle_qt_show_preferences_dialog()` herda `Qt::WindowStaysOnTopHint` da janela em foco/ativa e limita largura/altura à `availableGeometry` da tela.
+- `crates/spectacle-qt/src/settings.rs` — invokável `isWaylandSession()` (`XDG_SESSION_TYPE=wayland` ou `WAYLAND_DISPLAY`).
+- `qml/GeneralOptionsPage.qml` — combo de tecla de captura com 2 opções no Wayland (sem “Return focus to Spectacle”) e `Kirigami.Heading` nível 2 para “While Spectacle is running”/“Rectangular Region Selection”/“Text Recognition (OCR)”.
+- `qml/ImageSaveOptionsPage.qml` / `VideoSaveOptionsPage.qml` — botões **Browse…** + `QtQuick.Dialogs.FolderDialog` para escolher a pasta de salvamento (`SET-16`/`SET-24`).
+- `crates/spectacle-cli/src/platform.rs` — `WAYLAND_KWIN_REQUIRED_MESSAGE`, `WaylandKwinGuard`, `wayland_kwin_guard(is_wayland, kwin_available, background_or_dbus)` e teste `wayland_without_kwin_guard_matches_main_cpp` (`SYS-20`); exportado em `lib.rs`.
+- `crates/spectacle-qt/settings_selftest.cpp` — +3 checagens: `settings_dialog_size_limited_to_screen`, `settings_dialog_topmost_follows_parent`, `general_wayland_hides_focus_window_option`, além da presença dos botões Browse e `level == 2` dos títulos.
+- `fixtures/spikes/spectacle-qt-settings-dialog.log` (**26/0**), `spectacle-cli-crate.log` (**51 testes**), `spectacle-config-crate.log` (**29 testes**).
+
+### Decisões e observações (F7.5)
+
+- **Auditoria CFG:** os 45 itens de configuração já estavam implementados/testados desde F1/F3/F6 (`spectacle-config` 29 testes, `spectacle-qt` ViewerWindow/Annotation); a F7.5 apenas consolidou a evidência na matriz. `CFG-45` fica parcial porque o parser de `update_info` do `kconf_update` não existe (os IDs/ordem das 5 migrações são compatíveis com `spectacle.upd`).
+- **Topmost do diálogo:** a janela de Preferências é criada sem parent; a flag é copiada de `QGuiApplication::focusWindow()`/`QApplication::activeWindow()` quando presente, e o tamanho é reduzido para caber na tela (testado offscreen com janela topmost).
+- **Wayland sem KWin:** a guarda pura foi colocada em `spectacle-cli` (junto da seleção de plataforma) para ser consumida pelo main/AppActor na F8; em `--background`/`--dbus` retorna código 1, em GUI sinaliza `error_dialog` e continua. A mensagem é idêntica à do `Main.cpp`.
+- **Limitações mantidas:** `MNU-08`/`MNU-17` continuam parciais (Help sem submenu completo/What's This/Report Bug/Switch Language); i18n/AppStream/acessibilidade/tema/títulos permanecem para o próximo bloco; `CFG-45` parcial.
+
+### Evidências F7.5
+
+- `fixtures/spikes/spectacle-qt-settings-dialog.log`: **26 PASS, 0 FAIL** (+3: tamanho limitado à tela, topmost herdado, Wayland oculta Return focus; presença de Browse e headings nível 2).
+- `fixtures/spikes/spectacle-cli-crate.log`: **51 passed, 0 failed** (+`wayland_without_kwin_guard_matches_main_cpp`).
+- `fixtures/spikes/spectacle-config-crate.log`: **29 passed, 0 failed**.
+- Workspace **429 testes**; `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
+- `MATRIZ-PARIDADE.md`: **305/495 verdes** (SET **33/33**, CFG **44/45**, DB 21/21, CLI 32/32, ANN 40/40, OCR 28/28, SYS 17/25, REC 27/38).
+
+## Itens da matriz cobertos na F7.5
+
+- **SET restantes (5):** `SET-03` (topmost/altura limitada), `SET-08` (opções de tecla por plataforma), `SET-16` (local de imagem + Browse), `SET-24` (local de vídeo + Browse), `SET-31` (títulos com nível 2) — **SET 33/33**.
+- **CFG (44):** `CFG-01`..`CFG-44` auditados com testes existentes; `CFG-45` `[~]`.
+- **SYS (1):** `SYS-20` (guarda Wayland sem KWin com mensagem/comportamento exatos).
+
 ## Próximos passos F7
 
-1. F7.5 — completar SET-03/08/16/24/31 e menus restantes (Options delay/Help completo/MNU), depois i18n (58 `.po`, pt_BR/en, AppStream), acessibilidade e títulos/tema/janelas.
-2. F8 — main/AppActor (`ActivationPlan`/`EventQueue` → captura/gravação/exportação reais, `allDone`, desktop actions → CLI/efeitos, Unity launcher, atalhos KGlobalAccel), dual-run, empacotamento e cutover.
+1. F7.6 — menus restantes (Options delay/Help completo/MNU), i18n (catálogos `.po`, pt_BR/en, AppStream), acessibilidade e títulos/tema/janelas.
+2. F8 — main/AppActor (`ActivationPlan`/`EventQueue`/guarda Wayland → captura/gravação/exportação reais, `allDone`, desktop actions, Unity launcher, atalhos KGlobalAccel), dual-run, empacotamento e cutover.

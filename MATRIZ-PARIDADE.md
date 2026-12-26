@@ -19,13 +19,13 @@
 | OCR | 28 | 28 |
 | UID | 24 | 3 |
 | UIV | 36 | 3 |
-| SET | 33 | 28 |
+| SET | 33 | 33 |
 | MNU | 26 | 0 |
-| SYS | 25 | 16 |
-| CFG | 45 | 0 |
+| SYS | 25 | 17 |
+| CFG | 45 | 44 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **255** |
+| **Total** | **495** | **305** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
@@ -33,6 +33,7 @@
 > **Evidências F3.4:** `docs/F3-STATUS.md` — Geometry 33/0, Pages 42/0 (com OptionsHarness), i18n KF6 via KLocalizedQmlContext, atalhos/paleta/tamanhos do CaptureWindow.
 > **Evidências F3.5:** `fixtures/spikes/spectacle-qt-overlay.log` (49/0: multi-tela, `allExposed`→`reset`, títulos/visibilidade, `screenRemoved`), `spectacle-qt-pages.log` (63/0: Dialog fixo/reativo/paleta, Viewer mínimo/paleta/`[ViewerWindow]`), `spectacle-qt-models.log` (39/0: fiação plataforma→modelos), `spectacle-qt-selection.log` (32/0), `spectacle-qt-geometry.log` (33/0) e `spectacle-qt-settings.log` (golden F1); `kwindowconfig-viewerwindow.log` (chaves `[ViewerWindow]` lidas pelo `KWindowConfig` C++); `docs/F3-STATUS.md` (seção F3.5).
 > **Evidências F7.1:** `fixtures/spikes/spectacle-cli-crate.log` (**49 testes** do crate puro `spectacle-cli`: help/help-all/version/author/license,parser clap das 23 opções + alias `-t`, erros no formato do QCommandLineParser com código 1, precedência de modos, defaults Gui/DBus vs Background, captura/gravação, `-E` existente/ausente, `export_actions` e overrides `SPECTACLE_IMAGE_PLATFORM`/`SPECTACLE_VIDEO_PLATFORM`), `fixtures/spikes/spectacle-cli-probe.log` (**20/0** do `cli_probe`: `--help` e `--help-all` idênticos ao oráculo C++ 6.8.4 em inglês normalizado, removendo apenas o alias legado `-t` removido no snapshot 6.8.80; `--version` claro `spectacle 2.0.0 (base Spectacle 6.8.80)`; `--author`/`--license` idênticos ao oráculo; todas as opções curtas/longas/valores/combinadas; `-t` oculto na ajuda + aviso de depreciação; erros `Unknown option`/`Missing value`/`Unexpected value` com exit 1; precedência de modos e defaults por modo; `--scaled` sem `-f`, `-R` inválido, `-w`/delay/KWin vs XCB; `-E` existente/ausente; ações de exportação; overrides de plataforma), `fixtures/help/spectacle-cli-{help-en,help-all-en,version,author,license}.txt` (saídas golden geradas pelo probe) e `docs/F7-STATUS.md`; `docs/adr/0012-cli-compatibilidade.md`.
+> **Evidências F7.5:** `fixtures/spikes/spectacle-qt-settings-dialog.log` (**26/0** do `settings_probe`: +`settings_dialog_size_limited_to_screen`, `settings_dialog_topmost_follows_parent` (SET-03), `general_wayland_hides_focus_window_option` (SET-08), botões Browse/FolderDialog de imagem/vídeo (SET-16/24), títulos `Kirigami.Heading` nível 2 (SET-31)), `fixtures/spikes/spectacle-cli-crate.log` (**51 testes**: `wayland_without_kwin_guard_matches_main_cpp`/SYS-20), `fixtures/spikes/spectacle-config-crate.log` (**29 testes**: 32 campos/defaults, XDG, 5 migrações `kconf_update`, preservação de desconhecidos, escrita atômica 0600, arquivo ausente/inválido, `update_info`/ordem de `spectacle.upd` — CFG-01..44; CFG-45 parcial), `docs/F7-STATUS.md`.
 > **Evidências F7.4:** `fixtures/spikes/spectacle-qt-settings-dialog.log` (**23/0** do `settings_probe` offscreen: 4 páginas General/Image Saving/Video Saving/Shortcuts com botões OK/Cancel/Apply/Defaults/Help; General com combos/checkboxes/OCR, Apply/Habilitado, Cancel restaura snapshot, Defaults/Apply; Image com formatos/qualidade condicional/preview/auto-extensão `.webp`/tabela de placeholders expandir e inserir `<yyyy>`/Cancel restaura; Video com VideoFormatModel/preview/auto-extensão `.mp4`/`.gif`/Cancel; Shortcuts com 10 ações internas, edição, Apply/Cancel/Defaults e input inválido rejeitado; Options → Configure Spectacle… abre o SettingsDialog; Help → About Spectacle abre diálogo; sem ReferenceError/TypeError), `fixtures/spikes/spectacle-ipc-crate.log` (**41 testes** do `spectacle-ipc`: `ShortcutEditor` edição/cancel/defaults/apply e roundtrip de listas de teclas), `fixtures/spikes/spectacle-qt-ocr.log` (**63/0**, regressão do probe OCR abrindo o novo SettingsDialog na página General), `fixtures/spikes/spectacle-qt-pages.log` (**78/0**, regressão), `docs/F7-STATUS.md`.
 > **Evidências F7.3:** `crates/spectacle-ipc/src/packaging.rs`/`unity.rs` (**38 testes** do crate `spectacle-ipc`: parser do `spectacle.notifyrc` copiado para `packaging/desktop/` com 5 eventos/nomes/comentários/Action=Popup e traduções pt_BR; helpers Unity Launcher reset/started/progress/stopped e emissão real do sinal `com.canonical.Unity.LauncherEntry.Update` verificada em `fixtures/spikes/spectacle-ipc-probe.log` **18/0**), `crates/spectacle-cli/src/help.rs` (**50 testes**: AboutData com nome/versão/descrição/autores/domínio/logo/licença), `fixtures/spikes/spectacle-qt-export.log` (**134/0** do `export_probe`: ações `Open`/`Annotate` da notificação `newScreenshotSaved`, `Annotate` → `--new-instance --edit-existing <arquivo>` via seam fake sem daemon, `Open` chama URL salva, recording só tem `Open`, CopyImage sem ações; notificação OCR `ocrTextExtracted` já coberta em `fixtures/spikes/spectacle-qt-ocr.log` 63/0), `docs/F7-STATUS.md`.
 > **Evidências F7.2:** `fixtures/spikes/spectacle-ipc-crate.log` (**33 testes** do crate puro `spectacle-ipc`: TriBool/-1/0/1 e resolução contra settings, `SpectacleIface`/`SpectacleObject` com introspecção XML idêntica ao adaptador C++ + `StartAgent`, fila `EventQueue`, `KDBusService`/FDO, `--new-instance` sem tocar no barramento, catálogo `ShortcutActions` com 10 ações/defaults/rótulos Wayland-X11/efeitos de `activateAction`, `KeySequence` no wire `a(ai)` de 4 ints, flags 0/8, actionId `[org.kde.spectacle.desktop, ação, spectacle, rótulo]`, parser dos assets `.desktop.cmake`/service/systemd com 9 Desktop Actions e `Exec`/`X-KDE-Shortcuts` conferidos), `fixtures/spikes/spectacle-ipc-probe.log` (**17/0** do `ipc_probe` sob `dbus-run-session`: nomes único/público, introspecção em `/` e `/MainApplication`, 9 métodos + `StartAgent` sem corpo de resposta e comandos enfileirados, resolução tri-state, 4 sinais com nome/argumento, segunda instância encaminhando `CommandLine` com argumentos/working dir/exit status, `--new-instance` independente, FDO `Activate`/`ActivateAction` (9 Desktop Actions + `av`)/`Open`, e cliente `KGlobalAccel` contra serviço fake zbus com tráfego/ordem/flags/actionId/wire/chaves vazias/leituras/rótulo Wayland/sinais `pressed`→efeitos), `fixtures/spikes/kglobalaccel-cpp-oracle.log` (tráfego `dbus-monitor` do probe C++ KF6 com `KActionCollection` + `KGlobalAccel::setGlobalShortcut` que originou actionId/wire/flags) e `docs/F7-STATUS.md`.
@@ -438,12 +439,12 @@
 |---|---|---|---|---|
 | SET-01 | Diálogo KConfigDialog em modo lista com 4 páginas: General (spectacle), Image Saving (image-x-generic), Video Saving (video-x-generic), Shortcuts (preferences-desktop-keyboard) | SettingsDialog.cpp | settings_dialog_host + QML/Rust | [x] |
 | SET-02 | Botões padrão OK/Cancel/Apply/Reset/Help; Apply habilitado conforme alterações (inclui OCR e atalhos); Reset para defaults | SettingsDialog.cpp | settings_dialog_host | [x] |
-| SET-03 | Diálogo topmost quando janela pai é topmost; tamanho limitado à altura útil da tela | SettingsDialog.cpp | settings_dialog_host | [ ] |
+| SET-03 | Diálogo topmost quando janela pai é topmost; tamanho limitado à altura útil da tela | SettingsDialog.cpp | settings_dialog_host | [x] |
 | SET-04 | Suspender sincronização de OCR durante edição; retomar ao salvar/fechar | SettingsDialog.cpp | Config + OCR | [x] |
 | SET-05 | General: "When launching Spectacle:" combo com 4 opções (Take rectangular screenshot [padrão], Take full screen screenshot, Use last-used capture mode, Do not take a screenshot automatically) | GeneralOptions.ui | QML + Config | [x] |
 | SET-06 | General: "After taking a screenshot:" checkbox "Save file to default folder" (`autoSaveImage`) | GeneralOptions.ui | QML + Config | [x] |
 | SET-07 | General: combo `clipboardGroup` com "Do not copy anything" (padrão), "Copy image to clipboard", "Copy file location to clipboard" | GeneralOptions.ui | QML + Config | [x] |
-| SET-08 | General: título "While Spectacle is running" + "Press screenshot key to:" combo: Take a new Screenshot (padrão), Open a new Spectacle window, Return focus to Spectacle (removido em Wayland) | GeneralOptions.ui; GeneralOptionsPage.cpp | QML + Config | [~] |
+| SET-08 | General: título "While Spectacle is running" + "Press screenshot key to:" combo: Take a new Screenshot (padrão), Open a new Spectacle window, Return focus to Spectacle (removido em Wayland) | GeneralOptions.ui; GeneralOptionsPage.cpp | QML + Config | [x] |
 | SET-09 | General: seção "Rectangular Region Selection"; checobox "Use light background" (`useLightMaskColor`) | GeneralOptions.ui | QML + Config | [x] |
 | SET-10 | General: checkbox "Accept on click-and-release" (`useReleaseToCapture`) | GeneralOptions.ui | QML + Config | [x] |
 | SET-11 | General: "Show magnifier:" combo Never / Always / While holding Shift (padrão) | GeneralOptions.ui | QML + Config | [x] |
@@ -451,7 +452,7 @@
 | SET-13 | General: seção "Text Recognition (OCR)" com "Languages for OCR:" + seletor em scroll; 1–4 idiomas; desabilita não marcados no limite; 5º desmarca o último; desmarcar o último restaura o padrão; desabilitados em Processing | GeneralOptions.ui; OcrLanguageSelector.cpp | QML + OCR | [x] |
 | SET-14 | General: "Text extraction:" + checkbox "Close after extraction (skips auto-save)" + ícone de ajuda com tooltip | GeneralOptions.ui | QML + Config | [x] |
 | SET-15 | General: estado OCR indisponível: esconde seletor/checkbox e mostra "OCR functionality is not available" + tooltip de pacotes | GeneralOptionsPage.cpp; GeneralOptions.ui | QML + OCR state | [x] |
-| SET-16 | Image Saving: "Save Location:" KUrlRequester (`imageSaveLocation`) | ImageSaveOptions.ui | QML + DialogHost + Config | [~] |
+| SET-16 | Image Saving: "Save Location:" KUrlRequester (`imageSaveLocation`) | ImageSaveOptions.ui | QML + DialogHost + Config | [x] |
 | SET-17 | Image Saving: "Compression Quality:" slider 0–100 + spinbox `%` + texto "For lossy image formats like JPEG" | ImageSaveOptions.ui; ImageSaveOptionsPage.cpp | QML + Config | [x] |
 | SET-18 | Image Saving: qualidade desabilitada para formatos sem perda/sem suporte (PNG, EXR e detectados) | ImageSaveOptionsPage.cpp | QML + export capability | [x] |
 | SET-19 | Image Saving: "Filename:" QLineEdit (`imageFilenameTemplate`) | ImageSaveOptions.ui | QML + Config | [x] |
@@ -459,14 +460,14 @@
 | SET-21 | Image Saving: preview do nome gerado (com timestamp/título reais ou do app) e atualização a cada mudança | ImageSaveOptionsPage.cpp; SaveOptionsUtils.h | QML + domain/filename | [x] |
 | SET-22 | Image Saving: tabela de placeholders clicável (insere token no template), "Show More"/"Show Fewer", linha `/` para subpasta | SaveOptionsUtils.h; ImageSaveOptionsPage.cpp | QML + Config | [x] |
 | SET-23 | Image Saving: digitar extensão reconhecida no fim do template remove a extensão e troca o formato para o correspondente | ImageSaveOptionsPage.cpp | QML/AppActor | [x] |
-| SET-24 | Video Saving: "Save Location:" KUrlRequester (`videoSaveLocation`) | VideoSaveOptions.ui | QML + DialogHost + Config | [~] |
+| SET-24 | Video Saving: "Save Location:" KUrlRequester (`videoSaveLocation`) | VideoSaveOptions.ui | QML + DialogHost + Config | [x] |
 | SET-25 | Video Saving: combo de formato de vídeo (VideoFormatModel) com formatos suportados | VideoSaveOptionsPage.cpp; VideoFormatComboBox.cpp | QML + AppActor | [x] |
 | SET-26 | Video Saving: "Filename:" QLineEdit (`videoFilenameTemplate`) com auto-seleção de formato ao digitar extensão | VideoSaveOptionsPage.cpp | QML + Config | [x] |
 | SET-27 | Video Saving: preview do nome + tabela de placeholders clicável (Mostrar Mais/Menos) | VideoSaveOptionsPage.cpp | QML + domain/filename | [x] |
 | SET-28 | Video Saving: atualização do preview ao mudar formato ou template | VideoSaveOptionsPage.cpp | QML | [x] |
 | SET-29 | Shortcuts: editor global com as 10 ações (nomes/rótulos do ShortcutActions), alteração, reset, Default | ShortcutsOptionsPage.cpp | settings_dialog_host + GlobalShortcuts | [x] |
 | SET-30 | Shortcuts: estado modificado alimenta Apply e Cancel restaura alterações não salvas | ShortcutsOptionsPage.cpp | settings_dialog_host | [x] |
-| SET-31 | General: títulos de seção "While Spectacle is running", "Rectangular Region Selection", "Text Recognition (OCR)" com níveis visuais corretos | GeneralOptionsPage.cpp | QML | [~] |
+| SET-31 | General: títulos de seção "While Spectacle is running", "Rectangular Region Selection", "Text Recognition (OCR)" com níveis visuais corretos | GeneralOptionsPage.cpp | QML | [x] |
 | SET-32 | Todos os widgets refletem alterações externas (atalhos/menu) e gravam imediatamente no Config ao aplicar | KConfigDialog | QML + Config | [x] |
 | SET-33 | Diálogo acessível por Options menu, DialogPage ("Configure Spectacle…"), Ctrl+Shift+, e tecla Preferences | * | QML + MenuHost | [x] |
 
@@ -523,7 +524,7 @@
 | SYS-17 | Token `XDG_ACTIVATION_TOKEN` lido e reaplicado às janelas ao mostrar; limpo após uso | SpectacleCore.cpp; SpectacleWindow.cpp | WindowHost | [ ] |
 | SYS-18 | AboutData: nome "Spectacle", versão, descrição "KDE Screenshot Utility", licença GPL v2, autores, logo/ícone, domínio org.kde | Main.cpp | AboutData + help_bridge | [x] |
 | SYS-19 | Fallback de ícone do tema `breeze` | Main.cpp | WindowHost/plataforma | [ ] |
-| SYS-20 | Bloqueio em Wayland sem KWin (mensagem exata e comportamento por modo) | Main.cpp | AppActor | [ ] |
+| SYS-20 | Bloqueio em Wayland sem KWin (mensagem exata e comportamento por modo) | Main.cpp | AppActor | [x] |
 | SYS-21 | Logging: categoria `spectacle` (SPECTACLE_LOG) e avisos relevantes no stderr | CMakeLists; DebugUtils.h; código | tracing + debug category | [ ] |
 | SYS-22 | Keepalive do processo enquanto notificações/gravação/OCR estão ativos (equivalente a QEventLoopLocker) | SpectacleCore.cpp | AppActor keepalive counters | [~] |
 | SYS-23 | Janela sem ícone próprio via QIcon::setWindowIcon? (programLogo no AboutData; não criar pixmaps de ícone de janela extras) | Main.cpp; README | WindowHost | [ ] |
@@ -534,51 +535,51 @@
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| CFG-01 | `General/launchAction` (Enum; default TakeRectangularScreenshot) | spectacle.kcfg | Config | [ ] |
-| CFG-02 | `General/printKeyRunningAction` (Enum; default TakeNewScreenshot) | spectacle.kcfg | Config | [ ] |
-| CFG-03 | `General/autoSaveImage` (Bool; default false) | spectacle.kcfg | Config | [ ] |
-| CFG-04 | `General/closeAfterOcr` (Bool; default false) | spectacle.kcfg | Config | [ ] |
-| CFG-05 | `General/clipboardGroup` (Enum; default PostScreenshotDoNothing) | spectacle.kcfg | Config | [ ] |
-| CFG-06 | `General/useLightMaskColor` (Bool; default false) | spectacle.kcfg | Config | [ ] |
-| CFG-07 | `General/showMagnifier` (Enum; default ShowMagnifierShiftHeld) | spectacle.kcfg | Config | [ ] |
-| CFG-08 | `General/useReleaseToCapture` (Bool; default false) | spectacle.kcfg | Config | [ ] |
-| CFG-09 | `General/rememberSelectionRect` (Enum; default UntilClosed) | spectacle.kcfg | Config | [ ] |
-| CFG-10 | `General/ocrLanguages` (StringList; default ["eng"]) | spectacle.kcfg | Config | [ ] |
-| CFG-11 | `GuiConfig/selectionRect` (RectF; default 0,0,0,0) | spectacle.kcfg | Config | [ ] |
-| CFG-12 | `GuiConfig/captureOnClick` (Bool; default false) | spectacle.kcfg | Config | [ ] |
-| CFG-13 | `GuiConfig/includePointer` (Bool; default false) | spectacle.kcfg | Config | [ ] |
-| CFG-14 | `GuiConfig/videoIncludePointer` (Bool; default true) | spectacle.kcfg | Config | [ ] |
-| CFG-15 | `GuiConfig/videoRecordSystemAudio` (Bool; default false) | spectacle.kcfg | Config | [ ] |
-| CFG-16 | `GuiConfig/videoRecordMicrophone` (Bool; default false) | spectacle.kcfg | Config | [ ] |
-| CFG-17 | `GuiConfig/includeDecorations` (Bool; default true) | spectacle.kcfg | Config | [ ] |
-| CFG-18 | `GuiConfig/includeShadow` (Bool; default true) | spectacle.kcfg | Config | [ ] |
-| CFG-19 | `GuiConfig/quitAfterSaveCopyExport` (Bool; default false) | spectacle.kcfg | Config | [ ] |
-| CFG-20 | `GuiConfig/captureDelay` (Double, segundos; default 0) | spectacle.kcfg | Config | [ ] |
-| CFG-21 | `GuiConfig/captureMode` (Enum CaptureModeModel::CaptureMode; default AllScreens) | spectacle.kcfg | Config | [ ] |
-| CFG-22 | `ImageSave/imageSaveLocation` (Url; default Pictures/Screenshots/) | spectacle.kcfg | Config | [ ] |
-| CFG-23 | `ImageSave/imageCompressionQuality` (UInt 0–100; default 90) | spectacle.kcfg | Config | [ ] |
-| CFG-24 | `ImageSave/preferredImageFormat` (String; default png) | spectacle.kcfg | Config | [ ] |
-| CFG-25 | `ImageSave/imageFilenameTemplate` (String; default traduzido Screenshot_<yyyy><MM><dd>_<HH><mm><ss>) | spectacle.kcfg | Config | [ ] |
-| CFG-26 | `ImageSave/lastImageSaveLocation` (Url; default imageSaveLocation()) | spectacle.kcfg | Config | [ ] |
-| CFG-27 | `ImageSave/lastImageSaveAsLocation` (Url; default imageSaveLocation()) | spectacle.kcfg | Config | [ ] |
-| CFG-28 | `VideoSave/videoSaveLocation` (Url; default Movies/Screencasts/) | spectacle.kcfg | Config | [ ] |
-| CFG-29 | `VideoSave/preferredVideoFormat` (Enum; default WebM_VP9) | spectacle.kcfg | Config | [ ] |
-| CFG-30 | `VideoSave/videoFilenameTemplate` (String; default traduzido Screencast_<yyyy><MM><dd>_<HH><mm><ss>) | spectacle.kcfg | Config | [ ] |
-| CFG-31 | `VideoSave/lastVideoSaveLocation` (Url) | spectacle.kcfg | Config | [ ] |
-| CFG-32 | `VideoSave/lastVideoSaveAsLocation` (Url) | spectacle.kcfg | Config | [ ] |
-| CFG-33 | `translatedScreenshotsFolder` e `translatedScreencastsFolder`: nome traduzido persistido uma vez | spectacle.kcfg (code) | Config | [ ] |
-| CFG-34 | Tamanho da janela viewer em `[ViewerWindow]` (KWindowConfig) restaurado/salvo | ViewerWindow.cpp | WindowHost + Config | [ ] |
-| CFG-35 | Preferências da KQuickImageEditor no grupo `[Annotations]` do `spectaclerc` (larguras 4/20/4/4/2/2, cores, fills, forças 0,25, fontes, sombras, ferramenta ativa) preservadas | annotationconfig.kcfg; spectaclerc real 6.8.4 | KQuick config no mesmo KSharedConfig (Trilha A) | [ ] |
-| CFG-36 | Migração `24.02.0-video_format` (remove opções antigas de vídeo; separa imagem/vídeo) | kconf_update/spectacle-24.02.0-video_format.cpp | Config migrations | [ ] |
-| CFG-37 | Migração `24.02.0-keep_old_save_location` | kconf_update/spectacle-24.02.0-keep_old_save_location.cpp | Config migrations | [ ] |
-| CFG-38 | Migração `24.02.0-rename_settings` | kconf_update/spectacle-24.02.0-rename_settings.cpp | Config migrations | [ ] |
-| CFG-39 | Migração `24.02.0-keep_old_filename_templates` | kconf_update/spectacle-24.02.0-keep_old_filename_templates.cpp | Config migrations | [ ] |
-| CFG-40 | Migração `24.05.2-change_placeholder_format` (%) → <token> | kconf_update/spectacle-24.02.0-change_placeholder_format.cpp; spectacle.upd | Config migrations | [ ] |
-| CFG-41 | Chaves desconhecidas preservadas; escrita atômica; permissões e compatibilidade bidirecional C++ ↔ Rust | KConfig/KSharedConfig | Config | [ ] |
-| CFG-42 | Leitura de arquivo ausente → defaults; arquivo corrompido/parcial → comportamento seguro sem perda | KConfig | Config | [ ] |
-| CFG-43 | `spectaclerc` em XDG_CONFIG_HOME (padrão ~/.config/spectaclerc) | KSharedConfig | Config | [ ] |
-| CFG-44 | Defaults de diretório respeitam XDG (Pictures/Movies) | QStandardPaths; spectacle.kcfg | domain + Config | [ ] |
-| CFG-45 | `update_info` do kconf_update tratado sem corromper metadados | kconf_update/spectacle.upd | Config migrations | [ ] |
+| CFG-01 | `General/launchAction` (Enum; default TakeRectangularScreenshot) | spectacle.kcfg | Config | [x] |
+| CFG-02 | `General/printKeyRunningAction` (Enum; default TakeNewScreenshot) | spectacle.kcfg | Config | [x] |
+| CFG-03 | `General/autoSaveImage` (Bool; default false) | spectacle.kcfg | Config | [x] |
+| CFG-04 | `General/closeAfterOcr` (Bool; default false) | spectacle.kcfg | Config | [x] |
+| CFG-05 | `General/clipboardGroup` (Enum; default PostScreenshotDoNothing) | spectacle.kcfg | Config | [x] |
+| CFG-06 | `General/useLightMaskColor` (Bool; default false) | spectacle.kcfg | Config | [x] |
+| CFG-07 | `General/showMagnifier` (Enum; default ShowMagnifierShiftHeld) | spectacle.kcfg | Config | [x] |
+| CFG-08 | `General/useReleaseToCapture` (Bool; default false) | spectacle.kcfg | Config | [x] |
+| CFG-09 | `General/rememberSelectionRect` (Enum; default UntilClosed) | spectacle.kcfg | Config | [x] |
+| CFG-10 | `General/ocrLanguages` (StringList; default ["eng"]) | spectacle.kcfg | Config | [x] |
+| CFG-11 | `GuiConfig/selectionRect` (RectF; default 0,0,0,0) | spectacle.kcfg | Config | [x] |
+| CFG-12 | `GuiConfig/captureOnClick` (Bool; default false) | spectacle.kcfg | Config | [x] |
+| CFG-13 | `GuiConfig/includePointer` (Bool; default false) | spectacle.kcfg | Config | [x] |
+| CFG-14 | `GuiConfig/videoIncludePointer` (Bool; default true) | spectacle.kcfg | Config | [x] |
+| CFG-15 | `GuiConfig/videoRecordSystemAudio` (Bool; default false) | spectacle.kcfg | Config | [x] |
+| CFG-16 | `GuiConfig/videoRecordMicrophone` (Bool; default false) | spectacle.kcfg | Config | [x] |
+| CFG-17 | `GuiConfig/includeDecorations` (Bool; default true) | spectacle.kcfg | Config | [x] |
+| CFG-18 | `GuiConfig/includeShadow` (Bool; default true) | spectacle.kcfg | Config | [x] |
+| CFG-19 | `GuiConfig/quitAfterSaveCopyExport` (Bool; default false) | spectacle.kcfg | Config | [x] |
+| CFG-20 | `GuiConfig/captureDelay` (Double, segundos; default 0) | spectacle.kcfg | Config | [x] |
+| CFG-21 | `GuiConfig/captureMode` (Enum CaptureModeModel::CaptureMode; default AllScreens) | spectacle.kcfg | Config | [x] |
+| CFG-22 | `ImageSave/imageSaveLocation` (Url; default Pictures/Screenshots/) | spectacle.kcfg | Config | [x] |
+| CFG-23 | `ImageSave/imageCompressionQuality` (UInt 0–100; default 90) | spectacle.kcfg | Config | [x] |
+| CFG-24 | `ImageSave/preferredImageFormat` (String; default png) | spectacle.kcfg | Config | [x] |
+| CFG-25 | `ImageSave/imageFilenameTemplate` (String; default traduzido Screenshot_<yyyy><MM><dd>_<HH><mm><ss>) | spectacle.kcfg | Config | [x] |
+| CFG-26 | `ImageSave/lastImageSaveLocation` (Url; default imageSaveLocation()) | spectacle.kcfg | Config | [x] |
+| CFG-27 | `ImageSave/lastImageSaveAsLocation` (Url; default imageSaveLocation()) | spectacle.kcfg | Config | [x] |
+| CFG-28 | `VideoSave/videoSaveLocation` (Url; default Movies/Screencasts/) | spectacle.kcfg | Config | [x] |
+| CFG-29 | `VideoSave/preferredVideoFormat` (Enum; default WebM_VP9) | spectacle.kcfg | Config | [x] |
+| CFG-30 | `VideoSave/videoFilenameTemplate` (String; default traduzido Screencast_<yyyy><MM><dd>_<HH><mm><ss>) | spectacle.kcfg | Config | [x] |
+| CFG-31 | `VideoSave/lastVideoSaveLocation` (Url) | spectacle.kcfg | Config | [x] |
+| CFG-32 | `VideoSave/lastVideoSaveAsLocation` (Url) | spectacle.kcfg | Config | [x] |
+| CFG-33 | `translatedScreenshotsFolder` e `translatedScreencastsFolder`: nome traduzido persistido uma vez | spectacle.kcfg (code) | Config | [x] |
+| CFG-34 | Tamanho da janela viewer em `[ViewerWindow]` (KWindowConfig) restaurado/salvo | ViewerWindow.cpp | WindowHost + Config | [x] |
+| CFG-35 | Preferências da KQuickImageEditor no grupo `[Annotations]` do `spectaclerc` (larguras 4/20/4/4/2/2, cores, fills, forças 0,25, fontes, sombras, ferramenta ativa) preservadas | annotationconfig.kcfg; spectaclerc real 6.8.4 | KQuick config no mesmo KSharedConfig (Trilha A) | [x] |
+| CFG-36 | Migração `24.02.0-video_format` (remove opções antigas de vídeo; separa imagem/vídeo) | kconf_update/spectacle-24.02.0-video_format.cpp | Config migrations | [x] |
+| CFG-37 | Migração `24.02.0-keep_old_save_location` | kconf_update/spectacle-24.02.0-keep_old_save_location.cpp | Config migrations | [x] |
+| CFG-38 | Migração `24.02.0-rename_settings` | kconf_update/spectacle-24.02.0-rename_settings.cpp | Config migrations | [x] |
+| CFG-39 | Migração `24.02.0-keep_old_filename_templates` | kconf_update/spectacle-24.02.0-keep_old_filename_templates.cpp | Config migrations | [x] |
+| CFG-40 | Migração `24.05.2-change_placeholder_format` (%) → <token> | kconf_update/spectacle-24.02.0-change_placeholder_format.cpp; spectacle.upd | Config migrations | [x] |
+| CFG-41 | Chaves desconhecidas preservadas; escrita atômica; permissões e compatibilidade bidirecional C++ ↔ Rust | KConfig/KSharedConfig | Config | [x] |
+| CFG-42 | Leitura de arquivo ausente → defaults; arquivo corrompido/parcial → comportamento seguro sem perda | KConfig | Config | [x] |
+| CFG-43 | `spectaclerc` em XDG_CONFIG_HOME (padrão ~/.config/spectaclerc) | KSharedConfig | Config | [x] |
+| CFG-44 | Defaults de diretório respeitam XDG (Pictures/Movies) | QStandardPaths; spectacle.kcfg | domain + Config | [x] |
+| CFG-45 | `update_info` do kconf_update tratado sem corromper metadados | kconf_update/spectacle.upd | Config migrations | [~] |
 ## I18N — Idiomas, acessibilidade e apresentação
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |

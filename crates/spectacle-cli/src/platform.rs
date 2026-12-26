@@ -167,9 +167,71 @@ fn auto_video_platform(is_wayland: bool, is_x11: bool) -> VideoPlatformChoice {
     }
 }
 
+pub const WAYLAND_KWIN_REQUIRED_MESSAGE: &str = "On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not seem to be available. Use Spectacle on KDE Plasma, or use a different screenshot tool.";
+
+/// Result of the `Main.cpp` Wayland/KWin guard.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WaylandKwinGuard {
+    pub message: Option<&'static str>,
+    /// `Some(1)` for `--background`/`--dbus` (returns early); `None` for GUI
+    /// (shows an error dialog and continues).
+    pub exit_code: Option<i32>,
+    pub error_dialog: bool,
+}
+
+/// Port of the `KWindowSystem::isPlatformWayland() && !ImagePlatformKWin::isAvailable()`
+/// check in `Main.cpp`.
+pub fn wayland_kwin_guard(
+    is_wayland: bool,
+    kwin_available: bool,
+    background_or_dbus: bool,
+) -> WaylandKwinGuard {
+    if is_wayland && !kwin_available {
+        if background_or_dbus {
+            WaylandKwinGuard {
+                message: Some(WAYLAND_KWIN_REQUIRED_MESSAGE),
+                exit_code: Some(1),
+                error_dialog: false,
+            }
+        } else {
+            WaylandKwinGuard {
+                message: Some(WAYLAND_KWIN_REQUIRED_MESSAGE),
+                exit_code: None,
+                error_dialog: true,
+            }
+        }
+    } else {
+        WaylandKwinGuard {
+            message: None,
+            exit_code: None,
+            error_dialog: false,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wayland_without_kwin_guard_matches_main_cpp() {
+        let blocked_bg = wayland_kwin_guard(true, false, true);
+        assert_eq!(blocked_bg.message, Some(WAYLAND_KWIN_REQUIRED_MESSAGE));
+        assert_eq!(blocked_bg.exit_code, Some(1));
+        assert!(!blocked_bg.error_dialog);
+
+        let blocked_gui = wayland_kwin_guard(true, false, false);
+        assert_eq!(blocked_gui.message, Some(WAYLAND_KWIN_REQUIRED_MESSAGE));
+        assert_eq!(blocked_gui.exit_code, None);
+        assert!(blocked_gui.error_dialog);
+
+        for (wayland, kwin) in [(true, true), (false, false), (false, true)] {
+            let ok = wayland_kwin_guard(wayland, kwin, false);
+            assert_eq!(ok.message, None);
+            assert_eq!(ok.exit_code, None);
+            assert!(!ok.error_dialog);
+        }
+    }
 
     #[test]
     fn image_env_forces_known_platforms() {
