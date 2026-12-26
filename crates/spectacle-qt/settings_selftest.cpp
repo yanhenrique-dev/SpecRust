@@ -632,8 +632,8 @@ int spectacle_qt_settings_selftest()
             pump(4);
             QMetaObject::invokeMethod(helpMenu, "popup", Q_ARG(QObject *, anchor));
             pump(6);
-            QMenu *menu = findQMenuContaining(QStringLiteral("About Spectacle"));
-            QAction *aboutAction = findMenuAction(menu, QStringLiteral("About Spectacle"));
+            QMenu *menu = findQMenuContaining(QStringLiteral("About Spectacle…"));
+            QAction *aboutAction = findMenuAction(menu, QStringLiteral("About Spectacle…"));
             if (aboutAction) {
                 aboutAction->trigger();
             }

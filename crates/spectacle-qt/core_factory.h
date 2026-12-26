@@ -80,6 +80,10 @@ bool spectacle_qt_core_start_ocr_with_language(const QString &language_code);
 // F6.3: Settings/OcrPreferences, SelectionEditor e fluxo OCR overlay/aceite.
 void spectacle_qt_register_settings(std::size_t settings);
 void spectacle_qt_settings_sync_ocr(bool close_after_ocr, const QStringList &languages);
+// F7.7: sincroniza propriedades do singleton QML Settings a partir dos menus
+// (OptionsMenu) sem duplicar a lógica de escrita/persistência.
+bool spectacle_qt_settings_sync_bool(const QString &name, bool value);
+bool spectacle_qt_settings_sync_double(const QString &name, double value);
 void spectacle_qt_register_selection_editor(std::size_t editor);
 bool spectacle_qt_selection_editor_accept(int actions);
 int spectacle_qt_capture_windows_count();

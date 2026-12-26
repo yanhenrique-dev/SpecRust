@@ -1,5 +1,6 @@
 #include "core_factory.h"
 
+#include <cmath>
 #include <QDir>
 #include <QGuiApplication>
 #include <QList>
@@ -477,6 +478,33 @@ void spectacle_qt_settings_sync_ocr(bool close_after_ocr, const QStringList &lan
                               "writeOcrLanguages",
                               Qt::DirectConnection,
                               Q_ARG(QStringList, languages));
+}
+
+bool spectacle_qt_settings_sync_bool(const QString &name, bool value)
+{
+    QObject *object = g_settings.data();
+    if (!object) {
+        return false;
+    }
+    const QByteArray key = name.toUtf8();
+    if (object->property(key.constData()).toBool() == value) {
+        return true;
+    }
+    return object->setProperty(key.constData(), value);
+}
+
+bool spectacle_qt_settings_sync_double(const QString &name, double value)
+{
+    QObject *object = g_settings.data();
+    if (!object) {
+        return false;
+    }
+    const QByteArray key = name.toUtf8();
+    const double current = object->property(key.constData()).toDouble();
+    if (std::abs(current - value) < 0.0001) {
+        return true;
+    }
+    return object->setProperty(key.constData(), value);
 }
 
 void spectacle_qt_register_selection_editor(std::size_t editor)

@@ -22,21 +22,32 @@ const SECTION_PREFIX: &str = "\u{1}section:";
 const SEPARATOR_TEXT: &str = "\u{1}separator";
 const SUBMENU_PREFIX: &str = "\u{1}submenu:";
 const SUBITEM_PREFIX: &str = "\u{1}subitem:";
+const DELAY_PREFIX: &str = "\u{1}delay:";
 const ENDSUBMENU_TEXT: &str = "\u{1}endsubmenu";
 const OCR_KIND_BASE: i32 = 10_000;
+const HELP_KIND_BASE: i32 = 20;
 
 #[derive(Debug, Clone)]
 struct MenuEntry {
     text: String,
+    tooltip: String,
     /// -1 não verificável, 0 desmarcado, 1 marcado.
     state: i32,
     enabled: bool,
     kind: i32,
 }
 
+impl MenuEntry {
+    fn tip(mut self, tooltip: &str) -> Self {
+        self.tooltip = tooltip.to_owned();
+        self
+    }
+}
+
 fn section(text: &str) -> MenuEntry {
     MenuEntry {
         text: format!("{SECTION_PREFIX}{text}"),
+        tooltip: String::new(),
         state: -1,
         enabled: true,
         kind: 0,
@@ -46,6 +57,7 @@ fn section(text: &str) -> MenuEntry {
 fn separator() -> MenuEntry {
     MenuEntry {
         text: SEPARATOR_TEXT.to_owned(),
+        tooltip: String::new(),
         state: -1,
         enabled: true,
         kind: 0,
@@ -55,10 +67,44 @@ fn separator() -> MenuEntry {
 fn action(text: impl Into<String>, state: i32, enabled: bool, kind: i32) -> MenuEntry {
     MenuEntry {
         text: text.into(),
+        tooltip: String::new(),
         state,
         enabled,
         kind,
     }
+}
+
+fn delay_entry(seconds: f64, enabled: bool) -> MenuEntry {
+    let seconds = if seconds.is_finite() {
+        seconds.clamp(0.0, 999.0)
+    } else {
+        0.0
+    };
+    action(format!("{DELAY_PREFIX}{seconds}"), -1, enabled, 6)
+}
+
+/// Entradas do Help (Handbook, What's This?, Report Bug, Switch Language,
+/// About Spectacle, About KDE); `prefix` permite aninhar como submenu.
+fn help_entries(prefix: &str, kind_base: i32) -> Vec<MenuEntry> {
+    vec![
+        action(
+            format!("{prefix}Spectacle Handbook"),
+            -1,
+            true,
+            kind_base + 1,
+        ),
+        action(format!("{prefix}What's This?"), -1, true, kind_base + 2),
+        action(format!("{prefix}Report Bug…"), -1, true, kind_base + 3),
+        action(
+            format!("{prefix}Switch Application Language…"),
+            -1,
+            true,
+            kind_base + 4,
+        ),
+        action(format!("{prefix}{SEPARATOR_TEXT}"), -1, true, 0),
+        action(format!("{prefix}About Spectacle…"), -1, true, kind_base + 5),
+        action(format!("{prefix}About KDE…"), -1, true, kind_base + 6),
+    ]
 }
 
 fn show_entries(owner: usize, anchor: *mut cxx_qt::QObject, menu_kind: i32, entries: &[MenuEntry]) {
@@ -72,6 +118,11 @@ fn show_entries(owner: usize, anchor: *mut cxx_qt::QObject, menu_kind: i32, entr
         .iter()
         .map(|e| if e.enabled { 1 } else { 0 })
         .collect();
+    let qtooltips: Vec<QString> = entries
+        .iter()
+        .map(|e| QString::from(e.tooltip.as_str()))
+        .collect();
+    let tooltips: QStringList = qtooltips.iter().collect();
     qobject::spectacle_qt_popup_menu(
         owner,
         anchor as usize,
@@ -79,15 +130,8 @@ fn show_entries(owner: usize, anchor: *mut cxx_qt::QObject, menu_kind: i32, entr
         &texts,
         &checked,
         &enabled,
+        &tooltips,
     );
-}
-
-fn format_delay(seconds: f64) -> String {
-    if seconds == seconds.trunc() {
-        format!("{seconds:.0}")
-    } else {
-        format!("{seconds:.1}")
-    }
 }
 
 #[cxx_qt::bridge]
@@ -115,6 +159,7 @@ pub mod qobject {
             texts: &QStringList,
             checked: &QList_i32,
             enabled: &QList_i32,
+            tooltips: &QStringList,
         );
         #[cxx_name = "spectacle_qt_hide_menu"]
         fn spectacle_qt_hide_menu(owner: usize);
@@ -148,6 +193,10 @@ pub mod qobject {
         fn show_preferences_dialog();
         #[cxx_name = "spectacle_qt_show_help_action"]
         fn show_help_action(kind: i32);
+        #[cxx_name = "spectacle_qt_settings_sync_bool"]
+        fn settings_sync_bool(name: &QString, value: bool) -> bool;
+        #[cxx_name = "spectacle_qt_settings_sync_double"]
+        fn settings_sync_double(name: &QString, value: f64) -> bool;
     }
 
     unsafe extern "RustQt" {
@@ -190,6 +239,10 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "menuActionTriggered"]
         fn options_action_triggered(&self, index: i32, checked: i32);
+
+        #[qinvokable]
+        #[cxx_name = "delayChanged"]
+        fn options_delay_changed(&self, value: f64);
 
         #[qinvokable]
         #[cxx_name = "menuClosed"]
@@ -498,6 +551,7 @@ impl qobject::OptionsMenu {
             spectacle_domain::VideoFormat::WebmVp9 | spectacle_domain::VideoFormat::Mp4H264
         );
         let checked = |b: bool| if b { 1 } else { 0 };
+        let delay_enabled = !(has_on_click && settings.gui.capture_on_click);
         let mut entries = vec![
             section("Screenshot Settings"),
             action(
@@ -505,25 +559,29 @@ impl qobject::OptionsMenu {
                 checked(settings.gui.include_pointer),
                 true,
                 1,
-            ),
+            )
+            .tip("Show the mouse cursor in the screenshot image"),
             action(
                 "Include window titlebar and borders",
                 checked(settings.gui.include_decorations),
                 true,
                 2,
-            ),
+            )
+            .tip("Show the window title bar, the minimize/maximize/close buttons, and the window border"),
             action(
                 "Include window shadow",
                 checked(settings.gui.include_shadow),
                 settings.gui.include_decorations,
                 3,
-            ),
+            )
+            .tip("Show the window shadow"),
             action(
                 "Quit after manual Save or Copy",
                 checked(settings.gui.quit_after_save_copy_export),
                 true,
                 4,
-            ),
+            )
+            .tip("Quit Spectacle after manually saving or copying the image"),
         ];
         if has_on_click {
             entries.push(separator());
@@ -534,35 +592,46 @@ impl qobject::OptionsMenu {
                 5,
             ));
         }
-        entries.push(action(
-            format!("Delay: {} s", format_delay(settings.gui.capture_delay)),
-            -1,
-            !(has_on_click && settings.gui.capture_on_click),
-            6,
-        ));
+        entries.push(delay_entry(settings.gui.capture_delay, delay_enabled));
         entries.push(separator());
         entries.push(section("Recording Settings"));
-        entries.push(action(
-            "Include mouse pointer",
-            checked(settings.gui.video_include_pointer),
-            true,
-            7,
-        ));
-        entries.push(action(
-            "Record system audio",
-            checked(settings.gui.video_record_system_audio),
-            audio_supported,
-            8,
-        ));
-        entries.push(action(
-            "Record microphone",
-            checked(settings.gui.video_record_microphone),
-            audio_supported,
-            9,
-        ));
+        entries.push(
+            action(
+                "Include mouse pointer",
+                checked(settings.gui.video_include_pointer),
+                true,
+                7,
+            )
+            .tip("Show the mouse cursor in the recording"),
+        );
+        entries.push(
+            action(
+                "Record system audio",
+                checked(settings.gui.video_record_system_audio),
+                audio_supported,
+                8,
+            )
+            .tip("Include the audio that is currently playing on the system in the recording"),
+        );
+        entries.push(
+            action(
+                "Record microphone",
+                checked(settings.gui.video_record_microphone),
+                audio_supported,
+                9,
+            )
+            .tip("Include audio from the default microphone in the recording"),
+        );
         entries.push(separator());
         entries.push(action("Configure Spectacle…", -1, true, 10));
-        entries.push(action("Help", -1, true, 11));
+        entries.push(action(
+            format!("{SUBMENU_PREFIX}help-contents|Help"),
+            -1,
+            true,
+            0,
+        ));
+        entries.extend(help_entries(SUBITEM_PREFIX, HELP_KIND_BASE));
+        entries.push(action(ENDSUBMENU_TEXT, -1, true, 0));
 
         if begin_popup(self.as_mut(), item, 0, &entries).is_some() {
             self.as_mut().rust_mut().pending = entries.iter().map(|e| e.kind).collect();
@@ -582,27 +651,76 @@ impl qobject::OptionsMenu {
         let value = checked != 0;
         if kind == 10 {
             qobject::show_preferences_dialog();
+            eprintln!("OPTIONS_MENU_ACTION configure");
             return;
         }
-        if kind == 11 {
-            qobject::show_help_action(2);
+        if kind > HELP_KIND_BASE && kind <= HELP_KIND_BASE + 6 {
+            let help_kind = kind - HELP_KIND_BASE;
+            qobject::show_help_action(help_kind);
+            eprintln!("OPTIONS_MENU_ACTION help kind={help_kind}");
             return;
         }
+        let mut sync: Option<(&str, bool)> = None;
         config::with_store(|store| {
             let s = store.settings_mut();
             match kind {
-                1 => s.gui.include_pointer = value,
-                2 => s.gui.include_decorations = value,
-                3 => s.gui.include_shadow = value,
-                4 => s.gui.quit_after_save_copy_export = value,
-                5 => s.gui.capture_on_click = value,
-                6 => eprintln!("OPTIONS_MENU_ACTION delay (spinbox entra na F7)"),
-                7 => s.gui.video_include_pointer = value,
-                8 => s.gui.video_record_system_audio = value,
-                9 => s.gui.video_record_microphone = value,
+                1 => {
+                    s.gui.include_pointer = value;
+                    sync = Some(("includePointer", value));
+                }
+                2 => {
+                    s.gui.include_decorations = value;
+                    sync = Some(("includeDecorations", value));
+                }
+                3 => {
+                    s.gui.include_shadow = value;
+                    sync = Some(("includeShadow", value));
+                }
+                4 => {
+                    s.gui.quit_after_save_copy_export = value;
+                    sync = Some(("quitAfterSaveCopyExport", value));
+                }
+                5 => {
+                    s.gui.capture_on_click = value;
+                    sync = Some(("captureOnClick", value));
+                }
+                7 => {
+                    s.gui.video_include_pointer = value;
+                    sync = Some(("videoIncludePointer", value));
+                }
+                8 => {
+                    s.gui.video_record_system_audio = value;
+                    sync = Some(("videoRecordSystemAudio", value));
+                }
+                9 => {
+                    s.gui.video_record_microphone = value;
+                    sync = Some(("videoRecordMicrophone", value));
+                }
                 _ => {}
             }
         });
+        if let Some((name, value)) = sync {
+            let _ = config::save();
+            qobject::settings_sync_bool(&QString::from(name), value);
+            eprintln!("OPTIONS_MENU_ACTION kind={kind} value={value}");
+        } else if kind != 0 {
+            eprintln!("OPTIONS_MENU_ACTION kind={kind} index={index} checked={checked}");
+        }
+    }
+
+    pub fn options_delay_changed(&self, value: f64) {
+        let clamped = if value.is_finite() {
+            value.clamp(0.0, 999.0)
+        } else {
+            0.0
+        };
+        let rounded = (clamped * 10.0).round() / 10.0;
+        config::with_store(|store| {
+            store.settings_mut().gui.capture_delay = rounded;
+        });
+        let _ = config::save();
+        qobject::settings_sync_double(&QString::from("captureDelay"), rounded);
+        eprintln!("OPTIONS_MENU_ACTION delay value={rounded}");
     }
 
     menu_common!(options_menu_closed, write_options_visible);
@@ -610,12 +728,7 @@ impl qobject::OptionsMenu {
 
 impl qobject::HelpMenu {
     pub fn popup_help(mut self: Pin<&mut Self>, item: *mut cxx_qt::QObject) {
-        let entries = vec![
-            action("Spectacle Handbook", -1, true, 1),
-            separator(),
-            action("About Spectacle", -1, true, 2),
-            action("About KDE", -1, true, 3),
-        ];
+        let entries = help_entries("", 0);
         if begin_popup(self.as_mut(), item, 0, &entries).is_some() {
             self.as_mut().rust_mut().pending = entries.iter().map(|e| e.kind).collect();
             if !*self.visible() {
@@ -631,8 +744,10 @@ impl qobject::HelpMenu {
             .get(index.max(0) as usize)
             .copied()
             .unwrap_or(0);
-        qobject::show_help_action(kind);
-        eprintln!("HELP_MENU_ACTION kind={kind} index={index} checked={checked}");
+        if (1..=6).contains(&kind) {
+            qobject::show_help_action(kind);
+            eprintln!("HELP_MENU_ACTION kind={kind} index={index} checked={checked}");
+        }
     }
 
     menu_common!(help_menu_closed, write_help_visible);
@@ -747,7 +862,26 @@ mod tests {
     fn section_and_separator_encoding() {
         assert!(section("Menu").text.starts_with(SECTION_PREFIX));
         assert_eq!(separator().text, SEPARATOR_TEXT);
-        assert_eq!(format_delay(0.0), "0");
-        assert_eq!(format_delay(1.5), "1.5");
+        let delay = delay_entry(1.5, false);
+        assert_eq!(delay.text, format!("{DELAY_PREFIX}1.5"));
+        assert_eq!(delay.kind, 6);
+        assert!(!delay.enabled);
+        let clamped = delay_entry(5000.0, true);
+        assert_eq!(clamped.text, format!("{DELAY_PREFIX}999"));
+    }
+
+    #[test]
+    fn help_entries_cover_all_actions() {
+        let entries = help_entries("", 0);
+        let labels: Vec<&str> = entries.iter().map(|e| e.text.as_str()).collect();
+        assert_eq!(labels[0], "Spectacle Handbook");
+        assert_eq!(labels[1], "What's This?");
+        assert_eq!(labels[2], "Report Bug…");
+        assert_eq!(labels[3], "Switch Application Language…");
+        assert_eq!(labels[4], SEPARATOR_TEXT);
+        assert_eq!(labels[5], "About Spectacle…");
+        assert_eq!(labels[6], "About KDE…");
+        let kinds: Vec<i32> = entries.iter().map(|e| e.kind).collect();
+        assert_eq!(kinds, vec![1, 2, 3, 4, 0, 5, 6]);
     }
 }

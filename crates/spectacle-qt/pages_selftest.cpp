@@ -12,6 +12,15 @@
 #include <QGuiApplication>
 #include <QAction>
 #include <QApplication>
+#include <QComboBox>
+#include <QDialog>
+#include <QDoubleSpinBox>
+#include <QLabel>
+#include <QMessageBox>
+#include <QPointer>
+#include <QWhatsThis>
+#include <QWidgetAction>
+#include <QWindow>
 #include <QWidget>
 #include <QMenu>
 #include <QMetaObject>
@@ -917,6 +926,384 @@ int spectacle_qt_pages_selftest()
             options.close();
             pump(2);
         }
+    }
+
+    // ---------------- F7.7: Options (tooltips/delay/submenu) e Help completo ----------------
+    {
+        QQmlEngine *menuEngine = options.engine();
+        QObject *menuSettings = menuEngine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("Settings"));
+        if (menuSettings) {
+            menuSettings->setProperty("captureOnClick", false);
+            menuSettings->setProperty("captureDelay", 0.0);
+        }
+        options.setFlags(options.flags() | Qt::WindowStaysOnTopHint);
+        options.show();
+        pump(6);
+        QObject *anchor = static_cast<QObject *>(options.overlayRoot());
+        QObject *optionsMenu = menuEngine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("OptionsMenu"));
+        QObject *helpMenu = menuEngine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("HelpMenu"));
+        check("menu_help_singleton", helpMenu != nullptr);
+        const auto delayWidgetAction = [](QMenu *menu) -> QWidgetAction * {
+            if (!menu) {
+                return nullptr;
+            }
+            for (QAction *action : menu->actions()) {
+                if (auto *widgetAction = qobject_cast<QWidgetAction *>(action)) {
+                    QWidget *widget = widgetAction->defaultWidget();
+                    if (widget
+                        && (widget->findChild<QDoubleSpinBox *>(
+                                QStringLiteral("spectacleDelaySpinBox"))
+                            || qobject_cast<QDoubleSpinBox *>(widget))) {
+                        return widgetAction;
+                    }
+                }
+            }
+            return nullptr;
+        };
+        const auto delaySpin = [](QMenu *menu) -> QDoubleSpinBox * {
+            if (!menu) {
+                return nullptr;
+            }
+            for (QAction *action : menu->actions()) {
+                if (auto *widgetAction = qobject_cast<QWidgetAction *>(action)) {
+                    QWidget *widget = widgetAction->defaultWidget();
+                    if (!widget) {
+                        continue;
+                    }
+                    if (auto *spin = widget->findChild<QDoubleSpinBox *>(
+                            QStringLiteral("spectacleDelaySpinBox"))) {
+                        return spin;
+                    }
+                }
+            }
+            return nullptr;
+        };
+        if (optionsMenu) {
+            QMetaObject::invokeMethod(optionsMenu, "popup", Q_ARG(QObject *, anchor));
+            pump(6);
+            QMenu *menu = findSpectacleMenu(optionsMenu);
+            QAction *screenPointer = nullptr;
+            QAction *videoPointer = nullptr;
+            QAction *decorations = nullptr;
+            QAction *shadow = nullptr;
+            QAction *quitAfter = nullptr;
+            QAction *systemAudio = nullptr;
+            QAction *microphone = nullptr;
+            QAction *captureOnClick = nullptr;
+            QAction *configure = nullptr;
+            QAction *helpSubmenuAction = nullptr;
+            QStringList optionsTexts;
+            if (menu) {
+                for (QAction *action : menu->actions()) {
+                    const QString text = action->text();
+                    if (text.isEmpty()) {
+                        continue;
+                    }
+                    optionsTexts.append(text);
+                    if (text == QStringLiteral("Include mouse pointer")) {
+                        if (!screenPointer) {
+                            screenPointer = action;
+                        } else if (!videoPointer) {
+                            videoPointer = action;
+                        }
+                    } else if (text == QStringLiteral("Include window titlebar and borders")) {
+                        decorations = action;
+                    } else if (text == QStringLiteral("Include window shadow")) {
+                        shadow = action;
+                    } else if (text == QStringLiteral("Quit after manual Save or Copy")) {
+                        quitAfter = action;
+                    } else if (text == QStringLiteral("Record system audio")) {
+                        systemAudio = action;
+                    } else if (text == QStringLiteral("Record microphone")) {
+                        microphone = action;
+                    } else if (text == QStringLiteral("Capture On Click")) {
+                        captureOnClick = action;
+                    } else if (text == QStringLiteral("Configure Spectacle…")) {
+                        configure = action;
+                    } else if (text == QStringLiteral("Help")) {
+                        helpSubmenuAction = action;
+                    }
+                }
+            }
+            check("menu_options_tooltips_visible", menu && menu->toolTipsVisible());
+            check("menu_options_screenshot_tooltips",
+                  screenPointer && decorations && shadow && quitAfter
+                      && screenPointer->toolTip()
+                          == QStringLiteral("Show the mouse cursor in the screenshot image")
+                      && decorations->toolTip()
+                          == QStringLiteral("Show the window title bar, the minimize/maximize/close buttons, and the window border")
+                      && shadow->toolTip() == QStringLiteral("Show the window shadow")
+                      && quitAfter->toolTip()
+                          == QStringLiteral("Quit Spectacle after manually saving or copying the image"),
+                  QStringLiteral("pointer=%1 decorations=%2 shadow=%3 quit=%4")
+                      .arg(screenPointer ? screenPointer->toolTip() : QStringLiteral("missing"),
+                           decorations ? decorations->toolTip() : QStringLiteral("missing"),
+                           shadow ? shadow->toolTip() : QStringLiteral("missing"),
+                           quitAfter ? quitAfter->toolTip() : QStringLiteral("missing")));
+            check("menu_options_recording_tooltips",
+                  videoPointer && systemAudio && microphone
+                      && videoPointer->toolTip() == QStringLiteral("Show the mouse cursor in the recording")
+                      && systemAudio->toolTip()
+                          == QStringLiteral("Include the audio that is currently playing on the system in the recording")
+                      && microphone->toolTip()
+                          == QStringLiteral("Include audio from the default microphone in the recording"),
+                  QStringLiteral("pointer=%1 audio=%2 mic=%3")
+                      .arg(videoPointer ? videoPointer->toolTip() : QStringLiteral("missing"),
+                           systemAudio ? systemAudio->toolTip() : QStringLiteral("missing"),
+                           microphone ? microphone->toolTip() : QStringLiteral("missing")));
+            check("menu_options_configure_and_submenu",
+                  configure != nullptr && helpSubmenuAction != nullptr
+                      && helpSubmenuAction->menu() != nullptr,
+                  optionsTexts.join(QStringLiteral("|")));
+            QStringList helpSubmenuTexts;
+            if (helpSubmenuAction && helpSubmenuAction->menu()) {
+                for (QAction *action : helpSubmenuAction->menu()->actions()) {
+                    if (!action->isSeparator() && !action->text().isEmpty()) {
+                        helpSubmenuTexts.append(action->text());
+                    }
+                }
+            }
+            check("menu_options_help_submenu_actions",
+                  helpSubmenuTexts.contains(QStringLiteral("Spectacle Handbook"))
+                      && helpSubmenuTexts.contains(QStringLiteral("What's This?"))
+                      && helpSubmenuTexts.contains(QStringLiteral("Report Bug…"))
+                      && helpSubmenuTexts.contains(QStringLiteral("Switch Application Language…"))
+                      && helpSubmenuTexts.contains(QStringLiteral("About Spectacle…"))
+                      && helpSubmenuTexts.contains(QStringLiteral("About KDE…")),
+                  helpSubmenuTexts.join(QStringLiteral("|")));
+
+            QDoubleSpinBox *spin = delaySpin(menu);
+            check("menu_options_delay_spinbox",
+                  spin != nullptr && spin->decimals() == 1 && spin->minimum() == 0.0
+                      && spin->maximum() == 999.0 && spin->singleStep() == 1.0
+                      && spin->specialValueText() == QStringLiteral("No Delay")
+                      && spin->text() == QStringLiteral("No Delay"),
+                  spin ? QStringLiteral("decimals=%1 min=%2 max=%3 step=%4 special=%5 text=%6")
+                             .arg(spin->decimals())
+                             .arg(spin->minimum())
+                             .arg(spin->maximum())
+                             .arg(spin->singleStep())
+                             .arg(spin->specialValueText(), spin->text())
+                       : QStringLiteral("missing"));
+            bool hasDelayLabel = false;
+            if (QWidgetAction *delayAction = delayWidgetAction(menu)) {
+                if (QWidget *container = delayAction->defaultWidget()) {
+                    for (QLabel *label : container->findChildren<QLabel *>()) {
+                        if (label->text() == QStringLiteral("Delay:")) {
+                            hasDelayLabel = true;
+                        }
+                    }
+                }
+            }
+            check("menu_options_delay_label", hasDelayLabel);
+            if (spin) {
+                spin->setValue(1.5);
+                pump(4);
+                const double synced =
+                    menuSettings ? menuSettings->property("captureDelay").toDouble() : -1.0;
+                check("menu_options_delay_updates_settings", std::abs(synced - 1.5) < 0.001,
+                      QString::number(synced));
+                spin->setValue(0.0);
+                pump(2);
+            }
+            if (captureOnClick) {
+                captureOnClick->trigger();
+                pump(8);
+                QMenu *menuAfter = findSpectacleMenu(optionsMenu);
+                check("menu_options_checkable_keeps_open",
+                      optionsMenu->property("visible").toBool() && menuAfter != nullptr
+                          && menuAfter->isVisible(),
+                      QStringLiteral("visible=%1")
+                          .arg(optionsMenu->property("visible").toBool()));
+                QDoubleSpinBox *spinAfter = delaySpin(menuAfter);
+                QWidgetAction *delayActionAfter = delayWidgetAction(menuAfter);
+                const bool delayDisabled = delayActionAfter != nullptr
+                    && !delayActionAfter->isEnabled()
+                    && delayActionAfter->defaultWidget()
+                    && !delayActionAfter->defaultWidget()->isEnabled();
+                check("menu_options_delay_disabled_with_on_click",
+                      spinAfter != nullptr && !spinAfter->isEnabled() && delayDisabled,
+                      QStringLiteral("exists=%1 enabled=%2")
+                          .arg(spinAfter != nullptr)
+                          .arg(spinAfter ? spinAfter->isEnabled() : false));
+                QAction *onClickAgain = nullptr;
+                if (menuAfter) {
+                    for (QAction *action : menuAfter->actions()) {
+                        if (action->text() == QStringLiteral("Capture On Click")) {
+                            onClickAgain = action;
+                        }
+                    }
+                }
+                check("menu_options_on_click_still_checked",
+                      onClickAgain && onClickAgain->isChecked());
+                if (onClickAgain) {
+                    onClickAgain->trigger();
+                    pump(8);
+                }
+                QMenu *menuBack = findSpectacleMenu(optionsMenu);
+                QDoubleSpinBox *spinBack = delaySpin(menuBack);
+                check("menu_options_delay_reenabled",
+                      spinBack != nullptr && spinBack->isEnabled());
+                if (menuBack) {
+                    menuBack->hide();
+                }
+                pump(4);
+                optionsMenu->setProperty("visible", false);
+                pump(2);
+            } else if (menu) {
+                menu->hide();
+                pump(4);
+                optionsMenu->setProperty("visible", false);
+                pump(2);
+            }
+            if (menuSettings) {
+                menuSettings->setProperty("captureOnClick", false);
+                menuSettings->setProperty("captureDelay", 0.0);
+            }
+        }
+
+        if (helpMenu) {
+            QMetaObject::invokeMethod(helpMenu, "popup", Q_ARG(QObject *, anchor));
+            pump(6);
+            QMenu *menu = findSpectacleMenu(helpMenu);
+            QStringList helpTexts;
+            if (menu) {
+                for (QAction *action : menu->actions()) {
+                    if (!action->isSeparator() && !action->text().isEmpty()) {
+                        helpTexts.append(action->text());
+                    }
+                }
+            }
+            check("menu_help_actions",
+                  helpTexts.contains(QStringLiteral("Spectacle Handbook"))
+                      && helpTexts.contains(QStringLiteral("What's This?"))
+                      && helpTexts.contains(QStringLiteral("Report Bug…"))
+                      && helpTexts.contains(QStringLiteral("Switch Application Language…"))
+                      && helpTexts.contains(QStringLiteral("About Spectacle…"))
+                      && helpTexts.contains(QStringLiteral("About KDE…")),
+                  helpTexts.join(QStringLiteral("|")));
+
+            QAction *aboutAction = nullptr;
+            if (menu) {
+                for (QAction *action : menu->actions()) {
+                    if (action->text() == QStringLiteral("About Spectacle…")) {
+                        aboutAction = action;
+                    }
+                }
+            }
+            if (aboutAction) {
+                aboutAction->trigger();
+            }
+            QPointer<QMessageBox> aboutDialog;
+            for (int i = 0; i < 30 && !aboutDialog; ++i) {
+                pump(2);
+                for (QWidget *widget : QApplication::topLevelWidgets()) {
+                    auto *box = qobject_cast<QMessageBox *>(widget);
+                    if (box && box->windowTitle() == QStringLiteral("About Spectacle")) {
+                        aboutDialog = box;
+                        break;
+                    }
+                }
+            }
+            check("menu_help_about_dialog", aboutDialog != nullptr);
+            if (aboutDialog) {
+                QWindow *transient = aboutDialog->windowHandle()
+                    ? aboutDialog->windowHandle()->transientParent()
+                    : nullptr;
+                check("menu_help_dialog_transient_parent",
+                      transient == static_cast<QWindow *>(&options),
+                      QStringLiteral("transient=%1")
+                          .arg(reinterpret_cast<quintptr>(transient), 0, 16));
+                check("menu_help_dialog_topmost",
+                      aboutDialog->windowFlags().testFlag(Qt::WindowStaysOnTopHint));
+                aboutDialog->close();
+                pump(6);
+            }
+
+            QMetaObject::invokeMethod(helpMenu, "popup", Q_ARG(QObject *, anchor));
+            pump(6);
+            QMenu *menu2 = findSpectacleMenu(helpMenu);
+            QAction *langAction = nullptr;
+            if (menu2) {
+                for (QAction *action : menu2->actions()) {
+                    if (action->text() == QStringLiteral("Switch Application Language…")) {
+                        langAction = action;
+                    }
+                }
+            }
+            if (langAction) {
+                langAction->trigger();
+            }
+            QPointer<QDialog> langDialog;
+            for (int i = 0; i < 30 && !langDialog; ++i) {
+                pump(2);
+                for (QWidget *widget : QApplication::topLevelWidgets()) {
+                    if (widget->objectName() == QStringLiteral("spectacleSwitchLanguageDialog")) {
+                        langDialog = qobject_cast<QDialog *>(widget);
+                        break;
+                    }
+                }
+            }
+            check("menu_help_switch_language_dialog", langDialog != nullptr);
+            if (langDialog) {
+                QComboBox *combo = langDialog->findChild<QComboBox *>(
+                    QStringLiteral("spectacleLanguageCombo"));
+                QWindow *transient = langDialog->windowHandle()
+                    ? langDialog->windowHandle()->transientParent()
+                    : nullptr;
+                check("menu_help_switch_language_content",
+                      combo != nullptr && combo->count() >= 1
+                          && transient == static_cast<QWindow *>(&options),
+                      QStringLiteral("combo=%1 count=%2 transient=%3")
+                          .arg(combo != nullptr)
+                          .arg(combo ? combo->count() : 0)
+                          .arg(reinterpret_cast<quintptr>(transient), 0, 16));
+                langDialog->close();
+                pump(6);
+            }
+
+            if (optionsMenu) {
+                QMetaObject::invokeMethod(optionsMenu, "popup", Q_ARG(QObject *, anchor));
+                pump(6);
+                QMenu *optsMenu = findSpectacleMenu(optionsMenu);
+                QAction *helpAction = nullptr;
+                if (optsMenu) {
+                    for (QAction *action : optsMenu->actions()) {
+                        if (action->text() == QStringLiteral("Help")) {
+                            helpAction = action;
+                        }
+                    }
+                }
+                QAction *whatsThis = nullptr;
+                if (helpAction && helpAction->menu()) {
+                    for (QAction *action : helpAction->menu()->actions()) {
+                        if (action->text() == QStringLiteral("What's This?")) {
+                            whatsThis = action;
+                        }
+                    }
+                }
+                if (whatsThis) {
+                    whatsThis->trigger();
+                }
+                pump(6);
+                check("menu_help_submenu_whats_this", QWhatsThis::inWhatsThisMode());
+                if (QWhatsThis::inWhatsThisMode()) {
+                    QWhatsThis::leaveWhatsThisMode();
+                }
+                pump(2);
+                if (optsMenu) {
+                    optsMenu->hide();
+                }
+                pump(2);
+                optionsMenu->setProperty("visible", false);
+                pump(2);
+            }
+        }
+        options.close();
+        pump(2);
     }
 
     qInfo().noquote() << "PAGES_TEST_RESULT pass=" << pass << "fail=" << fail;

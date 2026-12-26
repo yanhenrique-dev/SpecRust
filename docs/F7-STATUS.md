@@ -206,3 +206,29 @@
 
 1. F7.7 — completar menus restantes (`MNU-01`..`10`, `17`, `18`, `24`..`26`), i18n/accessibilidade/tema/títulos (`I18N-02`..`05`, `07`..`13`) e SYS parciais.
 2. F8 — binário/main e AppActor (`ActivationPlan`/`EventQueue`/guarda Wayland → captura/gravação/exportação reais, `allDone`, desktop actions, Unity launcher, atalhos KGlobalAccel), dual-run, empacotamento e cutover.
+
+## F7.7 — OptionsMenu completo (delay/tooltips/submenu Help) e HelpMenu completo
+
+### Arquivos / mudanças (F7.7)
+
+- `crates/spectacle-qt/src/menus.rs` — `MenuEntry` com `tooltip`, `delay_entry(seconds, enabled)` (prefixo `\x01delay:`), `help_entries(prefix, kind_base)` (Handbook/What's This?/Report Bug…/Switch Application Language…/About Spectacle…/About KDE…), invocável `OptionsMenu.delayChanged(double)` (clamp 0–999, 1 casa, salva `captureDelay`) e sincronização dos checkboxes com o singleton QML `Settings` (`spectacle_qt_settings_sync_bool/double`); OptionsMenu vira submenu `Help` real; HelpMenu usa as 6 entradas completas (kinds 1..6).
+- `crates/spectacle-qt/menu_shim.cpp/.h` — `\x01delay:` vira `QWidgetAction` com `QLabel("Delay:")` + `QDoubleSpinBox` (0–999, 1 casa, passo 1, `"No Delay"`, objectName `spectacleDelaySpinBox`, dispara `delayChanged(double)`); tooltips por ação (`QStringList tooltips`); ações checkable reabrem o menu via `popup` do owner (mantém menu aberto ao clicar/Enter/Espaço); `spectacle_qt_menu_anchor_window()` guarda a janela de origem do menu.
+- `crates/spectacle-qt/capture_window.cpp` — `spectacle_qt_show_help_action(kind)` 1..6: Handbook (docs KDE), What's This? (`QWhatsThis::enterWhatsThisMode`), Report Bug… (bugs.kde.org), Switch Application Language… (`QDialog` com combo dos locales `.mo` disponíveis, aplica `QLocale::setDefault` e grava `kdeglobals`), About Spectacle… e About KDE… (`QMessageBox`); `presentHelpDialog` define parent transiente na janela de origem do menu, `WindowStaysOnTopHint` quando a janela está fullscreen/topmost, `requestActivate`/`raise`.
+- `crates/spectacle-qt/core_factory.cpp/.h` — `spectacle_qt_settings_sync_bool` / `spectacle_qt_settings_sync_double` (setam a propriedade do singleton `Settings` para emitir `*Changed` e persistir via write do Rust).
+- `crates/spectacle-qt/pages_selftest.cpp` — +20 checagens (98/0): tooltips das 7 opções, delay spinbox/label/Settings, checkable mantém aberto, delay desabilitado com Capture On Click e reabilitado, Configure + submenu Help, 6 ações do Help, diálogo About com parent transiente/topmost, diálogo Switch Language com combo/transiente, What's This? pelo submenu do Options.
+- `crates/spectacle-qt/settings_selftest.cpp` — Help → About Spectacle… (rótulo com reticências) continua abrindo o diálogo (26/0).
+
+### Evidências F7.7
+
+- `fixtures/spikes/spectacle-qt-pages.log`: `PAGES_TEST_RESULT pass= 98 fail= 0` (menus Options/Help novos verdes; logs `OPTIONS_MENU_ACTION delay value=1.5`, `HELP_MENU_ACTION kind=5 dialog=about_spectacle`, `HELP_MENU_ACTION kind=4 dialog=switch_language languages= 58`, `HELP_MENU_ACTION kind=2 whats_this=1`).
+- `fixtures/spikes/spectacle-qt-settings-dialog.log`: `SETTINGS_DIALOG_TEST_RESULT pass= 26 fail= 0`.
+- Workspace **441 testes**; `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
+- `MATRIZ-PARIDADE.md`: **335/495 verdes** (MNU **20/26**: `MNU-02`..`MNU-08`, `MNU-17`, `MNU-18` novos).
+
+### Decisões e observações (F7.7)
+
+- **Protocolo do shim:** o prefixo de delay usa `\001delay:` (escape octal) — `"\x01delay:"` em C++ consome o `d` como dígito hexadecimal (`0x1d`), bug pego pelo teste de `menu_options_delay_spinbox`.
+- **Persistência/sincronia:** os menus gravam direto no `SettingsStore` (`config::save`) e, quando o singleton QML `Settings` existe, setam a propriedade correspondente para emitir `captureDelayChanged`/`includePointerChanged` etc. (QML `DelaySpinBox` e páginas de Preferências refletem a mudança).
+- **Help submenu:** no OptionsMenu, os itens do Help entram como `\x01subitem:` e kinds `21..26` (`HELP_KIND_BASE=20`), sem conflitar com os kinds 1..10 dos checkboxes/delay/Preferences.
+- **Report Bug/Handbook:** abrem URLs oficiais via `QDesktopServices::openUrl` (logs `HELP_MENU_ACTION kind=1/3`); o probe offscreen valida presença das ações e os diálogos About/Switch Language/What's This sem disparar navegador externo.
+- **Restantes F7:** `MNU-01` (base SpectacleMenu/Wayland anchor), `MNU-09`/`MNU-10` (menus de modos com atalhos globais), `MNU-24` (KMessageBox/stderr), `MNU-25` (tooltips QML), `MNU-26` (menu de contexto de texto — já implementado no shim/Rust, falta evidência dedicada), `I18N-02..05/07..13`, `SYS-15/22`.

@@ -3,17 +3,23 @@
 #include <QAction>
 #include <QApplication>
 #include <QHash>
+#include <QDoubleSpinBox>
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QIcon>
 #include <QMenu>
+#include <QWidgetAction>
 #include <QMetaObject>
 #include <QPointer>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QScreen>
+#include <QWindow>
 #include <QTimer>
 
 namespace {
 QHash<QObject *, QPointer<QMenu>> g_ownerMenus;
+QPointer<QWindow> g_lastAnchorWindow;
 
 QMenu *findMenu(QObject *owner)
 {
@@ -106,7 +112,8 @@ void spectacle_qt_popup_menu(std::size_t ownerAddress,
                              int kind,
                              const QStringList &texts,
                              const QList<int> &checked,
-                             const QList<int> &enabled)
+                             const QList<int> &enabled,
+                             const QStringList &tooltips)
 {
     auto *owner = reinterpret_cast<QObject *>(ownerAddress);
     auto *anchorObject = reinterpret_cast<QObject *>(anchorAddress);
@@ -117,6 +124,7 @@ void spectacle_qt_popup_menu(std::size_t ownerAddress,
     if (!anchorItem || !anchorItem->window()) {
         return;
     }
+    g_lastAnchorWindow = anchorItem->window();
 
     QMenu *menu = findMenu(owner);
     if (!menu) {
@@ -142,6 +150,7 @@ void spectacle_qt_popup_menu(std::size_t ownerAddress,
     const QString separatorText = QStringLiteral("\x01separator");
     const QString submenuPrefix = QStringLiteral("\x01submenu:");
     const QString subitemPrefix = QStringLiteral("\x01subitem:");
+    const QString delayPrefix = QStringLiteral("\001delay:");
     const QString endSubmenuText = QStringLiteral("\001endsubmenu");
     const QPointer<QObject> ownerGuard(owner);
     QMenu *currentSubmenu = nullptr;
@@ -170,6 +179,40 @@ void spectacle_qt_popup_menu(std::size_t ownerAddress,
             submenuAction->setEnabled(enabledState);
             continue;
         }
+        if (text.startsWith(delayPrefix)) {
+            auto *container = new QWidget(menu);
+            auto *layout = new QHBoxLayout(container);
+            layout->setContentsMargins(8, 2, 8, 2);
+            auto *label = new QLabel(QStringLiteral("Delay:"), container);
+            auto *spin = new QDoubleSpinBox(container);
+            spin->setObjectName(QStringLiteral("spectacleDelaySpinBox"));
+            spin->setDecimals(1);
+            spin->setRange(0.0, 999.0);
+            spin->setSingleStep(1.0);
+            spin->setSpecialValueText(QStringLiteral("No Delay"));
+            spin->setValue(text.mid(delayPrefix.size()).toDouble());
+            label->setBuddy(spin);
+            layout->addWidget(label);
+            layout->addWidget(spin);
+            layout->setAlignment(Qt::AlignLeft);
+            auto *widgetAction = new QWidgetAction(menu);
+            widgetAction->setObjectName(QStringLiteral("spectacleDelayAction"));
+            widgetAction->setDefaultWidget(container);
+            const bool enabledState = !(i < enabled.size() && enabled.at(i) == 0);
+            widgetAction->setEnabled(enabledState);
+            container->setEnabled(enabledState);
+            widgetAction->setProperty("spectacleIndex", i);
+            menu->addAction(widgetAction);
+            QObject::connect(spin, qOverload<double>(&QDoubleSpinBox::valueChanged), menu,
+                             [ownerGuard](double value) {
+                                 if (ownerGuard) {
+                                     QMetaObject::invokeMethod(ownerGuard.data(), "delayChanged",
+                                                               Qt::DirectConnection,
+                                                               Q_ARG(double, value));
+                                 }
+                             });
+            continue;
+        }
         if (text.startsWith(subitemPrefix)) {
             text = text.mid(subitemPrefix.size());
         }
@@ -191,6 +234,9 @@ void spectacle_qt_popup_menu(std::size_t ownerAddress,
         if (i < enabled.size() && enabled.at(i) == 0) {
             action->setEnabled(false);
         }
+        if (i < tooltips.size() && !tooltips.at(i).isEmpty()) {
+            action->setToolTip(tooltips.at(i));
+        }
         action->setProperty("spectacleIndex", i);
         const int actionIndex = i;
         QObject::connect(action, &QAction::triggered, menu,
@@ -205,6 +251,17 @@ void spectacle_qt_popup_menu(std::size_t ownerAddress,
                                                        "menuActionTriggered",
                                                        Q_ARG(int, actionIndex),
                                                        Q_ARG(int, action->isChecked() ? 1 : 0));
+                             if (action->isCheckable()) {
+                                 const QPointer<QObject> anchorPtr(anchorObject);
+                                 QTimer::singleShot(0, [ownerGuard, anchorPtr]() {
+                                     if (ownerGuard && anchorPtr) {
+                                         QMetaObject::invokeMethod(
+                                             ownerGuard.data(),
+                                             "popup",
+                                             Q_ARG(QObject *, anchorPtr.data()));
+                                     }
+                                 });
+                             }
                          });
     }
 
@@ -266,6 +323,11 @@ int spectacle_qt_application_exec(std::size_t app)
 {
     auto *application = reinterpret_cast<QApplication *>(app);
     return application ? application->exec() : 1;
+}
+
+QWindow *spectacle_qt_menu_anchor_window()
+{
+    return g_lastAnchorWindow.data();
 }
 
 void spectacle_qt_hide_menu(std::size_t ownerAddress)

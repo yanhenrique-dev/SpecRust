@@ -16,8 +16,18 @@
 #include <QMouseEvent>
 #include <QPalette>
 #include <QShortcut>
+#include <QComboBox>
 #include <QDesktopServices>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QLabel>
+#include <QLocale>
 #include <QMessageBox>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QVBoxLayout>
+#include <QWhatsThis>
+#include <QWindow>
 #include <QCursor>
 #include <QScreen>
 #include <QQuickItem>
@@ -33,6 +43,7 @@
 #include "annotation_shim.h"
 #include "core_factory.h"
 #include "export_shim.h"
+#include "menu_shim.h"
 
 #ifdef SPECTACLE_QT_KF6_I18N
 #include <KLocalizedQmlContext>
@@ -741,36 +752,207 @@ void spectacle_qt_show_preferences_dialog()
     view->show();
 }
 
-void spectacle_qt_show_help_action(int kind)
+namespace {
+QWindow *helpAnchorWindow()
 {
-    if (kind == 1) {
-        QDesktopServices::openUrl(
-            QUrl(QStringLiteral("https://docs.kde.org/stable5/en/spectacle/spectacle/index.html")));
+    if (QWindow *anchor = spectacle_qt_menu_anchor_window()) {
+        if (anchor->isVisible()) {
+            return anchor;
+        }
+    }
+    if (QWindow *focus = QGuiApplication::focusWindow()) {
+        if (focus->isVisible()) {
+            return focus;
+        }
+    }
+    const auto windows = QGuiApplication::topLevelWindows();
+    for (QWindow *window : windows) {
+        if (!window || !window->isVisible()) {
+            continue;
+        }
+        if (window->type() == Qt::Popup || window->type() == Qt::ToolTip) {
+            continue;
+        }
+        return window;
+    }
+    return nullptr;
+}
+
+void presentHelpDialog(QWidget *dialog, QWindow *anchor)
+{
+    if (!dialog) {
         return;
     }
-    QMessageBox *box = nullptr;
-    if (kind == 2) {
-        box = new QMessageBox(QMessageBox::Information,
-                              QStringLiteral("About Spectacle"),
-                              QStringLiteral("Spectacle 2.0.0 (base Spectacle 6.8.80)\n"
-                                             "KDE Screenshot Utility\n\n"
-                                             "Authors:\n"
-                                             "    Boudhayan Gupta <bgupta@kde.org>\n"
-                                             "    David Redondo <kde@david-redondo.de>\n"
-                                             "    Noah Davis <noahadvs@gmail.com>\n\n"
-                                             "License: GPL v2"),
-                              QMessageBox::Ok,
-                              nullptr);
-    } else {
-        box = new QMessageBox(QMessageBox::Information,
-                              QStringLiteral("About KDE"),
-                              QStringLiteral("KDE is a world-wide community of software engineers, "
-                                             "artists, writers, translators and creators."),
-                              QMessageBox::Ok,
-                              nullptr);
+    const bool topmost = anchor
+        && (anchor->visibility() == QWindow::FullScreen
+            || anchor->flags().testFlag(Qt::WindowStaysOnTopHint));
+    if (topmost) {
+        dialog->setWindowFlag(Qt::WindowStaysOnTopHint, true);
     }
-    box->setAttribute(Qt::WA_DeleteOnClose);
-    box->open();
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->winId();
+    if (anchor && dialog->windowHandle()) {
+        dialog->windowHandle()->setTransientParent(anchor);
+    }
+    dialog->show();
+    if (dialog->windowHandle()) {
+        dialog->windowHandle()->requestActivate();
+    }
+    dialog->raise();
+}
+
+void showSwitchLanguageDialog(QWindow *anchor)
+{
+    auto *dialog = new QDialog(nullptr);
+    dialog->setObjectName(QStringLiteral("spectacleSwitchLanguageDialog"));
+    dialog->setWindowTitle(QStringLiteral("Switch Application Language"));
+    auto *layout = new QVBoxLayout(dialog);
+    auto *label = new QLabel(
+        QStringLiteral("Please choose the language which should be used for this application:"),
+        dialog);
+    label->setWordWrap(true);
+    layout->addWidget(label);
+    auto *combo = new QComboBox(dialog);
+    combo->setObjectName(QStringLiteral("spectacleLanguageCombo"));
+    struct LanguageEntry {
+        QString code;
+        QString label;
+    };
+    QList<LanguageEntry> languages;
+    QStringList seen;
+    const auto addLanguage = [&languages, &seen](const QString &code) {
+        if (code.isEmpty() || seen.contains(code)) {
+            return;
+        }
+        seen.append(code);
+        QLocale locale(code);
+        QString native = locale.nativeLanguageName();
+        if (native.isEmpty()) {
+            native = code;
+        }
+        languages.append({code, QStringLiteral("%1 (%2)").arg(native, code)});
+    };
+    addLanguage(QStringLiteral("en"));
+    const QStringList roots = QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation);
+    for (const QString &root : roots) {
+        const QDir localeDir(root + QStringLiteral("/locale"));
+        if (!localeDir.exists()) {
+            continue;
+        }
+        const QStringList codes =
+            localeDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+        for (const QString &code : codes) {
+            if (QFileInfo::exists(localeDir.filePath(
+                    code + QStringLiteral("/LC_MESSAGES/spectacle.mo")))) {
+                addLanguage(code);
+            }
+        }
+    }
+    std::sort(languages.begin(), languages.end(),
+              [](const LanguageEntry &a, const LanguageEntry &b) {
+                  return a.label.localeAwareCompare(b.label) < 0;
+              });
+    for (const LanguageEntry &entry : languages) {
+        combo->addItem(entry.label, entry.code);
+    }
+    const int currentIndex = combo->findData(QLocale().name());
+    if (currentIndex >= 0) {
+        combo->setCurrentIndex(currentIndex);
+    }
+    layout->addWidget(combo);
+    auto *buttons =
+        new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, dialog);
+    layout->addWidget(buttons);
+    QObject::connect(buttons, &QDialogButtonBox::accepted, dialog, [dialog, combo]() {
+        const QString code = combo->currentData().toString();
+        QLocale::setDefault(QLocale(code));
+        const QString configHome =
+            QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        if (!configHome.isEmpty()) {
+            QSettings settings(configHome + QStringLiteral("/kdeglobals"),
+                               QSettings::IniFormat);
+            settings.setValue(QStringLiteral("General/Language"), code);
+            settings.sync();
+        }
+        qInfo().noquote() << "HELP_MENU_ACTION kind=4 applied_language=" << code;
+        dialog->accept();
+    });
+    QObject::connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+    presentHelpDialog(dialog, anchor);
+    qInfo().noquote() << "HELP_MENU_ACTION kind=4 dialog=switch_language languages="
+                      << languages.size();
+}
+
+void showAboutSpectacleDialog(QWindow *anchor)
+{
+    auto *box = new QMessageBox(
+        QMessageBox::Information,
+        QStringLiteral("About Spectacle"),
+        QStringLiteral("Spectacle 2.0.0 (base Spectacle 6.8.80)\n"
+                       "KDE Screenshot Utility\n\n"
+                       "Authors:\n"
+                       "    Boudhayan Gupta <bgupta@kde.org>\n"
+                       "    David Redondo <kde@david-redondo.de>\n"
+                       "    Noah Davis <noahadvs@gmail.com>\n\n"
+                       "License: GPL v2"),
+        QMessageBox::Ok,
+        nullptr);
+    box->setObjectName(QStringLiteral("spectacleAboutSpectacleDialog"));
+    presentHelpDialog(box, anchor);
+    qInfo().noquote() << "HELP_MENU_ACTION kind=5 dialog=about_spectacle";
+}
+
+void showAboutKdeDialog(QWindow *anchor)
+{
+    auto *box = new QMessageBox(
+        QMessageBox::Information,
+        QStringLiteral("About KDE"),
+        QStringLiteral("KDE is a world-wide community of software engineers, artists, "
+                       "writers, translators and creators.\n\n"
+                       "https://www.kde.org/"),
+        QMessageBox::Ok,
+        nullptr);
+    box->setObjectName(QStringLiteral("spectacleAboutKdeDialog"));
+    presentHelpDialog(box, anchor);
+    qInfo().noquote() << "HELP_MENU_ACTION kind=6 dialog=about_kde";
+}
+} // namespace
+
+void spectacle_qt_show_help_action(int kind)
+{
+    QWindow *anchor = helpAnchorWindow();
+    switch (kind) {
+    case 1: {
+        const QUrl url(QStringLiteral(
+            "https://docs.kde.org/stable5/en/spectacle/spectacle/index.html"));
+        const bool opened = QDesktopServices::openUrl(url);
+        qInfo().noquote() << "HELP_MENU_ACTION kind=1 handbook opened=" << opened
+                          << "url=" << url.toString();
+        break;
+    }
+    case 2:
+        QWhatsThis::enterWhatsThisMode();
+        qInfo().noquote() << "HELP_MENU_ACTION kind=2 whats_this=1";
+        break;
+    case 3: {
+        const QUrl url(QStringLiteral(
+            "https://bugs.kde.org/enter_bug.cgi?format=guided&product=spectacle&version=6.8.80"));
+        const bool opened = QDesktopServices::openUrl(url);
+        qInfo().noquote() << "HELP_MENU_ACTION kind=3 report_bug opened=" << opened
+                          << "url=" << url.toString();
+        break;
+    }
+    case 4:
+        showSwitchLanguageDialog(anchor);
+        break;
+    case 5:
+        showAboutSpectacleDialog(anchor);
+        break;
+    case 6:
+    default:
+        showAboutKdeDialog(anchor);
+        break;
+    }
 }
 
 void CaptureWindow::showPreferencesDialog()
