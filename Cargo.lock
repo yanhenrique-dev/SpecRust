@@ -962,6 +962,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 
 [[package]]
+name = "spectacle-annotation"
+version = "0.1.0"
+
+[[package]]
 name = "spectacle-capture"
 version = "0.1.0"
 dependencies = [
@@ -1017,6 +1021,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "spectacle-ocr"
+version = "0.1.0"
+
+[[package]]
 name = "spectacle-qt"
 version = "0.1.0"
 dependencies = [
@@ -1029,6 +1037,7 @@ dependencies = [
  "spectacle-config",
  "spectacle-domain",
  "spectacle-export",
+ "spectacle-ocr",
  "spectacle-record",
  "spectacle-record-kwin",
 ]

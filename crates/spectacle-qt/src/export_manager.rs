@@ -196,6 +196,14 @@ pub mod qobject {
         fn set_image_from_file(self: Pin<&mut Self>, path: &QString) -> bool;
 
         #[qinvokable]
+        #[cxx_name = "setImage"]
+        fn set_image(self: Pin<&mut Self>, image: &QVariant);
+
+        #[qinvokable]
+        #[cxx_name = "currentImage"]
+        fn current_image(&self) -> QVariant;
+
+        #[qinvokable]
         #[cxx_name = "clearImage"]
         fn clear_image(self: Pin<&mut Self>);
 
@@ -1441,6 +1449,33 @@ impl qobject::ExportManager {
             self.as_mut().scan_qr_code();
         }
         true
+    }
+
+    pub fn set_image(mut self: Pin<&mut Self>, image: &QVariant) {
+        let null = qobject::image_is_null(image);
+        let width = if null { 0 } else { qobject::image_width(image) };
+        let height = if null {
+            0
+        } else {
+            qobject::image_height(image)
+        };
+        let dpr = if null { 1.0 } else { qobject::image_dpr(image) };
+        {
+            let mut rust = self.as_mut().rust_mut();
+            let _ = rust.session.set_new_image_and_remove(!null);
+            rust.image = image.clone();
+            rust.hasImage = !null;
+            rust.imageWidth = width;
+            rust.imageHeight = height;
+            rust.imageDevicePixelRatio = dpr;
+            rust.imageSavedNotInTemp = false;
+            rust.tempFile = QString::from("");
+        }
+        sync_export_props(self);
+    }
+
+    pub fn current_image(&self) -> QVariant {
+        self.rust().image.clone()
     }
 
     pub fn clear_image(mut self: Pin<&mut Self>) {

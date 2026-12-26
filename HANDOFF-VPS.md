@@ -46,7 +46,7 @@ Se precisar comparar com o C++ original, baixe/extraia o snapshot do Spectacle 6
 
 ```bash
 cargo fmt --all -- --check
-cargo test --workspace                                   # esperado: 231 testes
+cargo test --workspace                                   # esperado: 308 testes
 cargo clippy --workspace --all-targets -- -D warnings
 
 cargo build -p spectacle-qt --examples
@@ -65,8 +65,10 @@ LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
 : > "$SPECTACLE_CONFIG"
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
   SPECTACLE_CONFIG=$SPECTACLE_CONFIG target/debug/examples/pages_probe     # pass=78 fail=0 (inclui menus + player de vídeo)
+  SPECTACLE_CONFIG=$SPECTACLE_CONFIG target/debug/examples/annotation_probe # pass=30 fail=0 (AnnotationBridge/KQuickImageEditor)
+  SPECTACLE_CONFIG=$SPECTACLE_CONFIG target/debug/examples/ocr_probe        # pass=31 fail=0 (Tesseract real + fake)
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
-  target/debug/examples/export_probe                                        # pass=130 fail=0 (ExportManager real + gravação F5.3/F5.4)
+  SPECTACLE_CONFIG=$SPECTACLE_CONFIG target/debug/examples/export_probe    # pass=130 fail=0 (ExportManager real + gravação F5.3/F5.4)
 # Settings (golden precisa de pt_BR para os nomes de data do QLocale):
 printf '[General]\nautoSaveImage=false\n[ImageSave]\nimageFilenameTemplate=Old_<yyyy>\n' > .tmp/settings.spectaclerc
 LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
@@ -85,6 +87,8 @@ LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LO
 | `crates/spectacle-capture-xcb` | Backend X11 via x11rb (RandR/XFixes, cursor, sombra aprox., grab on-click) |
 | `crates/spectacle-export` | Núcleo puro de exportação (formatos/nomes/workspace/`autoExportActions`) |
 | `crates/spectacle-record` | Núcleo puro de gravação (estados/clock, modos, formatos/encoders/áudio, frame budget, tempo) |
+| `crates/spectacle-ocr` | Núcleo puro de OCR (status/timeout, catálogo/fallback Tesseract, coordenador, inline messages/notificação) |
+| `crates/spectacle-annotation` | Núcleo puro de anotação (sync debounce 400 ms, toolbar/opções, fontes/targets, zoom) |
 | `crates/spectacle-record-kwin` | Backend de gravação KWin/Wayland (`queryWindowInfo` zbus, protocolo `zkde_screencast_unstable_v1` v3–v5, fila de start, mapeamento do recorder) |
 | `crates/spectacle-qt` | Ponte CXX-Qt/QML: `Settings`, `Geometry`, `SelectionEditor`/`Selection`, modelos, `SpectacleCore`/`VideoPlatform`/`ImagePlatform`, menus `QMenu` (shim C++), `CaptureWindow` multi-tela/Diálogo/Viewer |
 
@@ -104,7 +108,8 @@ LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LO
   Matriz de paridade: **21/495 verdes** (muitos itens `[~]` parciais). Ver `docs/F3-STATUS.md` (limitações numeradas) e `MATRIZ-PARIDADE.md`.
 - **F4** (exportação): núcleo puro `spectacle-export` (37 testes) + ponte Qt real (`export_shim`/`ExportManager`: QImageWriter/scale, QFileDialog, KSystemClipboard assíncrono, Save/SaveAs/CopyImage/CopyPath, KIO remoto List/Mkpath/FileCopy, KRecentDocument, abrir pasta padrão, PostScreenshotCopyLocation, KNotification background/DBus com variantes Pictures/Screenshots/Vídeos/Screencasts/CopyPath e recordingSaved, QEventLoopLocker/250 ms/noNotify, quitAfterSaveCopyExport, impressão QPrinter/QPrintDialog/pdf/preview, abrir em apps via KService/ApplicationLauncherJob e Other Application via KOpenWithDialog offscreen, Purpose Share, DnD imagem/vídeo, QR via PrisonScanner, bridge autoExportActions, notificador `recordingSaved` via ExportManager, mensagens inline, slots do Viewer; probe `export_probe` 108/0). Falta Klipper real e fluxo F5/F8 — ver `docs/F4-STATUS.md`.
 - **F5** (gravação): F5.1 `spectacle-record` (38 testes) + F5.2 `VideoFormatModel` QML (models probe 44/0) e `spectacle-record-kwin` (42 testes; probe `spectacle-record-kwin-probe.log` com zbus real e Wayland real contra Weston headless). F5.3: Recorder real KPipeWire (`recording_shim.cpp` + `src/recording.rs`), runtime integrado ao `VideoPlatform`/`SpectacleCore`/QML (estado/tempo, notificações `recordingStarted`/`recordingSaveInProgress`, bandeja SNI, `videoMode`/`currentVideo`, `RecordingSaved`→`exportVideo`) e `tempVideoUrl`/`exportVideo`. F5.4: Viewer/RecordingView em modo vídeo (player WebM/MP4 com seek/play/pause e GIF/WebP `AnimatedImage`), ações Copy Location/Save As de vídeo no `CaptureWindow` e `autoExportActions|Save`/notificação pelo modo no `recordingSaved`; `export_probe` 130/0, `pages_probe` 78/0. Falta validação ao vivo KWin→PipeWire, ícones animados da bandeja e parciais — ver `docs/F5-STATUS.md`. Matriz: **93/495 verdes** (REC 27/38, SYS 3/25).
-- **F6–F8**: não iniciadas (OCR/anotação, integrações KDE, paridade/cutover).
+- **F6** (OCR/anotação): F6.1 iniciada — crates puros `spectacle-ocr` (44 testes) e `spectacle-annotation` (33 testes); worker Tesseract real + `OcrCoordinator` no `SpectacleCore` (fallback `eng`→`afr` persistido, reconhecimento real, clipboard, inline messages, notificação `ocrTextExtracted`/temp file/keepalive, idioma avulso, timeout/erro/processing/sem screenshot/engine indisponível/vídeo, botão Extract Text), `AnnotationBridge` (debounce 400 ms + `logicalXY`, `syncExportImage`, nova captura, `cropCanvas`, toolbar/opções/undo/redo KQuickImageEditor reais); `annotation_probe` 30/0 e `ocr_probe` 31/0. Falta menu Export OCR, diálogos de fonte/cor, `closeAfterOcr`/autoExport, OCR com overlay, Preferências OCR, ação KIO, crop no aceite e overlay — ver `docs/F6-STATUS.md`. Matriz: **121/495 verdes** (ANN 9/40, OCR 19/28, REC 27/38, SYS 3/25).
+- **F7–F8**: não iniciadas (integrações KDE/i18n/acessibilidade, paridade/cutover).
 
 ## Convenções importantes (aprendidas na prática)
 
@@ -131,6 +136,6 @@ LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LO
 2. **Fechar a F3**: snapshots visuais do overlay comparados ao C++ 6.8.80, exclusão de telas fora do
    recorte da imagem real (F4), atalhos de janela Esc/Close/Quit/Ctrl+N/Help e restante de acessibilidade/RTL.
    (Multi-tela, `[ViewerWindow]` e fiação dos modelos já estão na F3.5 — ver `docs/F3-STATUS.md`.)
-3. **F4 exportação** → **F5 gravação** → **F6 OCR/anotação** → **F7 integrações/i18n/acessibilidade** → **F8 paridade/cutover**
+3. **F4 exportação** → **F5 gravação** → **F6 OCR/anotação (em andamento: F6.1 concluída)** → **F7 integrações/i18n/acessibilidade** → **F8 paridade/cutover**
    (detalhes em `PLANO-MIGRACAO-RUST.md`, seção da fase correspondente).
 4. Trabalhar sempre com evidência: testes verdes + log de probe salvo em `fixtures/spikes/`.

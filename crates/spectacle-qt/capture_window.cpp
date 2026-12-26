@@ -25,6 +25,7 @@
 
 #include "spectacle-qt/src/overlay.cxxqt.h"
 #include "spectacle-qt/src/selection.cxxqt.h"
+#include "annotation_shim.h"
 #include "export_shim.h"
 
 #ifdef SPECTACLE_QT_KF6_I18N
@@ -383,9 +384,11 @@ bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool an
         }
     }
     if ((m_mode == Dialog || m_mode == Viewer) && rootObject()) {
-        // F3/F4: enquanto o Captura real/AnnotationBridge não alimenta o
-        // ExportManager, o viewer/diálogo usa a imagem fake do prelude.
-        if (QObject *manager = exportManagerFor(m_engine)) {
+        // Viewer/Diálogo alimentados pelo AnnotationDocument renderizado
+        // (AnnotationBridge F6); fallback para a imagem fake se o KQuickImageEditor
+        // não estiver disponível no build.
+        QObject *manager = exportManagerFor(m_engine);
+        if (!spectacle_qt_annotation_new_capture_from_file(ensureFakeImage()) && manager) {
             QMetaObject::invokeMethod(manager,
                                       "setImageFromFile",
                                       Qt::DirectConnection,
@@ -569,6 +572,7 @@ void CaptureWindow::startDrag()
         }
     }
     if (!videoMode) {
+        spectacle_qt_annotation_sync_now();
         if (QObject *manager = exportManagerFor(m_engine)) {
             QMetaObject::invokeMethod(manager, "tempSave", Qt::DirectConnection,
                                       Q_RETURN_ARG(QString, url));
@@ -611,6 +615,7 @@ void CaptureWindow::save()
     if (coreVideoMode(m_engine)) {
         return; // vídeo é salvo automaticamente; SaveAction fica desabilitado
     }
+    spectacle_qt_annotation_sync_now();
     invokeExport(exportManagerFor(m_engine), 1 | 16); // Save | UserAction
 }
 
@@ -626,6 +631,7 @@ void CaptureWindow::saveAs()
         invokeExportVideo(exportManagerFor(m_engine), 2 | 16, coreCurrentVideo(m_engine));
         return;
     }
+    spectacle_qt_annotation_sync_now();
     invokeExport(exportManagerFor(m_engine), 2 | 16); // SaveAs | UserAction
 }
 
@@ -640,6 +646,7 @@ void CaptureWindow::copyImage()
     if (coreVideoMode(m_engine)) {
         return;
     }
+    spectacle_qt_annotation_sync_now();
     invokeExport(exportManagerFor(m_engine), 4 | 16); // CopyImage | UserAction
 }
 
@@ -655,6 +662,7 @@ void CaptureWindow::copyLocation()
         invokeExportVideo(exportManagerFor(m_engine), 8 | 16, coreCurrentVideo(m_engine));
         return;
     }
+    spectacle_qt_annotation_sync_now();
     invokeExport(exportManagerFor(m_engine), 8 | 16); // CopyPath | UserAction
 }
 
@@ -669,6 +677,7 @@ void CaptureWindow::showPrintDialog()
         }
         return;
     }
+    spectacle_qt_annotation_sync_now();
     if (QObject *manager = exportManagerFor(m_engine)) {
         bool result = false;
         QMetaObject::invokeMethod(manager,
@@ -869,6 +878,10 @@ void CaptureWindow::createPrelude()
     static QPointer<QObject> sharedPrelude;
     if (sharedPrelude) {
         m_prelude = sharedPrelude;
+        const QVariant doc = sharedPrelude->property("doc");
+        if (doc.value<QObject *>()) {
+            spectacle_qt_annotation_attach(doc);
+        }
         return;
     }
     const QString imagePath = ensureFakeImage();
@@ -898,6 +911,14 @@ QtObject {
         prelude->setParent(m_engine);
         sharedPrelude = prelude;
         m_prelude = prelude;
+        const QVariant doc = prelude->property("doc");
+        if (doc.value<QObject *>()) {
+            // Garante que o singleton ExportManager exista antes de o
+            // AnnotationBridge publicar a imagem inicial.
+            exportManagerFor(m_engine);
+            spectacle_qt_annotation_attach(doc);
+            spectacle_qt_annotation_new_capture_from_file(imagePath);
+        }
     } else {
         for (const QQmlError &error : component.errors()) {
             qWarning() << "OVERLAY_PRELUDE_CREATE_ERROR" << error.toString();

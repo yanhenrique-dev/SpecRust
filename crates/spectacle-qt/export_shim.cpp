@@ -293,6 +293,16 @@ double spectacle_qt_export_image_dpr(const QVariant &image)
     return imageFromVariant(image).devicePixelRatio();
 }
 
+double spectacle_qt_export_image_logical_x(const QVariant &image)
+{
+    return imageFromVariant(image).text(ImageMetaData::kLogicalX).toDouble();
+}
+
+double spectacle_qt_export_image_logical_y(const QVariant &image)
+{
+    return imageFromVariant(image).text(ImageMetaData::kLogicalY).toDouble();
+}
+
 QString spectacle_qt_export_image_window_title(const QVariant &image)
 {
     return imageFromVariant(image).text(ImageMetaData::kWindowTitle);

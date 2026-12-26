@@ -56,3 +56,8 @@ OVERLAY_TEST PASS multi_instance_unregistered_on_destroy
 This plugin does not support raise()
 OVERLAY_TEST PASS screen_removed_unregisters_capture_window
 OVERLAY_TEST_RESULT pass= 49 fail= 0
+ObjectCache(0x7f0e2e3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0e050cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f0e2e3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0e050ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f0e2e3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0e050cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f0e2e3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0e050cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f0e2e3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0e050cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

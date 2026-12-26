@@ -13,10 +13,10 @@
 | DB | 21 | 0 |
 | CAP | 36 | 0 |
 | OVL | 38 | 15 |
-| ANN | 40 | 0 |
+| ANN | 40 | 9 |
 | EXP | 46 | 42 |
 | REC | 38 | 27 |
-| OCR | 28 | 0 |
+| OCR | 28 | 19 |
 | UID | 24 | 3 |
 | UIV | 36 | 3 |
 | SET | 33 | 0 |
@@ -25,13 +25,14 @@
 | CFG | 45 | 0 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **93** |
+| **Total** | **495** | **121** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
 > **Evidências F3.3:** `fixtures/spikes/spectacle-qt-models.log` (35 checagens) e `fixtures/spikes/spectacle-qt-pages.log` (36 checagens: DialogPage/ViewerPage reais offscreen).
 > **Evidências F3.4:** `docs/F3-STATUS.md` — Geometry 33/0, Pages 42/0 (com OptionsHarness), i18n KF6 via KLocalizedQmlContext, atalhos/paleta/tamanhos do CaptureWindow.
 > **Evidências F3.5:** `fixtures/spikes/spectacle-qt-overlay.log` (49/0: multi-tela, `allExposed`→`reset`, títulos/visibilidade, `screenRemoved`), `spectacle-qt-pages.log` (63/0: Dialog fixo/reativo/paleta, Viewer mínimo/paleta/`[ViewerWindow]`), `spectacle-qt-models.log` (39/0: fiação plataforma→modelos), `spectacle-qt-selection.log` (32/0), `spectacle-qt-geometry.log` (33/0) e `spectacle-qt-settings.log` (golden F1); `kwindowconfig-viewerwindow.log` (chaves `[ViewerWindow]` lidas pelo `KWindowConfig` C++); `docs/F3-STATUS.md` (seção F3.5).
+> **Evidências F6.1:** `fixtures/spikes/spectacle-ocr-crate.log` (**44 testes** do crate puro `spectacle-ocr`: status/timeout, catálogo `*.traineddata` sem `osd`, mapa Tesseract→ISO (119), nomes localizados, limites 1–4, fallback/persistência, máquina de estados init/reconhecimento/idioma avulso/timeout/sync suspenso, inline messages e notificação `ocrTextExtracted`), `fixtures/spikes/spectacle-annotation-crate.log` (**33 testes** do crate puro `spectacle-annotation`: sync debounce 400 ms/`syncExportImage`, toolbar/ordem/ícones/ajuda e enums `AnnotationTool`, opções/faixas de stroke/strength/número, fontes/targets/shadow, timer de commit 250 ms e zoom fit/min/max/in/out), `fixtures/spikes/spectacle-qt-ocr.log` (**31/0** do `ocr_probe`: Tesseract real inicializando com fallback `eng`→`afr` persistido no `spectaclerc`, reconhecimento real de imagem “HELLO WORLD” com clipboard/inline/notificação `ocrTextExtracted`/event loop locker, arquivo temp `spectacle_ocr_*.txt`, fluxos fake de sucesso/vazio/erro/recuperação/idioma avulso/rejeição concorrente/timeout/worker tardio/sem screenshot/modo vídeo/engine indisponível, botão Extract Text no Viewer (visível/desabilitado em Processing/oculto em vídeo) e overlay, e `syncExportImage` antes do OCR usando imagem anotada) e `fixtures/spikes/spectacle-qt-annotation.log` (**30/0** do `annotation_probe`: toolbar real 13 ferramentas, estados Select/Undo/Redo, opções Stroke/Fill/Strength/Font/Number/Shadow por ferramenta, desenho/undo/redo no KQuickImageEditor real, debounce 400 ms sem export imediato e render após timeout, `syncExportImage` forçado/no-op, nova captura limpando anotações/base/URL de vídeo, `cropCanvas` + `logicalXY` no ExportManager e clipping de anotações); `docs/F6-STATUS.md`.
 > **Evidências F5.4:** `fixtures/spikes/spectacle-qt-pages.log` (78/0: Viewer em modo vídeo/RecordingView com fixtures ffmpeg reais — WebM/MP4 `MediaPlayer`+`VideoOutput`+`AudioOutput`, duração/posição/seek, pausa ao carregar, play/pause, GIF/WebP `AnimatedImage` com toggle e sem seek, label de tempo, heading de gravação e ações Save/Save As/Copy/Copy Location/Edit/Export) e `fixtures/spikes/spectacle-qt-export.log` (130/0: `exportRecordedVideo` compondo `autoExportActions|Save` em GUI/background + notificação `recordingSaved` pelo modo, e `CaptureWindow.saveAs`/`copyLocation` em modo vídeo via `exportVideo`); `docs/F5-STATUS.md`.
 > **Evidências F5.3:** `fixtures/spikes/spectacle-qt-export.log` (126/0 do `export_probe`: KPipeWire shim disponível/máscara de encoders, runtime `RecordingController` integrado ao `SpectacleCore`/`VideoPlatform` com transporte fake — Recording/Rendering/Finished, tempo, notificações `recordingStarted`/`recordingSaveInProgress`, bandeja, `RecordingSaved` → `exportVideo`, e `tempVideoUrl`/`exportVideo` local/Save As/CopyPath/erros); `docs/F5-STATUS.md`.
 > **Evidências F5.2:** `fixtures/spikes/spectacle-record-kwin-crate.log` (42 testes do crate `spectacle-record-kwin`: queryWindowInfo/parse/seleção, protocolo Wayland v3–v5, fila de start, mapeamento de estado do recorder, região/budget, saída), `fixtures/spikes/spectacle-record-kwin-probe.log` (caminho real zbus em sessão privada + handshake Wayland real contra Weston headless) e `fixtures/spikes/spectacle-qt-models.log` (44/0 com `VideoFormatModel` QML); `docs/F5-STATUS.md`.
@@ -188,15 +189,15 @@
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| ANN-01 | `SpectacleCore.annotationDocument` único compartilhado entre overlay, viewer e export | SpectacleCore.h/.cpp | AnnotationBridge + shim | [ ] |
-| ANN-02 | Nova captura: limpa anotações, define imagem base, limpa URL de edição | SpectacleCore.cpp | AppActor + AnnotationBridge | [ ] |
-| ANN-03 | Sync debounced: `repaintNeeded` → timer 400 ms single-shot → `renderToImage()` + `logicalXY` → ExportManager | SpectacleCore.cpp | AppActor + AnnotationBridge | [ ] |
-| ANN-04 | `syncExportImage()`: força render imediato se timer ativo; chamado antes de salvar/copiar/imprimir/OCR/drag | SpectacleCore.cpp; SpectacleWindow.cpp; ViewerWindow.cpp | AnnotationBridge | [ ] |
-| ANN-05 | Recorte no aceite da região: `cropCanvas(rect)` antes de exportar | SpectacleCore.cpp | AnnotationBridge | [ ] |
+| ANN-01 | `SpectacleCore.annotationDocument` único compartilhado entre overlay, viewer e export | SpectacleCore.h/.cpp | AnnotationBridge + shim | [x] |
+| ANN-02 | Nova captura: limpa anotações, define imagem base, limpa URL de edição | SpectacleCore.cpp | AppActor + AnnotationBridge | [~] |
+| ANN-03 | Sync debounced: `repaintNeeded` → timer 400 ms single-shot → `renderToImage()` + `logicalXY` → ExportManager | SpectacleCore.cpp | AppActor + AnnotationBridge | [x] |
+| ANN-04 | `syncExportImage()`: força render imediato se timer ativo; chamado antes de salvar/copiar/imprimir/OCR/drag | SpectacleCore.cpp; SpectacleWindow.cpp; ViewerWindow.cpp | AnnotationBridge | [x] |
+| ANN-05 | Recorte no aceite da região: `cropCanvas(rect)` antes de exportar | SpectacleCore.cpp | AnnotationBridge | [~] |
 | ANN-06 | Ferramenta None: sem ferramenta, permite arrastar/pan | AnnotationEditor/AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
-| ANN-07 | Ferramenta Crop (meta): recorte com caixa, overlay 0,5, 8 alças, criar/ajustar; só no viewer (no overlay fullscreen vira None) | ScreenshotView.qml; CropTool; AnnotationsToolBarContents | QML + KQuick | [ ] |
-| ANN-08 | Ferramenta Select (meta): habilita só com `undoStackDepth > 0`; 8 alças; mover/redimensionar | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
-| ANN-09 | Ferramenta Freehand | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
+| ANN-07 | Ferramenta Crop (meta): recorte com caixa, overlay 0,5, 8 alças, criar/ajustar; só no viewer (no overlay fullscreen vira None) | ScreenshotView.qml; CropTool; AnnotationsToolBarContents | QML + KQuick | [~] |
+| ANN-08 | Ferramenta Select (meta): habilita só com `undoStackDepth > 0`; 8 alças; mover/redimensionar | AnnotationsToolBarContents; KQuick | QML + KQuick | [~] |
+| ANN-09 | Ferramenta Freehand | AnnotationsToolBarContents; KQuick | QML + KQuick | [~] |
 | ANN-10 | Ferramenta Highlighter | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
 | ANN-11 | Ferramenta Line (Shift = 45°) | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
 | ANN-12 | Ferramenta Arrow (Shift = 45°) | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
@@ -206,27 +207,27 @@
 | ANN-16 | Ferramenta Blur (Strength) | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
 | ANN-17 | Ferramenta Text (edição inline, cursor, fonte, cor, sombra) | AnnotationEditor/TextTool; KQuick | QML + KQuick | [ ] |
 | ANN-18 | Ferramenta Number (stamp numerado, começa em 1, Fill/Font/Shadow/Number) | AnnotationsToolBarContents; KQuick | QML + KQuick | [ ] |
-| ANN-19 | Toolbar: ordem None, Crop, Select, Freehand, Highlighter, Line, Arrow, Rectangle, Ellipse, Pixelate, Blur, Text, Number; ícones e tooltips com dicas | AnnotationsToolBarContents.qml | QML | [ ] |
-| ANN-20 | Opções visíveis só conforme ferramenta/item: Stroke, Fill, Strength, Font, Number, Shadow | AnnotationOptionsToolBarContents.qml | QML + AnnotationBridge | [ ] |
-| ANN-21 | Stroke: checkbox on/off, largura 0–99 px (0 permitido com Fill), cor com alpha | AnnotationOptionsToolBarContents.qml | QML + KQuick | [ ] |
-| ANN-22 | Fill: checkbox on/off + cor com alpha | AnnotationOptionsToolBarContents.qml | QML + KQuick | [ ] |
-| ANN-23 | Strength: slider 0–1 | AnnotationOptionsToolBarContents.qml | QML + KQuick | [ ] |
-| ANN-24 | Font: botão mostra "Npt Família [Estilo]" e abre diálogo de fonte não modal; normaliza Regular/Normal/Book/Roman | AnnotationOptionsToolBarContents.qml; SpectacleWindow.cpp | DialogHost + KQuick | [ ] |
+| ANN-19 | Toolbar: ordem None, Crop, Select, Freehand, Highlighter, Line, Arrow, Rectangle, Ellipse, Pixelate, Blur, Text, Number; ícones e tooltips com dicas | AnnotationsToolBarContents.qml | QML | [x] |
+| ANN-20 | Opções visíveis só conforme ferramenta/item: Stroke, Fill, Strength, Font, Number, Shadow | AnnotationOptionsToolBarContents.qml | QML + AnnotationBridge | [x] |
+| ANN-21 | Stroke: checkbox on/off, largura 0–99 px (0 permitido com Fill), cor com alpha | AnnotationOptionsToolBarContents.qml | QML + KQuick | [~] |
+| ANN-22 | Fill: checkbox on/off + cor com alpha | AnnotationOptionsToolBarContents.qml | QML + KQuick | [~] |
+| ANN-23 | Strength: slider 0–1 | AnnotationOptionsToolBarContents.qml | QML + KQuick | [x] |
+| ANN-24 | Font: botão mostra "Npt Família [Estilo]" e abre diálogo de fonte não modal; normaliza Regular/Normal/Book/Roman | AnnotationOptionsToolBarContents.qml; SpectacleWindow.cpp | DialogHost + KQuick | [~] |
 | ANN-25 | Font Color: cor com alpha via QColorDialog | AnnotationOptionsToolBarContents.qml; SpectacleWindow.cpp | DialogHost + KQuick | [ ] |
-| ANN-26 | Number: spin −99…max(999, número+1), passo 1 | AnnotationOptionsToolBarContents.qml | QML + KQuick | [ ] |
-| ANN-27 | Shadow: checkbox (texto sincroniza ferramenta + item quando aplicável) | AnnotationOptionsToolBarContents.qml | QML + KQuick | [ ] |
-| ANN-28 | Alterações em item selecionado usam opções do item e commit com timer de 250 ms | AnnotationOptionsToolBarContents.qml | AnnotationBridge | [ ] |
-| ANN-29 | Undo/Redo na toolbar do viewer (habilitados por profundidade; autoRepeat; ícones) e atalhos StandardKey Undo/Redo | UndoRedoGroup.qml; ViewerPage.qml; AnnotationEditor.qml | AppActor + QML/KQuick | [ ] |
+| ANN-26 | Number: spin −99…max(999, número+1), passo 1 | AnnotationOptionsToolBarContents.qml | QML + KQuick | [x] |
+| ANN-27 | Shadow: checkbox (texto sincroniza ferramenta + item quando aplicável) | AnnotationOptionsToolBarContents.qml | QML + KQuick | [x] |
+| ANN-28 | Alterações em item selecionado usam opções do item e commit com timer de 250 ms | AnnotationOptionsToolBarContents.qml | AnnotationBridge | [~] |
+| ANN-29 | Undo/Redo na toolbar do viewer (habilitados por profundidade; autoRepeat; ícones) e atalhos StandardKey Undo/Redo | UndoRedoGroup.qml; ViewerPage.qml; AnnotationEditor.qml | AppActor + QML/KQuick | [x] |
 | ANN-30 | Delete/Backspace remove item selecionado (via AnnotationViewport) | KQuick annotationviewport.cpp | KQuick (shim) | [ ] |
 | ANN-31 | TextTool: texto plano, edição inline, Delete apaga caractere (ou item se vazio), commit por timer/edição, menu de contexto | KQuick TextTool.qml; TextContextMenuConnection.qml | QML/KQuick + TextContextMenu | [ ] |
 | ANN-32 | CropTool: Enter/duplo clique aceita; Esc/botão direito limpa; clique/arraste no fundo cria nova área; overlay 0,5; clipping em undo/redo/canvas | KQuick CropTool.qml | KQuick (shim) | [ ] |
 | ANN-33 | Seleção: hover outline, alças de redimensionamento, handles de mover; opções do item selecionado | KQuick AnnotationSelectionTool/HoverOutline | QML/KQuick | [ ] |
-| ANN-34 | Zoom no viewer: fit ao abrir; min = min(fit,1), max = max(min,8); zoomIn/zoomOut com passos 0,25/0,5/1; Ctrl+wheel e pinch; spinbox de zoom (%) passo 25 | ScreenshotView.qml; ViewerPage.qml | QML + AppActor | [ ] |
+| ANN-34 | Zoom no viewer: fit ao abrir; min = min(fit,1), max = max(min,8); zoomIn/zoomOut com passos 0,25/0,5/1; Ctrl+wheel e pinch; spinbox de zoom (%) passo 25 | ScreenshotView.qml; ViewerPage.qml | QML + AppActor | [~] |
 | ANN-35 | Pan/scroll: ferramenta None + Flickable; barras de rolagem; roda do mouse rola; Ctrl+roda dá zoom | ScreenshotView.qml | QML | [ ] |
 | ANN-36 | Fora de anotação: arrastar a imagem move a janela do viewer; duplo? (clique normal não edita) | ScreenshotView.qml; ViewerWindow.cpp | WindowHost | [ ] |
-| ANN-37 | Editor no overlay permite anotar a região antes de aceitar (modo não-vídeo), usando o mesmo documento | CaptureOverlay.qml; AnnotationEditor.qml | QML + KQuick | [ ] |
+| ANN-37 | Editor no overlay permite anotar a região antes de aceitar (modo não-vídeo), usando o mesmo documento | CaptureOverlay.qml; AnnotationEditor.qml | QML + KQuick | [~] |
 | ANN-38 | Persistência de preferências de ferramenta (largura/cor/fonte/sombra/strength) entre sessões | KQuick AnnotationConfig | KQuick config (Trilha A) | [ ] |
-| ANN-39 | Cores/fontes aplicadas à ferramenta quando não há seleção; ao item selecionado quando Select/Text selecionado | SpectacleWindow.cpp | AnnotationBridge | [ ] |
+| ANN-39 | Cores/fontes aplicadas à ferramenta quando não há seleção; ao item selecionado quando Select/Text selecionado | SpectacleWindow.cpp | AnnotationBridge | [~] |
 | ANN-40 | `-E` abre imagem existente no viewer em modo anotação com título do arquivo | SpectacleCore.cpp | AppActor | [ ] |
 
 ## EXP — Exportação de imagem, clipboard, arquivos, QR e impressão
@@ -326,26 +327,26 @@
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| OCR-01 | Worker em thread separada; inicialização assíncrona; engine indisponível não derruba o app | OcrManager.cpp | spectacle-ocr | [ ] |
-| OCR-02 | Status Ready/Processing/Error e `isAvailable`; sinaliza mudança ao QML | OcrManager.h/.cpp | spectacle-ocr + proxy QML | [ ] |
-| OCR-03 | Descoberta de `*.traineddata` em tessdata/datapath; exclui `osd`; ordena | OcrManager.cpp | spectacle-ocr | [ ] |
-| OCR-04 | Mapa de códigos Tesseract para códigos de idioma (ex.: deu_frak/deu_latf→de, ell→el, eng→en, epo→eo) e nomes localizados | OcrManager.cpp | spectacle-ocr + i18n | [ ] |
-| OCR-05 | Limites: 1–4 idiomas; idiomas avulsos também respeitam lista de disponíveis | OcrManager.cpp | spectacle-ocr | [ ] |
-| OCR-06 | Fallback: configuração salva sem idioma válido → primeiro disponível (não-osd) e persiste a correção | OcrManager.cpp | OCR + Config | [ ] |
-| OCR-07 | Reconhecer com idiomas configurados; timeout de 30 s; erro ao estourar | OcrManager.cpp | spectacle-ocr | [ ] |
-| OCR-08 | Reconhecer com idioma avulso; não persiste; restaura idiomas configurados ao final | OcrManager.cpp | spectacle-ocr | [ ] |
-| OCR-09 | Copiar texto reconhecido para o clipboard | OcrManager.cpp | ClipboardService | [ ] |
-| OCR-10 | Sinal `textRecognized(texto, idiomasAtivos, sucesso)` ao finalizar | OcrManager.h | spectacle-ocr + AppActor | [ ] |
-| OCR-11 | Inline: "Extracting text from image..." (Information, OCR, Busy, Delay 200 ms) | SpectacleCore.cpp | InlineMessages | [ ] |
-| OCR-12 | Inline: "Text extraction completed" (Positive, OCR, Timeout 10 s) | SpectacleCore.cpp | InlineMessages | [ ] |
-| OCR-13 | Inline: "No text found in the image" (Information, OCR) | SpectacleCore.cpp | InlineMessages | [ ] |
-| OCR-14 | Inline: "Text extraction failed" (Error, OCR) | SpectacleCore.cpp | InlineMessages | [ ] |
-| OCR-15 | Inline: "OCR is not available." e "No screenshot available." | SpectacleCore.cpp | InlineMessages | [ ] |
-| OCR-16 | Notificação `ocrTextExtracted`: título "Text Extracted"; texto "Text copied to clipboard.\nLanguages used: …" (1, 2 ou lista); ícone `document-scan` | SpectacleCore.cpp; spectacle.notifyrc | Notifier | [ ] |
-| OCR-17 | Ação "Open in Text Editor": grava `spectacle_ocr_yyyyMMdd_HHmmss.txt` em temp (autoRemove=false), abre com KIO OpenUrlJob (startup id da notificação, apaga temporário depois) | SpectacleCore.cpp | Notifier + KIO shim + export | [ ] |
-| OCR-18 | Notificação permanece no histórico até 180 s; mantém app vivo com contador de event loop até expirar | SpectacleCore.cpp | Notifier + AppActor keepalive | [ ] |
+| OCR-01 | Worker em thread separada; inicialização assíncrona; engine indisponível não derruba o app | OcrManager.cpp | spectacle-ocr | [x] |
+| OCR-02 | Status Ready/Processing/Error e `isAvailable`; sinaliza mudança ao QML | OcrManager.h/.cpp | spectacle-ocr + proxy QML | [x] |
+| OCR-03 | Descoberta de `*.traineddata` em tessdata/datapath; exclui `osd`; ordena | OcrManager.cpp | spectacle-ocr | [x] |
+| OCR-04 | Mapa de códigos Tesseract para códigos de idioma (ex.: deu_frak/deu_latf→de, ell→el, eng→en, epo→eo) e nomes localizados | OcrManager.cpp | spectacle-ocr + i18n | [x] |
+| OCR-05 | Limites: 1–4 idiomas; idiomas avulsos também respeitam lista de disponíveis | OcrManager.cpp | spectacle-ocr | [x] |
+| OCR-06 | Fallback: configuração salva sem idioma válido → primeiro disponível (não-osd) e persiste a correção | OcrManager.cpp | OCR + Config | [x] |
+| OCR-07 | Reconhecer com idiomas configurados; timeout de 30 s; erro ao estourar | OcrManager.cpp | spectacle-ocr | [x] |
+| OCR-08 | Reconhecer com idioma avulso; não persiste; restaura idiomas configurados ao final | OcrManager.cpp | spectacle-ocr | [x] |
+| OCR-09 | Copiar texto reconhecido para o clipboard | OcrManager.cpp | ClipboardService | [x] |
+| OCR-10 | Sinal `textRecognized(texto, idiomasAtivos, sucesso)` ao finalizar | OcrManager.h | spectacle-ocr + AppActor | [x] |
+| OCR-11 | Inline: "Extracting text from image..." (Information, OCR, Busy, Delay 200 ms) | SpectacleCore.cpp | InlineMessages | [x] |
+| OCR-12 | Inline: "Text extraction completed" (Positive, OCR, Timeout 10 s) | SpectacleCore.cpp | InlineMessages | [x] |
+| OCR-13 | Inline: "No text found in the image" (Information, OCR) | SpectacleCore.cpp | InlineMessages | [x] |
+| OCR-14 | Inline: "Text extraction failed" (Error, OCR) | SpectacleCore.cpp | InlineMessages | [x] |
+| OCR-15 | Inline: "OCR is not available." e "No screenshot available." | SpectacleCore.cpp | InlineMessages | [x] |
+| OCR-16 | Notificação `ocrTextExtracted`: título "Text Extracted"; texto "Text copied to clipboard.\nLanguages used: …" (1, 2 ou lista); ícone `document-scan` | SpectacleCore.cpp; spectacle.notifyrc | Notifier | [x] |
+| OCR-17 | Ação "Open in Text Editor": grava `spectacle_ocr_yyyyMMdd_HHmmss.txt` em temp (autoRemove=false), abre com KIO OpenUrlJob (startup id da notificação, apaga temporário depois) | SpectacleCore.cpp | Notifier + KIO shim + export | [~] |
+| OCR-18 | Notificação permanece no histórico até 180 s; mantém app vivo com contador de event loop até expirar | SpectacleCore.cpp | Notifier + AppActor keepalive | [x] |
 | OCR-19 | Export menu → "Extract Text by Language": itens por idioma disponível (exceto osd); desabilitado em Processing; mensagens de indisponível/inicializando/sem dados/erro | ExportMenu.cpp | MenuModel + OCR + KIO/OCR | [ ] |
-| OCR-20 | Botão Extract Text no viewer e no overlay: visível se OCR disponível; fora de vídeo; desabilitado em Processing | ViewerPage.qml; CaptureOverlay.qml; OcrAction.qml | QML + AppActor state | [ ] |
+| OCR-20 | Botão Extract Text no viewer e no overlay: visível se OCR disponível; fora de vídeo; desabilitado em Processing | ViewerPage.qml; CaptureOverlay.qml; OcrAction.qml | QML + AppActor state | [x] |
 | OCR-21 | OCR com overlay aberto: aceita seleção automaticamente e executa OCR após o aceite | SpectacleCore.cpp | AppActor | [ ] |
 | OCR-22 | `closeAfterOcr`: pula auto-save, copy path e copy image; mantém cópia do texto; fecha janelas após a notificação | SpectacleCore.cpp; Settings | AppActor + OCR | [ ] |
 | OCR-23 | Fluxo OCR normal (sem closeAfterOcr) combina com autoExportActions e mantém viewer | SpectacleCore.cpp | AppActor | [ ] |
@@ -353,7 +354,7 @@
 | OCR-25 | Preferências: checkbox "Close after extraction (skips auto-save)" + tooltip; oculto quando OCR indisponível | GeneralOptionsPage.cpp; GeneralOptions.ui | Settings UI | [ ] |
 | OCR-26 | Preferências: quando OCR indisponível, mensagem "OCR functionality is not available" + tooltip de pacotes; esconde seletor/checkbox | GeneralOptionsPage.cpp; GeneralOptions.ui | Settings UI | [ ] |
 | OCR-27 | Suspender sincronização de OCR durante edição de Preferências e retomar ao salvar/fechar | SettingsDialog.cpp; OcrManager.cpp | Settings UI + OCR | [ ] |
-| OCR-28 | OCR em imagem editada/anotada: usa imagem renderizada atual (`syncExportImage`) | SpectacleCore.cpp | AnnotationBridge + AppActor | [ ] |
+| OCR-28 | OCR em imagem editada/anotada: usa imagem renderizada atual (`syncExportImage`) | SpectacleCore.cpp | AnnotationBridge + AppActor | [x] |
 ## UID — DialogPage (janela inicial / diálogo)
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |

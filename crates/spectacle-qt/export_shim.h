@@ -16,6 +16,8 @@ bool spectacle_qt_export_image_is_null(const QVariant &image);
 int spectacle_qt_export_image_width(const QVariant &image);
 int spectacle_qt_export_image_height(const QVariant &image);
 double spectacle_qt_export_image_dpr(const QVariant &image);
+double spectacle_qt_export_image_logical_x(const QVariant &image);
+double spectacle_qt_export_image_logical_y(const QVariant &image);
 QString spectacle_qt_export_image_window_title(const QVariant &image);
 
 // Metadados no formato de ImageMetaData.h (chaves de texto na QImage).

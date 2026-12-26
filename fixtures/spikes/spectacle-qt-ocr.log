@@ -1,0 +1,55 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+OCR_TEST PASS viewer_and_singletons
+OCR_TEST PASS tesseract_engine_compiled
+OCR_TEST PASS tesseract_datapath_available
+OCR_EVENT init success=true available=["afr"] active=["afr"] workerActive=["afr"]
+This plugin does not support propagateSizeHints()
+OCR_TEST PASS ocr_initializes_ready
+OCR_TEST PASS ocr_language_catalog_fallback
+OCR_TEST PASS ocr_fallback_persisted_in_config
+OCR_TEST PASS ocr_action_button_visible_in_viewer
+Previously registered enum will be overwritten due to name clash: spectacle_qt::InlineMessageModel.Copy
+Possible conflicting items:
+    spectacle_qt::InlineMessageModel.SubType.Copy from scope spectacle_qt::InlineMessageModel injected by spectacle_qt::InlineMessageModel
+    spectacle_qt::InlineMessageModel.Control.Copy from scope spectacle_qt::InlineMessageModel injected by spectacle_qt::InlineMessageModel
+OCR_TEST PASS ocr_real_started
+Estimating resolution as 674
+OCR_TEST PASS ocr_real_completes_and_copies_text
+OCR_RECOGNIZED_TEXT HELLO WORLD
+OCR_TEST PASS ocr_real_recognizes_hello_world
+OCR_TEST PASS ocr_real_notification_payload
+OCR_TEST PASS ocr_action_enabled_after_completion
+OCR_TEST PASS ocr_temp_text_file_written
+OCR_TEST PASS ocr_notification_keepalive_released
+OCR_TEST PASS ocr_fake_success_flow
+OCR_TEST PASS ocr_fake_empty_text_flow
+OCR_TEST PASS ocr_fake_failure_flow
+OCR_TEST PASS ocr_recovers_after_failure
+OCR_TEST PASS ocr_one_off_language_restores_configured
+OCR_TEST PASS ocr_starts_processing_and_disables_action
+OCR_TEST PASS ocr_rejects_while_processing
+OCR_TEST PASS ocr_processing_completes_after_rejected_second
+OCR_TEST PASS ocr_timeout_marks_error
+OCR_TEST PASS ocr_late_worker_result_after_timeout
+OCR_TEST PASS ocr_no_screenshot_message
+qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version n9.1 GPL version 3 or later
+qt.multimedia.pipewire.registry: Failed to connect to pipewire instance "Host is down"
+PulseAudioService: pa_context_connect() failed
+This plugin does not support propagateSizeHints()
+OCR_TEST PASS ocr_action_hidden_in_video_mode_viewer
+This plugin does not support propagateSizeHints()
+OCR_TEST PASS ocr_disabled_in_video_mode
+kf.windowsystem: Could not find any platform plugin
+OCR_TEST PASS ocr_action_button_visible_in_overlay
+OCR_TEST PASS ocr_syncs_annotated_image_before_recognition
+OCR_TEST PASS ocr_annotated_flow_completes
+OCR_EVENT init success=false available=[] active=[] workerActive=[]
+OCR_TEST PASS ocr_unavailable_message
+OCR_TEST_RESULT pass= 31 fail= 0
+QQmlComponent: Cannot create a component in an invalid context
+QQmlComponent: Cannot create a component in an invalid context
+QQmlComponent: Cannot create a component in an invalid context
+QQmlComponent: Cannot create a component in an invalid context

@@ -5,13 +5,18 @@
 #![allow(unsafe_code)]
 #![allow(non_snake_case)]
 
+use std::collections::BTreeMap;
 use std::pin::Pin;
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use cxx_qt::CxxQtType;
 use cxx_qt::casting::Upcast;
-use cxx_qt_lib::{QString, QUrl, QVariant};
+use cxx_qt_lib::{QString, QStringList, QUrl, QVariant};
+use spectacle_ocr::{
+    CompletionOutcome, InitOutcome, InlineMessageSpec, OcrCoordinator, RecognitionRequest,
+    RecognitionSignal,
+};
 use spectacle_record::RecordingState as SessionState;
 use spectacle_record_kwin::RecordEvent;
 
@@ -59,6 +64,10 @@ pub mod qobject {
         include!("cxx-qt-lib/qurl.h");
         type QUrl = cxx_qt_lib::QUrl;
     }
+    unsafe extern "C++" {
+        include!("cxx-qt-lib/qstringlist.h");
+        type QStringList = cxx_qt_lib::QStringList;
+    }
 
     unsafe extern "C++" {
         include!("spectacle-qt/core_factory.h");
@@ -82,6 +91,64 @@ pub mod qobject {
         fn export_manager_export_recording(input_url: &QString, mode_label: &QString) -> QString;
         #[cxx_name = "spectacle_qt_inline_message_push_text"]
         fn inline_message_push_text(text: &QString, message_type: i32, subtype: i32);
+        #[cxx_name = "spectacle_qt_inline_message_push_spec"]
+        fn inline_message_push_spec(
+            text: &QString,
+            message_type: i32,
+            subtype: i32,
+            controls: i32,
+            behaviors: i32,
+        );
+        #[cxx_name = "spectacle_qt_export_manager_image_valid"]
+        fn export_manager_image_valid() -> bool;
+        #[cxx_name = "spectacle_qt_export_manager_current_image"]
+        fn export_manager_current_image() -> QVariant;
+        #[cxx_name = "spectacle_qt_export_manager_update_timestamp"]
+        fn export_manager_update_timestamp();
+        #[cxx_name = "spectacle_qt_core_clipboard_set_text"]
+        fn core_clipboard_set_text(text: &QString);
+        #[cxx_name = "spectacle_qt_core_hold_event_loop"]
+        fn core_hold_event_loop();
+        #[cxx_name = "spectacle_qt_core_release_event_loop"]
+        fn core_release_event_loop();
+        #[cxx_name = "spectacle_qt_core_schedule_call"]
+        fn core_schedule_call(owner: usize, delay_ms: i32, method: &QString);
+    }
+
+    unsafe extern "C++" {
+        include!("spectacle-qt/annotation_shim.h");
+        #[cxx_name = "spectacle_qt_annotation_new_capture_from_file"]
+        fn annotation_new_capture_from_file(path: &QString) -> bool;
+        #[cxx_name = "spectacle_qt_annotation_sync_now"]
+        fn annotation_sync_now() -> bool;
+        #[cxx_name = "spectacle_qt_annotation_render_image"]
+        fn annotation_render_image() -> QVariant;
+        #[cxx_name = "spectacle_qt_annotation_crop_canvas"]
+        fn annotation_crop_canvas(x: f64, y: f64, width: f64, height: f64) -> bool;
+    }
+
+    unsafe extern "C++" {
+        include!("spectacle-qt/ocr_shim.h");
+        #[cxx_name = "spectacle_qt_ocr_init"]
+        fn ocr_init(configured_languages: &QStringList);
+        #[cxx_name = "spectacle_qt_ocr_set_languages"]
+        fn ocr_set_languages(languages: &QStringList);
+        #[cxx_name = "spectacle_qt_ocr_process_image"]
+        fn ocr_process_image(image: &QVariant, languages: &QStringList);
+        #[cxx_name = "spectacle_qt_ocr_set_fake"]
+        fn ocr_set_fake(enabled: bool, text: &QString, success: bool, delay_ms: i32);
+        #[cxx_name = "spectacle_qt_ocr_notify_text_extracted"]
+        fn ocr_notify_text_extracted(text: &QString, notification_text: &QString);
+        #[cxx_name = "spectacle_qt_ocr_language_map"]
+        fn ocr_language_map(codes: &QStringList, names: &QStringList) -> QVariant;
+    }
+
+    unsafe extern "C++" {
+        include!("spectacle-qt/qlocale_shim.h");
+        #[cxx_name = "qt_locale_native_language_name"]
+        fn locale_native_language_name(iso_code: &QString) -> QString;
+        #[cxx_name = "qt_locale_language_name"]
+        fn locale_language_name(iso_code: &QString) -> QString;
     }
 
     #[qenum(VideoPlatform)]
@@ -174,8 +241,8 @@ pub mod qobject {
         #[qml_singleton]
         #[namespace = "spectacle_qt"]
         #[qproperty(bool, videoMode, READ, WRITE, NOTIFY)]
-        #[qproperty(bool, ocrAvailable)]
-        #[qproperty(i32, ocrStatus)]
+        #[qproperty(bool, ocrAvailable, READ, NOTIFY)]
+        #[qproperty(i32, ocrStatus, READ, NOTIFY)]
         #[qproperty(*mut VideoPlatform, videoPlatform, READ, CONSTANT)]
         #[qproperty(QVariant, annotationDocument, READ, WRITE, NOTIFY)]
         #[qproperty(i32, captureTimeRemaining)]
@@ -186,7 +253,84 @@ pub mod qobject {
 
         #[qinvokable]
         #[cxx_name = "startOcrExtraction"]
-        fn start_ocr_extraction(&self);
+        fn start_ocr_extraction(self: Pin<&mut Self>) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "startOcrExtractionWithLanguage"]
+        fn start_ocr_extraction_with_language(
+            self: Pin<&mut Self>,
+            language_code: &QString,
+        ) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "ocrAvailableLanguages"]
+        fn ocr_available_languages(self: Pin<&mut Self>) -> QVariant;
+
+        #[qinvokable]
+        #[cxx_name = "ocrCurrentLanguageCode"]
+        fn ocr_current_language_code(self: Pin<&mut Self>) -> QString;
+
+        #[qinvokable]
+        #[cxx_name = "setFakeOcr"]
+        fn set_fake_ocr(
+            self: Pin<&mut Self>,
+            enabled: bool,
+            text: &QString,
+            success: bool,
+            delay_ms: i32,
+        );
+
+        #[qinvokable]
+        #[cxx_name = "ocrInitFinished"]
+        fn ocr_init_finished(
+            self: Pin<&mut Self>,
+            success: bool,
+            available: &QStringList,
+            active: &QStringList,
+        );
+
+        #[qinvokable]
+        #[cxx_name = "ocrLanguagesChanged"]
+        fn ocr_languages_changed(self: Pin<&mut Self>, active: &QStringList, success: bool);
+
+        #[qinvokable]
+        #[cxx_name = "ocrImageProcessed"]
+        fn ocr_image_processed(
+            self: Pin<&mut Self>,
+            text: &QString,
+            active: &QStringList,
+            success: bool,
+        );
+
+        #[qinvokable]
+        #[cxx_name = "ocrTimeout"]
+        fn ocr_timeout(self: Pin<&mut Self>);
+
+        #[qinvokable]
+        #[cxx_name = "ocrNotificationExpired"]
+        fn ocr_notification_expired(self: Pin<&mut Self>);
+
+        #[qinvokable]
+        #[cxx_name = "ocrNotificationRelease"]
+        fn ocr_notification_release(self: Pin<&mut Self>);
+
+        #[qinvokable]
+        #[cxx_name = "syncExportImage"]
+        fn sync_export_image(&self) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "setCaptureImage"]
+        fn set_capture_image(self: Pin<&mut Self>, path: &QString) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "cropAnnotationCanvas"]
+        fn crop_annotation_canvas(
+            self: Pin<&mut Self>,
+            x: f64,
+            y: f64,
+            width: f64,
+            height: f64,
+        ) -> bool;
 
         #[qinvokable]
         #[cxx_name = "cancelScreenshot"]
@@ -512,6 +656,10 @@ pub struct SpectacleCoreRust {
     pub captureProgress: f64,
     pub recordedTime: QString,
     pub currentVideo: QUrl,
+    ocr: OcrCoordinator,
+    ocr_names: BTreeMap<String, String>,
+    ocr_configured_at_init: Vec<String>,
+    ocr_notification_pending: i32,
 }
 
 impl Default for SpectacleCoreRust {
@@ -526,6 +674,10 @@ impl Default for SpectacleCoreRust {
             captureProgress: 0.0,
             recordedTime: QString::from("00:00"),
             currentVideo: QUrl::default(),
+            ocr: OcrCoordinator::new(),
+            ocr_names: BTreeMap::new(),
+            ocr_configured_at_init: Vec::new(),
+            ocr_notification_pending: 0,
         }
     }
 }
@@ -550,6 +702,11 @@ impl cxx_qt::Initialize for qobject::SpectacleCore {
         };
         qobject::register_spectacle_core(owner);
         self.as_mut().rust_mut().videoPlatform = video;
+
+        let configured = crate::config::load_settings().general.ocr_languages;
+        let configured_q = strings_to_qstringlist(&configured);
+        self.as_mut().rust_mut().ocr_configured_at_init = configured;
+        qobject::ocr_init(&configured_q);
     }
 }
 
@@ -557,8 +714,323 @@ fn format_duration(milliseconds: i64) -> String {
     spectacle_record::format_duration(milliseconds)
 }
 
+fn strings_to_qstringlist(values: &[String]) -> QStringList {
+    let qstrings: Vec<QString> = values
+        .iter()
+        .map(|value| QString::from(value.as_str()))
+        .collect();
+    qstrings.iter().collect()
+}
+
+fn qstringlist_to_strings(values: &QStringList) -> Vec<String> {
+    values.iter().map(String::from).collect()
+}
+
+fn push_ocr_inline(spec: InlineMessageSpec) {
+    let text = QString::from(spec.text);
+    qobject::inline_message_push_spec(
+        &text,
+        spec.item_type,
+        spec.subtype,
+        spec.controls,
+        spec.behaviors,
+    );
+}
+
+fn compute_ocr_language_names(codes: &[String]) -> BTreeMap<String, String> {
+    let mut names = BTreeMap::new();
+    for code in codes {
+        let display = spectacle_ocr::language_display_name(
+            code,
+            |iso| {
+                let q = QString::from(iso);
+                let value = String::from(&qobject::locale_native_language_name(&q));
+                (!value.is_empty()).then_some(value)
+            },
+            |iso| {
+                let q = QString::from(iso);
+                let value = String::from(&qobject::locale_language_name(&q));
+                (!value.is_empty()).then_some(value)
+            },
+        );
+        names.insert(code.clone(), display);
+    }
+    names
+}
+
+fn persist_ocr_languages(languages: &[String]) {
+    crate::config::with_store(|store| {
+        if store.settings().general.ocr_languages != languages {
+            store.settings_mut().general.ocr_languages = languages.to_vec();
+            let _ = store.save();
+        }
+    });
+}
+
+fn core_owner(mut obj: Pin<&mut qobject::SpectacleCore>) -> usize {
+    let pinned: Pin<&mut cxx_qt::QObject> = obj.as_mut().upcast_pin();
+    let object: &cxx_qt::QObject = &pinned;
+    object as *const cxx_qt::QObject as usize
+}
+
+fn sync_ocr_props(mut core: Pin<&mut qobject::SpectacleCore>) {
+    let (available, status) = {
+        let this = core.as_ref();
+        let rust = this.rust();
+        (rust.ocr.is_available(), rust.ocr.status().as_i32())
+    };
+    let mut available_changed = false;
+    let mut status_changed = false;
+    {
+        let mut rust = core.as_mut().rust_mut();
+        if rust.ocrAvailable != available {
+            rust.ocrAvailable = available;
+            available_changed = true;
+        }
+        if rust.ocrStatus != status {
+            rust.ocrStatus = status;
+            status_changed = true;
+        }
+    }
+    if available_changed {
+        core.as_mut().ocrAvailable_changed();
+    }
+    if status_changed {
+        core.as_mut().ocrStatus_changed();
+    }
+}
+
 impl qobject::SpectacleCore {
-    pub fn start_ocr_extraction(&self) {}
+    pub fn start_ocr_extraction(mut self: Pin<&mut Self>) -> bool {
+        self.as_mut().perform_ocr_extraction(None)
+    }
+
+    pub fn start_ocr_extraction_with_language(
+        mut self: Pin<&mut Self>,
+        language_code: &QString,
+    ) -> bool {
+        let code = String::from(language_code);
+        let code = if code.is_empty() { None } else { Some(code) };
+        self.as_mut().perform_ocr_extraction(code)
+    }
+
+    fn perform_ocr_extraction(mut self: Pin<&mut Self>, language_code: Option<String>) -> bool {
+        if *self.videoMode() {
+            return false;
+        }
+        // Upstream performOcrExtraction() calls syncExportImage() before
+        // reading ExportManager::image() (OCR-28).
+        qobject::annotation_sync_now();
+        if !self.as_ref().rust().ocr.is_available() {
+            push_ocr_inline(spectacle_ocr::inline_not_available());
+            return false;
+        }
+        let image_valid = qobject::export_manager_image_valid();
+        if !image_valid {
+            push_ocr_inline(spectacle_ocr::inline_no_screenshot());
+            return false;
+        }
+        push_ocr_inline(spectacle_ocr::inline_extracting());
+        let request = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.ocr
+                .request_recognition(image_valid, language_code.as_deref())
+        };
+        match request {
+            RecognitionRequest::Accepted(start) => {
+                sync_ocr_props(self.as_mut());
+                let image = qobject::export_manager_current_image();
+                let languages = strings_to_qstringlist(&start.languages);
+                qobject::ocr_process_image(&image, &languages);
+                true
+            }
+            RecognitionRequest::Rejected(_) => {
+                sync_ocr_props(self.as_mut());
+                self.as_mut().handle_ocr_signal(
+                    RecognitionSignal {
+                        text: String::new(),
+                        languages: Vec::new(),
+                        success: false,
+                    },
+                    false,
+                );
+                false
+            }
+        }
+    }
+
+    pub fn ocr_available_languages(self: Pin<&mut Self>) -> QVariant {
+        let this = self.as_ref();
+        let rust = this.rust();
+        if !rust.ocr.is_available() || rust.ocr_names.is_empty() {
+            return QVariant::default();
+        }
+        let codes: Vec<String> = rust.ocr_names.keys().cloned().collect();
+        let names: Vec<String> = rust.ocr_names.values().cloned().collect();
+        let codes_q = strings_to_qstringlist(&codes);
+        let names_q = strings_to_qstringlist(&names);
+        qobject::ocr_language_map(&codes_q, &names_q)
+    }
+
+    pub fn ocr_current_language_code(self: Pin<&mut Self>) -> QString {
+        let this = self.as_ref();
+        let code = this.rust().ocr.current_language_code();
+        QString::from(code.as_str())
+    }
+
+    pub fn set_fake_ocr(
+        self: Pin<&mut Self>,
+        enabled: bool,
+        text: &QString,
+        success: bool,
+        delay_ms: i32,
+    ) {
+        qobject::ocr_set_fake(enabled, text, success, delay_ms);
+    }
+
+    pub fn ocr_init_finished(
+        mut self: Pin<&mut Self>,
+        success: bool,
+        available: &QStringList,
+        active: &QStringList,
+    ) {
+        let available_vec = qstringlist_to_strings(available);
+        let worker_active = qstringlist_to_strings(active);
+        let configured = self.as_ref().rust().ocr_configured_at_init.clone();
+        let outcome: InitOutcome = {
+            let mut rust = self.as_mut().rust_mut();
+            let outcome = rust.ocr.initialize(&configured, &available_vec, success);
+            if outcome.success {
+                rust.ocr_names = compute_ocr_language_names(&outcome.available_languages);
+            } else {
+                rust.ocr_names.clear();
+            }
+            outcome
+        };
+        if let Some(languages) = outcome.persist_languages.clone() {
+            persist_ocr_languages(&languages);
+        }
+        sync_ocr_props(self.as_mut());
+        eprintln!(
+            "OCR_EVENT init success={} available={:?} active={:?} workerActive={:?}",
+            outcome.success, outcome.available_languages, outcome.active_languages, worker_active
+        );
+    }
+
+    pub fn ocr_languages_changed(mut self: Pin<&mut Self>, active: &QStringList, success: bool) {
+        let active_vec = qstringlist_to_strings(active);
+        let persist = self
+            .as_mut()
+            .rust_mut()
+            .ocr
+            .languages_changed(&active_vec, success);
+        if let Some(languages) = persist {
+            persist_ocr_languages(&languages);
+        }
+        sync_ocr_props(self.as_mut());
+    }
+
+    pub fn ocr_image_processed(
+        mut self: Pin<&mut Self>,
+        text: &QString,
+        active: &QStringList,
+        success: bool,
+    ) {
+        let text_string = String::from(text);
+        let active_vec = qstringlist_to_strings(active);
+        let outcome: CompletionOutcome = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.ocr
+                .complete_recognition(&text_string, &active_vec, success)
+        };
+        sync_ocr_props(self.as_mut());
+        self.as_mut()
+            .handle_ocr_signal(outcome.signal, outcome.copy_text);
+        if let Some(restore) = outcome.restore_languages {
+            let restore_q = strings_to_qstringlist(&restore);
+            qobject::ocr_set_languages(&restore_q);
+        }
+    }
+
+    pub fn ocr_timeout(mut self: Pin<&mut Self>) {
+        let signal = { self.as_mut().rust_mut().ocr.timeout() };
+        sync_ocr_props(self.as_mut());
+        self.as_mut().handle_ocr_signal(signal, false);
+    }
+
+    pub fn ocr_notification_expired(mut self: Pin<&mut Self>) {
+        let remaining = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.ocr_notification_pending = (rust.ocr_notification_pending - 1).max(0);
+            rust.ocr_notification_pending
+        };
+        if remaining == 0 {
+            let owner = core_owner(self.as_mut());
+            qobject::core_schedule_call(owner, 250, &QString::from("ocrNotificationRelease"));
+        }
+    }
+
+    pub fn ocr_notification_release(self: Pin<&mut Self>) {
+        if self.as_ref().rust().ocr_notification_pending <= 0 {
+            qobject::core_release_event_loop();
+        }
+    }
+
+    pub fn sync_export_image(&self) -> bool {
+        qobject::annotation_sync_now()
+    }
+
+    pub fn set_capture_image(mut self: Pin<&mut Self>, path: &QString) -> bool {
+        if !qobject::annotation_new_capture_from_file(path) {
+            return false;
+        }
+        qobject::export_manager_update_timestamp();
+        {
+            let mut rust = self.as_mut().rust_mut();
+            rust.videoMode = false;
+            rust.currentVideo = QUrl::default();
+        }
+        self.as_mut().videoMode_changed();
+        self.as_mut().currentVideo_changed();
+        true
+    }
+
+    pub fn crop_annotation_canvas(
+        self: Pin<&mut Self>,
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+    ) -> bool {
+        qobject::annotation_crop_canvas(x, y, width, height)
+    }
+
+    fn handle_ocr_signal(mut self: Pin<&mut Self>, signal: RecognitionSignal, copy_text: bool) {
+        push_ocr_inline(spectacle_ocr::inline_for_recognition(&signal));
+        if copy_text && !signal.text.is_empty() {
+            let text_q = QString::from(signal.text.as_str());
+            qobject::core_clipboard_set_text(&text_q);
+        }
+        let notification = {
+            let this = self.as_ref();
+            let rust = this.rust();
+            spectacle_ocr::notification_for(&signal, &rust.ocr_names)
+        };
+        if let Some(notification) = notification {
+            let text_q = QString::from(signal.text.as_str());
+            let body_q = QString::from(notification.text.as_str());
+            qobject::ocr_notify_text_extracted(&text_q, &body_q);
+            let timeout = std::env::var("SPECTACLE_QT_OCR_NOTIFICATION_TIMEOUT_MS")
+                .ok()
+                .and_then(|value| value.parse::<i32>().ok())
+                .filter(|value| *value > 0)
+                .unwrap_or(spectacle_ocr::OCR_NOTIFICATION_TIMEOUT_MS);
+            let owner = core_owner(self.as_mut());
+            self.as_mut().rust_mut().ocr_notification_pending += 1;
+            qobject::core_schedule_call(owner, timeout, &QString::from("ocrNotificationExpired"));
+        }
+    }
+
     pub fn cancel_screenshot(&self) {}
     pub fn take_new_screenshot(&self) {}
     pub fn start_recording(self: Pin<&mut Self>, mode: i32, with_pointer: bool) {

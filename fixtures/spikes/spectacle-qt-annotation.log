@@ -1,0 +1,52 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+OCR_EVENT init success=true available=["afr"] active=["afr"] workerActive=["afr"]
+This plugin does not support propagateSizeHints()
+ANNOTATION_TEST PASS viewer_loaded
+ANNOTATION_TEST PASS kquickimageeditor_available
+ANNOTATION_TEST PASS annotation_document_attached
+ANNOTATION_TEST PASS annotation_document_type
+ANNOTATION_TEST PASS new_capture_canvas_rect
+ANNOTATION_TEST PASS new_capture_export_image
+ANNOTATION_TEST PASS initial_undo_redo_empty
+qrc:/qt/qml/org/kde/spectacle/private/qml/ViewerPage.qml:211:21: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+This plugin does not support propagateSizeHints()
+ANNOTATION_TEST PASS viewer_annotating_state
+ANNOTATION_TEST PASS toolbar_all_tools_present
+ANNOTATION_TEST PASS select_and_undo_redo_disabled_initially
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+ANNOTATION_TEST PASS freehand_button_click_sets_tool
+ANNOTATION_TEST PASS freehand_options_stroke_visible
+ANNOTATION_TEST PASS freehand_stroke_spin_range
+This plugin does not support propagateSizeHints()
+ANNOTATION_TEST PASS rectangle_fill_option_visible_and_width_allows_zero
+This plugin does not support propagateSizeHints()
+ANNOTATION_TEST PASS blur_strength_option_visible
+ANNOTATION_TEST PASS text_font_and_shadow_options_visible
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:355:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+This plugin does not support propagateSizeHints()
+ANNOTATION_TEST PASS number_tool_option_range
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+This plugin does not support propagateSizeHints()
+ANNOTATION_TEST PASS draw_creates_undo_entry
+ANNOTATION_TEST PASS repaint_starts_debounce_without_immediate_export
+ANNOTATION_TEST PASS select_and_undo_enabled_after_draw
+ANNOTATION_TEST PASS debounce_timeout_renders_to_export_manager
+ANNOTATION_TEST PASS undo_restores_stack_and_starts_debounce
+ANNOTATION_TEST PASS sync_export_image_forces_immediate_render
+ANNOTATION_TEST PASS sync_export_image_noop_when_timer_inactive
+ANNOTATION_TEST PASS set_capture_image_resets_annotations_and_base_image
+ANNOTATION_TEST PASS crop_canvas_starts_debounce
+ANNOTATION_TEST PASS crop_canvas_updates_canvas_export_and_logical_xy
+ANNOTATION_TEST PASS crop_annotation_canvas_invokable_syncs_immediately
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+ANNOTATION_TEST PASS crop_clips_annotations_outside_canvas
+ANNOTATION_TEST PASS viewer_normal_state_after_tests
+ANNOTATION_TEST_RESULT pass= 30 fail= 0
+ObjectCache(0x7fbb8afa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fbb610cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7fbb8afa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fbb610ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7fbb8afa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fbb610cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7fbb8afa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fbb610cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7fbb8afa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fbb610cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

@@ -5,6 +5,7 @@
 #include <QObject>
 #include <QPointer>
 
+#include "export_shim.h"
 #include "spectacle-qt/src/core.cxxqt.h"
 
 namespace {
@@ -240,4 +241,140 @@ bool spectacle_qt_export_manager_invoke_share()
                                                    Qt::DirectConnection,
                                                    Q_RETURN_ARG(bool, result));
     return invoked && result;
+}
+
+void spectacle_qt_export_manager_set_image(const QVariant &image)
+{
+    QObject *object = g_exportManager.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object,
+                              "setImage",
+                              Qt::DirectConnection,
+                              Q_ARG(QVariant, image));
+}
+
+QVariant spectacle_qt_export_manager_current_image()
+{
+    QObject *object = g_exportManager.data();
+    if (!object) {
+        return QVariant();
+    }
+    QVariant image;
+    const bool invoked = QMetaObject::invokeMethod(object,
+                                                   "currentImage",
+                                                   Qt::DirectConnection,
+                                                   Q_RETURN_ARG(QVariant, image));
+    return invoked ? image : QVariant();
+}
+
+bool spectacle_qt_export_manager_image_valid()
+{
+    const QVariant image = spectacle_qt_export_manager_current_image();
+    return !spectacle_qt_export_image_is_null(image);
+}
+
+void spectacle_qt_export_manager_update_timestamp()
+{
+    QObject *object = g_exportManager.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object, "updateTimestamp", Qt::DirectConnection);
+}
+
+void spectacle_qt_inline_message_push_spec(const QString &text,
+                                           int type,
+                                           int subtype,
+                                           int controls,
+                                           int behaviors)
+{
+    QObject *object = g_inlineMessageModel.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object,
+                              "pushMessage",
+                              Qt::DirectConnection,
+                              Q_ARG(QString, text),
+                              Q_ARG(QVariant, QVariant()),
+                              Q_ARG(int, type),
+                              Q_ARG(int, subtype),
+                              Q_ARG(int, controls),
+                              Q_ARG(int, behaviors));
+}
+
+void spectacle_qt_core_ocr_init_finished(bool success,
+                                         const QStringList &available,
+                                         const QStringList &active)
+{
+    QObject *object = g_spectacleCore.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object,
+                              "ocrInitFinished",
+                              Qt::DirectConnection,
+                              Q_ARG(bool, success),
+                              Q_ARG(QStringList, available),
+                              Q_ARG(QStringList, active));
+}
+
+void spectacle_qt_core_ocr_languages_changed(const QStringList &active, bool success)
+{
+    QObject *object = g_spectacleCore.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object,
+                              "ocrLanguagesChanged",
+                              Qt::DirectConnection,
+                              Q_ARG(QStringList, active),
+                              Q_ARG(bool, success));
+}
+
+void spectacle_qt_core_ocr_image_processed(const QString &text,
+                                           const QStringList &active,
+                                           bool success)
+{
+    QObject *object = g_spectacleCore.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object,
+                              "ocrImageProcessed",
+                              Qt::DirectConnection,
+                              Q_ARG(QString, text),
+                              Q_ARG(QStringList, active),
+                              Q_ARG(bool, success));
+}
+
+void spectacle_qt_core_ocr_timeout()
+{
+    QObject *object = g_spectacleCore.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object, "ocrTimeout", Qt::DirectConnection);
+}
+
+void spectacle_qt_core_clipboard_set_text(const QString &text)
+{
+    spectacle_qt_export_clipboard_set_text(text);
+}
+
+void spectacle_qt_core_hold_event_loop()
+{
+    spectacle_qt_export_hold_event_loop();
+}
+
+void spectacle_qt_core_release_event_loop()
+{
+    spectacle_qt_export_release_event_loop();
+}
+
+void spectacle_qt_core_schedule_call(std::size_t owner, int delay_ms, const QString &method)
+{
+    spectacle_qt_export_schedule_call(owner, delay_ms, method);
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QString>
+#include <QStringList>
 #include <QVariant>
 #include <cstddef>
 #include <cstdint>
@@ -29,6 +30,11 @@ void spectacle_qt_inline_message_push(const QString &text,
                                       int subtype,
                                       int controls,
                                       int behaviors);
+void spectacle_qt_inline_message_push_spec(const QString &text,
+                                           int type,
+                                           int subtype,
+                                           int controls,
+                                           int behaviors);
 
 // ExportManager real (singleton QML): registro para ações do ExportMenu.
 void spectacle_qt_register_export_manager(std::size_t manager);
@@ -43,3 +49,27 @@ bool spectacle_qt_export_manager_invoke_print();
 bool spectacle_qt_export_manager_invoke_open_with(int index);
 bool spectacle_qt_export_manager_invoke_open_with_dialog();
 bool spectacle_qt_export_manager_invoke_share();
+
+// AnnotationBridge (F6): alimenta o ExportManager com imagens renderizadas do
+// AnnotationDocument e lê a imagem atual para OCR/drag.
+void spectacle_qt_export_manager_set_image(const QVariant &image);
+QVariant spectacle_qt_export_manager_current_image();
+bool spectacle_qt_export_manager_image_valid();
+void spectacle_qt_export_manager_update_timestamp();
+
+// Callbacks do worker Tesseract (ocr_shim.cpp) para o SpectacleCore Rust.
+void spectacle_qt_core_ocr_init_finished(bool success,
+                                         const QStringList &available,
+                                         const QStringList &active);
+void spectacle_qt_core_ocr_languages_changed(const QStringList &active, bool success);
+void spectacle_qt_core_ocr_image_processed(const QString &text,
+                                           const QStringList &active,
+                                           bool success);
+void spectacle_qt_core_ocr_timeout();
+
+// Wrappers com nomes próprios para o bridge SpectacleCore (evitam duplicar
+// símbolos cxxbridge já expostos por ExportManager/Settings).
+void spectacle_qt_core_clipboard_set_text(const QString &text);
+void spectacle_qt_core_hold_event_loop();
+void spectacle_qt_core_release_event_loop();
+void spectacle_qt_core_schedule_call(std::size_t owner, int delay_ms, const QString &method);
