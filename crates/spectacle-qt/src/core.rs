@@ -1342,7 +1342,10 @@ impl qobject::SpectacleCore {
         }
     }
 
-    pub fn cancel_screenshot(&self) {}
+    pub fn cancel_screenshot(&self) {
+        crate::capture_flow::request_cancel();
+        eprintln!("SPECTACLE_CAPTURE_CANCEL requested=1");
+    }
     pub fn take_new_screenshot(&self) {
         let mode =
             crate::config::capture_mode_to_i32(crate::config::load_settings().gui.capture_mode);

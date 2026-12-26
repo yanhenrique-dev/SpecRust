@@ -139,7 +139,44 @@ QObject *exportManagerObject()
 
 void spectacle_qt_main_show_error_message(const QString &message, int start_mode)
 {
-    spectacle_qt_core_show_error_message(message, start_mode);
+    if (start_mode != 0) {
+        spectacle_qt_core_show_error_message(message, start_mode);
+        return;
+    }
+    qCWarning(SPECTACLE_LOG).noquote()
+        << "SPECTACLE_ERROR_MESSAGE start_mode=" << start_mode << "message=" << message;
+    // UIV-36: em GUI, erro de captura sem janela visível abre o viewer/diálogo
+    // com mensagem inline (sem QMessageBox modal); se já há viewer visível,
+    // apenas publica a mensagem inline.
+    if (spectacle_qt_core_viewer_visible()) {
+        spectacle_qt_inline_message_push_text(message, 2, 0);
+        qCInfo(SPECTACLE_LOG).noquote()
+            << "SPECTACLE_ERROR_VIEWER shown=1 inline=1 message=" << message;
+        return;
+    }
+    bool hasVisibleWindow = false;
+    const auto windows = QGuiApplication::allWindows();
+    for (QWindow *window : windows) {
+        if (!window || !window->isVisible()) {
+            continue;
+        }
+        if (window->type() == Qt::Popup || window->type() == Qt::ToolTip) {
+            continue;
+        }
+        const auto typeFlags = window->flags() & Qt::WindowType_Mask;
+        if (typeFlags == Qt::Window || typeFlags == Qt::Dialog) {
+            hasVisibleWindow = true;
+            break;
+        }
+    }
+    if (hasVisibleWindow) {
+        spectacle_qt_core_show_error_message(message, start_mode);
+        return;
+    }
+    spectacle_qt_main_show_dialog();
+    spectacle_qt_inline_message_push_text(message, 2, 0);
+    qCInfo(SPECTACLE_LOG).noquote()
+        << "SPECTACLE_ERROR_VIEWER shown=1 inline=1 message=" << message;
 }
 
 void spectacle_qt_main_set_fake_recording(bool enabled)
@@ -147,6 +184,23 @@ void spectacle_qt_main_set_fake_recording(bool enabled)
     if (QObject *core = spectacleCoreObject()) {
         QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
                                   Q_ARG(bool, enabled));
+    }
+}
+
+void spectacle_qt_main_set_capture_delay(int remaining_ms, double progress)
+{
+    if (QObject *core = spectacleCoreObject()) {
+        core->setProperty("captureTimeRemaining", remaining_ms);
+        core->setProperty("captureProgress", progress);
+    }
+    CaptureWindow::setTitleForAll(remaining_ms > 0 ? CaptureWindow::Timer
+                                                   : CaptureWindow::Previous);
+}
+
+void spectacle_qt_main_cancel_screenshot()
+{
+    if (QObject *core = spectacleCoreObject()) {
+        QMetaObject::invokeMethod(core, "cancelScreenshot", Qt::DirectConnection);
     }
 }
 

@@ -31,11 +31,15 @@ Item {
                         wrapMode: Text.WordWrap
                     }
                     QQC.TextField {
+                        id: shortcutField
                         objectName: "shortcutField_" + index
                         Layout.fillWidth: true
                         text: { ShortcutsEditor.revision; return ShortcutsEditor.keysText(index) }
                         onEditingFinished: {
                             ShortcutsEditor.setKeysText(index, text)
+                        }
+                        TextContextMenuConnection {
+                            target: shortcutField
                         }
                     }
                 }

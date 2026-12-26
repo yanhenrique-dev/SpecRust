@@ -29,6 +29,10 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QQmlEngine>
+#include <QQmlContext>
+#include <QQmlExpression>
+#include <QKeyEvent>
+#include <QShortcut>
 #include <QQmlIncubationController>
 #include <QRectF>
 #include <QSizeF>
@@ -43,6 +47,8 @@
 #include <cmath>
 
 #include <QClipboard>
+#include <QCursor>
+#include <QWheelEvent>
 #include <QTest>
 #include <QtTest/qtestmouse.h>
 
@@ -140,6 +146,7 @@ QMenu *findSpectacleMenu(QObject *owner)
 
 QObject *findByText(QObject *root, const QString &text, const QString &classNeedle = QString())
 {
+    QObject *fallback = nullptr;
     for (QObject *child : allObjects(root)) {
         const QMetaObject *mo = child->metaObject();
         if (mo->indexOfProperty("text") < 0) {
@@ -150,10 +157,125 @@ QObject *findByText(QObject *root, const QString &text, const QString &classNeed
         }
         if (classNeedle.isEmpty()
             || QString::fromLatin1(mo->className()).contains(classNeedle)) {
-            return child;
+            if (auto *item = qobject_cast<QQuickItem *>(child); item && item->window()) {
+                return child;
+            }
+            if (!fallback) {
+                fallback = child;
+            }
         }
     }
-    return nullptr;
+    return fallback;
+}
+
+QObject *findByName(QObject *root, const QString &name)
+{
+    if (!root) {
+        return nullptr;
+    }
+    if (root->objectName() == name) {
+        return root;
+    }
+    QObject *fallback = nullptr;
+    for (QObject *object : root->findChildren<QObject *>()) {
+        if (object->objectName() != name) {
+            continue;
+        }
+        if (auto *item = qobject_cast<QQuickItem *>(object); item && item->window()) {
+            return object;
+        }
+        if (!fallback) {
+            fallback = object;
+        }
+    }
+    return fallback;
+}
+
+QObject *findButtonByText(QObject *root, const QString &text)
+{
+    QObject *fallback = nullptr;
+    for (QObject *object : allObjects(root)) {
+        if (object->property("text").toString() != text
+            || object->metaObject()->indexOfSignal("clicked()") < 0) {
+            continue;
+        }
+        if (auto *item = qobject_cast<QQuickItem *>(object); item && item->window()) {
+            return object;
+        }
+        if (!fallback) {
+            fallback = object;
+        }
+    }
+    return fallback;
+}
+
+bool waitUntil(const std::function<bool()> &predicate, int iterations = 200)
+{
+    for (int i = 0; i < iterations; ++i) {
+        if (predicate()) {
+            return true;
+        }
+        pump(1);
+    }
+    return predicate();
+}
+
+QPoint sceneCenter(QObject *object)
+{
+    auto *item = qobject_cast<QQuickItem *>(object);
+    if (!item || !item->window()) {
+        return QPoint();
+    }
+    return item->mapToScene(QPointF(item->width() / 2.0, item->height() / 2.0)).toPoint();
+}
+
+void clickObject(QWindow *window, QObject *object)
+{
+    if (!window || !object) {
+        return;
+    }
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, sceneCenter(object), 5);
+}
+
+void clickKeyOnWindow(QWindow *window, int key,
+                      Qt::KeyboardModifiers modifiers = Qt::NoModifier)
+{
+    QKeyEvent press(QEvent::KeyPress, key, modifiers);
+    QCoreApplication::sendEvent(window, &press);
+    QKeyEvent release(QEvent::KeyRelease, key, modifiers);
+    QCoreApplication::sendEvent(window, &release);
+}
+
+QVariant evaluateOn(QObject *scope, const QString &expression, bool *ok = nullptr)
+{
+    if (!scope) {
+        if (ok) {
+            *ok = false;
+        }
+        return QVariant();
+    }
+    QQmlExpression expr(QQmlEngine::contextForObject(scope), scope, expression);
+    const QVariant result = expr.evaluate();
+    if (ok) {
+        *ok = !expr.hasError();
+    }
+    return result;
+}
+
+QVariant attachedProperty(QObject *object, const QString &classNeedle, const char *property)
+{
+    if (!object) {
+        return QVariant();
+    }
+    for (QObject *child : object->findChildren<QObject *>()) {
+        if (QString::fromLatin1(child->metaObject()->className()).contains(classNeedle)) {
+            const QVariant value = child->property(property);
+            if (value.isValid()) {
+                return value;
+            }
+        }
+    }
+    return QVariant();
 }
 }
 
@@ -224,6 +346,51 @@ int spectacle_qt_pages_selftest()
           dialogTexts.contains(QStringLiteral("Configure Spectacle…"))
               && dialogTexts.contains(QStringLiteral("Help")),
           dialogTexts.join(QStringLiteral("|")));
+    const QString appTitle = QGuiApplication::applicationDisplayName().isEmpty()
+        ? QCoreApplication::applicationName()
+        : QGuiApplication::applicationDisplayName();
+    check("dialog_window_title_app_name",
+          !dialog.title().isEmpty() && dialog.title() == appTitle,
+          QStringLiteral("title=[%1] app=[%2]").arg(dialog.title(), appTitle));
+    {
+        QObject *screenshotGrid = findByName(dialogRoot, QStringLiteral("dialogScreenshotGrid"));
+        check("dialog_screenshot_grid_layout",
+              screenshotGrid && screenshotGrid->property("columns").toInt() == 2
+                  && screenshotGrid->property("rows").toInt() == 2
+                  && dialogTexts.contains(QStringLiteral("Take a Screenshot:"))
+                  && dialogTexts.contains(QStringLiteral("Options")),
+              QStringLiteral("grid=%1 cols=%2 rows=%3")
+                  .arg(screenshotGrid != nullptr)
+                  .arg(screenshotGrid ? screenshotGrid->property("columns").toInt() : -1)
+                  .arg(screenshotGrid ? screenshotGrid->property("rows").toInt() : -1));
+    }
+    {
+        QObject *inlineModel = engine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("InlineMessageModel"));
+        QObject *dialogInline = findByName(dialogRoot, QStringLiteral("dialogInlineMessageList"));
+        bool pushed = inlineModel
+            && QMetaObject::invokeMethod(inlineModel, "pushMessage", Qt::DirectConnection,
+                                         Q_ARG(QString, QStringLiteral("Dialog inline message")),
+                                         Q_ARG(QVariant, QVariant()),
+                                         Q_ARG(int, 0), Q_ARG(int, 0),
+                                         Q_ARG(int, 0), Q_ARG(int, 0));
+        pump(6);
+        const bool shown = inlineModel && dialogInline
+            && dialogInline->property("visible").toBool()
+            && dialogInline->property("height").toDouble() > 0
+            && collectTexts(dialogRoot).contains(QStringLiteral("Dialog inline message"));
+        const qreal listWidth = dialogInline ? dialogInline->property("width").toDouble() : 0;
+        const qreal rootWidth = dialogRoot->width();
+        if (inlineModel) {
+            QMetaObject::invokeMethod(inlineModel, "clear", Qt::DirectConnection);
+        }
+        const bool cleared = !inlineModel || !dialogInline
+            || waitUntil([&]() { return !dialogInline->property("visible").toBool(); }, 60);
+        check("dialog_inline_message_list_header",
+              pushed && shown && cleared && std::abs(listWidth - rootWidth) < 1.5,
+              QStringLiteral("pushed=%1 shown=%2 cleared=%3 width=%4 root=%5")
+                  .arg(pushed).arg(shown).arg(cleared).arg(listWidth).arg(rootWidth));
+    }
     check("dialog_checkbox_texts",
           dialogTexts.contains(QStringLiteral("Include mouse pointer"))
               && dialogTexts.contains(QStringLiteral("Include window titlebar and borders"))
@@ -232,6 +399,26 @@ int spectacle_qt_pages_selftest()
               && dialogTexts.contains(QStringLiteral("Capture on click"))
               && dialogTexts.contains(QStringLiteral("Delay:")),
           dialogTexts.join(QStringLiteral("|")));
+    {
+        QObject *pointer = findByText(dialogRoot, QStringLiteral("Include mouse pointer"), QStringLiteral("CheckBox"));
+        QObject *decorations = findByText(dialogRoot, QStringLiteral("Include window titlebar and borders"), QStringLiteral("CheckBox"));
+        QObject *shadow = findByText(dialogRoot, QStringLiteral("Include window shadow"), QStringLiteral("CheckBox"));
+        QObject *quit = findByText(dialogRoot, QStringLiteral("Quit after manual Save or Copy"), QStringLiteral("CheckBox"));
+        QObject *onClick = findByText(dialogRoot, QStringLiteral("Capture on click"), QStringLiteral("CheckBox"));
+        const QStringList tips = {
+            attachedProperty(pointer, QStringLiteral("ToolTip"), "text").toString(),
+            attachedProperty(decorations, QStringLiteral("ToolTip"), "text").toString(),
+            attachedProperty(shadow, QStringLiteral("ToolTip"), "text").toString(),
+            attachedProperty(quit, QStringLiteral("ToolTip"), "text").toString(),
+            attachedProperty(onClick, QStringLiteral("ToolTip"), "text").toString(),
+        };
+        bool allTips = true;
+        for (const QString &tip : tips) {
+            allTips = allTips && !tip.isEmpty();
+        }
+        check("dialog_capture_checkbox_tooltips", allTips && pointer && decorations && shadow && quit && onClick,
+              tips.join(QStringLiteral("|")));
+    }
     const QStringList modeLabels = {
         QStringLiteral("Rectangular Region"),
         QStringLiteral("All Screens"),
@@ -247,6 +434,13 @@ int spectacle_qt_pages_selftest()
     check("dialog_capture_mode_buttons",
           countClass(dialogRoot, QStringLiteral("DelayButton")) == 5,
           QString::number(countClass(dialogRoot, QStringLiteral("DelayButton"))));
+    {
+        QObject *firstMode = findFirstClass(dialogRoot, QStringLiteral("DelayButton"));
+        const QString modeTip = attachedProperty(firstMode, QStringLiteral("ToolTip"), "text").toString();
+        check("dialog_capture_mode_shortcuts_tooltip",
+              firstMode && !modeTip.isEmpty() && modeTip.contains(QStringLiteral("Print")),
+              modeTip);
+    }
     check("dialog_delay_spinbox",
           countClass(dialogRoot, QStringLiteral("DelaySpinBox")) == 1,
           QString::number(countClass(dialogRoot, QStringLiteral("DelaySpinBox"))));
@@ -272,6 +466,184 @@ int spectacle_qt_pages_selftest()
           delaySpin ? delaySpin->property("value").toString() : QStringLiteral("missing"));
     settings->setProperty("captureDelay", 0.0);
     pump(2);
+    {
+        QObject *decorationsCheck = findByText(dialogRoot,
+            QStringLiteral("Include window titlebar and borders"), QStringLiteral("CheckBox"));
+        QObject *shadowCheck = findByText(dialogRoot,
+            QStringLiteral("Include window shadow"), QStringLiteral("CheckBox"));
+        QObject *quitCheck = findByText(dialogRoot,
+            QStringLiteral("Quit after manual Save or Copy"), QStringLiteral("CheckBox"));
+        settings->setProperty("includeDecorations", false);
+        settings->setProperty("includeShadow", true);
+        pump(3);
+        const bool decorationsOff = decorationsCheck && !decorationsCheck->property("checked").toBool()
+            && shadowCheck && !shadowCheck->property("enabled").toBool();
+        settings->setProperty("includeDecorations", true);
+        settings->setProperty("includeShadow", false);
+        pump(3);
+        const bool decorationsOn = decorationsCheck && decorationsCheck->property("checked").toBool()
+            && shadowCheck && shadowCheck->property("enabled").toBool()
+            && !shadowCheck->property("checked").toBool();
+        bool toggledQuit = false;
+        if (quitCheck) {
+            clickObject(&dialog, quitCheck);
+            pump(3);
+            toggledQuit = settings->property("quitAfterSaveCopyExport").toBool();
+            if (toggledQuit) {
+                clickObject(&dialog, quitCheck);
+                pump(3);
+            }
+        }
+        settings->setProperty("includeShadow", true);
+        settings->setProperty("quitAfterSaveCopyExport", false);
+        pump(2);
+        check("dialog_capture_settings_bindings",
+              decorationsOff && decorationsOn && toggledQuit
+                  && !settings->property("quitAfterSaveCopyExport").toBool(),
+              QStringLiteral("off=%1 on=%2 quitToggle=%3")
+                  .arg(decorationsOff).arg(decorationsOn).arg(toggledQuit));
+    }
+    {
+        QObject *delayBox = findByName(dialogRoot, QStringLiteral("delaySpinBox"));
+        bool noDelayOk = false;
+        bool oneSecondOk = false;
+        bool decimalOk = false;
+        const QString noDelay = evaluateOn(delayBox, QStringLiteral("getDisplayText(0)"), &noDelayOk).toString();
+        const QString oneSecond = evaluateOn(delayBox, QStringLiteral("getDisplayText(100)"), &oneSecondOk).toString();
+        const QString decimal = evaluateOn(delayBox, QStringLiteral("getDisplayText(150)"), &decimalOk).toString();
+        settings->setProperty("captureOnClick", true);
+        pump(3);
+        const bool disabledOnClick = delayBox && !delayBox->property("enabled").toBool();
+        settings->setProperty("captureOnClick", false);
+        settings->setProperty("captureDelay", 1.5);
+        pump(3);
+        const bool bound = delayBox && delayBox->property("value").toInt() == 150;
+        settings->setProperty("captureDelay", 0.0);
+        pump(2);
+        QObject *validator = delayBox ? delayBox->property("validator").value<QObject *>() : nullptr;
+        const bool validatorOk = validator
+            && validator->property("bottom").toDouble() == 0.0
+            && validator->property("top").toDouble() == 99.0
+            && validator->property("decimals").toInt() == 2;
+        check("dialog_delay_spinbox_contract",
+              delayBox && delayBox->property("from").toInt() == 0
+                  && delayBox->property("to").toInt() == 9900
+                  && delayBox->property("stepSize").toInt() == 100
+                  && validatorOk
+                  && noDelayOk && noDelay == QStringLiteral("No Delay")
+                  && oneSecondOk && oneSecond == QStringLiteral("1 second")
+                  && decimalOk && decimal == QStringLiteral("1.5 seconds")
+                  && disabledOnClick && bound,
+              QStringLiteral("noDelay=[%1] one=[%2] decimal=[%3] disabled=%4 bound=%5 validator=%6")
+                  .arg(noDelay, oneSecond, decimal).arg(disabledOnClick).arg(bound)
+                  .arg(validatorOk));
+    }
+    {
+        QObject *configureButton = findByName(dialogRoot, QStringLiteral("dialogConfigureButton"));
+        QObject *helpButton = findByName(dialogRoot, QStringLiteral("dialogHelpButton"));
+        clickObject(&dialog, configureButton);
+        pump(8);
+        QWindow *prefsWindow = nullptr;
+        for (QWindow *top : QGuiApplication::topLevelWindows()) {
+            if (top != &dialog && top->isVisible()
+                && top->title().contains(QStringLiteral("Configure Spectacle"))) {
+                prefsWindow = top;
+            }
+        }
+        if (prefsWindow) {
+            prefsWindow->close();
+            pump(3);
+        }
+        QObject *helpMenu = engine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("HelpMenu"));
+        clickObject(&dialog, helpButton);
+        pump(8);
+        const bool helpVisible = helpMenu && helpMenu->property("visible").toBool();
+        if (QMenu *menu = helpMenu ? findSpectacleMenu(helpMenu) : nullptr) {
+            menu->hide();
+        }
+        if (helpMenu) {
+            helpMenu->setProperty("visible", false);
+        }
+        pump(3);
+        check("dialog_config_help_buttons_open",
+              configureButton && helpButton && prefsWindow != nullptr
+                  && helpMenu && helpVisible,
+              QStringLiteral("configure=%1 help=%2 prefs=%3 helpVisible=%4")
+                  .arg(configureButton != nullptr).arg(helpButton != nullptr)
+                  .arg(prefsWindow != nullptr).arg(helpVisible));
+    }
+
+    {
+        QObject *dragHandler = findByName(dialogRoot, QStringLiteral("dialogDragHandler"));
+        bool moveCallable = false;
+        const bool moveInvoked = QMetaObject::invokeMethod(&dialog, "startSystemMove",
+                                                           Qt::DirectConnection,
+                                                           Q_RETURN_ARG(bool, moveCallable));
+        check("dialog_window_drag_handler",
+              dragHandler && dragHandler->property("acceptedButtons").isValid()
+                  && moveInvoked,
+              QStringLiteral("handler=%1 accepted=%2 moveInvoked=%3")
+                  .arg(dragHandler != nullptr)
+                  .arg(dragHandler ? dragHandler->property("acceptedButtons").toString() : QStringLiteral("?"))
+                  .arg(moveInvoked));
+    }
+    {
+        QObject *dialogCore = engine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("SpectacleCore"));
+        if (dialogCore) {
+            settings->setProperty("captureMode", 0); // Rectangular Region
+            dialogCore->setProperty("captureTimeRemaining", 2500);
+            dialogCore->setProperty("captureProgress", 0.5);
+            pump(5);
+            QObject *delayButton = nullptr;
+            for (QObject *object : allObjects(dialogRoot)) {
+                if (QString::fromLatin1(object->metaObject()->className())
+                        .contains(QStringLiteral("DelayButton"))) {
+                    delayButton = object;
+                    break;
+                }
+            }
+            const QString cancelText = delayButton ? delayButton->property("text").toString() : QString();
+            bool iconOk = false;
+            const QString cancelIcon = evaluateOn(delayButton, QStringLiteral("icon.name"), &iconOk).toString();
+            const bool progressOk = delayButton
+                && std::abs(delayButton->property("progress").toDouble() - 0.5) < 0.01;
+            const bool textOk = cancelText == QStringLiteral("Cancel (3 seconds)");
+            if (delayButton) {
+                QMetaObject::invokeMethod(delayButton, "clicked", Qt::DirectConnection);
+            }
+            pump(3);
+            dialogCore->setProperty("captureTimeRemaining", 0);
+            dialogCore->setProperty("captureProgress", 0.0);
+            pump(3);
+            check("dialog_capture_mode_cancel_delay",
+                  delayButton && textOk && progressOk
+                      && iconOk && cancelIcon == QStringLiteral("dialog-cancel"),
+                  QStringLiteral("text=[%1] progress=%2 icon=[%3] iconOk=%4")
+                      .arg(cancelText)
+                      .arg(delayButton ? delayButton->property("progress").toDouble() : -1.0)
+                      .arg(cancelIcon).arg(iconOk));
+        }
+    }
+    {
+        clickKeyOnWindow(&dialog, Qt::Key_Comma,
+                         Qt::ControlModifier | Qt::ShiftModifier);
+        pump(8);
+        QWindow *prefsWindow = nullptr;
+        for (QWindow *top : QGuiApplication::topLevelWindows()) {
+            if (top != &dialog && top->isVisible()
+                && top->title().contains(QStringLiteral("Configure Spectacle"))) {
+                prefsWindow = top;
+            }
+        }
+        check("dialog_preferences_shortcut_opens_dialog", prefsWindow != nullptr,
+              prefsWindow ? prefsWindow->title() : QStringLiteral("missing"));
+        if (prefsWindow) {
+            prefsWindow->close();
+            pump(3);
+        }
+    }
 
     // Binding ImagePlatform.supportedShutterModes -> CaptureSettingsColumn.
     QObject *imagePlatform = engine->singletonInstance<QObject *>(
@@ -306,8 +678,73 @@ int spectacle_qt_pages_selftest()
     }
     check("dialog_navigation_tab_bar", tabBar != nullptr);
     if (tabBar) {
+        auto tabAction = [&](const QString &name) -> QObject * {
+            const QVariantList actions = tabBar->property("actions").toList();
+            for (const QVariant &value : actions) {
+                if (QObject *action = value.value<QObject *>()) {
+                    if (action->objectName() == name) {
+                        return action;
+                    }
+                }
+            }
+            return findByName(tabBar, name);
+        };
+        QObject *screenshotTab = tabAction(QStringLiteral("screenshotTabAction"));
+        QObject *recordingTab = tabAction(QStringLiteral("recordingTabAction"));
+        auto iconName = [](QObject *action) -> QString {
+            if (!action) {
+                return QString();
+            }
+            bool ok = false;
+            const QString name = evaluateOn(action, QStringLiteral("icon.name"), &ok).toString();
+            return ok ? name : QString();
+        };
+        check("dialog_tabs_text_icon_checked",
+              screenshotTab && recordingTab
+                  && screenshotTab->property("text").toString() == QStringLiteral("Screenshot")
+                  && screenshotTab->property("checked").toBool()
+                  && iconName(screenshotTab) == QStringLiteral("camera-photo")
+                  && recordingTab->property("text").toString() == QStringLiteral("Recording")
+                  && !recordingTab->property("checked").toBool()
+                  && iconName(recordingTab) == QStringLiteral("camera-video"),
+              QStringLiteral("shot=[%1/%2/%3] rec=[%4/%5/%6]")
+                  .arg(screenshotTab ? screenshotTab->property("text").toString() : QStringLiteral("?"),
+                       screenshotTab ? screenshotTab->property("checked").toString() : QStringLiteral("?"),
+                       iconName(screenshotTab),
+                       recordingTab ? recordingTab->property("text").toString() : QStringLiteral("?"),
+                       recordingTab ? recordingTab->property("checked").toString() : QStringLiteral("?"),
+                       iconName(recordingTab)));
+        QObject *dialogCore = engine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("SpectacleCore"));
+        QObject *videoPlatform = dialogCore
+            ? dialogCore->property("videoPlatform").value<QObject *>() : nullptr;
+        bool tabDisabledWithoutModes = false;
+        if (videoPlatform && recordingTab) {
+            QMetaObject::invokeMethod(videoPlatform, "setFakeModes",
+                                      Q_ARG(int, 0), Q_ARG(int, 15));
+            pump(4);
+            tabDisabledWithoutModes =
+                !recordingTab->property("enabled").toBool()
+                && recordingTab->property("tooltip").toString().contains(
+                    QStringLiteral("not supported on the current platform"));
+            QMetaObject::invokeMethod(videoPlatform, "setFakeModes",
+                                      Q_ARG(int, 7), Q_ARG(int, 15));
+            pump(4);
+        }
+        check("dialog_recording_tab_disabled_without_support",
+              tabDisabledWithoutModes && recordingTab && recordingTab->property("enabled").toBool(),
+              QStringLiteral("disabled=%1 enabled=%2 tooltip=[%3]")
+                  .arg(tabDisabledWithoutModes)
+                  .arg(recordingTab ? recordingTab->property("enabled").toString() : QStringLiteral("?"))
+                  .arg(recordingTab ? recordingTab->property("tooltip").toString() : QString()));
         tabBar->setProperty("currentIndex", 1);
         pump(6);
+        check("dialog_recording_tab_checked_after_switch",
+              recordingTab && recordingTab->property("checked").toBool()
+                  && screenshotTab && !screenshotTab->property("checked").toBool(),
+              QStringLiteral("shot=%1 rec=%2")
+                  .arg(screenshotTab ? screenshotTab->property("checked").toString() : QStringLiteral("?"))
+                  .arg(recordingTab ? recordingTab->property("checked").toString() : QStringLiteral("?")));
         const QStringList recordingTexts = collectTexts(dialogRoot);
         check("dialog_recording_tab_texts",
               recordingTexts.contains(QStringLiteral("Make a Recording:"))
@@ -325,23 +762,78 @@ int spectacle_qt_pages_selftest()
         check("dialog_audio_supported_for_webm",
               sysAudio && sysAudio->property("enabled").toBool(),
               sysAudio ? sysAudio->property("enabled").toString() : QStringLiteral("missing"));
+        QObject *audioMic = findByText(dialogRoot, QStringLiteral("Record microphone"), QStringLiteral("CheckBox"));
+        const QString audioTip = attachedProperty(sysAudio, QStringLiteral("ToolTip"), "text").toString();
+        const QString micTip = attachedProperty(audioMic, QStringLiteral("ToolTip"), "text").toString();
+        const QString recPointerTip = attachedProperty(
+            findByText(dialogRoot, QStringLiteral("Include mouse pointer"), QStringLiteral("CheckBox")),
+            QStringLiteral("ToolTip"), "text").toString();
+        check("dialog_recording_settings_tooltips",
+              !audioTip.isEmpty() && !micTip.isEmpty() && !recPointerTip.isEmpty(),
+              QStringLiteral("sys=[%1] mic=[%2] pointer=[%3]").arg(audioTip, micTip, recPointerTip));
         settings->setProperty("preferredVideoFormat", 4); // WebP
         pump(2);
         check("dialog_audio_disabled_for_webp",
               sysAudio && !sysAudio->property("enabled").toBool(),
               sysAudio ? sysAudio->property("enabled").toString() : QStringLiteral("missing"));
+        const QString sysDescription = attachedProperty(sysAudio, QStringLiteral("Accessible"), "description").toString();
+        const QString micDescription = attachedProperty(audioMic, QStringLiteral("Accessible"), "description").toString();
+        check("dialog_audio_disabled_accessible_description",
+              sysDescription == QStringLiteral("The selected video format does not support audio.")
+                  && micDescription == sysDescription,
+              QStringLiteral("sys=[%1] mic=[%2]").arg(sysDescription, micDescription));
         QObject *audioMessage = findFirstClass(dialogRoot, QStringLiteral("InlineMessage"));
         check("dialog_audio_unsupported_message_visible",
               audioMessage && audioMessage->property("visible").toBool(),
               audioMessage ? audioMessage->property("visible").toString() : QStringLiteral("missing"));
         settings->setProperty("preferredVideoFormat", 1); // WebM
         pump(2);
+        const QString sysDescriptionEnabled = attachedProperty(sysAudio, QStringLiteral("Accessible"), "description").toString();
+        const QString micDescriptionEnabled = attachedProperty(audioMic, QStringLiteral("Accessible"), "description").toString();
         check("dialog_audio_restored",
               sysAudio && sysAudio->property("enabled").toBool()
-                  && audioMessage && !audioMessage->property("visible").toBool(),
-              QStringLiteral("enabled=%1 msgVisible=%2")
+                  && audioMessage && !audioMessage->property("visible").toBool()
+                  && sysDescriptionEnabled.isEmpty() && micDescriptionEnabled.isEmpty(),
+              QStringLiteral("enabled=%1 msgVisible=%2 desc=[%3]/[%4]")
                   .arg(sysAudio ? sysAudio->property("enabled").toString() : QStringLiteral("?"))
-                  .arg(audioMessage ? audioMessage->property("visible").toString() : QStringLiteral("?")));
+                  .arg(audioMessage ? audioMessage->property("visible").toString() : QStringLiteral("?"))
+                  .arg(sysDescriptionEnabled, micDescriptionEnabled));
+        QObject *recordingGrid = findByName(dialogRoot, QStringLiteral("dialogRecordingGrid"));
+        check("dialog_recording_grid_layout",
+              recordingGrid && recordingGrid->property("columns").toInt() == 2
+                  && recordingGrid->property("rows").toInt() == 2,
+              QStringLiteral("grid=%1 cols=%2 rows=%3")
+                  .arg(recordingGrid != nullptr)
+                  .arg(recordingGrid ? recordingGrid->property("columns").toInt() : -1)
+                  .arg(recordingGrid ? recordingGrid->property("rows").toInt() : -1));
+        QObject *videoPointer = findByText(dialogRoot,
+            QStringLiteral("Include mouse pointer"), QStringLiteral("CheckBox"));
+        QObject *microphone = findByText(dialogRoot,
+            QStringLiteral("Record microphone"), QStringLiteral("CheckBox"));
+        settings->setProperty("videoIncludePointer", true);
+        settings->setProperty("videoRecordSystemAudio", true);
+        settings->setProperty("videoRecordMicrophone", true);
+        pump(3);
+        const bool recordingSettingsChecked = videoPointer && videoPointer->property("checked").toBool()
+            && sysAudio && sysAudio->property("checked").toBool()
+            && microphone && microphone->property("checked").toBool();
+        bool recordingSettingsToggled = false;
+        if (videoPointer) {
+            clickObject(&dialog, videoPointer);
+            pump(3);
+            recordingSettingsToggled = !settings->property("videoIncludePointer").toBool();
+        }
+        settings->setProperty("videoIncludePointer", false);
+        settings->setProperty("videoRecordSystemAudio", false);
+        settings->setProperty("videoRecordMicrophone", false);
+        pump(2);
+        check("dialog_recording_settings_bindings",
+              recordingSettingsChecked && recordingSettingsToggled
+                  && !settings->property("videoIncludePointer").toBool()
+                  && !settings->property("videoRecordSystemAudio").toBool()
+                  && !settings->property("videoRecordMicrophone").toBool(),
+              QStringLiteral("checked=%1 toggled=%2")
+                  .arg(recordingSettingsChecked).arg(recordingSettingsToggled));
     }
     dialog.close();
     pump(2);
@@ -424,6 +916,217 @@ int spectacle_qt_pages_selftest()
     check("viewer_zoom_bindings",
           screenshotView && fitZoom > 0 && minZoom > 0 && maxZoom >= 1.0 && currentZoom > 0,
           QStringLiteral("fit=%1 min=%2 max=%3 cur=%4").arg(fitZoom).arg(minZoom).arg(maxZoom).arg(currentZoom));
+    check("viewer_normal_fit_zoom",
+          std::abs(currentZoom - fitZoom) < 0.05,
+          QStringLiteral("current=%1 fit=%2").arg(currentZoom).arg(fitZoom));
+    {
+        QObject *undoLoader = findByName(viewerRoot, QStringLiteral("viewerHeaderUndoRedoLoader"));
+        const bool hidden = waitUntil([&]() {
+            return undoLoader && undoLoader->property("state").toString() == QStringLiteral("inactive")
+                && countClass(viewerRoot, QStringLiteral("UndoRedoGroup")) == 0;
+        }, 100);
+        check("viewer_undo_redo_hidden_normal",
+              hidden && countClass(viewerRoot, QStringLiteral("UndoRedoGroup")) == 0,
+              QStringLiteral("state=%1 count=%2")
+                  .arg(undoLoader ? undoLoader->property("state").toString() : QStringLiteral("?"))
+                  .arg(countClass(viewerRoot, QStringLiteral("UndoRedoGroup"))));
+    }
+    {
+        auto *mouseArea = qobject_cast<QQuickItem *>(
+            findByName(viewerRoot, QStringLiteral("viewerScreenshotMouseArea")));
+        const int openShape = mouseArea ? int(mouseArea->cursor().shape()) : -1;
+        const QPoint center(viewer.width() / 2, viewer.height() / 2);
+        if (mouseArea && mouseArea->isEnabled()) {
+            QTest::mousePress(&viewer, Qt::LeftButton, Qt::NoModifier, center, 5);
+            pump(3);
+        }
+        const int pressedShape = mouseArea ? int(mouseArea->cursor().shape()) : -1;
+        if (mouseArea && mouseArea->isEnabled()) {
+            QTest::mouseRelease(&viewer, Qt::LeftButton, Qt::NoModifier, center, 5);
+            pump(3);
+        }
+        const int releasedShape = mouseArea ? int(mouseArea->cursor().shape()) : -1;
+        check("viewer_drag_mousearea_cursor_shapes",
+              mouseArea && mouseArea->isEnabled()
+                  && openShape == int(Qt::OpenHandCursor)
+                  && pressedShape == int(Qt::ClosedHandCursor)
+                  && releasedShape == int(Qt::OpenHandCursor),
+              QStringLiteral("enabled=%1 open=%2 pressed=%3 released=%4")
+                  .arg(mouseArea ? mouseArea->isEnabled() : false)
+                  .arg(openShape).arg(pressedShape).arg(releasedShape));
+    }
+
+    {
+        QObject *header = findByName(viewerRoot, QStringLiteral("viewerHeader"));
+        QObject *headerButtons = findByName(viewerRoot, QStringLiteral("viewerHeaderButtons"));
+        QObject *headerSeparator = findByName(viewerRoot, QStringLiteral("viewerHeaderSeparator"));
+        check("viewer_header_toolbar_button_grid",
+              header && headerButtons
+                  && headerButtons->property("animationsEnabled").toBool()
+                  && headerSeparator && headerSeparator->property("visible").toBool(),
+              QStringLiteral("header=%1 buttons=%2 animations=%3 sep=%4")
+                  .arg(header != nullptr).arg(headerButtons != nullptr)
+                  .arg(headerButtons ? headerButtons->property("animationsEnabled").toString() : QStringLiteral("?"))
+                  .arg(headerSeparator != nullptr));
+        QObject *saveButton = findButtonByText(viewerRoot, QStringLiteral("Save"));
+        QObject *saveAsButton = findButtonByText(viewerRoot, QStringLiteral("Save As…"));
+        QObject *copyButton = findButtonByText(viewerRoot, QStringLiteral("Copy"));
+        QObject *ocrButton = findButtonByText(viewerRoot, QStringLiteral("Extract Text"));
+        QObject *copyLocationButton = findButtonByText(viewerRoot, QStringLiteral("Copy Location"));
+        QObject *editButton = findButtonByText(viewerRoot, QStringLiteral("Edit…"));
+        QObject *exportButton = findButtonByText(viewerRoot, QStringLiteral("Export"));
+        QObject *newScreenshotButton = findButtonByText(viewerRoot, QStringLiteral("New Screenshot"));
+        QObject *newRecordingButton = findButtonByText(viewerRoot, QStringLiteral("New Recording"));
+        QObject *optionsButton = findButtonByText(viewerRoot, QStringLiteral("Options"));
+        const bool ocrAvailable = vCore && vCore->property("ocrAvailable").toBool();
+        QObject *vVideoPlatform = vCore ? vCore->property("videoPlatform").value<QObject *>() : nullptr;
+        const bool recordingSupported = vVideoPlatform
+            && vVideoPlatform->property("supportedRecordingModes").toInt() != 0;
+        check("viewer_image_actions_visibility",
+              saveButton && saveButton->property("visible").toBool()
+                  && saveAsButton && saveAsButton->property("visible").toBool()
+                  && saveAsButton->property("display").toInt() == 0 // IconOnly
+                  && copyButton && copyButton->property("visible").toBool()
+                  && ocrButton && ocrButton->property("visible").toBool() == ocrAvailable
+                  && copyLocationButton && !copyLocationButton->property("visible").toBool()
+                  && editButton && editButton->property("visible").toBool()
+                  && editButton->property("checkable").toBool()
+                  && exportButton && exportButton->property("visible").toBool()
+                  && newScreenshotButton && newScreenshotButton->property("visible").toBool()
+                  && newRecordingButton && newRecordingButton->property("visible").toBool()
+                  && newRecordingButton->property("enabled").toBool() == recordingSupported
+                  && optionsButton && optionsButton->property("visible").toBool(),
+              QStringLiteral("save=%1/%2 saveAs=%3/%4 copy=%5 ocr=%6/%7 ocrAvail=%8 copyLoc=%9 edit=%10/%11 export=%12 menus=%13/%14/%15 recEnabled=%16")
+                  .arg(saveButton != nullptr)
+                  .arg(saveButton ? saveButton->property("visible").toBool() : false)
+                  .arg(saveAsButton != nullptr)
+                  .arg(saveAsButton ? saveAsButton->property("display").toInt() : -1)
+                  .arg(copyButton ? copyButton->property("visible").toBool() : false)
+                  .arg(ocrButton != nullptr)
+                  .arg(ocrButton ? ocrButton->property("visible").toBool() : false)
+                  .arg(ocrAvailable)
+                  .arg(copyLocationButton ? copyLocationButton->property("visible").toBool() : false)
+                  .arg(editButton != nullptr)
+                  .arg(editButton ? editButton->property("visible").toBool() : false)
+                  .arg(exportButton ? exportButton->property("visible").toBool() : false)
+                  .arg(newScreenshotButton != nullptr)
+                  .arg(newRecordingButton != nullptr)
+                  .arg(optionsButton != nullptr)
+                  .arg(newRecordingButton ? newRecordingButton->property("enabled").toBool() : false));
+        QObject *ocrAction = ocrButton ? ocrButton->property("action").value<QObject *>() : nullptr;
+        const int ocrStatus = vCore ? vCore->property("ocrStatus").toInt() : 0;
+        const bool ocrActionEnabled = ocrAction && ocrAction->property("enabled").toBool();
+        const bool ocrExpected = ocrAvailable && ocrStatus != 1;
+        check("viewer_image_actions_enabled",
+              saveButton && saveButton->property("display").toInt() == 0
+                  && saveButton->property("enabled").toBool()
+                  && copyButton && copyButton->property("enabled").toBool()
+                  && exportButton && exportButton->property("enabled").toBool()
+                  && editButton && editButton->property("enabled").toBool()
+                  && !editButton->property("checked").toBool()
+                  && ocrActionEnabled == ocrExpected,
+              QStringLiteral("save=%1/%2 copy=%3 export=%4 edit=%5/%6 ocr=%7 expected=%8 status=%9")
+                  .arg(saveButton ? saveButton->property("display").toInt() : -1)
+                  .arg(saveButton ? saveButton->property("enabled").toBool() : false)
+                  .arg(copyButton ? copyButton->property("enabled").toBool() : false)
+                  .arg(exportButton ? exportButton->property("enabled").toBool() : false)
+                  .arg(editButton ? editButton->property("enabled").toBool() : false)
+                  .arg(editButton ? editButton->property("checked").toBool() : false)
+                  .arg(ocrActionEnabled).arg(ocrExpected).arg(ocrStatus));
+        {
+            struct MenuBinding {
+                const char *button;
+                const char *menu;
+            };
+            const MenuBinding bindings[] = {
+                {"exportMenuButton", "ExportMenu"},
+                {"screenshotModeMenuButton", "ScreenshotModeMenu"},
+                {"recordingModeMenuButton", "RecordingModeMenu"},
+                {"optionsMenuButton", "OptionsMenu"},
+            };
+            bool rolesOk = true;
+            bool downOk = true;
+            QStringList roleDetails;
+            for (const MenuBinding &binding : bindings) {
+                QObject *button = findByName(viewerRoot, QString::fromLatin1(binding.button));
+                QObject *menu = engine->singletonInstance<QObject *>(
+                    QStringLiteral("org.kde.spectacle.private"), QString::fromLatin1(binding.menu));
+                const int role = attachedProperty(button, QStringLiteral("Accessible"), "role").toInt();
+                roleDetails.append(QStringLiteral("%1=%2").arg(QString::fromLatin1(binding.button)).arg(role));
+                if (!button || role != 0x39) { // QAccessible::ButtonMenu
+                    rolesOk = false;
+                }
+                if (!button || !menu) {
+                    downOk = false;
+                    continue;
+                }
+                menu->setProperty("visible", true);
+                pump(3);
+                const bool downOn = button->property("down").toBool();
+                menu->setProperty("visible", false);
+                pump(3);
+                const bool downOff = !button->property("down").toBool();
+                if (!downOn || !downOff) {
+                    downOk = false;
+                    roleDetails.append(QStringLiteral("%1:down=%2/%3")
+                                           .arg(QString::fromLatin1(binding.button))
+                                           .arg(downOn).arg(downOff));
+                }
+            }
+            check("viewer_menu_buttons_accessible_role_down",
+                  rolesOk && downOk,
+                  roleDetails.join(QStringLiteral("|")));
+        }
+        const QString recordingTip = attachedProperty(newRecordingButton,
+            QStringLiteral("ToolTip"), "text").toString();
+        check("viewer_recording_menu_tooltip",
+              newRecordingButton
+                  && recordingTip == QStringLiteral("This feature is not supported on the current platform"),
+              recordingTip);
+        bool recordingDisabledWithoutSupport = false;
+        if (vVideoPlatform && newRecordingButton) {
+            QMetaObject::invokeMethod(vVideoPlatform, "setFakeModes",
+                                      Q_ARG(int, 0), Q_ARG(int, 15));
+            pump(4);
+            recordingDisabledWithoutSupport = !newRecordingButton->property("enabled").toBool();
+            QMetaObject::invokeMethod(vVideoPlatform, "setFakeModes",
+                                      Q_ARG(int, 7), Q_ARG(int, 15));
+            pump(4);
+        }
+        check("viewer_recording_menu_disabled_without_support",
+              recordingDisabledWithoutSupport && newRecordingButton
+                  && newRecordingButton->property("enabled").toBool(),
+              QStringLiteral("disabled=%1 enabledAfter=%2")
+                  .arg(recordingDisabledWithoutSupport)
+                  .arg(newRecordingButton ? newRecordingButton->property("enabled").toString() : QStringLiteral("?")));
+        const qreal separatorX = headerSeparator ? headerSeparator->property("x").toDouble() : -1.0;
+        const qreal editX = editButton ? editButton->property("x").toDouble() : -1.0;
+        const qreal newScreenshotX = newScreenshotButton
+            ? newScreenshotButton->property("x").toDouble() : -1.0;
+        check("viewer_header_separator_between_actions",
+              headerSeparator && editButton && newScreenshotButton
+                  && separatorX > editX && separatorX < newScreenshotX,
+              QStringLiteral("sep=%1 edit=%2 newShot=%3")
+                  .arg(separatorX).arg(editX).arg(newScreenshotX));
+        if (editButton) {
+            clickObject(&viewer, editButton);
+            pump(6);
+            const bool toggledOn = viewer.isAnnotating()
+                && viewerRoot->property("state").toString() == QStringLiteral("annotating")
+                && editButton->property("checked").toBool();
+            clickObject(&viewer, editButton);
+            pump(6);
+            const bool toggledOff = !viewer.isAnnotating()
+                && viewerRoot->property("state").toString() == QStringLiteral("normal")
+                && !editButton->property("checked").toBool();
+            check("viewer_edit_button_toggles_annotating", toggledOn && toggledOff,
+                  QStringLiteral("on=%1 off=%2 state=%3")
+                      .arg(toggledOn).arg(toggledOff)
+                      .arg(viewerRoot->property("state").toString()));
+        } else {
+            check("viewer_edit_button_toggles_annotating", false, QStringLiteral("missing edit button"));
+        }
+    }
 
     viewer.setAnnotating(true);
     pump(6);
@@ -433,16 +1136,360 @@ int spectacle_qt_pages_selftest()
     check("viewer_annotations_toolbar_present",
           countClass(viewerRoot, QStringLiteral("AnnotationsToolBarContents")) >= 1,
           QString::number(countClass(viewerRoot, QStringLiteral("AnnotationsToolBarContents"))));
+    {
+        QObject *annotationsBar = findByName(viewerRoot, QStringLiteral("viewerAnnotationsToolBar"));
+        QObject *separator = findByName(viewerRoot, QStringLiteral("viewerSeparator"));
+        QObject *footer = findByName(viewerRoot, QStringLiteral("viewerFooterLoader"));
+        QObject *contents = findFirstClass(viewerRoot, QStringLiteral("AnnotationsToolBarContents"));
+        QObject *zoomLabel = findByName(viewerRoot, QStringLiteral("viewerZoomLabel"));
+        QObject *zoomEditor = findByName(viewerRoot, QStringLiteral("viewerZoomEditor"));
+        QObject *optionsLoader = findByName(viewerRoot, QStringLiteral("viewerOptionsLoader"));
+        const bool barsVisible = waitUntil([&]() {
+            return annotationsBar && annotationsBar->property("visible").toBool()
+                && separator && separator->property("visible").toBool()
+                && footer && footer->property("visible").toBool();
+        }, 120);
+        bool flowEvalOk = false;
+        const bool flowTopOk = evaluateOn(contents,
+            QStringLiteral("flow === Grid.TopToBottom"), &flowEvalOk).toBool();
+        const bool layoutOk = flowTopOk
+            && contents && contents->property("displayMode").toInt() == 0
+            && contents->property("showNoneButton").toBool();
+        const bool noneButton = findButtonByText(contents, QStringLiteral("None")) != nullptr;
+        bool percentOk = false;
+        const QString percentText = evaluateOn(zoomEditor,
+            QStringLiteral("textFromValue(100, Qt.locale('en_US'))"), &percentOk).toString();
+        QObject *undoButton = findButtonByText(viewerRoot, QStringLiteral("Undo"));
+        QObject *redoButton = findButtonByText(viewerRoot, QStringLiteral("Redo"));
+        const bool undoRedoOk = undoButton && redoButton
+            && undoButton->property("autoRepeat").toBool()
+            && redoButton->property("autoRepeat").toBool()
+            && !undoButton->property("enabled").toBool()
+            && !redoButton->property("enabled").toBool();
+        const int textMenus = countClass(viewerRoot, QStringLiteral("TextContextMenuConnection"));
+        check("viewer_annotating_layout_and_footer",
+              barsVisible && annotationsBar && annotationsBar->property("width").toDouble() > 0
+                  && footer && footer->property("height").toDouble() > 0
+                  && flowEvalOk && layoutOk && noneButton
+                  && zoomLabel && zoomLabel->property("text").toString() == QStringLiteral("Zoom:")
+                  && zoomEditor
+                  && zoomEditor->property("from").toDouble()
+                      >= minZoom * 100.0 - 2.0
+                  && zoomEditor->property("to").toDouble()
+                      <= maxZoom * 100.0 + 2.0
+                  && zoomEditor->property("stepSize").toDouble() == 25.0
+                  && percentOk && percentText.contains(QStringLiteral("%"))
+                  && optionsLoader,
+              QStringLiteral("bars=%1 ab=%2 footer=%3 layoutOk=%4 evalOk=%5 none=%6 zoomEditor=%7 from=%8 to=%9 percent=[%10] options=%11")
+                  .arg(barsVisible)
+                  .arg(annotationsBar ? annotationsBar->property("width").toDouble() : -1.0)
+                  .arg(footer ? footer->property("height").toDouble() : -1.0)
+                  .arg(layoutOk).arg(flowEvalOk).arg(noneButton)
+                  .arg(zoomEditor != nullptr)
+                  .arg(zoomEditor ? zoomEditor->property("from").toDouble() : -1.0)
+                  .arg(zoomEditor ? zoomEditor->property("to").toDouble() : -1.0)
+                  .arg(percentText).arg(optionsLoader != nullptr));
+        const QString zoomTip = attachedProperty(zoomEditor, QStringLiteral("ToolTip"), "text").toString();
+        bool alignEvalOk = false;
+        const bool zoomAlignRight = evaluateOn(zoomEditor,
+            QStringLiteral("contentItem.horizontalAlignment === Text.AlignRight"), &alignEvalOk).toBool();
+        bool fromTextEvalOk = false;
+        const double zoomFromText = evaluateOn(zoomEditor,
+            QStringLiteral("valueFromText('250%', Qt.locale('en_US'))"), &fromTextEvalOk).toDouble();
+        check("viewer_zoom_tooltip_alignment_parser",
+              zoomTip == QStringLiteral("Image Zoom") && zoomAlignRight && alignEvalOk
+                  && fromTextEvalOk && std::abs(zoomFromText - 250.0) < 0.01,
+              QStringLiteral("tip=[%1] align=%2/%3 fromText=%4/%5")
+                  .arg(zoomTip).arg(zoomAlignRight).arg(alignEvalOk)
+                  .arg(zoomFromText).arg(fromTextEvalOk));
+        {
+            QObject *inlineList = findByName(viewerRoot, QStringLiteral("viewerInlineMessageList"));
+            const qreal barRight = annotationsBar
+                ? annotationsBar->property("x").toDouble() + annotationsBar->property("width").toDouble()
+                : -1.0;
+            const qreal inlineX = inlineList ? inlineList->property("x").toDouble() : -1.0;
+            const qreal inlineWidth = inlineList ? inlineList->property("width").toDouble() : -1.0;
+            const bool anchored = inlineList && annotationsBar
+                && std::abs(inlineX - barRight) < 2.0 && inlineWidth > 0
+                && std::abs((inlineX + inlineWidth) - viewerRoot->width()) < 2.5;
+            check("viewer_annotating_inline_geometry", anchored,
+                  QStringLiteral("x=%1 barRight=%2 width=%3 rootW=%4")
+                      .arg(inlineX).arg(barRight).arg(inlineWidth).arg(viewerRoot->width()));
+        }
+        {
+            QObject *wheelHandler = findByName(viewerRoot, QStringLiteral("viewerScreenshotWheelHandler"));
+            QObject *pinchHandler = findByName(viewerRoot, QStringLiteral("viewerScreenshotPinchHandler"));
+            QObject *zoomInShortcut = findByName(viewerRoot, QStringLiteral("viewerZoomInShortcut"));
+            QObject *zoomOutShortcut = findByName(viewerRoot, QStringLiteral("viewerZoomOutShortcut"));
+            pump(20);
+            const double zoomStart = screenshotView
+                ? screenshotView->property("currentZoom").toDouble() : 0.0;
+            clickKeyOnWindow(&viewer, Qt::Key_Plus, Qt::ControlModifier);
+            pump(4);
+            const double zoomAfterIn = screenshotView
+                ? screenshotView->property("currentZoom").toDouble() : 0.0;
+            clickKeyOnWindow(&viewer, Qt::Key_Minus, Qt::ControlModifier);
+            pump(4);
+            const double zoomAfterOut = screenshotView
+                ? screenshotView->property("currentZoom").toDouble() : 0.0;
+            const bool zoomInInvoked = zoomInShortcut && zoomInShortcut->property("enabled").toBool();
+            const bool zoomOutInvoked = zoomOutShortcut && zoomOutShortcut->property("enabled").toBool();
+            bool seqEvalOk = false;
+            const bool seqInMatches = evaluateOn(zoomInShortcut,
+                QStringLiteral("sequences.length > 0 && sequences[0] == StandardKey.ZoomIn"),
+                &seqEvalOk).toBool();
+            bool seqOutEvalOk = false;
+            const bool seqOutMatches = evaluateOn(zoomOutShortcut,
+                QStringLiteral("sequences.length > 0 && sequences[0] == StandardKey.ZoomOut"),
+                &seqOutEvalOk).toBool();
+            const bool wheelOk = wheelHandler
+                && evaluateOn(wheelHandler, QStringLiteral("scrollFlickableTarget")).toBool();
+            const bool pinchOk = pinchHandler
+                && pinchHandler->property("acceptedButtons").toInt() == int(Qt::LeftButton);
+            check("viewer_zoom_handlers_and_shortcuts",
+                  wheelHandler && pinchHandler && zoomInShortcut && zoomOutShortcut
+                      && wheelOk && pinchOk
+                      && zoomInInvoked && zoomOutInvoked
+                      && zoomAfterIn > zoomStart + 0.01
+                      && zoomAfterOut < zoomAfterIn - 0.01
+                      && seqEvalOk && seqInMatches
+                      && seqOutEvalOk && seqOutMatches,
+                  QStringLiteral("wheel=%1/%2 pinch=%3 in=%4 out=%5 zoom=%6->%7->%8 seqIn=%9/%10 seqOut=%11/%12")
+                      .arg(wheelHandler != nullptr).arg(wheelOk)
+                      .arg(pinchOk).arg(zoomInInvoked).arg(zoomOutInvoked)
+                      .arg(zoomStart).arg(zoomAfterIn).arg(zoomAfterOut)
+                      .arg(seqInMatches).arg(seqEvalOk)
+                      .arg(seqOutMatches).arg(seqOutEvalOk));
+
+            const double zoomBeforeWheel = screenshotView
+                ? screenshotView->property("currentZoom").toDouble() : 0.0;
+            if (screenshotView && viewer.isVisible()) {
+                const QPointF local(viewer.width() / 2.0, viewer.height() / 2.0);
+                const QPointF global(viewer.position().x() + local.x(),
+                                     viewer.position().y() + local.y());
+                QWheelEvent wheel(local, global, QPoint(), QPoint(0, 120),
+                                  Qt::NoButton, Qt::ControlModifier,
+                                  Qt::NoScrollPhase, false);
+                QCoreApplication::sendEvent(&viewer, &wheel);
+                pump(5);
+            }
+            const double zoomAfterWheel = screenshotView
+                ? screenshotView->property("currentZoom").toDouble() : 0.0;
+            check("viewer_zoom_ctrl_wheel_120",
+                  std::abs(zoomAfterWheel - zoomBeforeWheel) > 0.01,
+                  QStringLiteral("before=%1 after=%2").arg(zoomBeforeWheel).arg(zoomAfterWheel));
+
+            evaluateOn(screenshotView, QStringLiteral("zoomToPercent(maxZoom)"));
+            pump(3);
+            const double clampedMax = screenshotView
+                ? screenshotView->property("currentZoom").toDouble() : 0.0;
+            evaluateOn(screenshotView, QStringLiteral("zoomToPercent(minZoom)"));
+            pump(3);
+            const double clampedMin = screenshotView
+                ? screenshotView->property("currentZoom").toDouble() : 0.0;
+            check("viewer_zoom_clamps_min_max",
+                  std::abs(clampedMax - maxZoom) < 0.01
+                      && std::abs(clampedMin - minZoom) < 0.01,
+                  QStringLiteral("max=%1/%2 min=%3/%4")
+                      .arg(clampedMax).arg(maxZoom).arg(clampedMin).arg(minZoom));
+
+            // Pan em modo anotação: cursor mão aberta/fechada quando há conteúdo maior que viewport.
+            QObject *tool = document ? document->property("tool").value<QObject *>() : nullptr;
+            const QVariant originalToolType = tool ? tool->property("type") : QVariant();
+            if (tool) {
+                tool->setProperty("type", 0); // AnnotationTool.NoTool
+            }
+            evaluateOn(screenshotView, QStringLiteral("zoomToPercent(maxZoom)"));
+            pump(5);
+            auto *annotMouse = qobject_cast<QQuickItem *>(
+                findByName(viewerRoot, QStringLiteral("viewerScreenshotMouseArea")));
+            const bool panEnabled = annotMouse && annotMouse->isEnabled();
+            const int panOpen = annotMouse ? int(annotMouse->cursor().shape()) : -1;
+            const QPoint panCenter(viewer.width() / 2, viewer.height() / 2);
+            if (panEnabled) {
+                QTest::mousePress(&viewer, Qt::LeftButton, Qt::NoModifier, panCenter, 5);
+                pump(3);
+            }
+            const int panPressed = annotMouse ? int(annotMouse->cursor().shape()) : -1;
+            if (panEnabled) {
+                QTest::mouseRelease(&viewer, Qt::LeftButton, Qt::NoModifier, panCenter, 5);
+                pump(3);
+            }
+            if (tool && originalToolType.isValid()) {
+                tool->setProperty("type", originalToolType);
+            }
+            evaluateOn(screenshotView, QStringLiteral("zoomToPercent(fitZoom)"));
+            pump(4);
+            check("viewer_pan_cursor_when_content_overflow",
+                  panEnabled && panOpen == int(Qt::OpenHandCursor)
+                      && panPressed == int(Qt::ClosedHandCursor),
+                  QStringLiteral("enabled=%1 open=%2 pressed=%3")
+                      .arg(panEnabled).arg(panOpen).arg(panPressed));
+        }
+        check("viewer_undo_redo_annotating", undoRedoOk,
+              QStringLiteral("undo=%1 redo=%2 enabled=%3/%4 autoRepeat=%5/%6")
+                  .arg(undoButton != nullptr).arg(redoButton != nullptr)
+                  .arg(undoButton ? undoButton->property("enabled").toString() : QStringLiteral("?"))
+                  .arg(redoButton ? redoButton->property("enabled").toString() : QStringLiteral("?"))
+                  .arg(undoButton ? undoButton->property("autoRepeat").toString() : QStringLiteral("?"))
+                  .arg(redoButton ? redoButton->property("autoRepeat").toString() : QStringLiteral("?")));
+        check("viewer_text_context_menu_fields", textMenus >= 1,
+              QStringLiteral("connections=%1").arg(textMenus));
+        check("viewer_annotating_inline_messages_anchored",
+              findByName(viewerRoot, QStringLiteral("viewerInlineMessageList")) != nullptr
+                  && annotationsBar && footer,
+              QStringLiteral("inline=%1 bar=%2 footer=%3")
+                  .arg(findByName(viewerRoot, QStringLiteral("viewerInlineMessageList")) != nullptr)
+                  .arg(annotationsBar != nullptr).arg(footer != nullptr));
+    }
     viewer.setAnnotating(false);
     pump(6);
+    const QString normalState = viewerRoot->property("state").toString();
     check("viewer_normal_state_restored",
-          viewerRoot->property("state").toString() == QStringLiteral("normal"),
-          viewerRoot->property("state").toString());
+          normalState == QStringLiteral("normal"),
+          normalState);
+    {
+        QObject *annotationsBar = findByName(viewerRoot, QStringLiteral("viewerAnnotationsToolBar"));
+        QObject *footer = findByName(viewerRoot, QStringLiteral("viewerFooterLoader"));
+        const bool hidden = waitUntil([&]() {
+            return (!annotationsBar || !annotationsBar->property("visible").toBool())
+                && (!footer || !footer->property("visible").toBool());
+        }, 80);
+        check("viewer_normal_hides_annotating_bars", hidden,
+              QStringLiteral("barVisible=%1 footerVisible=%2")
+                  .arg(annotationsBar ? annotationsBar->property("visible").toBool() : false)
+                  .arg(footer ? footer->property("visible").toBool() : false));
+    }
+    {
+        // UIV-29: presets de título do CaptureWindow (Timer/Unsaved/Saved/Modified/default).
+        bool timerOk = false;
+        const int savedRemaining = vCore ? vCore->property("captureTimeRemaining").toInt() : 0;
+        if (vCore) {
+            vCore->setProperty("captureTimeRemaining", 2500);
+        }
+        viewer.applyTitlePreset(CaptureWindow::Timer);
+        const QString timerTitle = viewer.title();
+        timerOk = timerTitle == QStringLiteral("3 seconds");
+        if (vCore) {
+            vCore->setProperty("captureTimeRemaining", savedRemaining);
+        }
+        viewer.applyTitlePreset(CaptureWindow::Unsaved);
+        const QString unsavedTitle = viewer.title();
+        viewer.applyTitlePreset(CaptureWindow::Saved, QStringLiteral("foto.png"));
+        const QString savedTitle = viewer.title();
+        viewer.applyTitlePreset(CaptureWindow::Modified, QStringLiteral("foto.png"));
+        const QString modifiedTitle = viewer.title();
+        viewer.applyTitlePreset(CaptureWindow::Default);
+        const QString defaultTitle = viewer.title();
+        const QString expectedDefault = QGuiApplication::applicationDisplayName().isEmpty()
+            ? QCoreApplication::applicationName()
+            : QGuiApplication::applicationDisplayName();
+        viewer.setTitle(QStringLiteral("Previous Title"));
+        const int savedRemaining2 = vCore ? vCore->property("captureTimeRemaining").toInt() : 0;
+        if (vCore) {
+            vCore->setProperty("captureTimeRemaining", 3000);
+        }
+        CaptureWindow::setTitleForAll(CaptureWindow::Timer);
+        const QString timerAllTitle = viewer.title();
+        CaptureWindow::setTitleForAll(CaptureWindow::Previous);
+        const QString previousTitle = viewer.title();
+        CaptureWindow::setTitleForAll(CaptureWindow::Default);
+        if (vCore) {
+            vCore->setProperty("captureTimeRemaining", savedRemaining2);
+        }
+        viewer.setTitle(defaultTitle);
+        check("viewer_title_presets",
+              timerOk && unsavedTitle == QStringLiteral("Unsaved*")
+                  && savedTitle == QStringLiteral("foto.png")
+                  && modifiedTitle == QStringLiteral("foto.png*")
+                  && defaultTitle == expectedDefault
+                  && timerAllTitle == QStringLiteral("3 seconds")
+                  && previousTitle == QStringLiteral("Previous Title"),
+              QStringLiteral("timer=[%1] unsaved=[%2] saved=[%3] modified=[%4] default=[%5] timerAll=[%6] previous=[%7]")
+                  .arg(timerTitle, unsavedTitle, savedTitle, modifiedTitle, defaultTitle,
+                       timerAllTitle, previousTitle));
+    }
+    {
+        QStringList shortcutKeys;
+        for (QShortcut *shortcut : viewer.findChildren<QShortcut *>()) {
+            shortcutKeys.append(shortcut->key().toString());
+        }
+        check("viewer_window_shortcuts_registered",
+              shortcutKeys.contains(QKeySequence(QKeySequence::Save).toString())
+                  && shortcutKeys.contains(QKeySequence(QKeySequence::SaveAs).toString())
+                  && shortcutKeys.contains(QKeySequence(QKeySequence::Copy).toString())
+                  && shortcutKeys.contains(QKeySequence(QKeySequence::Print).toString()),
+              shortcutKeys.join(QStringLiteral(",")));
+        QObject *zoomInShortcut = findByName(viewerRoot, QStringLiteral("viewerZoomInShortcut"));
+        QObject *zoomOutShortcut = findByName(viewerRoot, QStringLiteral("viewerZoomOutShortcut"));
+        check("viewer_zoom_shortcuts_disabled_normal",
+              zoomInShortcut && zoomOutShortcut
+                  && !zoomInShortcut->property("enabled").toBool()
+                  && !zoomOutShortcut->property("enabled").toBool(),
+              QStringLiteral("in=%1 out=%2")
+                  .arg(zoomInShortcut ? zoomInShortcut->property("enabled").toString() : QStringLiteral("?"))
+                  .arg(zoomOutShortcut ? zoomOutShortcut->property("enabled").toString() : QStringLiteral("?")));
+    }
+    {
+        clickKeyOnWindow(&viewer, Qt::Key_N, Qt::ControlModifier);
+        pump(4);
+        clickKeyOnWindow(&viewer, Qt::Key_F1);
+        pump(4);
+        clickKeyOnWindow(&viewer, Qt::Key_Comma,
+                         Qt::ControlModifier | Qt::ShiftModifier);
+        pump(8);
+        QWindow *prefsWindow = nullptr;
+        for (QWindow *top : QGuiApplication::topLevelWindows()) {
+            if (top != &viewer && top->isVisible()
+                && top->title().contains(QStringLiteral("Configure Spectacle"))) {
+                prefsWindow = top;
+            }
+        }
+        check("viewer_global_shortcuts_and_preferences",
+              prefsWindow != nullptr,
+              prefsWindow ? prefsWindow->title() : QStringLiteral("missing"));
+        if (prefsWindow) {
+            prefsWindow->close();
+            pump(3);
+        }
+    }
+    {
+        bool rtlEvalOk = false;
+        const bool mirrorLtr = evaluateOn(viewerRoot, QStringLiteral("LayoutMirroring.enabled")).toBool();
+        QObject *annotationsBar = findByName(viewerRoot, QStringLiteral("viewerAnnotationsToolBar"));
+        QObject *headerButtons = findByName(viewerRoot, QStringLiteral("viewerHeaderButtons"));
+        const bool barMirrorLtr = annotationsBar && annotationsBar->property("mirrored").toBool();
+        const bool gridMirrorLtr = headerButtons && headerButtons->property("mirrored").toBool();
+        QGuiApplication::setLayoutDirection(Qt::RightToLeft);
+        pump(5);
+        const bool mirrorRtl = evaluateOn(viewerRoot, QStringLiteral("LayoutMirroring.enabled"), &rtlEvalOk).toBool();
+        const bool childrenInherit = evaluateOn(viewerRoot,
+            QStringLiteral("LayoutMirroring.childrenInherit")).toBool();
+        const bool barMirrorRtl = annotationsBar && annotationsBar->property("mirrored").toBool();
+        const bool gridMirrorRtl = headerButtons && headerButtons->property("mirrored").toBool();
+        QGuiApplication::setLayoutDirection(Qt::LeftToRight);
+        pump(4);
+        check("viewer_rtl_mirroring",
+              !mirrorLtr && mirrorRtl && rtlEvalOk && childrenInherit
+                  && annotationsBar && !barMirrorLtr && barMirrorRtl
+                  && headerButtons && !gridMirrorLtr && gridMirrorRtl,
+              QStringLiteral("ltr=%1 rtl=%2 ok=%3 inherit=%4 bar=%5/%6/%7 grid=%8/%9")
+                  .arg(mirrorLtr).arg(mirrorRtl).arg(rtlEvalOk).arg(childrenInherit)
+                  .arg(annotationsBar != nullptr).arg(barMirrorLtr).arg(barMirrorRtl)
+                  .arg(gridMirrorLtr).arg(gridMirrorRtl));
+    }
 
     // [ViewerWindow]: salva o tamanho ao fechar e restaura no próximo viewer.
     viewer.resize(704, 560);
     pump(4);
     const QSize savedViewerSize = viewer.size();
+    check("viewer_resize_updates_root",
+          viewerRoot && std::abs(viewerRoot->width() - viewer.width()) < 1.5
+              && std::abs(viewerRoot->height() - viewer.height()) < 1.5,
+          QStringLiteral("root=%1x%2 window=%3x%4")
+              .arg(viewerRoot ? viewerRoot->width() : 0)
+              .arg(viewerRoot ? viewerRoot->height() : 0)
+              .arg(viewer.width()).arg(viewer.height()));
     viewer.close();
     pump(4);
     bool configHasViewerWindow = false;
@@ -561,6 +1608,40 @@ int spectacle_qt_pages_selftest()
                       .arg(copyLocationAction ? copyLocationAction->property("enabled").toString() : QStringLiteral("?"))
                       .arg(editAction ? editAction->property("enabled").toString() : QStringLiteral("?"))
                       .arg(exportButton ? exportButton->property("visible").toString() : QStringLiteral("?")));
+            QObject *saveButton = findButtonByText(videoRoot, QStringLiteral("Save"));
+            QObject *saveAsButton = findButtonByText(videoRoot, QStringLiteral("Save As…"));
+            QObject *copyButton = findButtonByText(videoRoot, QStringLiteral("Copy"));
+            QObject *ocrButton = findButtonByText(videoRoot, QStringLiteral("Extract Text"));
+            QObject *copyLocationButton = findButtonByText(videoRoot, QStringLiteral("Copy Location"));
+            QObject *editButton = findButtonByText(videoRoot, QStringLiteral("Edit…"));
+            QObject *annotationsBar = findByName(videoRoot, QStringLiteral("viewerAnnotationsToolBar"));
+            QObject *footer = findByName(videoRoot, QStringLiteral("viewerFooterLoader"));
+            QObject *undoLoader = findByName(videoRoot, QStringLiteral("viewerHeaderUndoRedoLoader"));
+            const int undoRedoCount = countClass(videoRoot, QStringLiteral("UndoRedoGroup"));
+            check("viewer_video_action_buttons_and_bars",
+                  saveButton && !saveButton->property("visible").toBool()
+                      && saveAsButton && saveAsButton->property("visible").toBool()
+                      && saveAsButton->property("display").toInt() == 2 // TextBesideIcon
+                      && copyButton && !copyButton->property("visible").toBool()
+                      && ocrButton && !ocrButton->property("visible").toBool()
+                      && copyLocationButton && copyLocationButton->property("visible").toBool()
+                      && editButton && !editButton->property("visible").toBool()
+                      && (!annotationsBar || !annotationsBar->property("visible").toBool())
+                      && (!footer || !footer->property("visible").toBool())
+                      && undoRedoCount == 0
+                      && (!undoLoader || undoLoader->property("state").toString() == QStringLiteral("inactive")),
+                  QStringLiteral("save=%1 saveAs=%2/%3 copy=%4 ocr=%5 copyLoc=%6 edit=%7 barVis=%8 footerVis=%9 undo=%10 loader=%11")
+                      .arg(saveButton ? saveButton->property("visible").toString() : QStringLiteral("?"))
+                      .arg(saveAsButton ? saveAsButton->property("visible").toString() : QStringLiteral("?"))
+                      .arg(saveAsButton ? saveAsButton->property("display").toInt() : -1)
+                      .arg(copyButton ? copyButton->property("visible").toString() : QStringLiteral("?"))
+                      .arg(ocrButton ? ocrButton->property("visible").toString() : QStringLiteral("?"))
+                      .arg(copyLocationButton ? copyLocationButton->property("visible").toString() : QStringLiteral("?"))
+                      .arg(editButton ? editButton->property("visible").toString() : QStringLiteral("?"))
+                      .arg(annotationsBar ? annotationsBar->property("visible").toString() : QStringLiteral("?"))
+                      .arg(footer ? footer->property("visible").toString() : QStringLiteral("?"))
+                      .arg(undoRedoCount)
+                      .arg(undoLoader ? undoLoader->property("state").toString() : QStringLiteral("?")));
 
             QObject *recordingView = nullptr;
             QObject *mediaPlayer = nullptr;
@@ -1706,6 +2787,78 @@ int spectacle_qt_pages_selftest()
         }
         options.close();
         pump(2);
+    }
+
+    // UIV-36: erro de captura em GUI sem janela visível abre o DialogPage com
+    // mensagem inline de erro (sem QMessageBox modal); exige viewer/dialog criado.
+    {
+        CaptureWindow::closeAll();
+        pump(6);
+        auto countVisibleNormalWindows = [&]() {
+            int count = 0;
+            for (QWindow *window : QGuiApplication::topLevelWindows()) {
+                if (!window || !window->isVisible()) {
+                    continue;
+                }
+                if (window->type() == Qt::Popup || window->type() == Qt::ToolTip) {
+                    continue;
+                }
+                const auto flags = window->flags() & Qt::WindowType_Mask;
+                if (flags == Qt::Window || flags == Qt::Dialog) {
+                    ++count;
+                }
+            }
+            return count;
+        };
+        const int visibleBefore = countVisibleNormalWindows();
+        QObject *inlineModel = vEngine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("InlineMessageModel"));
+        if (inlineModel) {
+            QMetaObject::invokeMethod(inlineModel, "clear", Qt::DirectConnection);
+        }
+        pump(3);
+        const QString errorText = QStringLiteral("Falha de captura simulada para probe");
+        spectacle_qt_main_show_error_message(errorText, 0);
+        const bool windowShown = waitUntil([&]() {
+            return countVisibleNormalWindows() > visibleBefore;
+        }, 120);
+        pump(4);
+        int messageCount = 0;
+        QString messageText;
+        int messageType = -1;
+        if (inlineModel) {
+            messageCount = inlineModel->property("count").toInt();
+            QMetaObject::invokeMethod(inlineModel, "textAt", Qt::DirectConnection,
+                                      Q_RETURN_ARG(QString, messageText),
+                                      Q_ARG(int, 0));
+            QMetaObject::invokeMethod(inlineModel, "typeAt", Qt::DirectConnection,
+                                      Q_RETURN_ARG(int, messageType),
+                                      Q_ARG(int, 0));
+        }
+        CaptureWindow *errorWindow = nullptr;
+        for (CaptureWindow *candidate : CaptureWindow::instances()) {
+            if (candidate->isVisible() && candidate->mode() == CaptureWindow::Dialog) {
+                errorWindow = candidate;
+                break;
+            }
+        }
+        const QString expectedDialogTitle =
+            QGuiApplication::applicationDisplayName().isEmpty()
+            ? QCoreApplication::applicationName()
+            : QGuiApplication::applicationDisplayName();
+        check("main_error_opens_dialog_with_inline_error",
+              visibleBefore == 0 && windowShown && errorWindow != nullptr
+                  && errorWindow->title() == expectedDialogTitle
+                  && messageCount == 1 && messageText == errorText && messageType == 2,
+              QStringLiteral("visibleBefore=%1 shown=%2 dialog=%3 title=[%4] count=%5 type=%6 text=[%7]")
+                  .arg(visibleBefore).arg(windowShown).arg(errorWindow != nullptr)
+                  .arg(errorWindow ? errorWindow->title() : QStringLiteral("?"))
+                  .arg(messageCount).arg(messageType).arg(messageText));
+        if (inlineModel) {
+            QMetaObject::invokeMethod(inlineModel, "clear", Qt::DirectConnection);
+        }
+        CaptureWindow::closeAll();
+        pump(4);
     }
 
     qInfo().noquote() << "PAGES_TEST_RESULT pass=" << pass << "fail=" << fail;

@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use spectacle_capture::{CaptureBackend, CaptureOptions, InteractiveKind};
@@ -26,6 +27,18 @@ pub fn take_pending_capture() -> Option<i32> {
         .lock()
         .ok()
         .and_then(|mut queue| queue.pop_front())
+}
+
+static CANCEL_REQUESTED: AtomicBool = AtomicBool::new(false);
+
+/// UID-08: `SpectacleCore.cancelScreenshot()` sinaliza o loop principal para
+/// cancelar a captura atrasada pendente (botão "Cancel (N seconds)").
+pub fn request_cancel() {
+    CANCEL_REQUESTED.store(true, Ordering::SeqCst);
+}
+
+pub fn take_cancel_request() -> bool {
+    CANCEL_REQUESTED.swap(false, Ordering::SeqCst)
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -106,6 +119,15 @@ pub fn capture(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cancel_request_is_consumed_once() {
+        let _ = take_cancel_request();
+        assert!(!take_cancel_request());
+        request_cancel();
+        assert!(take_cancel_request());
+        assert!(!take_cancel_request());
+    }
 
     #[test]
     fn fake_frame_has_expected_rgba_layout() {

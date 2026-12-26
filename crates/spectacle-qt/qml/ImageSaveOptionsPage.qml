@@ -60,10 +60,14 @@ Item {
                 Layout.fillWidth: true
                 QQC.Label { text: i18n("Save Location:"); Layout.preferredWidth: 190 }
                 QQC.TextField {
+                    id: imageSaveLocationField
                     objectName: "imageSaveLocationField"
                     Layout.fillWidth: true
                     text: Settings.imageSaveLocation
                     onEditingFinished: Settings.imageSaveLocation = text
+                    TextContextMenuConnection {
+                        target: imageSaveLocationField
+                    }
                 }
                 QQC.Button {
                     objectName: "imageBrowseButton"
@@ -121,6 +125,9 @@ Item {
                     placeholderText: "%d"
                     text: Settings.imageFilenameTemplate
                     onTextEdited: Settings.imageFilenameTemplate = text
+                    TextContextMenuConnection {
+                        target: imageTemplateField
+                    }
                 }
                 QQC.ComboBox {
                     objectName: "imageFormatCombo"

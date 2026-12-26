@@ -84,6 +84,7 @@ fn schedule_or_run_capture(
         for update in actor.begin_launcher_delay(delay_ms) {
             emit_launcher_update(&update, service);
         }
+        spectacle_qt::main_runtime::set_capture_delay(delay_ms as i32, 0.0);
         *pending_capture = Some(PendingCapture {
             grab_bits,
             include_pointer,
@@ -113,6 +114,16 @@ fn advance_pending_capture(
     pending_capture: &mut Option<PendingCapture>,
     service: Option<&ServiceHandle>,
 ) {
+    if capture_flow::take_cancel_request() {
+        if let Some(canceled) = pending_capture.take() {
+            if let Some(update) = actor.cancel_launcher_delay() {
+                emit_launcher_update(&update, service);
+            }
+            spectacle_qt::main_runtime::set_capture_delay(0, 0.0);
+            eprintln!("SPECTACLE_MAIN_DELAY canceled ms={}", canceled.delay_ms);
+        }
+        return;
+    }
     let Some((started, delay_ms, last_tick)) = pending_capture
         .as_ref()
         .map(|pending| (pending.started, pending.delay_ms, pending.last_tick))
@@ -128,12 +139,22 @@ fn advance_pending_capture(
         pending.last_tick = now;
     }
     let tick = actor.advance_launcher_delay(elapsed_ms);
+    let remaining_ms = (delay_ms - elapsed_ms).max(0) as i32;
+    let progress = if delay_ms > 0 {
+        (elapsed_ms as f64 / delay_ms as f64).clamp(0.0, 1.0)
+    } else {
+        1.0
+    };
+    if !tick.finished {
+        spectacle_qt::main_runtime::set_capture_delay(remaining_ms, progress);
+    }
     for update in &tick.updates {
         emit_launcher_update(update, service);
     }
     if tick.finished
         && let Some(done) = pending_capture.take()
     {
+        spectacle_qt::main_runtime::set_capture_delay(0, 0.0);
         eprintln!("SPECTACLE_MAIN_DELAY done ms={}", done.delay_ms);
         perform_capture(
             done.grab_bits,
@@ -492,6 +513,9 @@ fn main() -> ExitCode {
     let probe_timeout = std::env::var("SPECTACLE_MAIN_PROBE_TIMEOUT_MS")
         .ok()
         .and_then(|value| value.parse::<u64>().ok());
+    let cancel_delay_after_ms = std::env::var("SPECTACLE_MAIN_CANCEL_DELAY_MS")
+        .ok()
+        .and_then(|value| value.parse::<u64>().ok());
     let started = Instant::now();
     let mut had_window = spectacle_qt::main_runtime::window_count() > 0;
     let mut keepalive_logged = false;
@@ -515,6 +539,13 @@ fn main() -> ExitCode {
             }
         }
         spectacle_qt::main_runtime::process_events(10);
+        if let (Some(cancel_after), Some(pending)) =
+            (cancel_delay_after_ms, pending_capture.as_ref())
+            && pending.started.elapsed() >= Duration::from_millis(cancel_after)
+        {
+            eprintln!("SPECTACLE_MAIN_CANCEL_TRIGGER after_ms={cancel_after}");
+            spectacle_qt::main_runtime::cancel_screenshot();
+        }
         advance_pending_capture(&mut actor, &mut pending_capture, service.as_ref());
         if background_capture
             && pending_capture.is_none()

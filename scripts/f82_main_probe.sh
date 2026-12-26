@@ -142,3 +142,42 @@ fi
 ' 2>/dev/null
 )"
 echo "$regionout"
+
+echo
+echo "## UID-08 cancelamento do atraso (cancelScreenshot -> main) e UID-24 launchAction=DoNotTakeScreenshot"
+uidout="$(
+dbus-run-session -- bash -c '
+work="'"$tmp"'"
+export LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen SPECTACLE_CONFIG="$work/uid.spectaclerc"
+export SPECTACLE_CAPTURE_FAKE=1 SPECTACLE_MAIN_NO_KGLOBALACCEL=1
+export SPECTACLE_MAIN_CANCEL_DELAY_MS=150
+timeout 10 '"$bin"' --background -f -d 3000 -o "$work/cancelled.png" > "$work/cancel.log" 2>&1
+echo cancel_exit=$?
+grep -E "SPECTACLE_MAIN_DELAY|SPECTACLE_MAIN_CANCEL_TRIGGER|SPECTACLE_CAPTURE_CANCEL|SPECTACLE_LAUNCHER_UPDATE kind=stopped|SPECTACLE_MAIN_PROBE" "$work/cancel.log" || true
+if [ -f "$work/cancelled.png" ]; then echo cancel_output_exists=1; else echo cancel_output_exists=0; fi
+cat > "$work/launch.spectaclerc" <<RC
+[General]
+launchAction=DoNotTakeScreenshot
+RC
+SPECTACLE_CONFIG="$work/launch.spectaclerc" SPECTACLE_MAIN_PROBE_TIMEOUT_MS=500 \
+  timeout 10 '"$bin"' --new-instance > "$work/launch.log" 2>&1
+echo launch_action_exit=$?
+grep -E "SPECTACLE_MAIN_CMD|SPECTACLE_MAIN_PROBE" "$work/launch.log" || true
+' 2>/dev/null
+)"
+echo "$uidout"
+
+echo
+echo "## UIV-36 erro de captura em GUI abre DialogPage com mensagem inline"
+errviewout="$(
+dbus-run-session -- bash -c '
+work="'"$tmp"'"
+export LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 SPECTACLE_CONFIG="$work/error.spectaclerc"
+export SPECTACLE_MAIN_NO_KGLOBALACCEL=1 SPECTACLE_MAIN_PROBE_TIMEOUT_MS=800
+unset SPECTACLE_CAPTURE_FAKE
+timeout 10 '"$bin"' --new-instance -f > "$work/error.log" 2>&1
+echo error_view_exit=$?
+grep -E "SPECTACLE_MAIN_CMD capture|SPECTACLE_MAIN_CAPTURE_ERROR|SPECTACLE_ERROR_MESSAGE|SPECTACLE_ERROR_VIEWER|SPECTACLE_MAIN_PROBE" "$work/error.log" || true
+' 2>/dev/null
+)"
+echo "$errviewout"

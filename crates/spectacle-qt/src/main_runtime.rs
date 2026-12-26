@@ -31,6 +31,10 @@ pub mod qobject {
         fn finish_recording();
         #[cxx_name = "spectacle_qt_main_set_fake_recording"]
         fn set_fake_recording(enabled: bool);
+        #[cxx_name = "spectacle_qt_main_set_capture_delay"]
+        fn set_capture_delay(remaining_ms: i32, progress: f64);
+        #[cxx_name = "spectacle_qt_main_cancel_screenshot"]
+        fn cancel_screenshot();
         #[cxx_name = "spectacle_qt_main_keepalive_active"]
         fn keepalive_active_raw() -> bool;
         #[cxx_name = "spectacle_qt_main_capture_activation_token"]
@@ -122,6 +126,14 @@ pub fn capture(
 
 pub fn set_fake_recording(enabled: bool) {
     qobject::set_fake_recording(enabled);
+}
+
+pub fn set_capture_delay(remaining_ms: i32, progress: f64) {
+    qobject::set_capture_delay(remaining_ms, progress);
+}
+
+pub fn cancel_screenshot() {
+    qobject::cancel_screenshot();
 }
 
 pub fn keepalive_active() -> bool {

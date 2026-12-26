@@ -12,6 +12,7 @@ import org.kde.spectacle.private
 
 FocusScope {
     id: root
+    objectName: "viewerRecordingView"
     readonly property bool hasAnimatedImage: animatedImage.status === Image.Ready
     readonly property bool hasContent: hasAnimatedImage || mediaPlayer.hasVideo
     readonly property bool playing: hasAnimatedImage ? animatedImage.playing : mediaPlayer.playing
@@ -33,6 +34,7 @@ FocusScope {
     }
 
     MouseArea {
+        objectName: "viewerRecordingMouseArea"
         anchors.fill: parent
         cursorShape: enabled ?
             (pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor)

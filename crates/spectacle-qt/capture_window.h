@@ -247,6 +247,7 @@ private:
     int m_pressedKeys = 0;
 
     static QList<CaptureWindow *> s_captureWindows;
+    static QList<CaptureWindow *> s_windows;
     static qreal s_maxDevicePixelRatio;
     static bool s_synchronizingVisibility;
     static bool s_synchronizingTitle;

@@ -8,6 +8,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.spectacle.private
 
 TtToolButton {
+    objectName: "recordingModeMenuButton"
     enabled: SpectacleCore.videoPlatform.supportedRecordingModes !== VideoPlatform.NoRecordingModes
     icon.name: "camera-video"
     text: i18nc("@action select new recording mode", "New Recording")

@@ -6,6 +6,7 @@ import QtQuick
 import org.kde.spectacle.private
 
 TtToolButton {
+    objectName: "optionsMenuButton"
     icon.name: "configure"
     text: i18nc("@action", "Options")
     down: pressed || OptionsMenu.visible

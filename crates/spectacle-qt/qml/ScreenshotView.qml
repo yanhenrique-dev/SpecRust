@@ -12,6 +12,7 @@ import org.kde.kquickimageeditor
 // Can't use ScrollView because ScrollView prevents mice from being able to drag the view
 EmptyPage {
     id: root
+    objectName: "viewerScreenshotView"
 
     readonly property real fitZoom: Math.min(flickable.width / SpectacleCore.annotationDocument.canvasRect.width,
                                              flickable.height / SpectacleCore.annotationDocument.canvasRect.height)
@@ -82,6 +83,7 @@ EmptyPage {
         contentHeight: Math.max(height, SpectacleCore.annotationDocument.canvasRect.height * annotationEditor.scale)
 
         Kirigami.WheelHandler {
+            objectName: "viewerScreenshotWheelHandler"
             property point angleDelta: Qt.point(0,0)
             Binding on angleDelta { // reset when annotation tools are hidden
                 value: Qt.point(0,0)
@@ -114,6 +116,7 @@ EmptyPage {
 
         PinchHandler {
             id: pinchHandler
+            objectName: "viewerScreenshotPinchHandler"
             acceptedButtons: Qt.LeftButton
             target: null
             // No 2 finger drag because it's difficult to make without the
@@ -144,6 +147,7 @@ EmptyPage {
         }
 
         MouseArea {
+            objectName: "viewerScreenshotMouseArea"
             z: -1
             anchors.fill: annotationEditor
             transformOrigin: annotationEditor.transformOrigin

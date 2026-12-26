@@ -29,6 +29,11 @@
   - **EXP-29:** `copy_path_remote_url` e `export_video_copy_path_remote_url` no `export_probe` comprovam que CopyPath de imagem/vídeo com URL remota (`sftp://…`) copia a URL literal no clipboard sem tentar salvar localmente.
   - **EXP-44:** `set_capture_image`/`set_capture_image_variant`/`show_ocr_viewer` aplicam o preset `Unsaved*` a uma nova captura, e o `ExportManager` atualiza o título do viewer para o nome do arquivo quando um save de imagem/vídeo é aceito (`set_viewer_title(3, fileName)`); `annotation_probe` valida `Unsaved*` em nova captura e o título salvo após o aceite com auto-save.
 
+- **Situação (F9.3 — UID 24/24 e UIV 36/36):** fechamento das páginas DialogPage/ViewerPage no probe offscreen e nos fluxos de runtime:
+  - **UID:** `pages_probe` (**161/0**) cobre tamanho fixo/paleta, abas Screenshot/Recording (texto, ícone, checked, aba Recording desabilitada sem modos com tooltip), listas inline, layouts 2×2, coluna dinâmica de modos, checkboxes de captura/gravação com tooltips e bindings, `DelaySpinBox` (0–99 s, “No Delay”, 1/1.5 s, `DoubleValidator` 2 casas, passo 100, desabilitado com Capture on click), botões Configure/Help, atalho Preferences (fallback `Ctrl+Shift+,`), título do Dialog igual ao nome do app, descrição acessível de áudio sem suporte, e botão de modo durante atraso (`Cancel (N seconds)`, ícone, progresso e clique → `SpectacleCore.cancelScreenshot`). `capture_flow::request_cancel`/`take_cancel_request` + `bin/spectacle.rs` cancelam o atraso de verdade (limpa fila, para Unity Launcher, restaura título e não gera arquivo) e `main_runtime::set_capture_delay` mantém `captureTimeRemaining`/`captureProgress`/título atualizados a cada tick.
+  - **UIV:** `pages_probe` cobre header ButtonGrid/separador, Undo/Redo só em `annotating` (autoRepeat e profundidade via `annotation_probe`), visibilidade/habilitação de Save/SaveAs/Copy/OCR/Copy Location/Export/Edit conforme imagem/vídeo/OCR, Edit checkable alternando `annotating`, menus New Screenshot/New Recording/Options com `Accessible.role: ButtonMenu`/`down`, tooltip de gravação sem suporte, zoom (fit/min/max, SpinBox 25 com sufixo %, alinhamento à direita, tooltip “Image Zoom”, Ctrl+wheel 120, pinch, Ctrl+/- e clamp), CropTool/dica (via `annotation_probe`), drag/DnD e cursores mão aberta/fechada com/sem pan, mensagens inline ancoradas à direita da barra, Loader alternando ScreenshotView/RecordingView, barras ocultas em normal/vídeo, títulos Timer/Unsaved/Saved/Modified/Previous/default, atalhos Save/SaveAs/Copy/Print/Preferences/Ctrl+N/F1/Esc, resize refletindo no root, RTL do viewer/barras e erro de captura abrindo DialogPage com mensagem inline de erro.
+  - **Correções de runtime:** `CaptureWindow` agora mantém registro de todas as janelas (`s_windows`) separado das janelas de captura overlay (`s_captureWindows`), permitindo `setTitleForAll`/`closeAll`/`instances` em viewer/diálogo sem afetar a sincronização multi-tela do overlay; `set_capture_delay`/`cancel_screenshot` expostos por `main_runtime`; campos de templates de imagem/vídeo e atalhos ganharam `TextContextMenuConnection`.
+
 ## Implementado (F8.1)
 
 Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacle-ipc`, `spectacle-cli`, `spectacle-config`, `spectacle-capture`, `spectacle-domain`).
@@ -104,6 +109,16 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 - Arquivos: `crates/spectacle-config/src/settings.rs`/`lib.rs`, `crates/spectacle-qt/src/config.rs`, `crates/spectacle-qt/src/core.rs`, `crates/spectacle-qt/src/export_manager.rs`, `crates/spectacle-qt/core_factory.cpp`, `settings_selftest.cpp`, `export_selftest.cpp`, `annotation_selftest.cpp`, `i18n_selftest.cpp`.
 - Matriz: **391/495 verdes** — EXP **46/46** (4 itens novos: `EXP-08/20/29/44`); restantes: CAP 0/36, OVL 35/38 (OVL-01/28/29), REC 27/38, UID 3/24, UIV 3/36.
 
+
+## Evidências F9.3
+
+- `fixtures/spikes/spectacle-qt-pages.log`: **161/0** — UID-02..24 e UIV-01..36 (ver lista de checagens em `MATRIZ-PARIDADE.md`), com `SPECTACLE_CAPTURE_CANCEL requested=1` (clique em Cancel), `SPECTACLE_CAPTURE_REQUEST mode=...` (Ctrl+N) e `HELP_MENU_ACTION kind=1` (F1).
+- `fixtures/spikes/spectacle-main-probe.log`: cancelamento do atraso (`SPECTACLE_MAIN_DELAY start ms=3000` → `SPECTACLE_MAIN_CANCEL_TRIGGER after_ms=150` → `SPECTACLE_CAPTURE_CANCEL requested=1` → `SPECTACLE_LAUNCHER_UPDATE kind=stopped` → `SPECTACLE_MAIN_DELAY canceled ms=3000`, `cancel_output_exists=0`), `launchAction=DoNotTakeScreenshot` → `SPECTACLE_MAIN_CMD open_dialog start_mode=Gui`, e erro de captura GUI → `SPECTACLE_ERROR_VIEWER shown=1 inline=1` com `dialogs=true windows=1`.
+- `fixtures/spikes/spectacle-qt-overlay.log`: **80/0** (regressão após registro de janelas; Escape/Preferences/Ctrl+N/F1 e cancelar preservando viewer).
+- Regressões: `annotation_probe` **72/0**, `ocr_probe` **63/0**, `export_probe` **140/0**, `settings_probe` **27/0**, `i18n_probe` **28/0**, `sys_probe` **7/0**, workspace **463 testes**, `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
+- Arquivos: `crates/spectacle-qt/pages_selftest.cpp`, `crates/spectacle-qt/src/qml_tooltips.rs`, `crates/spectacle-qt/src/capture_flow.rs`, `crates/spectacle-qt/src/bin/spectacle.rs`, `crates/spectacle-qt/src/core.rs`, `crates/spectacle-qt/src/main_runtime.rs`, `crates/spectacle-qt/main_runtime.cpp/.h`, `crates/spectacle-qt/capture_window.cpp/.h`, `crates/spectacle-qt/qml/{DialogPage,ViewerPage,ScreenshotView,RecordingView,DelaySpinBox,ImageSaveOptionsPage,VideoSaveOptionsPage,ShortcutsOptionsPage,*MenuButton}.qml`, `scripts/f82_main_probe.sh`.
+- Matriz: **445/495 verdes** — UID **24/24** e UIV **36/36**; restantes: CAP 0/36, OVL 35/38 (OVL-01/28/29), REC 27/38.
+
 ## Próximos passos (pós-F8)
 
 1. F8.6 fechada: PKG 14/14, overlay de região real e KWin→PipeWire ao vivo validados em KWin virtual headless. O cutover final (trocar o pacote `spectacle`/`replaces/conflicts`) continua restrito ao release final (F9/QA) e o workflow de release deve ser exercitado em CI real com tag.
@@ -117,5 +132,5 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 
 ## Próximos passos F9 (atualizado)
 
-1. EXP fechada em 46/46. Ficam OVL-01/28/29 (multi-tela/recorte e overlay de gravação de região/LayerShell, REC-05), REC 27/38, UID 3/24, UIV 3/36 e CAP 0/36.
+1. UID/UIV fechadas (24/24 e 36/36); EXP 46/46. Restam REC 27/38 (REC-05/08/10/12/16/17/24/26/31/32/38), OVL-01/28/29 (multi-tela/recorte e overlay de gravação de região/LayerShell, integra REC-05) e CAP 0/36; matriz **445/495**.
 2. QA final: CI real do workflow de release, build Flatpak real, teste em desktop Wayland/KWin físico e cutover final de pacote.

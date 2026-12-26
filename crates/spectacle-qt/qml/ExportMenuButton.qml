@@ -7,6 +7,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.spectacle.private
 
 TtToolButton {
+    objectName: "exportMenuButton"
     // FIXME: make export menu actually work with videos
     visible: !SpectacleCore.videoMode
     icon.name: "document-share"

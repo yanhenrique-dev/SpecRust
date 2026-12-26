@@ -32,6 +32,7 @@ EmptyPage {
         z: -1
         // Allow dragging the window from anywhere
         DragHandler {
+            objectName: "dialogDragHandler"
             acceptedButtons: Qt.LeftButton
             target: null
             // BUG: https://bugreports.qt.io/browse/QTBUG-110145
@@ -49,6 +50,7 @@ EmptyPage {
     component ConfigHelpButtonRow : Row {
         spacing: Kirigami.Units.mediumSpacing
         QQC.Button {
+            objectName: "dialogConfigureButton"
             y: dprRound((parent.height - height) / 2)
             icon.name: "configure"
             text: i18n("Configure Spectacle…")
@@ -58,6 +60,7 @@ EmptyPage {
         }
         // Only ToolButton supports the menu button style with qqc2-desktop-style
         QQC.ToolButton {
+            objectName: "dialogHelpButton"
             y: dprRound((parent.height - height) / 2)
             flat: false
             icon.name: "help-contents"
@@ -72,6 +75,7 @@ EmptyPage {
     Component {
         id: screenshotComponent
         GridLayout {
+            objectName: "dialogScreenshotGrid"
             rowSpacing: Kirigami.Units.mediumSpacing
             columnSpacing: Kirigami.Units.mediumSpacing * 4
             columns: 2
@@ -113,6 +117,7 @@ EmptyPage {
     Component {
         id: recordingComponent
         GridLayout {
+            objectName: "dialogRecordingGrid"
             rowSpacing: Kirigami.Units.mediumSpacing
             columnSpacing: Kirigami.Units.mediumSpacing * 4
             columns: 2
@@ -163,11 +168,13 @@ EmptyPage {
 
             actions: [
                 Kirigami.Action {
+                    objectName: "screenshotTabAction"
                     text: i18nc("@title:tab", "Screenshot")
                     icon.name: "camera-photo"
                     checked: tabBar.currentIndex === 0
                 },
                 Kirigami.Action {
+                    objectName: "recordingTabAction"
                     enabled: SpectacleCore.videoPlatform.supportedRecordingModes !== VideoPlatform.NoRecordingModes
                     text: i18nc("@title:tab", "Recording")
                     icon.name: "camera-video"
@@ -179,6 +186,7 @@ EmptyPage {
 
         InlineMessageList {
             id: inlineMessageList
+            objectName: "dialogInlineMessageList"
             width: parent.width
         }
     }
@@ -195,7 +203,7 @@ EmptyPage {
     // FIXME: This shortcut only exists here because spectacle interprets "Ctrl+Shift+,"
     // as "Ctrl+Shift+<" for some reason unless we use a QML Shortcut.
     Shortcut {
-        sequences: [StandardKey.Preferences]
+        sequences: [StandardKey.Preferences, "Ctrl+Shift+,"]
         onActivated: contextWindow.showPreferencesDialog()
     }
 }

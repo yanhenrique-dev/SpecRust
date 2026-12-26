@@ -170,6 +170,8 @@ void spectacle_qt_main_capture(int grab_mode,
                                bool include_shadow,
                                int start_mode);
 void spectacle_qt_main_set_fake_recording(bool enabled);
+void spectacle_qt_main_set_capture_delay(int remaining_ms, double progress);
+void spectacle_qt_main_cancel_screenshot();
 bool spectacle_qt_main_keepalive_active();
 void spectacle_qt_main_show_error_message(const QString &message, int start_mode);
 bool spectacle_qt_main_show_region_overlay(const QByteArray &rgba,

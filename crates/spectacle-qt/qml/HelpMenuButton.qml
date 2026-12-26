@@ -6,6 +6,7 @@ import QtQuick
 import org.kde.spectacle.private
 
 TtToolButton {
+    objectName: "helpMenuButton"
     icon.name: "help-contents"
     text: i18nc("@action", "Help")
     down: pressed || HelpMenu.visible

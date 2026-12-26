@@ -17,15 +17,15 @@
 | EXP | 46 | 46 |
 | REC | 38 | 27 |
 | OCR | 28 | 28 |
-| UID | 24 | 3 |
-| UIV | 36 | 3 |
+| UID | 24 | 24 |
+| UIV | 36 | 36 |
 | SET | 33 | 33 |
 | MNU | 26 | 26 |
 | SYS | 25 | 25 |
 | CFG | 45 | 45 |
 | I18N | 13 | 13 |
 | PKG | 14 | 14 |
-| **Total** | **495** | **391** |
+| **Total** | **495** | **445** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
@@ -37,6 +37,7 @@
 > **Evidências F8.6:** `fixtures/spikes/f84-reproducible-build.log` (PKG-01: Rust 1.100.0 fixo, `vendor/qt-build-utils` com patch de `rcc`/ordem de módulos, `binary_reproducible=1`, `tarball_reproducible=1`; `docs/BUILD-REPRODUCIBLE.md`), `fixtures/spikes/f84-package-probe.log` (PKG-02/06/08/14: **83 arquivos**, 58 locales, 4 ícones, 10 licenças completas + `RUST-CRATES.md` 163 crates/0 UNKNOWN, smoke QML offscreen do binário instalado, uninstall 0 arquivos; `makepkg` real `makepkg_exit=0` com `.pkg.tar.zst` de 225 entradas; `.deb` real via `ar` com 83 arquivos/58 locales/10 licenças executável), `fixtures/spikes/f84-release-probe.log` (PKG-10: workflow atualizado, SBOM CycloneDX 1.4 164 componentes, `SHA256SUMS`, smoke offscreen + X11/Xvfb), `fixtures/spikes/f84-rollback-probe.log` (PKG-11: C++ 6.8.4 reutilizado com hash inalterado, `kreadconfig6` lê o `spectaclerc` Rust antes/depois, uninstall 0 arquivos), `fixtures/spikes/f84-kwin-live-probe.log` (F8.6: KWin 6.8.4 virtual headless, captura real ScreenShot2 `backend=kwin` PNG 320×200, overlay de região recortado 120×80, gravação real `zkde_screencast_unstable_v1`+KPipeWireRecord WebM VP9 320×200 salvo), `fixtures/spikes/spectacle-main-probe.log` (overlay de região com imagem real/auto-aceite e crop 120×80), regressões pages 113/0, export 138/0, settings 26/0, ocr 63/0, annotation 71/0, overlay 50/0, models 44/0, selection 32/0, geometry 33/0, i18n 27/0, sys 7/0; workspace **457 testes**; `cargo fmt --check`/`cargo clippy -D warnings` limpos; PKG **14/14**, total **367/495**.
 > **Evidências F9.1:** `fixtures/spikes/spectacle-qt-overlay.log` (`scripts/overlay_probe.sh`, **OVERLAY_TEST_RESULT pass= 80 fail= 0**): OVL-03 (`overlay_mask_quarter_black_empty`, `overlay_mask_half_selected_four_rects`, `overlay_mask_light_color_white`), OVL-04 (`overlay_dashed_outline_active_dpr`, `overlay_dashed_outline_inactive_tool_colors`), OVL-05 (`overlay_handles_hidden_empty`, `overlay_handles_hidden_while_dragging`, `overlay_eight_handles_visible_after_drag`), OVL-17 (`overlay_magnifier_shift_and_bounds`, `overlay_magnifier_never_always_modes`), OVL-18 (`overlay_drag_size_label_raw`), OVL-19 (`overlay_selection_hint_visible`, `overlay_selection_hint_hidden_with_selection`), OVL-21 (`overlay_main_toolbar_image_actions`, `overlay_video_toolbar_record_cancel`, `overlay_toolbars_allowed_with_selection`), OVL-22 (`overlay_toolbars_allowed_with_selection`), OVL-23/24 (`overlay_crop_button_maps_to_none_tool`, `overlay_annotations_toolbar_and_options_anchor`), OVL-25 (`overlay_toolbar_drag_remembers_position_and_z`), OVL-26 (`overlay_allow_toolbars_empty_hover`, `overlay_allow_toolbars_false_while_dragging`), OVL-27 (`overlay_toolbar_autoposition_main_and_finalizer`, `overlay_toolbar_finalizer_flips_near_bottom`, `overlay_toolbar_main_hides_on_collision`), OVL-30 (`overlay_toolbar_actions_trigger` Accept/Save/SaveAs/Copy), OVL-31 (`overlay_cancel_keeps_previous_viewer`, `overlay_escape_closes_capture_window`), OVL-32 (`overlay_window_shortcuts_registered`, `overlay_preferences_shortcut_opens_dialog`, `SPECTACLE_CAPTURE_REQUEST mode=1` para Ctrl+N, `HELP_MENU_ACTION kind=1` para F1), OVL-33 (`overlay_cancel_keeps_previous_viewer` com título `Unsaved*`/viewer preservado + `multi_initial_title_synced`/`multi_previous_title_restored`), OVL-36 (`overlay_dashed_outline_active_dpr` + `fixtures/spikes/spectacle-qt-geometry.log` com `dprRound`/`dprCeil`/`dprFloor`), OVL-37 (`overlay_rtl_mirroring`); `fixtures/spikes/spectacle-qt-annotation.log` (`annotation_probe` **72/0**, `crop_tool_help_hint_visible` para OVL-20); regressões pages 113/0, export 138/0, settings 26/0, ocr 63/0, i18n 27/0, sys 7/0; restam em OVL apenas OVL-01 (multi-tela/recorte), OVL-28 e OVL-29 (overlay de gravação de região/LayerShell); matriz **387/495** (OVL **35/38**).
 > **Evidências F9.2:** `fixtures/spikes/spectacle-qt-settings-dialog.log` (**27/0**: `image_quality_follows_format_capability`, `image_quality_formats_detected` cobre PNG/EXR sem qualidade e JPEG/WebP detectados por `QImageWriter::supportsOption(Quality)` + spinbox QML; EXP-08), `fixtures/spikes/spectacle-config-crate.log` (**32 testes**: `first_run_localized_defaults_are_persisted_once` e `explicit_template_and_location_are_not_overwritten` — pastas `translatedScreenshotsFolder`/`translatedScreencastsFolder` e prefixos de template traduzidos persistidos uma única vez, sem sobrescrever local/template explícitos; EXP-20) + `fixtures/spikes/spectacle-i18n-probe.log` (**28/0**: `first_run_localized_defaults_once_pt_BR` com `Captura_de_tela_`/`Gravação_de_tela_` e `Capturas de tela`/`Capturas de vídeo` gravados no `spectaclerc` em pt_BR), `fixtures/spikes/spectacle-qt-export.log` (**140/0**: +`copy_path_remote_url` e `export_video_copy_path_remote_url` copiando URL remota no clipboard; EXP-29), `fixtures/spikes/spectacle-qt-annotation.log` (**72/0**: `new_capture_clears_edit_existing_url` verifica título `Unsaved*` em nova captura e `accept_overlay_crops_shared_document_and_exports` verifica título do viewer atualizado para o nome do arquivo salvo; EXP-44), regressões overlay 80/0, pages 113/0, ocr 63/0, sys 7/0 e main probe verde; EXP **46/46**, matriz **391/495**.
+> **Evidências F9.3:** UID **24/24** e UIV **36/36** fechados com `fixtures/spikes/spectacle-qt-pages.log` (**PAGES_TEST_RESULT pass= 161 fail= 0**): UID (`dialog_window_title_app_name`, `dialog_screenshot_grid_layout`, `dialog_inline_message_list_header`, `dialog_capture_checkbox_tooltips`, `dialog_capture_mode_shortcuts_tooltip`, `dialog_window_drag_handler`, `dialog_config_help_buttons_open`, `dialog_preferences_shortcut_opens_dialog`, `dialog_tabs_text_icon_checked`, `dialog_recording_tab_disabled_without_support`, `dialog_recording_tab_checked_after_switch`, `dialog_recording_grid_layout`, `dialog_recording_mode_buttons`, `dialog_recording_settings_bindings`, `dialog_recording_settings_tooltips`, `dialog_capture_settings_bindings`, `dialog_delay_spinbox_contract` com `DoubleValidator` 0..99/2 casas, `dialog_audio_disabled_for_webp`, `dialog_audio_disabled_accessible_description`, `dialog_audio_unsupported_message_visible`, `dialog_audio_restored`, e clique em `Cancel (N seconds)` emitindo `SPECTACLE_CAPTURE_CANCEL requested=1`) e UIV (`viewer_header_toolbar_button_grid`, `viewer_header_separator_between_actions`, `viewer_undo_redo_hidden_normal`, `viewer_undo_redo_annotating`, `viewer_image_actions_visibility`/`viewer_image_actions_enabled`, `viewer_menu_buttons_accessible_role_down`, `viewer_recording_menu_disabled_without_support`/`viewer_recording_menu_tooltip`, `viewer_edit_button_toggles_annotating`, `viewer_zoom_tooltip_alignment_parser`, `viewer_zoom_handlers_and_shortcuts` (Ctrl+wheel 120, PinchHandler, Ctrl+/-), `viewer_zoom_ctrl_wheel_120`, `viewer_zoom_clamps_min_max`, `viewer_pan_cursor_when_content_overflow`, `viewer_drag_mousearea_cursor_shapes`, `viewer_annotating_layout_and_footer`, `viewer_annotating_inline_geometry`, `viewer_normal_hides_annotating_bars`, `viewer_title_presets` (Timer/Unsaved/Saved/Modified/Previous/default), `viewer_window_shortcuts_registered`, `viewer_global_shortcuts_and_preferences`, `viewer_rtl_mirroring`, `viewer_resize_updates_root`, `viewer_video_action_buttons_and_bars`, `viewer_text_context_menu_fields`, `main_error_opens_dialog_with_inline_error`; logs `SPECTACLE_CAPTURE_REQUEST mode=...` e `HELP_MENU_ACTION kind=1`). `fixtures/spikes/spectacle-main-probe.log`: UID-08 cancelamento real do atraso (`SPECTACLE_MAIN_DELAY start ms=3000`, `SPECTACLE_MAIN_CANCEL_TRIGGER after_ms=150`, `SPECTACLE_CAPTURE_CANCEL requested=1`, `SPECTACLE_LAUNCHER_UPDATE kind=stopped`, `SPECTACLE_MAIN_DELAY canceled ms=3000`, `cancel_output_exists=0`), UID-24 (`launchAction=DoNotTakeScreenshot` → `SPECTACLE_MAIN_CMD open_dialog start_mode=Gui`, `dialogs=true windows=1`; `-l`/OpenWithoutScreenshot já cobertos) e UIV-36 (`SPECTACLE_MAIN_CAPTURE_ERROR`, `SPECTACLE_ERROR_MESSAGE start_mode= 0`, `SPECTACLE_ERROR_VIEWER shown=1 inline=1`, `dialogs=true windows=1`). Testes Rust: `capture_flow::cancel_request_is_consumed_once` e 7 testes em `qml_tooltips` (tooltips/accessibility, transições/anchor/zoom/DnD, `ButtonMenu` role+down, `TextContextMenuConnection` em zoom/stroke/número/templates/atalhos); regressões verdes: `overlay_probe` **80/0** (Escape/Preferences/Ctrl+N/F1 e cancelar preservando viewer), `annotation_probe` **72/0** (hint do CropTool e undo/redo por profundidade), `ocr_probe` **63/0** (Extract Text desabilitado em Processing), `export_probe` **140/0** (DnD imagem/vídeo), `settings_probe` **27/0**, `i18n_probe` **28/0**, `sys_probe` **7/0**, workspace **463 testes**, fmt/clippy limpos; matriz **445/495** (UID **24/24**, UIV **36/36**; restam CAP 0/36, OVL 35/38, REC 27/38).
 > **Evidências F8.4:** `fixtures/spikes/f84-package-probe.log` (`packaging/install.sh` para destdir temporário: binário ELF em `bin/spectacle`, `.desktop` com 9 ações/Exec, `knotifications6/spectacle.notifyrc`, `metainfo/org.kde.spectacle.appdata.xml`, service D-Bus/systemd, docs e **58 locales `.mo`**; `--version` = `spectacle 2.0.0 (base Spectacle 6.8.80)`; `packaging/uninstall.sh` remove pelo manifesto e deixa 0 arquivos; `packaging/build_tarball.sh` gera `spectacle-rs-2.0.0-x86_64.tar.gz` + SHA-256) e `docs/CUTOVER-ROLLBACK.md` (dual-run, pacote `spectacle-rs` separado, rollback lendo o mesmo `spectaclerc`).
 > **Evidências F7.11:** `fixtures/spikes/spectacle-sys-probe.log` (**`SYS_TEST_RESULT pass= 7 fail= 0`**, `scripts/sys_probe.sh` com `SPECTACLE_LOG=debug`): `session_management_restart_never` (`SYS_SESSION connected= true restart_hint= 3` = `QSessionManager::RestartNever`, conexões `commitDataRequest`/`saveStateRequest` instaladas em `spectacle_qt_create_application`), `logging_category_spectacle_debug_enabled` (categoria `spectacle`, `SPECTACLE_LOG=debug` → `debug_enabled=true`, linhas `spectacle: SPECTACLE_LOG_DEBUG/INFO/WARNING`), `logging_env_toggles_category` (off/on), `activation_token_applied_and_cleared` (`XDG_ACTIVATION_TOKEN=sys-probe-token-17` capturado, aplicado no `showEvent` e limpo; `env_after_show_empty=true`), `activation_token_absent_is_noop`, `theme_breeze_fallback_and_icons` (`fallback=breeze`, ícones `spectacle`/`camera-photo` resolvidos em `/usr/share/icons`), `no_window_icon_pixmaps` (`QApplication::windowIcon()` nulo; `AboutData.program_logo=spectacle` coberto por `about_data_matches_main_cpp_metadata` em `spectacle-cli` 50 testes); regressões pages 113/0, export 138/0, settings 26/0, ocr 63/0, i18n 27/0, main probe F8.2/F8.3/F7.10 verde; workspace **456 testes**.
 > **Evidências F7.10:** `fixtures/spikes/spectacle-main-probe.log` (SYS-15: `--background -f -d 300 -o delayed.png` → `SPECTACLE_MAIN_DELAY start ms=300`, `SPECTACLE_LAUNCHER_UPDATE kind=started`/`stopped` e **16** `kind=progress` (0.0000..1.0), `SPECTACLE_MAIN_DELAY done ms=300`, PNG 320×200; `dbus-monitor` na sessão: **`unity_update_signals=19`** em `/org/kde/Spectacle` `com.canonical.Unity.LauncherEntry.Update`, `unity_visible_false=2`, `visible_true=1`, `progress_max=1`; SYS-22: gravação fake via gdbus → `SPECTACLE_MAIN_KEEPALIVE active=true kinds=recording`, `SPECTACLE_MAIN_PROBE result=timeout ... recording=screen keepalive=recording`; `export_probe`/`ocr_probe` mantêm os testes de `QEventLoopLocker` para notificações/OCR), `crates/spectacle-app` (**16 testes**: `launcher::tests` 4 — zero delay/advance/finish/cancel/restart; `keepalive::tests` 1; `AppActor` +2 — keepalive de gravação/notificação/OCR e `should_exit`, sequência Unity do delay); workspace **456 testes**.
@@ -378,70 +379,70 @@
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
 | UID-01 | Modo Dialog com tamanho fixo ao conteúdo (mínimo = máximo implícito); fundo `QPalette::Window` | ViewerWindow.cpp; DialogPage.qml | WindowHost + QML | [x] |
-| UID-02 | Arrastar a janela por qualquer área vazia via `startSystemMove()` (sem quebrar cliques) | DialogPage.qml | QML | [~] |
-| UID-03 | Cabeçalho com `Kirigami.NavigationTabBar`: abas "Screenshot" (camera-photo, padrão) e "Recording" (camera-video) | DialogPage.qml | QML | [~] |
-| UID-04 | Aba Recording desabilitada quando não há modos de gravação; tooltip "This feature is not supported on the current platform" | DialogPage.qml | QML + AppActor | [ ] |
-| UID-05 | Lista de mensagens inline no cabeçalho (largura total, animações) | DialogPage.qml; InlineMessageList.qml | InlineMessages + QML | [~] |
-| UID-06 | Aba Screenshot: layout 2×2 TopToBottom, título "Take a Screenshot:" | DialogPage.qml | QML | [~] |
-| UID-07 | Coluna de modos de captura dinâmica (CaptureModeButtonsColumn) com todos os modos suportados | DialogPage.qml; CaptureModeButtonsColumn.qml | QML + CaptureModeModel | [~] |
-| UID-08 | Botão de modo durante atraso: vira "Cancel (N seconds)" com ícone cancelar, barra de progresso e clique cancela | CaptureModeButtonsColumn.qml | QML + AppActor | [ ] |
-| UID-09 | Título "Options" na coluna de configurações | DialogPage.qml | QML | [~] |
+| UID-02 | Arrastar a janela por qualquer área vazia via `startSystemMove()` (sem quebrar cliques) | DialogPage.qml | QML | [x] |
+| UID-03 | Cabeçalho com `Kirigami.NavigationTabBar`: abas "Screenshot" (camera-photo, padrão) e "Recording" (camera-video) | DialogPage.qml | QML | [x] |
+| UID-04 | Aba Recording desabilitada quando não há modos de gravação; tooltip "This feature is not supported on the current platform" | DialogPage.qml | QML + AppActor | [x] |
+| UID-05 | Lista de mensagens inline no cabeçalho (largura total, animações) | DialogPage.qml; InlineMessageList.qml | InlineMessages + QML | [x] |
+| UID-06 | Aba Screenshot: layout 2×2 TopToBottom, título "Take a Screenshot:" | DialogPage.qml | QML | [x] |
+| UID-07 | Coluna de modos de captura dinâmica (CaptureModeButtonsColumn) com todos os modos suportados | DialogPage.qml; CaptureModeButtonsColumn.qml | QML + CaptureModeModel | [x] |
+| UID-08 | Botão de modo durante atraso: vira "Cancel (N seconds)" com ícone cancelar, barra de progresso e clique cancela | CaptureModeButtonsColumn.qml | QML + AppActor | [x] |
+| UID-09 | Título "Options" na coluna de configurações | DialogPage.qml | QML | [x] |
 | UID-10 | Checkbox "Include mouse pointer" + tooltip; ligado a `Settings.includePointer` | CaptureSettingsColumn.qml | QML + Settings | [x] |
-| UID-11 | Checkbox "Include window titlebar and borders" + tooltip; ligado a `includeDecorations` | CaptureSettingsColumn.qml | QML + Settings | [~] |
-| UID-12 | Checkbox "Include window shadow" + tooltip; desabilitado se decorações desligadas; ligado a `includeShadow` | CaptureSettingsColumn.qml | QML + Settings | [~] |
-| UID-13 | Checkbox "Quit after manual Save or Copy" + tooltip; ligado a `quitAfterSaveCopyExport` | CaptureSettingsColumn.qml | QML + Settings | [~] |
+| UID-11 | Checkbox "Include window titlebar and borders" + tooltip; ligado a `includeDecorations` | CaptureSettingsColumn.qml | QML + Settings | [x] |
+| UID-12 | Checkbox "Include window shadow" + tooltip; desabilitado se decorações desligadas; ligado a `includeShadow` | CaptureSettingsColumn.qml | QML + Settings | [x] |
+| UID-13 | Checkbox "Quit after manual Save or Copy" + tooltip; ligado a `quitAfterSaveCopyExport` | CaptureSettingsColumn.qml | QML + Settings | [x] |
 | UID-14 | Checkbox "Capture on click" + tooltip; visível só se backend suporta Immediate ou OnClick | CaptureSettingsColumn.qml | QML + Settings | [x] |
-| UID-15 | "Delay:" + DelaySpinBox 0–99 s, "No Delay" em 0, passos inteiros, até 2 casas, validação e locale; desabilitado com Capture on click | DelaySpinBox.qml | QML + Settings | [~] |
-| UID-16 | Botões "Configure Spectacle…" (abre Preferências) e "Help" (abre menu Ajuda) | DialogPage.qml | QML + MenuHost/DialogHost | [~] |
-| UID-17 | Aba Recording: layout 2×2, título "Make a Recording:" | DialogPage.qml | QML | [~] |
-| UID-18 | Botões de modo de gravação (RecordingModeButtonsColumn) com rótulos corretos | RecordingModeButtonsColumn.qml | QML + RecordingModeModel | [~] |
-| UID-19 | Configurações de gravação: "Include mouse pointer", "Record system audio", "Record microphone" com checkboxes | RecordingSettingsColumn.qml | QML + Settings | [~] |
-| UID-20 | Checkboxes de áudio desabilitados quando formato não suporta + `Accessible.description` + aviso "The selected video format does not support audio." | RecordingSettingsColumn.qml | QML + Settings | [~] |
-| UID-21 | Atalho `StandardKey.Preferences` (Ctrl+Shift+,) abre Preferências | DialogPage.qml | QML/WindowHost | [ ] |
-| UID-22 | Texto de ajuda do modo ao passar o mouse (atalhos globais dos modos) | CaptureModeButtonsColumn.qml | QML | [ ] |
-| UID-23 | Título da janela no modo Dialog (nome do app) | SpectacleWindow.cpp | WindowHost | [ ] |
-| UID-24 | Exibição do DialogPage quando `launchonly`, `launchAction=DoNotTakeScreenshot` ou pós-captura sem retorno | SpectacleCore.cpp | AppActor | [ ] |
+| UID-15 | "Delay:" + DelaySpinBox 0–99 s, "No Delay" em 0, passos inteiros, até 2 casas, validação e locale; desabilitado com Capture on click | DelaySpinBox.qml | QML + Settings | [x] |
+| UID-16 | Botões "Configure Spectacle…" (abre Preferências) e "Help" (abre menu Ajuda) | DialogPage.qml | QML + MenuHost/DialogHost | [x] |
+| UID-17 | Aba Recording: layout 2×2, título "Make a Recording:" | DialogPage.qml | QML | [x] |
+| UID-18 | Botões de modo de gravação (RecordingModeButtonsColumn) com rótulos corretos | RecordingModeButtonsColumn.qml | QML + RecordingModeModel | [x] |
+| UID-19 | Configurações de gravação: "Include mouse pointer", "Record system audio", "Record microphone" com checkboxes | RecordingSettingsColumn.qml | QML + Settings | [x] |
+| UID-20 | Checkboxes de áudio desabilitados quando formato não suporta + `Accessible.description` + aviso "The selected video format does not support audio." | RecordingSettingsColumn.qml | QML + Settings | [x] |
+| UID-21 | Atalho `StandardKey.Preferences` (Ctrl+Shift+,) abre Preferências | DialogPage.qml | QML/WindowHost | [x] |
+| UID-22 | Texto de ajuda do modo ao passar o mouse (atalhos globais dos modos) | CaptureModeButtonsColumn.qml | QML | [x] |
+| UID-23 | Título da janela no modo Dialog (nome do app) | SpectacleWindow.cpp | WindowHost | [x] |
+| UID-24 | Exibição do DialogPage quando `launchonly`, `launchAction=DoNotTakeScreenshot` ou pós-captura sem retorno | SpectacleCore.cpp | AppActor | [x] |
 
 ## UIV — ViewerPage (visualização, edição e player)
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| UIV-01 | Header toolbar com ButtonGrid e animações de layout | ViewerPage.qml | QML | [~] |
-| UIV-02 | Undo/Redo visíveis apenas em `annotating`; autoRepeat; habilitados por profundidade | ViewerPage.qml; UndoRedoGroup.qml | QML + KQuick | [ ] |
-| UIV-03 | Save (ícone) visível só fora de vídeo e se ação habilitada | ViewerPage.qml; SaveAction.qml | QML | [ ] |
-| UIV-04 | Save As: ícone no modo imagem; texto+ícone no modo vídeo | ViewerPage.qml; SaveAsAction.qml | QML | [ ] |
-| UIV-05 | Copy visível/habilitado só fora de vídeo | ViewerPage.qml; CopyImageAction.qml | QML | [ ] |
-| UIV-06 | Extract Text visível só fora de vídeo e se OCR disponível; desabilitado em Processing | ViewerPage.qml; OcrAction.qml | QML + AppActor | [ ] |
-| UIV-07 | Copy Location visível só em modo vídeo | ViewerPage.qml; CopyLocationAction.qml | QML | [ ] |
-| UIV-08 | Export visível/habilitado só fora de vídeo (menu) | ViewerPage.qml; ExportMenuButton.qml | QML + MenuHost | [ ] |
-| UIV-09 | Edit… botão checkable alterna `annotating`; só fora de vídeo | ViewerPage.qml; EditAction.qml | QML + AppActor | [ ] |
-| UIV-10 | Separador entre ações de imagem e menus de modo | ViewerPage.qml | QML | [ ] |
-| UIV-11 | New Screenshot (menu de modos) | ViewerPage.qml; ScreenshotModeMenuButton.qml | QML + MenuHost | [ ] |
-| UIV-12 | New Recording (menu de modos; desabilitado sem suporte; tooltip) | ViewerPage.qml; RecordingModeMenuButton.qml | QML + MenuHost | [ ] |
-| UIV-13 | Options (menu de configurações rápidas + Preferências + Ajuda) | ViewerPage.qml; OptionsMenuButton.qml | QML + MenuHost | [ ] |
-| UIV-14 | Botões de menu com `Accessible.role: ButtonMenu` e estado `down` ligado à visibilidade do menu | *MenuButton.qml | QML | [ ] |
-| UIV-15 | Layout normal (não anotando): imagem ajustada à janela (`fitZoom`), zoom mín/máx | ScreenshotView.qml | QML | [~] |
-| UIV-16 | Layout anotando: barra lateral esquerda (AnnotationsToolBarContents, TopToBottom, IconOnly, com None) | ViewerPage.qml | QML + KQuick | [~] |
-| UIV-17 | Layout anotando: barra inferior (AnnotationOptionsToolBarContents + separador + Zoom label + spinbox) | ViewerPage.qml | QML + KQuick | [ ] |
-| UIV-18 | Transições de layout (AnchorAnimation/SequentialAnimation, visibilidade de barras) | ViewerPage.qml | QML | [ ] |
-| UIV-19 | Zoom: label "Zoom:", SpinBox de minZoom×100 a maxZoom×100, passo 25, sufixo %, centralizado à direita, tooltip "Image Zoom" | ViewerPage.qml | QML | [ ] |
-| UIV-20 | Zoom por Ctrl+wheel (acumulador 120), pinch e teclas ZoomIn/ZoomOut em modo anotação; centralização no cursor/centro | ScreenshotView.qml; ViewerPage.qml | QML | [ ] |
-| UIV-21 | CropTool e dica de ajuda do Crop no ScreenshotView | ScreenshotView.qml | QML/KQuick | [ ] |
-| UIV-22 | Arrastar imagem fora de anotação move a janela (`startDrag`); com pan disponível, cursor mão aberta/fechada | ScreenshotView.qml | WindowHost | [ ] |
-| UIV-23 | Mensagens inline no topo, ancoradas à direita da barra de anotações | ViewerPage.qml | InlineMessages + QML | [~] |
-| UIV-24 | Loader central alterna RecordingView (vídeo) e ScreenshotView (imagem) | ViewerPage.qml | QML | [~] |
-| UIV-25 | Barra de anotações/rodapé ocultas nos estados normais (imagem não editando e vídeo) | ViewerPage.qml | QML | [~] |
+| UIV-01 | Header toolbar com ButtonGrid e animações de layout | ViewerPage.qml | QML | [x] |
+| UIV-02 | Undo/Redo visíveis apenas em `annotating`; autoRepeat; habilitados por profundidade | ViewerPage.qml; UndoRedoGroup.qml | QML + KQuick | [x] |
+| UIV-03 | Save (ícone) visível só fora de vídeo e se ação habilitada | ViewerPage.qml; SaveAction.qml | QML | [x] |
+| UIV-04 | Save As: ícone no modo imagem; texto+ícone no modo vídeo | ViewerPage.qml; SaveAsAction.qml | QML | [x] |
+| UIV-05 | Copy visível/habilitado só fora de vídeo | ViewerPage.qml; CopyImageAction.qml | QML | [x] |
+| UIV-06 | Extract Text visível só fora de vídeo e se OCR disponível; desabilitado em Processing | ViewerPage.qml; OcrAction.qml | QML + AppActor | [x] |
+| UIV-07 | Copy Location visível só em modo vídeo | ViewerPage.qml; CopyLocationAction.qml | QML | [x] |
+| UIV-08 | Export visível/habilitado só fora de vídeo (menu) | ViewerPage.qml; ExportMenuButton.qml | QML + MenuHost | [x] |
+| UIV-09 | Edit… botão checkable alterna `annotating`; só fora de vídeo | ViewerPage.qml; EditAction.qml | QML + AppActor | [x] |
+| UIV-10 | Separador entre ações de imagem e menus de modo | ViewerPage.qml | QML | [x] |
+| UIV-11 | New Screenshot (menu de modos) | ViewerPage.qml; ScreenshotModeMenuButton.qml | QML + MenuHost | [x] |
+| UIV-12 | New Recording (menu de modos; desabilitado sem suporte; tooltip) | ViewerPage.qml; RecordingModeMenuButton.qml | QML + MenuHost | [x] |
+| UIV-13 | Options (menu de configurações rápidas + Preferências + Ajuda) | ViewerPage.qml; OptionsMenuButton.qml | QML + MenuHost | [x] |
+| UIV-14 | Botões de menu com `Accessible.role: ButtonMenu` e estado `down` ligado à visibilidade do menu | *MenuButton.qml | QML | [x] |
+| UIV-15 | Layout normal (não anotando): imagem ajustada à janela (`fitZoom`), zoom mín/máx | ScreenshotView.qml | QML | [x] |
+| UIV-16 | Layout anotando: barra lateral esquerda (AnnotationsToolBarContents, TopToBottom, IconOnly, com None) | ViewerPage.qml | QML + KQuick | [x] |
+| UIV-17 | Layout anotando: barra inferior (AnnotationOptionsToolBarContents + separador + Zoom label + spinbox) | ViewerPage.qml | QML + KQuick | [x] |
+| UIV-18 | Transições de layout (AnchorAnimation/SequentialAnimation, visibilidade de barras) | ViewerPage.qml | QML | [x] |
+| UIV-19 | Zoom: label "Zoom:", SpinBox de minZoom×100 a maxZoom×100, passo 25, sufixo %, centralizado à direita, tooltip "Image Zoom" | ViewerPage.qml | QML | [x] |
+| UIV-20 | Zoom por Ctrl+wheel (acumulador 120), pinch e teclas ZoomIn/ZoomOut em modo anotação; centralização no cursor/centro | ScreenshotView.qml; ViewerPage.qml | QML | [x] |
+| UIV-21 | CropTool e dica de ajuda do Crop no ScreenshotView | ScreenshotView.qml | QML/KQuick | [x] |
+| UIV-22 | Arrastar imagem fora de anotação move a janela (`startDrag`); com pan disponível, cursor mão aberta/fechada | ScreenshotView.qml | WindowHost | [x] |
+| UIV-23 | Mensagens inline no topo, ancoradas à direita da barra de anotações | ViewerPage.qml | InlineMessages + QML | [x] |
+| UIV-24 | Loader central alterna RecordingView (vídeo) e ScreenshotView (imagem) | ViewerPage.qml | QML | [x] |
+| UIV-25 | Barra de anotações/rodapé ocultas nos estados normais (imagem não editando e vídeo) | ViewerPage.qml | QML | [x] |
 | UIV-26 | Tamanho mínimo calculado (header, barras, 480 px) e aplicado à janela | ViewerPage.qml; ViewerWindow.cpp | WindowHost | [x] |
 | UIV-27 | Tamanho da janela viewer restaurado de `[ViewerWindow]` e salvo ao esconder/fechar | ViewerWindow.cpp | WindowHost + Config | [x] |
 | UIV-28 | Fundo acompanha paleta do sistema (Base no viewer, Window no diálogo) e muda com ApplicationPaletteChange | ViewerWindow.cpp; SpectacleWindow.cpp | WindowHost | [x] |
-| UIV-29 | Títulos: Timer ("N second(s)"), Unsaved*, Saved (nome), Modified (nome*), Previous, default | SpectacleWindow.cpp | AppActor + WindowHost | [ ] |
-| UIV-30 | Atalhos da janela: Save, Save As, Copy, Print, Preferences, New (Ctrl+N), Help (F1), Cancel/Close/Quit (Esc); teclas não consumidas pela UI | ViewerWindow.cpp; SpectacleWindow.cpp | WindowHost | [ ] |
-| UIV-31 | Drag & drop da imagem/vídeo no viewer | ViewerWindow.cpp; RecordingView.qml | WindowHost + DnD shim | [ ] |
-| UIV-32 | Modo vídeo: Save/SaveAs/CopyLocation/Export/Edit/OCR/Undo/Redo conforme regras | ViewerPage.qml; RecordingView.qml | QML + AppActor | [ ] |
-| UIV-33 | Redimensionamento da janela ajusta o root QML; sem cortar conteúdo | ViewerWindow.cpp | WindowHost | [ ] |
-| UIV-34 | RTL (`LayoutMirroring`) no viewer e nas barras | ViewerPage.qml | QML | [ ] |
-| UIV-35 | Menu de contexto de texto nos campos editáveis (zoom, stroke, número, template etc.) | TextContextMenu.cpp; TextContextMenuConnection.qml | TextContextMenu shim/QML | [ ] |
-| UIV-36 | Estado vazio/erro: viewer criado para exibir erro de captura com mensagem inline | SpectacleCore.cpp | AppActor + InlineMessages | [ ] |
+| UIV-29 | Títulos: Timer ("N second(s)"), Unsaved*, Saved (nome), Modified (nome*), Previous, default | SpectacleWindow.cpp | AppActor + WindowHost | [x] |
+| UIV-30 | Atalhos da janela: Save, Save As, Copy, Print, Preferences, New (Ctrl+N), Help (F1), Cancel/Close/Quit (Esc); teclas não consumidas pela UI | ViewerWindow.cpp; SpectacleWindow.cpp | WindowHost | [x] |
+| UIV-31 | Drag & drop da imagem/vídeo no viewer | ViewerWindow.cpp; RecordingView.qml | WindowHost + DnD shim | [x] |
+| UIV-32 | Modo vídeo: Save/SaveAs/CopyLocation/Export/Edit/OCR/Undo/Redo conforme regras | ViewerPage.qml; RecordingView.qml | QML + AppActor | [x] |
+| UIV-33 | Redimensionamento da janela ajusta o root QML; sem cortar conteúdo | ViewerWindow.cpp | WindowHost | [x] |
+| UIV-34 | RTL (`LayoutMirroring`) no viewer e nas barras | ViewerPage.qml | QML | [x] |
+| UIV-35 | Menu de contexto de texto nos campos editáveis (zoom, stroke, número, template etc.) | TextContextMenu.cpp; TextContextMenuConnection.qml | TextContextMenu shim/QML | [x] |
+| UIV-36 | Estado vazio/erro: viewer criado para exibir erro de captura com mensagem inline | SpectacleCore.cpp | AppActor + InlineMessages | [x] |
 ## SET — Preferências (SettingsDialog)
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |

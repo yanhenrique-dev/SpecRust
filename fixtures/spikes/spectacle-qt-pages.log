@@ -17,14 +17,68 @@ This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 PAGES_TEST PASS dialog_headings
 PAGES_TEST PASS dialog_config_help
+PAGES_TEST PASS dialog_window_title_app_name
+PAGES_TEST PASS dialog_screenshot_grid_layout
+Previously registered enum will be overwritten due to name clash: spectacle_qt::InlineMessageModel.Copy
+Possible conflicting items:
+    spectacle_qt::InlineMessageModel.SubType.Copy from scope spectacle_qt::InlineMessageModel injected by spectacle_qt::InlineMessageModel
+    spectacle_qt::InlineMessageModel.Control.Copy from scope spectacle_qt::InlineMessageModel injected by spectacle_qt::InlineMessageModel
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+PAGES_TEST PASS dialog_inline_message_list_header
 PAGES_TEST PASS dialog_checkbox_texts
+PAGES_TEST PASS dialog_capture_checkbox_tooltips
 PAGES_TEST PASS dialog_capture_mode_rows_shown
 PAGES_TEST PASS dialog_capture_mode_buttons
+PAGES_TEST PASS dialog_capture_mode_shortcuts_tooltip
 PAGES_TEST PASS dialog_delay_spinbox
 PAGES_TEST PASS dialog_pointer_checkbox_found
 PAGES_TEST PASS dialog_settings_to_checkbox
 PAGES_TEST PASS dialog_settings_to_checkbox_unchecked
 PAGES_TEST PASS dialog_capture_delay_binding
+PAGES_TEST PASS dialog_capture_settings_bindings
+PAGES_TEST PASS dialog_delay_spinbox_contract
+OCR_EVENT configSyncSuspended=true
+OCR_PREFS begin available=true processing=false suspended=true
+OCR_EVENT configSyncSuspended=false
+OCR_PREFS cancel suspended=false
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+PAGES_TEST PASS dialog_config_help_buttons_open
+PAGES_TEST PASS dialog_window_drag_handler
+SPECTACLE_CAPTURE_CANCEL requested=1
+PAGES_TEST PASS dialog_capture_mode_cancel_delay
+OCR_EVENT configSyncSuspended=true
+OCR_PREFS begin available=true processing=false suspended=true
+PAGES_TEST PASS dialog_preferences_shortcut_opens_dialog
+OCR_EVENT configSyncSuspended=false
+OCR_PREFS cancel suspended=false
 PAGES_TEST PASS dialog_image_platform_singleton
 PAGES_TEST PASS dialog_on_click_visible_with_both_shutters
 This plugin does not support propagateSizeHints()
@@ -34,20 +88,27 @@ This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 PAGES_TEST PASS dialog_on_click_visible_restored
 PAGES_TEST PASS dialog_navigation_tab_bar
+PAGES_TEST PASS dialog_tabs_text_icon_checked
+PAGES_TEST PASS dialog_recording_tab_disabled_without_support
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
+PAGES_TEST PASS dialog_recording_tab_checked_after_switch
 PAGES_TEST PASS dialog_recording_tab_texts
 PAGES_TEST PASS dialog_recording_mode_buttons
 PAGES_TEST PASS dialog_audio_supported_for_webm
+PAGES_TEST PASS dialog_recording_settings_tooltips
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 PAGES_TEST PASS dialog_audio_disabled_for_webp
+PAGES_TEST PASS dialog_audio_disabled_accessible_description
 PAGES_TEST PASS dialog_audio_unsupported_message_visible
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 PAGES_TEST PASS dialog_audio_restored
+PAGES_TEST PASS dialog_recording_grid_layout
+PAGES_TEST PASS dialog_recording_settings_bindings
 PAGES_TEST PASS viewer_load
 PAGES_TEST PASS viewer_root_and_document
 PAGES_TEST PASS viewer_fake_image_loaded
@@ -60,12 +121,48 @@ PAGES_TEST PASS viewer_screenshot_view_loaded
 PAGES_TEST PASS viewer_inline_message_list
 PAGES_TEST PASS viewer_action_texts
 PAGES_TEST PASS viewer_zoom_bindings
-qrc:/qt/qml/org/kde/spectacle/private/qml/ViewerPage.qml:211:21: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+PAGES_TEST PASS viewer_normal_fit_zoom
+PAGES_TEST PASS viewer_undo_redo_hidden_normal
+PAGES_TEST PASS viewer_drag_mousearea_cursor_shapes
+PAGES_TEST PASS viewer_header_toolbar_button_grid
+PAGES_TEST PASS viewer_image_actions_visibility
+PAGES_TEST PASS viewer_image_actions_enabled
+PAGES_TEST PASS viewer_menu_buttons_accessible_role_down
+PAGES_TEST PASS viewer_recording_menu_tooltip
+PAGES_TEST PASS viewer_recording_menu_disabled_without_support
+PAGES_TEST PASS viewer_header_separator_between_actions
+qrc:/qt/qml/org/kde/spectacle/private/qml/ViewerPage.qml:223:21: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
 This plugin does not support propagateSizeHints()
+PAGES_TEST PASS viewer_edit_button_toggles_annotating
 PAGES_TEST PASS viewer_annotating_state
 PAGES_TEST PASS viewer_annotations_toolbar_present
+PAGES_TEST PASS viewer_annotating_layout_and_footer
+PAGES_TEST PASS viewer_zoom_tooltip_alignment_parser
+PAGES_TEST PASS viewer_annotating_inline_geometry
+PAGES_TEST PASS viewer_zoom_handlers_and_shortcuts
+PAGES_TEST PASS viewer_zoom_ctrl_wheel_120
+PAGES_TEST PASS viewer_zoom_clamps_min_max
+PAGES_TEST PASS viewer_pan_cursor_when_content_overflow
+PAGES_TEST PASS viewer_undo_redo_annotating
+PAGES_TEST PASS viewer_text_context_menu_fields
+PAGES_TEST PASS viewer_annotating_inline_messages_anchored
 PAGES_TEST PASS viewer_normal_state_restored
 This plugin does not support propagateSizeHints()
+PAGES_TEST PASS viewer_normal_hides_annotating_bars
+PAGES_TEST PASS viewer_title_presets
+PAGES_TEST PASS viewer_window_shortcuts_registered
+PAGES_TEST PASS viewer_zoom_shortcuts_disabled_normal
+SPECTACLE_CAPTURE_REQUEST mode=0
+This plugin does not support QPlatformServices::openUrl() for 'https://docs.kde.org/stable5/en/spectacle/spectacle/index.html'.
+HELP_MENU_ACTION kind=1 handbook opened= false url= https://docs.kde.org/stable5/en/spectacle/spectacle/index.html
+OCR_EVENT configSyncSuspended=true
+OCR_PREFS begin available=true processing=false suspended=true
+This plugin does not support raise()
+PAGES_TEST PASS viewer_global_shortcuts_and_preferences
+OCR_EVENT configSyncSuspended=false
+OCR_PREFS cancel suspended=false
+PAGES_TEST PASS viewer_rtl_mirroring
+PAGES_TEST PASS viewer_resize_updates_root
 PAGES_TEST PASS viewer_window_size_saved
 PAGES_TEST PASS viewer_window_size_restored
 PAGES_TEST PASS viewer_video_media_fixtures_generated
@@ -73,45 +170,44 @@ PAGES_TEST PASS viewer_video_load
 qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version n9.1 GPL version 3 or later
 qt.multimedia.pipewire.registry: Failed to connect to pipewire instance "Host is down"
 PulseAudioService: pa_context_connect() failed
-Input #0, matroska,webm, from '/tmp/spectacle-igHxqC/clip.webm':
-  Metadata:
-    ENCODER         : Lavf63.16.100
-  Duration: 00:00:01.00, start: 0.000000, bitrate: Input #0, matroska,webm, from '/tmp/spectacle-igHxqC/clip.webm':
+Input #0, matroska,webm, from '/tmp/spectacle-Ljbjxr/clip.webm':
   Metadata:
     ENCODER         : Lavf63.16.100
   Duration: 00:00:01.00, start: 0.000000, bitrate: 27 kb/s
-27 kb/s
-  Stream #0  Stream #0:0: Video: vp9 (Profile 1), gbrp(pc, gbr/unknown/unknown, progressive), 64x64, SAR 1:1 DAR 1:1, 10 fps, 10 tbr, 1k tbn
+Input #0, matroska,webm, from '/tmp/spectacle-Ljbjxr/clip.webm':
+  Metadata:
+    ENCODER         : Lavf63.16.100
+  Duration: 00:00:01.00, start: 0.000000, bitrate: 27 kb/s
+  Stream #0:0: Video: vp9 (Profile 1), gbrp(pc, gbr/unknown/unknown, progressive), 64x64, SAR 1:1 DAR 1:1, 10 fps, 10 tbr, 1k tbn
     Metadata:
       ENCODER         : Lavc63.24.100 libvpx-vp9
-      DURATION        : 00:00:01.000000000
-:0: Video: vp9 (Profile 1), gbrp(pc, gbr/unknown/unknown, progressive), 64x64, SAR 1:1 DAR 1:1, 10 fps, 10 tbr, 1k tbn
+      DURATION        : 00:00:01.000000000  Stream #0:0: Video: vp9 (Profile 1), gbrp(pc, gbr/unknown/unknown, progressive), 64x64, SAR 1:1 DAR 1:1, 10 fps,
+10 tbr, 1k tbn
     Metadata:
       ENCODER         : Lavc63.24.100 libvpx-vp9
       DURATION        : 00:00:01.000000000
 qt.multimedia.playbackengine.codec: "No HW decoder found"
-[vp9 @ 0x564fbd917dc0] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x564fbd917dc0] Failed setup for format vaapi: hwaccel initialisation returned error.
-[vp9 @ 0x564fbd917dc0] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x564fbd917dc0] Failed setup for format vulkan: hwaccel initialisation returned error.
+[vp9 @ 0x55ce2f1e1a40] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x55ce2f1e1a40] Failed setup for format vaapi: hwaccel initialisation returned error.
+[vp9 @ 0x55ce2f1e1a40] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x55ce2f1e1a40] Failed setup for format vulkan: hwaccel initialisation returned error.
 qt.multimedia.playbackengine.codec: "No HW decoder found"
-[vp9 @ 0x564fbde896c0] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x564fbde896c0] Failed setup for format vaapi: hwaccel initialisation returned error.
-[vp9 @ 0x564fbde896c0] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x564fbde896c0] Failed setup for format vulkan: hwaccel initialisation returned error.
+[vp9 @ 0x55ce2f2a6800] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x55ce2f2a6800] Failed setup for format vaapi: hwaccel initialisation returned error.
+[vp9 @ 0x55ce2f2a6800] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x55ce2f2a6800] Failed setup for format vulkan: hwaccel initialisation returned error.
 This plugin does not support propagateSizeHints()
 PAGES_TEST PASS viewer_video_mode_uses_recording_view
 PAGES_TEST PASS viewer_video_actions_state
+PAGES_TEST PASS viewer_video_action_buttons_and_bars
 PAGES_TEST PASS recording_view_player_objects_found
 PAGES_TEST PASS recording_view_webm_loads_media_player
 PAGES_TEST PASS recording_view_webm_time_label
 PAGES_TEST PASS recording_view_webm_paused_after_load
 PAGES_TEST PASS recording_view_webm_seek_updates_position
 PAGES_TEST PASS recording_view_webm_play_pause_toggle
-[matroska,webm @ 0x7f9c4c005600] Read error at pos. 3477 (0xd95)
-[matroska,webm @ 0x7f9c4c005600] Read error at pos. 3477 (0xd95)
-[matroska,webm @ 0x7f9c58002000] Read error at pos. 3477 (0xd95)
-Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-igHxqC/clip.mp4':
+[matroska,webm @ 0x7f0768005600] Read error at pos. 3477 (0xd95)
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-Ljbjxr/clip.mp4':
   Metadata:
     major_brand     : isom
     minor_version   : 512
@@ -122,7 +218,7 @@ Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-igHxqC/clip.mp4':
     Metadata:
       handler_name    : VideoHandler
       encoder         : Lavc63.24.100 libx264
-Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-igHxqC/clip.mp4':
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-Ljbjxr/clip.mp4':
   Metadata:
     major_brand     : isom
     minor_version   : 512
@@ -136,24 +232,16 @@ Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-igHxqC/clip.mp4':
 PAGES_TEST PASS recording_view_mp4_loads_media_player
 PAGES_TEST PASS recording_view_video_output_present
 qt.multimedia.playbackengine.codec: "No HW decoder found"
-Input #0, gif, from '/tmp/spectacle-igHxqC/anim.gif':
+Input #0, gif, from '/tmp/spectacle-Ljbjxr/anim.gif':
   Duration: 00:00:00.60, start: 0.000000, bitrate: 41 kb/s
   Stream #0:0: Video: gif, bgra, 64x64 [SAR 64:64 DAR 1:1], 5 fps, 5 tbr, 100 tbn
 qt.multimedia.playbackengine.codec: "No HW decoder found"
-Input #0, gif, from '/tmp/spectacle-igHxqC/anim.gif':
+Input #0, gif, from '/tmp/spectacle-Ljbjxr/anim.gif':
   Duration: 00:00:00.60, start: 0.000000, bitrate: 41 kb/s
   Stream #0:0: Video: gif, bgra, 64x64 [SAR 64:64 DAR 1:1], 5 fps, 5 tbr, 100 tbn
 PAGES_TEST PASS recording_view_gif_uses_animated_image
 PAGES_TEST PASS recording_view_webp_uses_animated_image
-Input #0, matroska,webm, from '/tmp/spectacle-igHxqC/clip.webm':
-  Metadata:
-    ENCODER         : Lavf63.16.100
-  Duration: 00:00:01.00, start: 0.000000, bitrate: 27 kb/s
-  Stream #0:0: Video: vp9 (Profile 1), gbrp(pc, gbr/unknown/unknown, progressive), 64x64, SAR 1:1 DAR 1:1, 10 fps, 10 tbr, 1k tbn
-    Metadata:
-      ENCODER         : Lavc63.24.100 libvpx-vp9
-      DURATION        : 00:00:01.000000000
-Input #0, matroska,webm, from '/tmp/spectacle-igHxqC/clip.webm':
+Input #0, matroska,webm, from '/tmp/spectacle-Ljbjxr/clip.webm':
   Metadata:
     ENCODER         : Lavf63.16.100
   Duration: 00:00:01.00, start: 0.000000, bitrate: 27 kb/s
@@ -162,15 +250,23 @@ Input #0, matroska,webm, from '/tmp/spectacle-igHxqC/clip.webm':
       ENCODER         : Lavc63.24.100 libvpx-vp9
       DURATION        : 00:00:01.000000000
 qt.multimedia.playbackengine.codec: "No HW decoder found"
+Input #0, matroska,webm, from '/tmp/spectacle-Ljbjxr/clip.webm':
+  Metadata:
+    ENCODER         : Lavf63.16.100
+  Duration: 00:00:01.00, start: 0.000000, bitrate: 27 kb/s
+  Stream #0:0: Video: vp9 (Profile 1), gbrp(pc, gbr/unknown/unknown, progressive), 64x64, SAR 1:1 DAR 1:1, 10 fps, 10 tbr, 1k tbn
+    Metadata:
+      ENCODER         : Lavc63.24.100 libvpx-vp9
+      DURATION        : 00:00:01.000000000
+[vp9 @ 0x55ce2edcd000] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x55ce2edcd000] Failed setup for format vaapi: hwaccel initialisation returned error.
+[vp9 @ 0x55ce2edcd000] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x55ce2edcd000] Failed setup for format vulkan: hwaccel initialisation returned error.
 qt.multimedia.playbackengine.codec: "No HW decoder found"
-[vp9 @ 0x564fbdff2400] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x564fbdff2400] Failed setup for format vaapi: hwaccel initialisation returned error.
-[vp9 @ 0x564fbdff2400] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x564fbdff2400] Failed setup for format vulkan: hwaccel initialisation returned error.
-[vp9 @ 0x564fbde40a80] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x564fbde40a80] Failed setup for format vaapi: hwaccel initialisation returned error.
-[vp9 @ 0x564fbde40a80] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x564fbde40a80] Failed setup for format vulkan: hwaccel initialisation returned error.
+[vp9 @ 0x55ce2f47f040] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x55ce2f47f040] Failed setup for format vaapi: hwaccel initialisation returned error.
+[vp9 @ 0x55ce2f47f040] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x55ce2f47f040] Failed setup for format vulkan: hwaccel initialisation returned error.
 PAGES_TEST PASS recording_view_shows_recording_heading
 This plugin does not support propagateSizeHints()
 PAGES_TEST PASS options_harness_load
@@ -267,14 +363,10 @@ PAGES_TEST PASS menu_recording_mode_shortcuts
 SPECTACLE_RECORDING_MENU_START mode= 1 pointer= false invoked= true state= 1
 RECORDING_MODE_MENU_ACTION startRecording(mode=1 index=1 checked=0)
 PAGES_TEST PASS menu_recording_mode_trigger_starts_recording
-Previously registered enum will be overwritten due to name clash: spectacle_qt::InlineMessageModel.Copy
-Possible conflicting items:
-    spectacle_qt::InlineMessageModel.SubType.Copy from scope spectacle_qt::InlineMessageModel injected by spectacle_qt::InlineMessageModel
-    spectacle_qt::InlineMessageModel.Control.Copy from scope spectacle_qt::InlineMessageModel injected by spectacle_qt::InlineMessageModel
-RECORDING_EVENT saved+exported: file:///root/Videos/Screencasts/Screencast_1798323320837.webm
-[matroska,webm @ 0x7f9c4c00a900] Format matroska,webm detected only with low score of 1, misdetection possible!
+RECORDING_EVENT saved+exported: file:///root/Videos/Screencasts/Screencast_1798328555553.webm
+[matroska,webm @ 0x7f076c0296c0] Format matroska,webm detected only with low score of 1, misdetection possible!
 Truncating packet of size 11109 to 10
-[matroska,webm @ 0x7f9c4c00a900] EBML header parsing failed
+[matroska,webm @ 0x7f076c0296c0] EBML header parsing failed
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
 SPECTACLE_FAKE_RECORDING enabled= false invoked= true
 PAGES_TEST PASS text_context_editor_created
@@ -289,21 +381,20 @@ PAGES_TEST PASS text_context_menu_delete
 This plugin does not support raise()
 This plugin does not support grabbing the keyboard
 PAGES_TEST PASS text_context_menu_readonly
-PAGES_TEST_RESULT pass= 113 fail= 0
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-ObjectCache(0x7f9c8b3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9c610cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7f9c8b3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9c610ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7f9c8b3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9c610cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7f9c8b3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9c610cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7f9c8b3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9c610cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+spectacle: SPECTACLE_ERROR_MESSAGE start_mode= 0 message= Falha de captura simulada para probe
+spectacle: SPECTACLE_ERROR_VIEWER shown=1 inline=1 message= Falha de captura simulada para probe
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+PAGES_TEST PASS main_error_opens_dialog_with_inline_error
+PAGES_TEST_RESULT pass= 161 fail= 0
+ObjectCache(0x7f07a5fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f077d0cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f07a5fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f077d0ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f07a5fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f077d0cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f07a5fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f077d0cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f07a5fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f077d0cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

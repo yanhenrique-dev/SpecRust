@@ -7,6 +7,7 @@ import QtQuick.Controls as QQC
 import org.kde.spectacle.private
 
 TtToolButton {
+    objectName: "screenshotModeMenuButton"
     icon.name: "camera-photo"
     text: i18nc("@action select new screenshot mode", "New Screenshot")
     down: pressed || ScreenshotModeMenu.visible

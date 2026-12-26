@@ -38,10 +38,14 @@ Item {
                 Layout.fillWidth: true
                 QQC.Label { text: i18n("Save Location:"); Layout.preferredWidth: 190 }
                 QQC.TextField {
+                    id: videoSaveLocationField
                     objectName: "videoSaveLocationField"
                     Layout.fillWidth: true
                     text: Settings.videoSaveLocation
                     onEditingFinished: Settings.videoSaveLocation = text
+                    TextContextMenuConnection {
+                        target: videoSaveLocationField
+                    }
                 }
                 QQC.Button {
                     objectName: "videoBrowseButton"
@@ -59,6 +63,9 @@ Item {
                     Layout.fillWidth: true
                     text: Settings.videoFilenameTemplate
                     onTextEdited: Settings.videoFilenameTemplate = text
+                    TextContextMenuConnection {
+                        target: videoTemplateField
+                    }
                 }
                 QQC.ComboBox {
                     objectName: "videoFormatCombo"

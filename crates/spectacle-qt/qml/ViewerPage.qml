@@ -36,10 +36,13 @@ EmptyPage {
 
     header: QQC.ToolBar {
         id: header
+        objectName: "viewerHeader"
         contentItem: ButtonGrid {
             id: mainToolBarContents
+            objectName: "viewerHeaderButtons"
             animationsEnabled: true
             AnimatedLoader {
+                objectName: "viewerHeaderUndoRedoLoader"
                 state: contextWindow.annotating ? "active" : "inactive"
                 sourceComponent: UndoRedoGroup {
                     buttonHeight: QmlUtils.iconTextButtonHeight
@@ -78,6 +81,7 @@ EmptyPage {
                 action: EditAction {}
             }
             QQC.ToolSeparator {
+                objectName: "viewerHeaderSeparator"
                 height: QmlUtils.iconTextButtonHeight
             }
             ScreenshotModeMenuButton {}
@@ -93,6 +97,7 @@ EmptyPage {
 
     InlineMessageList {
         id: inlineMessageList
+        objectName: "viewerInlineMessageList"
         // parent is contentItem
         anchors.left: annotationsToolBar.right
         anchors.right: parent.right
@@ -101,6 +106,7 @@ EmptyPage {
 
     QQC.Pane { // parent is contentItem
         id: annotationsToolBar
+        objectName: "viewerAnnotationsToolBar"
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.right: parent.left
@@ -123,6 +129,7 @@ EmptyPage {
 
     Kirigami.Separator { // parent is contentItem
         id: separator
+        objectName: "viewerSeparator"
         visible: false
         anchors.left: annotationsToolBar.right
         anchors.top: parent.top
@@ -131,6 +138,7 @@ EmptyPage {
 
     Loader { // parent is contentItem
         id: contentLoader
+        objectName: "viewerContentLoader"
         anchors {
             left: footerLoader.left
             right: parent.right
@@ -150,6 +158,7 @@ EmptyPage {
 
     Loader {
         id: footerLoader
+        objectName: "viewerFooterLoader"
         anchors.left: separator.right
         anchors.right: parent.right
         anchors.top: parent.bottom
@@ -162,6 +171,7 @@ EmptyPage {
                 spacing: Kirigami.Units.mediumSpacing
                 AnimatedLoader {
                     id: loader
+                    objectName: "viewerOptionsLoader"
                     Layout.fillWidth: true
                     active: opacity > 0
                     visible: true
@@ -185,10 +195,12 @@ EmptyPage {
                 }
                 QQC.Label {
                     id: zoomLabel
+                    objectName: "viewerZoomLabel"
                     text: i18n("Zoom:")
                 }
                 QQC.SpinBox {
                     id: zoomEditor
+                    objectName: "viewerZoomEditor"
                     from: contentLoader.item.minZoom * 100
                     to: contentLoader.item.maxZoom * 100
                     stepSize: 25
@@ -218,11 +230,13 @@ EmptyPage {
     }
 
     Shortcut {
+        objectName: "viewerZoomInShortcut"
         enabled: contextWindow.annotating && !SpectacleCore.videoMode && contentLoader.item !== null
         sequences: [StandardKey.ZoomIn]
         onActivated: contentLoader.item.zoomIn()
     }
     Shortcut {
+        objectName: "viewerZoomOutShortcut"
         enabled: contextWindow.annotating && !SpectacleCore.videoMode && contentLoader.item !== null
         sequences: [StandardKey.ZoomOut]
         onActivated: contentLoader.item.zoomOut()

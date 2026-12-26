@@ -12,6 +12,7 @@ import org.kde.spectacle.private
  */
 QQC.SpinBox {
     id: root
+    objectName: "delaySpinBox"
     readonly property string noDelayString: i18nc("0 second delay", "No Delay")
 
     function getDisplayText(value) {

@@ -173,6 +173,7 @@ QQmlEngine *sharedQmlEngine()
 }
 
 QList<CaptureWindow *> CaptureWindow::s_captureWindows = {};
+QList<CaptureWindow *> CaptureWindow::s_windows = {};
 qreal CaptureWindow::s_maxDevicePixelRatio = 1;
 bool CaptureWindow::s_synchronizingVisibility = false;
 bool CaptureWindow::s_synchronizingTitle = false;
@@ -194,6 +195,7 @@ CaptureWindow::CaptureWindow(QScreen *screen, QWindow *parent)
     setFlags(Qt::Window);
     setColor(Qt::transparent);
     setTextRenderType(QQuickWindow::NativeTextRendering);
+    s_windows.append(this);
 
     // Atalhos como em CaptureWindow/ViewerWindow do C++.
     new QShortcut(QKeySequence::Save, this, this, &CaptureWindow::save);
@@ -241,6 +243,7 @@ CaptureWindow::CaptureWindow(QScreen *screen, QWindow *parent)
 CaptureWindow::~CaptureWindow()
 {
     unregisterCaptureWindow();
+    s_windows.removeOne(this);
     if (rootObject()) {
         rootObject()->removeEventFilter(this);
     }
@@ -248,7 +251,7 @@ CaptureWindow::~CaptureWindow()
 
 QList<CaptureWindow *> CaptureWindow::instances()
 {
-    return s_captureWindows;
+    return s_windows;
 }
 
 void CaptureWindow::registerCaptureWindow()
@@ -265,6 +268,7 @@ void CaptureWindow::unregisterCaptureWindow()
         s_captureWindows.removeOne(this);
         m_registered = false;
     }
+    s_windows.removeOne(this);
 }
 
 void CaptureWindow::handleScreenRemoved(QScreen *screen)
@@ -321,11 +325,17 @@ bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool an
         syncGeometryWithScreen();
         registerCaptureWindow();
         s_resetPending = true;
-        setTitleForAll(Unsaved);
+        const QString overlayTitle = titlePresetString(TitlePreset::Unsaved);
+        for (CaptureWindow *window : s_captureWindows) {
+            if (window->m_mode == Overlay) {
+                window->setTitle(overlayTitle);
+            }
+        }
     } else if (qmlFile == QStringLiteral("DialogPage.qml")) {
         m_mode = Dialog;
         setFlags(Qt::Window);
         setBackgroundColorRole(QPalette::Window);
+        setTitle(titlePresetString(TitlePreset::Default));
     } else if (qmlFile == QStringLiteral("ViewerPage.qml")) {
         m_mode = Viewer;
         setFlags(Qt::Window);
@@ -497,8 +507,10 @@ QString CaptureWindow::titlePresetString(TitlePreset preset, const QString &file
 {
     if (preset == TitlePreset::Timer) {
         int remaining = 0;
-        if (!s_captureWindows.isEmpty() && s_captureWindows.constFirst()->m_engine) {
-            QQmlEngine *engine = s_captureWindows.constFirst()->m_engine;
+        QQmlEngine *engine = !s_windows.isEmpty()
+            ? s_windows.constFirst()->m_engine
+            : spectacle_qt_shared_qml_engine();
+        if (engine) {
             if (auto *core = engine->singletonInstance<QObject *>(
                     QStringLiteral("org.kde.spectacle.private"), QStringLiteral("SpectacleCore"))) {
                 remaining = core->property("captureTimeRemaining").toInt();
@@ -529,17 +541,27 @@ QString CaptureWindow::titlePresetString(TitlePreset preset, const QString &file
 
 void CaptureWindow::setTitleForAll(TitlePreset preset, const QString &fileName)
 {
-    if (s_synchronizingTitle || s_captureWindows.isEmpty()) {
+    if (s_synchronizingTitle || s_windows.isEmpty()) {
         return;
     }
     s_synchronizingTitle = true;
     const QString newTitle = titlePresetString(preset, fileName);
     if (!newTitle.isEmpty()) {
         if (s_lastTitlePreset != TitlePreset::Timer && s_lastTitlePreset != preset) {
-            s_previousTitle = s_captureWindows.constFirst()->title();
+            CaptureWindow *source = nullptr;
+            for (CaptureWindow *window : s_windows) {
+                if (window->isVisible()) {
+                    source = window;
+                    break;
+                }
+            }
+            if (!source) {
+                source = s_windows.constFirst();
+            }
+            s_previousTitle = source->title();
         }
         s_lastTitlePreset = preset;
-        const auto windows = s_captureWindows;
+        const auto windows = s_windows;
         for (CaptureWindow *window : windows) {
             window->setTitle(newTitle);
         }
@@ -597,7 +619,7 @@ void CaptureWindow::setVisibilityForAll(QWindow::Visibility visibility)
 
 void CaptureWindow::closeAll()
 {
-    const auto windows = s_captureWindows;
+    const auto windows = s_windows;
     for (int i = windows.count() - 1; i >= 0; --i) {
         windows[i]->close();
     }
