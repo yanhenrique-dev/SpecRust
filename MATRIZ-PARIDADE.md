@@ -19,13 +19,13 @@
 | OCR | 28 | 28 |
 | UID | 24 | 3 |
 | UIV | 36 | 3 |
-| SET | 33 | 4 |
+| SET | 33 | 28 |
 | MNU | 26 | 0 |
 | SYS | 25 | 16 |
 | CFG | 45 | 0 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **231** |
+| **Total** | **495** | **255** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
@@ -33,6 +33,7 @@
 > **Evidências F3.4:** `docs/F3-STATUS.md` — Geometry 33/0, Pages 42/0 (com OptionsHarness), i18n KF6 via KLocalizedQmlContext, atalhos/paleta/tamanhos do CaptureWindow.
 > **Evidências F3.5:** `fixtures/spikes/spectacle-qt-overlay.log` (49/0: multi-tela, `allExposed`→`reset`, títulos/visibilidade, `screenRemoved`), `spectacle-qt-pages.log` (63/0: Dialog fixo/reativo/paleta, Viewer mínimo/paleta/`[ViewerWindow]`), `spectacle-qt-models.log` (39/0: fiação plataforma→modelos), `spectacle-qt-selection.log` (32/0), `spectacle-qt-geometry.log` (33/0) e `spectacle-qt-settings.log` (golden F1); `kwindowconfig-viewerwindow.log` (chaves `[ViewerWindow]` lidas pelo `KWindowConfig` C++); `docs/F3-STATUS.md` (seção F3.5).
 > **Evidências F7.1:** `fixtures/spikes/spectacle-cli-crate.log` (**49 testes** do crate puro `spectacle-cli`: help/help-all/version/author/license,parser clap das 23 opções + alias `-t`, erros no formato do QCommandLineParser com código 1, precedência de modos, defaults Gui/DBus vs Background, captura/gravação, `-E` existente/ausente, `export_actions` e overrides `SPECTACLE_IMAGE_PLATFORM`/`SPECTACLE_VIDEO_PLATFORM`), `fixtures/spikes/spectacle-cli-probe.log` (**20/0** do `cli_probe`: `--help` e `--help-all` idênticos ao oráculo C++ 6.8.4 em inglês normalizado, removendo apenas o alias legado `-t` removido no snapshot 6.8.80; `--version` claro `spectacle 2.0.0 (base Spectacle 6.8.80)`; `--author`/`--license` idênticos ao oráculo; todas as opções curtas/longas/valores/combinadas; `-t` oculto na ajuda + aviso de depreciação; erros `Unknown option`/`Missing value`/`Unexpected value` com exit 1; precedência de modos e defaults por modo; `--scaled` sem `-f`, `-R` inválido, `-w`/delay/KWin vs XCB; `-E` existente/ausente; ações de exportação; overrides de plataforma), `fixtures/help/spectacle-cli-{help-en,help-all-en,version,author,license}.txt` (saídas golden geradas pelo probe) e `docs/F7-STATUS.md`; `docs/adr/0012-cli-compatibilidade.md`.
+> **Evidências F7.4:** `fixtures/spikes/spectacle-qt-settings-dialog.log` (**23/0** do `settings_probe` offscreen: 4 páginas General/Image Saving/Video Saving/Shortcuts com botões OK/Cancel/Apply/Defaults/Help; General com combos/checkboxes/OCR, Apply/Habilitado, Cancel restaura snapshot, Defaults/Apply; Image com formatos/qualidade condicional/preview/auto-extensão `.webp`/tabela de placeholders expandir e inserir `<yyyy>`/Cancel restaura; Video com VideoFormatModel/preview/auto-extensão `.mp4`/`.gif`/Cancel; Shortcuts com 10 ações internas, edição, Apply/Cancel/Defaults e input inválido rejeitado; Options → Configure Spectacle… abre o SettingsDialog; Help → About Spectacle abre diálogo; sem ReferenceError/TypeError), `fixtures/spikes/spectacle-ipc-crate.log` (**41 testes** do `spectacle-ipc`: `ShortcutEditor` edição/cancel/defaults/apply e roundtrip de listas de teclas), `fixtures/spikes/spectacle-qt-ocr.log` (**63/0**, regressão do probe OCR abrindo o novo SettingsDialog na página General), `fixtures/spikes/spectacle-qt-pages.log` (**78/0**, regressão), `docs/F7-STATUS.md`.
 > **Evidências F7.3:** `crates/spectacle-ipc/src/packaging.rs`/`unity.rs` (**38 testes** do crate `spectacle-ipc`: parser do `spectacle.notifyrc` copiado para `packaging/desktop/` com 5 eventos/nomes/comentários/Action=Popup e traduções pt_BR; helpers Unity Launcher reset/started/progress/stopped e emissão real do sinal `com.canonical.Unity.LauncherEntry.Update` verificada em `fixtures/spikes/spectacle-ipc-probe.log` **18/0**), `crates/spectacle-cli/src/help.rs` (**50 testes**: AboutData com nome/versão/descrição/autores/domínio/logo/licença), `fixtures/spikes/spectacle-qt-export.log` (**134/0** do `export_probe`: ações `Open`/`Annotate` da notificação `newScreenshotSaved`, `Annotate` → `--new-instance --edit-existing <arquivo>` via seam fake sem daemon, `Open` chama URL salva, recording só tem `Open`, CopyImage sem ações; notificação OCR `ocrTextExtracted` já coberta em `fixtures/spikes/spectacle-qt-ocr.log` 63/0), `docs/F7-STATUS.md`.
 > **Evidências F7.2:** `fixtures/spikes/spectacle-ipc-crate.log` (**33 testes** do crate puro `spectacle-ipc`: TriBool/-1/0/1 e resolução contra settings, `SpectacleIface`/`SpectacleObject` com introspecção XML idêntica ao adaptador C++ + `StartAgent`, fila `EventQueue`, `KDBusService`/FDO, `--new-instance` sem tocar no barramento, catálogo `ShortcutActions` com 10 ações/defaults/rótulos Wayland-X11/efeitos de `activateAction`, `KeySequence` no wire `a(ai)` de 4 ints, flags 0/8, actionId `[org.kde.spectacle.desktop, ação, spectacle, rótulo]`, parser dos assets `.desktop.cmake`/service/systemd com 9 Desktop Actions e `Exec`/`X-KDE-Shortcuts` conferidos), `fixtures/spikes/spectacle-ipc-probe.log` (**17/0** do `ipc_probe` sob `dbus-run-session`: nomes único/público, introspecção em `/` e `/MainApplication`, 9 métodos + `StartAgent` sem corpo de resposta e comandos enfileirados, resolução tri-state, 4 sinais com nome/argumento, segunda instância encaminhando `CommandLine` com argumentos/working dir/exit status, `--new-instance` independente, FDO `Activate`/`ActivateAction` (9 Desktop Actions + `av`)/`Open`, e cliente `KGlobalAccel` contra serviço fake zbus com tráfego/ordem/flags/actionId/wire/chaves vazias/leituras/rótulo Wayland/sinais `pressed`→efeitos), `fixtures/spikes/kglobalaccel-cpp-oracle.log` (tráfego `dbus-monitor` do probe C++ KF6 com `KActionCollection` + `KGlobalAccel::setGlobalShortcut` que originou actionId/wire/flags) e `docs/F7-STATUS.md`.
 > **Evidências F6.5:** `fixtures/spikes/spectacle-qt-annotation.log` (**71/0** do `annotation_probe`, +16 checagens com eventos reais QTest/Qt6Test em `QQuickView`: `f65_line_realdrag_draws_and_exports`, `f65_line_shift_snaps_45`, `f65_arrow_shift_snaps_45`, `f65_highlighter_draws_translucent_stroke`, `f65_rectangle_shift_square_and_ctrl_center` (normal/Shift quadrado/Ctrl centro), `f65_ellipse_fill_shift_square_and_ctrl_center` (preenchimento/centro/canto vazio + modificadores), `f65_pixelate_strength_changes_and_undo_restores` e `f65_blur_strength_changes_and_undo_restores` (Strength 0.8 altera pixels e undo restaura 0), `f65_number_stamp_starts_at_1_and_increments` (stamp 1→2 com Number/Font/Shadow/Fill), `f65_text_inline_editing_delete_commit_and_context_menu` (digitação inline em texto plano, Backspace/Home+Delete apagam caractere, Delete com texto vazio remove o item, commit por timer, cor azul renderizada, menu de contexto com Undo/Redo/Cut/Copy/Paste/Delete/Select All), `f65_crop_tool_box_overlay_handles_resize_clear_and_accept` e `f65_crop_tool_double_click_accepts` (caixa por arraste 200x150, 4 overlays 0.5, 8 alças, resize pela alça BR, botão direito/Esc limpam, Enter e duplo clique recortam com undo/redo do canvas), `f65_select_handles_hover_move_resize_and_delete_keys` (8 alças, HoverOutline + hoveredMousePath, mover +40,+20, redimensionar +25,+15, Delete e Backspace via `AnnotationEditor.qml` removem itens), `f65_zoom_steps_clamp_spin_ctrl_wheel_pinch_none_and_scroll` (fit ao abrir, min=min(fit,1)/max=max(min,8), passos 0.25/0.5/1, clamp min/max, spinbox passo 25 + valueModified, Ctrl+wheel, PinchHandler, None→Flickable interativo, 2 scrollbars, roda rola contentY), `f65_outside_annotating_drag_starts_drag_without_editing` (clique não edita, arrastar incrementa dragCount, escala fit) e `f65_viewer_annotation_items_available`) e `fixtures/spikes/spectacle-qt-overlay.log` (**50/0** do `overlay_probe`, +1 `overlay_crop_button_maps_to_none_tool`: botão Crop no overlay fullscreen vira NoTool); regressões OCR 63/0, Export 130/0, Pages 78/0, Selection 32/0, Geometry 33/0, Models 44/0, Settings golden; **337 testes** no workspace; `cargo fmt --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos; sem `TypeError`/`ReferenceError`; `docs/F6-STATUS.md`.
@@ -435,39 +436,39 @@
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| SET-01 | Diálogo KConfigDialog em modo lista com 4 páginas: General (spectacle), Image Saving (image-x-generic), Video Saving (video-x-generic), Shortcuts (preferences-desktop-keyboard) | SettingsDialog.cpp | settings_dialog_host + QML/Rust | [ ] |
-| SET-02 | Botões padrão OK/Cancel/Apply/Reset/Help; Apply habilitado conforme alterações (inclui OCR e atalhos); Reset para defaults | SettingsDialog.cpp | settings_dialog_host | [ ] |
+| SET-01 | Diálogo KConfigDialog em modo lista com 4 páginas: General (spectacle), Image Saving (image-x-generic), Video Saving (video-x-generic), Shortcuts (preferences-desktop-keyboard) | SettingsDialog.cpp | settings_dialog_host + QML/Rust | [x] |
+| SET-02 | Botões padrão OK/Cancel/Apply/Reset/Help; Apply habilitado conforme alterações (inclui OCR e atalhos); Reset para defaults | SettingsDialog.cpp | settings_dialog_host | [x] |
 | SET-03 | Diálogo topmost quando janela pai é topmost; tamanho limitado à altura útil da tela | SettingsDialog.cpp | settings_dialog_host | [ ] |
 | SET-04 | Suspender sincronização de OCR durante edição; retomar ao salvar/fechar | SettingsDialog.cpp | Config + OCR | [x] |
-| SET-05 | General: "When launching Spectacle:" combo com 4 opções (Take rectangular screenshot [padrão], Take full screen screenshot, Use last-used capture mode, Do not take a screenshot automatically) | GeneralOptions.ui | QML + Config | [ ] |
-| SET-06 | General: "After taking a screenshot:" checkbox "Save file to default folder" (`autoSaveImage`) | GeneralOptions.ui | QML + Config | [ ] |
-| SET-07 | General: combo `clipboardGroup` com "Do not copy anything" (padrão), "Copy image to clipboard", "Copy file location to clipboard" | GeneralOptions.ui | QML + Config | [ ] |
-| SET-08 | General: título "While Spectacle is running" + "Press screenshot key to:" combo: Take a new Screenshot (padrão), Open a new Spectacle window, Return focus to Spectacle (removido em Wayland) | GeneralOptions.ui; GeneralOptionsPage.cpp | QML + Config | [ ] |
-| SET-09 | General: seção "Rectangular Region Selection"; checobox "Use light background" (`useLightMaskColor`) | GeneralOptions.ui | QML + Config | [ ] |
-| SET-10 | General: checkbox "Accept on click-and-release" (`useReleaseToCapture`) | GeneralOptions.ui | QML + Config | [ ] |
-| SET-11 | General: "Show magnifier:" combo Never / Always / While holding Shift (padrão) | GeneralOptions.ui | QML + Config | [ ] |
-| SET-12 | General: "Remember selected area:" combo Never / Always / Until Spectacle is closed (padrão) | GeneralOptions.ui | QML + Config | [ ] |
+| SET-05 | General: "When launching Spectacle:" combo com 4 opções (Take rectangular screenshot [padrão], Take full screen screenshot, Use last-used capture mode, Do not take a screenshot automatically) | GeneralOptions.ui | QML + Config | [x] |
+| SET-06 | General: "After taking a screenshot:" checkbox "Save file to default folder" (`autoSaveImage`) | GeneralOptions.ui | QML + Config | [x] |
+| SET-07 | General: combo `clipboardGroup` com "Do not copy anything" (padrão), "Copy image to clipboard", "Copy file location to clipboard" | GeneralOptions.ui | QML + Config | [x] |
+| SET-08 | General: título "While Spectacle is running" + "Press screenshot key to:" combo: Take a new Screenshot (padrão), Open a new Spectacle window, Return focus to Spectacle (removido em Wayland) | GeneralOptions.ui; GeneralOptionsPage.cpp | QML + Config | [~] |
+| SET-09 | General: seção "Rectangular Region Selection"; checobox "Use light background" (`useLightMaskColor`) | GeneralOptions.ui | QML + Config | [x] |
+| SET-10 | General: checkbox "Accept on click-and-release" (`useReleaseToCapture`) | GeneralOptions.ui | QML + Config | [x] |
+| SET-11 | General: "Show magnifier:" combo Never / Always / While holding Shift (padrão) | GeneralOptions.ui | QML + Config | [x] |
+| SET-12 | General: "Remember selected area:" combo Never / Always / Until Spectacle is closed (padrão) | GeneralOptions.ui | QML + Config | [x] |
 | SET-13 | General: seção "Text Recognition (OCR)" com "Languages for OCR:" + seletor em scroll; 1–4 idiomas; desabilita não marcados no limite; 5º desmarca o último; desmarcar o último restaura o padrão; desabilitados em Processing | GeneralOptions.ui; OcrLanguageSelector.cpp | QML + OCR | [x] |
 | SET-14 | General: "Text extraction:" + checkbox "Close after extraction (skips auto-save)" + ícone de ajuda com tooltip | GeneralOptions.ui | QML + Config | [x] |
 | SET-15 | General: estado OCR indisponível: esconde seletor/checkbox e mostra "OCR functionality is not available" + tooltip de pacotes | GeneralOptionsPage.cpp; GeneralOptions.ui | QML + OCR state | [x] |
-| SET-16 | Image Saving: "Save Location:" KUrlRequester (`imageSaveLocation`) | ImageSaveOptions.ui | QML + DialogHost + Config | [ ] |
-| SET-17 | Image Saving: "Compression Quality:" slider 0–100 + spinbox `%` + texto "For lossy image formats like JPEG" | ImageSaveOptions.ui; ImageSaveOptionsPage.cpp | QML + Config | [ ] |
-| SET-18 | Image Saving: qualidade desabilitada para formatos sem perda/sem suporte (PNG, EXR e detectados) | ImageSaveOptionsPage.cpp | QML + export capability | [ ] |
-| SET-19 | Image Saving: "Filename:" QLineEdit (`imageFilenameTemplate`) | ImageSaveOptions.ui | QML + Config | [ ] |
-| SET-20 | Image Saving: combo de formato preferido com PNG, JPEG, WebP, AVIF, JXL, descrições e habilitação por handler; fallback para PNG se preferido inválido | ImageSaveOptionsPage.cpp | QML + export capabilities | [ ] |
-| SET-21 | Image Saving: preview do nome gerado (com timestamp/título reais ou do app) e atualização a cada mudança | ImageSaveOptionsPage.cpp; SaveOptionsUtils.h | QML + domain/filename | [ ] |
-| SET-22 | Image Saving: tabela de placeholders clicável (insere token no template), "Show More"/"Show Fewer", linha `/` para subpasta | SaveOptionsUtils.h; ImageSaveOptionsPage.cpp | QML + Config | [ ] |
-| SET-23 | Image Saving: digitar extensão reconhecida no fim do template remove a extensão e troca o formato para o correspondente | ImageSaveOptionsPage.cpp | QML/AppActor | [ ] |
-| SET-24 | Video Saving: "Save Location:" KUrlRequester (`videoSaveLocation`) | VideoSaveOptions.ui | QML + DialogHost + Config | [ ] |
-| SET-25 | Video Saving: combo de formato de vídeo (VideoFormatModel) com formatos suportados | VideoSaveOptionsPage.cpp; VideoFormatComboBox.cpp | QML + AppActor | [ ] |
-| SET-26 | Video Saving: "Filename:" QLineEdit (`videoFilenameTemplate`) com auto-seleção de formato ao digitar extensão | VideoSaveOptionsPage.cpp | QML + Config | [ ] |
-| SET-27 | Video Saving: preview do nome + tabela de placeholders clicável (Mostrar Mais/Menos) | VideoSaveOptionsPage.cpp | QML + domain/filename | [ ] |
-| SET-28 | Video Saving: atualização do preview ao mudar formato ou template | VideoSaveOptionsPage.cpp | QML | [ ] |
-| SET-29 | Shortcuts: editor global com as 10 ações (nomes/rótulos do ShortcutActions), alteração, reset, Default | ShortcutsOptionsPage.cpp | settings_dialog_host + GlobalShortcuts | [ ] |
-| SET-30 | Shortcuts: estado modificado alimenta Apply e Cancel restaura alterações não salvas | ShortcutsOptionsPage.cpp | settings_dialog_host | [ ] |
-| SET-31 | General: títulos de seção "While Spectacle is running", "Rectangular Region Selection", "Text Recognition (OCR)" com níveis visuais corretos | GeneralOptionsPage.cpp | QML | [ ] |
-| SET-32 | Todos os widgets refletem alterações externas (atalhos/menu) e gravam imediatamente no Config ao aplicar | KConfigDialog | QML + Config | [ ] |
-| SET-33 | Diálogo acessível por Options menu, DialogPage ("Configure Spectacle…"), Ctrl+Shift+, e tecla Preferences | * | QML + MenuHost | [ ] |
+| SET-16 | Image Saving: "Save Location:" KUrlRequester (`imageSaveLocation`) | ImageSaveOptions.ui | QML + DialogHost + Config | [~] |
+| SET-17 | Image Saving: "Compression Quality:" slider 0–100 + spinbox `%` + texto "For lossy image formats like JPEG" | ImageSaveOptions.ui; ImageSaveOptionsPage.cpp | QML + Config | [x] |
+| SET-18 | Image Saving: qualidade desabilitada para formatos sem perda/sem suporte (PNG, EXR e detectados) | ImageSaveOptionsPage.cpp | QML + export capability | [x] |
+| SET-19 | Image Saving: "Filename:" QLineEdit (`imageFilenameTemplate`) | ImageSaveOptions.ui | QML + Config | [x] |
+| SET-20 | Image Saving: combo de formato preferido com PNG, JPEG, WebP, AVIF, JXL, descrições e habilitação por handler; fallback para PNG se preferido inválido | ImageSaveOptionsPage.cpp | QML + export capabilities | [x] |
+| SET-21 | Image Saving: preview do nome gerado (com timestamp/título reais ou do app) e atualização a cada mudança | ImageSaveOptionsPage.cpp; SaveOptionsUtils.h | QML + domain/filename | [x] |
+| SET-22 | Image Saving: tabela de placeholders clicável (insere token no template), "Show More"/"Show Fewer", linha `/` para subpasta | SaveOptionsUtils.h; ImageSaveOptionsPage.cpp | QML + Config | [x] |
+| SET-23 | Image Saving: digitar extensão reconhecida no fim do template remove a extensão e troca o formato para o correspondente | ImageSaveOptionsPage.cpp | QML/AppActor | [x] |
+| SET-24 | Video Saving: "Save Location:" KUrlRequester (`videoSaveLocation`) | VideoSaveOptions.ui | QML + DialogHost + Config | [~] |
+| SET-25 | Video Saving: combo de formato de vídeo (VideoFormatModel) com formatos suportados | VideoSaveOptionsPage.cpp; VideoFormatComboBox.cpp | QML + AppActor | [x] |
+| SET-26 | Video Saving: "Filename:" QLineEdit (`videoFilenameTemplate`) com auto-seleção de formato ao digitar extensão | VideoSaveOptionsPage.cpp | QML + Config | [x] |
+| SET-27 | Video Saving: preview do nome + tabela de placeholders clicável (Mostrar Mais/Menos) | VideoSaveOptionsPage.cpp | QML + domain/filename | [x] |
+| SET-28 | Video Saving: atualização do preview ao mudar formato ou template | VideoSaveOptionsPage.cpp | QML | [x] |
+| SET-29 | Shortcuts: editor global com as 10 ações (nomes/rótulos do ShortcutActions), alteração, reset, Default | ShortcutsOptionsPage.cpp | settings_dialog_host + GlobalShortcuts | [x] |
+| SET-30 | Shortcuts: estado modificado alimenta Apply e Cancel restaura alterações não salvas | ShortcutsOptionsPage.cpp | settings_dialog_host | [x] |
+| SET-31 | General: títulos de seção "While Spectacle is running", "Rectangular Region Selection", "Text Recognition (OCR)" com níveis visuais corretos | GeneralOptionsPage.cpp | QML | [~] |
+| SET-32 | Todos os widgets refletem alterações externas (atalhos/menu) e gravam imediatamente no Config ao aplicar | KConfigDialog | QML + Config | [x] |
+| SET-33 | Diálogo acessível por Options menu, DialogPage ("Configure Spectacle…"), Ctrl+Shift+, e tecla Preferences | * | QML + MenuHost | [x] |
 
 ## MNU — Menus e diálogos
 
@@ -480,7 +481,7 @@
 | MNU-05 | Options: Quit after manual Save or Copy + tooltip | OptionsMenu.cpp | MenuModel + shim | [ ] |
 | MNU-06 | Options: separador + Capture On Click (se suportado) + "Delay:" SmartSpinBox 0–999 s, 1 casa, passo 1, "No Delay"; desabilitado com On Click | OptionsMenu.cpp; SmartSpinBox | MenuModel + shim | [ ] |
 | MNU-07 | Options: seção "Recording Settings" + Include mouse pointer, Record system audio, Record microphone + tooltips | OptionsMenu.cpp | MenuModel + shim | [ ] |
-| MNU-08 | Options: separador + Preferences… + submenu Help; checkboxes mantêm menu aberto ao clicar/Enter/Espaço | OptionsMenu.cpp | MenuModel + shim | [ ] |
+| MNU-08 | Options: separador + Preferences… + submenu Help; checkboxes mantêm menu aberto ao clicar/Enter/Espaço | OptionsMenu.cpp | MenuModel + shim | [~] |
 | MNU-09 | Screenshot Modes: itens dinâmicos do CaptureModeModel com atalhos globais atuais; clique captura e salva captureMode | ScreenshotModeMenu.cpp | MenuModel + AppActor | [ ] |
 | MNU-10 | Recording Modes: itens dinâmicos do RecordingModeModel com atalhos globais; clique inicia gravação | RecordingModeMenu.cpp | MenuModel + AppActor | [ ] |
 | MNU-11 | Export: "Open Default Screenshots Folder" | ExportMenu.cpp | MenuModel + KIO shim | [ ] |
@@ -489,7 +490,7 @@
 | MNU-14 | Export: submenu "Share" (Purpose) quando compilado, com atualização/reload e tratamento de erro | ExportMenu.cpp | Purpose shim | [ ] |
 | MNU-15 | Export: aplicativos instalados para `image/png` (nome/ícone, salva antes se necessário) | ExportMenu.cpp | MenuModel + KService/KIO shim | [ ] |
 | MNU-16 | Export: "Other Application…" (KStandardShortcut::open) | ExportMenu.cpp | MenuModel + KIO shim | [ ] |
-| MNU-17 | Help: Handbook (docs), What's This?, Report Bug…, Switch Application Language…, About Spectacle…, About KDE… | HelpMenu.cpp; KHelpMenu | help_bridge shim | [ ] |
+| MNU-17 | Help: Handbook (docs), What's This?, Report Bug…, Switch Application Language…, About Spectacle…, About KDE… | HelpMenu.cpp; KHelpMenu | help_bridge shim | [~] |
 | MNU-18 | Help: diálogos com parent transiente correto e foco acima da janela fullscreen | HelpMenu.cpp | help_bridge shim | [ ] |
 | MNU-19 | Diálogo Salvar como (imagem): todos os filtros MIME suportados, diretório/nome/sufixo padrão e seleção do filtro | ExportManager.cpp | DialogHost shim | [ ] |
 | MNU-20 | Diálogo Salvar como (vídeo): filtro MIME/extensão, diretório, nome e sufixo | ExportManager.cpp | DialogHost shim | [ ] |

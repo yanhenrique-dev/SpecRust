@@ -100,6 +100,38 @@ impl KeySequence {
         Self(value)
     }
 
+    /// Human-readable Qt-style key sequence (`Meta+Shift+R`, `Print`, ...).
+    pub fn to_text(self) -> String {
+        let mods = self.0 & 0xfe00_0000u32 as i32;
+        let key = self.0 & !mods;
+        let mut parts = Vec::new();
+        if mods & MOD_META != 0 {
+            parts.push("Meta".to_string());
+        }
+        if mods & MOD_CTRL != 0 {
+            parts.push("Ctrl".to_string());
+        }
+        if mods & MOD_ALT != 0 {
+            parts.push("Alt".to_string());
+        }
+        if mods & MOD_SHIFT != 0 {
+            parts.push("Shift".to_string());
+        }
+        let key_name = match key {
+            KEY_PRINT => "Print".to_string(),
+            0x20 => "Space".to_string(),
+            0x0100_0001 => "Tab".to_string(),
+            0x0100_0000 => "Esc".to_string(),
+            0x0100_0004 => "Return".to_string(),
+            k if (0x41..=0x5a).contains(&k) => char::from_u32(k as u32).unwrap().to_string(),
+            k if (0x30..=0x39).contains(&k) => char::from_u32(k as u32).unwrap().to_string(),
+            k if (KEY_F1..KEY_F1 + 35).contains(&k) => format!("F{}", k - KEY_F1 + 1),
+            other => format!("0x{other:x}"),
+        };
+        parts.push(key_name);
+        parts.join("+")
+    }
+
     /// Qt D-Bus `QKeySequence` streaming: one `ai` with 4 combined ints, the
     /// first holding the active chord and the remaining three zero.
     pub fn to_dbus_array(self) -> Vec<i32> {
@@ -140,6 +172,181 @@ fn parse_key(token: &str) -> Result<i32, KeySequenceError> {
         return Ok(ch.to_ascii_uppercase() as i32);
     }
     Err(KeySequenceError::UnknownKey(token.to_string()))
+}
+
+/// Parse a comma-separated list of shortcuts (empty list allowed).
+pub fn parse_key_sequence_list(text: &str) -> Result<Vec<KeySequence>, KeySequenceError> {
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return Ok(Vec::new());
+    }
+    trimmed
+        .split(',')
+        .map(|part| KeySequence::parse(part.trim()))
+        .collect()
+}
+
+pub fn format_key_sequence_list(keys: &[KeySequence]) -> String {
+    keys.iter()
+        .map(|key| key.to_text())
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShortcutEditorEntry {
+    pub id: ShortcutActionId,
+    pub internal_name: &'static str,
+    pub label: &'static str,
+    pub wayland_label: Option<&'static str>,
+    pub default_keys: Vec<KeySequence>,
+}
+
+/// Pending/saved/default shortcut state backing the Preferences Shortcuts
+/// page (SET-29/SET-30): edits stay pending until committed; Reset/Cancel
+/// restores saved values; Defaults restores `ShortcutActions` defaults.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShortcutEditor {
+    entries: Vec<ShortcutEditorEntry>,
+    saved: Vec<Vec<KeySequence>>,
+    pending: Vec<Vec<KeySequence>>,
+    defaults: Vec<Vec<KeySequence>>,
+}
+
+impl Default for ShortcutEditor {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl ShortcutEditor {
+    pub fn new() -> Self {
+        let entries: Vec<ShortcutEditorEntry> = SHORTCUT_ACTIONS
+            .iter()
+            .map(|action| ShortcutEditorEntry {
+                id: action.id,
+                internal_name: action.internal_name,
+                label: action.label,
+                wayland_label: action.wayland_label,
+                default_keys: action
+                    .default_sequences()
+                    .expect("catalog default keys are valid"),
+            })
+            .collect();
+        let defaults: Vec<Vec<KeySequence>> = entries
+            .iter()
+            .map(|entry| entry.default_keys.clone())
+            .collect();
+        Self {
+            entries,
+            saved: defaults.clone(),
+            pending: defaults.clone(),
+            defaults,
+        }
+    }
+
+    pub fn with_saved(saved: &[(ShortcutActionId, Vec<KeySequence>)]) -> Self {
+        let mut editor = Self::new();
+        for (id, keys) in saved {
+            if let Some(index) = editor.index_of(*id) {
+                editor.saved[index] = keys.clone();
+                editor.pending[index] = keys.clone();
+            }
+        }
+        editor
+    }
+
+    pub fn entries(&self) -> &[ShortcutEditorEntry] {
+        &self.entries
+    }
+
+    pub fn index_of(&self, id: ShortcutActionId) -> Option<usize> {
+        self.entries.iter().position(|entry| entry.id == id)
+    }
+
+    pub fn keys(&self, id: ShortcutActionId) -> &[KeySequence] {
+        self.index_of(id)
+            .map(|index| self.pending[index].as_slice())
+            .unwrap_or(&[])
+    }
+
+    pub fn saved_keys(&self, id: ShortcutActionId) -> &[KeySequence] {
+        self.index_of(id)
+            .map(|index| self.saved[index].as_slice())
+            .unwrap_or(&[])
+    }
+
+    pub fn default_keys(&self, id: ShortcutActionId) -> &[KeySequence] {
+        self.index_of(id)
+            .map(|index| self.defaults[index].as_slice())
+            .unwrap_or(&[])
+    }
+
+    pub fn set_keys(&mut self, id: ShortcutActionId, keys: Vec<KeySequence>) -> bool {
+        let Some(index) = self.index_of(id) else {
+            return false;
+        };
+        if self.pending[index] == keys {
+            return false;
+        }
+        self.pending[index] = keys;
+        true
+    }
+
+    /// Cancel/Revert unsaved edits.
+    pub fn reset_all(&mut self) -> bool {
+        if self.pending == self.saved {
+            return false;
+        }
+        self.pending = self.saved.clone();
+        true
+    }
+
+    pub fn reset_action(&mut self, id: ShortcutActionId) -> bool {
+        let Some(index) = self.index_of(id) else {
+            return false;
+        };
+        if self.pending[index] == self.saved[index] {
+            return false;
+        }
+        self.pending[index] = self.saved[index].clone();
+        true
+    }
+
+    /// "Defaults": pending becomes the catalog defaults.
+    pub fn restore_defaults(&mut self) -> bool {
+        if self.pending == self.defaults {
+            return false;
+        }
+        self.pending = self.defaults.clone();
+        true
+    }
+
+    pub fn is_modified(&self) -> bool {
+        self.pending != self.saved
+    }
+
+    pub fn is_default(&self) -> bool {
+        self.pending == self.defaults
+    }
+
+    /// Apply: saved becomes pending; returns false if nothing changed.
+    pub fn commit(&mut self) -> bool {
+        if !self.is_modified() {
+            return false;
+        }
+        self.saved = self.pending.clone();
+        true
+    }
+
+    pub fn saved_changes(&self) -> Vec<(ShortcutActionId, Vec<KeySequence>)> {
+        self.entries
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| self.pending[*index] != self.saved[*index])
+            .map(|(index, entry)| (entry.id, self.pending[index].clone()))
+            .collect()
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -788,6 +995,107 @@ mod tests {
         for action in desktop_actions {
             assert!(shortcut_names.contains(action));
         }
+    }
+
+    #[test]
+    fn shortcut_editor_edit_cancel_defaults_and_apply() {
+        let mut editor = ShortcutEditor::new();
+        assert_eq!(editor.entries().len(), 10);
+        assert_eq!(
+            editor.entries().first().map(|entry| entry.internal_name),
+            Some("_launch")
+        );
+        assert!(!editor.is_modified());
+        assert!(editor.is_default());
+
+        let new_keys = parse_key_sequence_list("Ctrl+Alt+P, F9").unwrap();
+        assert_eq!(
+            format_key_sequence_list(&new_keys),
+            "Ctrl+Alt+P, F9".to_string()
+        );
+        assert!(editor.set_keys(ShortcutActionId::RecordScreen, new_keys.clone()));
+        assert!(editor.is_modified());
+        assert!(!editor.is_default());
+        assert_eq!(
+            editor.keys(ShortcutActionId::RecordScreen),
+            new_keys.as_slice()
+        );
+        assert_eq!(
+            editor.saved_changes(),
+            vec![(ShortcutActionId::RecordScreen, new_keys.clone())]
+        );
+
+        // Cancel/Revert restores saved values and clears modified.
+        assert!(editor.reset_all());
+        assert!(!editor.is_modified());
+        assert_eq!(
+            editor.keys(ShortcutActionId::RecordScreen),
+            editor.default_keys(ShortcutActionId::RecordScreen)
+        );
+
+        // Apply commits pending values; Defaults restores catalog values.
+        assert!(editor.set_keys(
+            ShortcutActionId::FullScreen,
+            parse_key_sequence_list("Ctrl+F12").unwrap()
+        ));
+        assert!(editor.commit());
+        assert!(!editor.is_modified());
+        assert_eq!(
+            editor.saved_keys(ShortcutActionId::FullScreen),
+            parse_key_sequence_list("Ctrl+F12").unwrap().as_slice()
+        );
+        assert!(!editor.commit());
+
+        assert!(editor.restore_defaults());
+        assert!(editor.is_modified());
+        assert_eq!(
+            editor.keys(ShortcutActionId::FullScreen),
+            editor.default_keys(ShortcutActionId::FullScreen)
+        );
+        assert!(editor.is_default());
+        editor.reset_all();
+        assert_eq!(
+            editor.keys(ShortcutActionId::FullScreen),
+            parse_key_sequence_list("Ctrl+F12").unwrap().as_slice()
+        );
+    }
+
+    #[test]
+    fn key_sequence_list_parses_and_formats_roundtrip() {
+        assert!(parse_key_sequence_list("  ").unwrap().is_empty());
+        assert!(parse_key_sequence_list("Meta+Nope").is_err());
+        for text in [
+            "Print",
+            "Meta+Shift+S",
+            "Shift+Print",
+            "Meta+Ctrl+Print",
+            "Meta+Alt+R",
+            "Meta+Ctrl+R",
+            "Meta+Shift+R",
+        ] {
+            let keys = parse_key_sequence_list(text).unwrap();
+            assert_eq!(format_key_sequence_list(&keys), text);
+        }
+        let two = parse_key_sequence_list("Meta+Shift+R, Meta+R").unwrap();
+        assert_eq!(two.len(), 2);
+        assert_eq!(format_key_sequence_list(&two), "Meta+Shift+R, Meta+R");
+    }
+
+    #[test]
+    fn shortcut_editor_with_saved_overrides_initial_state() {
+        let custom = vec![KeySequence::parse("Ctrl+Print").unwrap()];
+        let mut editor =
+            ShortcutEditor::with_saved(&[(ShortcutActionId::ActiveWindow, custom.clone())]);
+        assert_eq!(editor.keys(ShortcutActionId::ActiveWindow), custom);
+        assert!(!editor.is_modified());
+        assert!(!editor.is_default());
+        assert!(!editor.reset_action(ShortcutActionId::ActiveWindow));
+        assert!(editor.set_keys(
+            ShortcutActionId::ActiveWindow,
+            vec![KeySequence::parse("Alt+Print").unwrap()]
+        ));
+        assert!(editor.reset_all());
+        assert_eq!(editor.keys(ShortcutActionId::ActiveWindow), custom);
     }
 
     #[test]

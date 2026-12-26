@@ -41,8 +41,9 @@ pub use shortcuts::{
     COMPONENT_PATH, DEFAULT_SHORTCUT_FLAGS, KGLOBALACCEL_IFACE, KGLOBALACCEL_PATH,
     KGLOBALACCEL_SERVICE, KGlobalAccelClient, KeySequence, KeySequenceError, PressedShortcut,
     SHORTCUT_ACTIONS, SHORTCUT_FLAG_IS_DEFAULT, SHORTCUT_FLAG_NO_AUTOLOADING,
-    SHORTCUT_FLAG_SET_PRESENT, ShortcutAction, ShortcutActionId, ShortcutEffect, action_by_id,
-    action_by_name, action_id, action_id_for, effect_for_action, effect_for_action_name,
+    SHORTCUT_FLAG_SET_PRESENT, ShortcutAction, ShortcutActionId, ShortcutEditor,
+    ShortcutEditorEntry, ShortcutEffect, action_by_id, action_by_name, action_id, action_id_for,
+    effect_for_action, effect_for_action_name, format_key_sequence_list, parse_key_sequence_list,
     parse_pressed_signal,
 };
 pub use unity::{

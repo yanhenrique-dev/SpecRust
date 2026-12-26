@@ -50,6 +50,12 @@ fn main() {
         qml("HelpMenuButton"),
         qml("OptionsHarness"),
         qml("OcrPreferencesDialog"),
+        qml("SettingsDialog"),
+        qml("GeneralOptionsPage"),
+        qml("ImageSaveOptionsPage"),
+        qml("VideoSaveOptionsPage"),
+        qml("ShortcutsOptionsPage"),
+        qml("PlaceholderTable"),
         // Páginas de diálogo e viewer (F3)
         qml("EmptyPage"),
         qml("InlineMessageList"),
@@ -87,6 +93,7 @@ fn main() {
     .cpp_file("pages_selftest.cpp")
     .cpp_file("export_shim.cpp")
     .cpp_file("export_selftest.cpp")
+    .cpp_file("settings_selftest.cpp")
     .cpp_file("annotation_shim.cpp")
     .cpp_file("annotation_selftest.cpp")
     .cpp_file("ocr_shim.cpp")
@@ -104,6 +111,7 @@ fn main() {
         "src/menus.rs",
         "src/export_manager.rs",
         "src/ocr_preferences.rs",
+        "src/shortcuts_editor.rs",
         "src/video_format_model.rs",
         "src/recording.rs",
     ]);

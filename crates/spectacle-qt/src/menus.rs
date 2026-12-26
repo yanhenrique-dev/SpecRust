@@ -144,6 +144,10 @@ pub mod qobject {
         fn ocr_language_names() -> QStringList;
         #[cxx_name = "spectacle_qt_core_start_ocr_with_language"]
         fn start_ocr_with_language(language_code: &QString) -> bool;
+        #[cxx_name = "spectacle_qt_show_preferences_dialog"]
+        fn show_preferences_dialog();
+        #[cxx_name = "spectacle_qt_show_help_action"]
+        fn show_help_action(kind: i32);
     }
 
     unsafe extern "RustQt" {
@@ -576,6 +580,14 @@ impl qobject::OptionsMenu {
             .copied()
             .unwrap_or(0);
         let value = checked != 0;
+        if kind == 10 {
+            qobject::show_preferences_dialog();
+            return;
+        }
+        if kind == 11 {
+            qobject::show_help_action(2);
+            return;
+        }
         config::with_store(|store| {
             let s = store.settings_mut();
             match kind {
@@ -588,8 +600,6 @@ impl qobject::OptionsMenu {
                 7 => s.gui.video_include_pointer = value,
                 8 => s.gui.video_record_system_audio = value,
                 9 => s.gui.video_record_microphone = value,
-                10 => eprintln!("OPTIONS_MENU_ACTION showPreferencesDialog (F7)"),
-                11 => eprintln!("OPTIONS_MENU_ACTION help submenu (F7)"),
                 _ => {}
             }
         });
@@ -621,6 +631,7 @@ impl qobject::HelpMenu {
             .get(index.max(0) as usize)
             .copied()
             .unwrap_or(0);
+        qobject::show_help_action(kind);
         eprintln!("HELP_MENU_ACTION kind={kind} index={index} checked={checked}");
     }
 

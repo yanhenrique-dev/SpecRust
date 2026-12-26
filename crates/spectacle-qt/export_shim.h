@@ -98,6 +98,8 @@ QString spectacle_qt_export_last_notification_action_invoked();
 QString spectacle_qt_export_last_notification_action_url();
 QString spectacle_qt_export_last_annotate_program();
 QStringList spectacle_qt_export_last_annotate_args();
+bool spectacle_qt_export_image_format_supported(const QString &format);
+bool spectacle_qt_export_image_format_supports_quality(const QString &format);
 
 // Ciclo de vida background/DBus: QEventLoopLocker + timers no QObject dono.
 void spectacle_qt_export_hold_event_loop();

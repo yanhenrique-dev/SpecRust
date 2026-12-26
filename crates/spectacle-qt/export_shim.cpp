@@ -925,6 +925,27 @@ QStringList spectacle_qt_export_last_annotate_args()
     return g_lastAnnotateArgs;
 }
 
+bool spectacle_qt_export_image_format_supported(const QString &format)
+{
+    const QByteArray name = format.trimmed().toLower().toLatin1();
+    if (name == "png") {
+        return true;
+    }
+    return QImageWriter::supportedImageFormats().contains(name);
+}
+
+bool spectacle_qt_export_image_format_supports_quality(const QString &format)
+{
+    const QByteArray name = format.trimmed().toLower().toLatin1();
+    if (name.isEmpty() || name == "png" || name == "exr") {
+        return false;
+    }
+    QBuffer buffer;
+    buffer.open(QBuffer::ReadWrite);
+    QImageWriter writer(&buffer, name);
+    return writer.supportsOption(QImageIOHandler::Quality);
+}
+
 void spectacle_qt_export_hold_event_loop()
 {
     if (!g_eventLoopLocker) {

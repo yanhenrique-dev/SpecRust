@@ -1058,6 +1058,7 @@ dependencies = [
  "spectacle-config",
  "spectacle-domain",
  "spectacle-export",
+ "spectacle-ipc",
  "spectacle-ocr",
  "spectacle-record",
  "spectacle-record-kwin",

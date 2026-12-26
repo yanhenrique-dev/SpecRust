@@ -15,6 +15,8 @@
 #include <QMouseEvent>
 #include <QPalette>
 #include <QShortcut>
+#include <QDesktopServices>
+#include <QMessageBox>
 #include <QQuickItem>
 #include <QQmlComponent>
 #include <QResizeEvent>
@@ -678,7 +680,7 @@ void CaptureWindow::copyLocation()
     invokeExport(exportManagerFor(m_engine), 8 | 16); // CopyPath | UserAction
 }
 
-void CaptureWindow::showPreferencesDialog()
+void spectacle_qt_show_preferences_dialog()
 {
     static QPointer<QQuickView> preferencesView;
     if (preferencesView) {
@@ -693,13 +695,13 @@ void CaptureWindow::showPreferencesDialog()
     view->setTitle(QStringLiteral("Configure Spectacle"));
     view->setColor(QGuiApplication::palette().color(QPalette::Window));
     view->setSource(QUrl(QStringLiteral(
-        "qrc:/qt/qml/org/kde/spectacle/private/qml/OcrPreferencesDialog.qml")));
+        "qrc:/qt/qml/org/kde/spectacle/private/qml/SettingsDialog.qml")));
     for (int i = 0; i < 200 && view->status() == QQuickView::Loading; ++i) {
         QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
     }
     if (view->status() != QQuickView::Ready || !view->rootObject()) {
         for (const QQmlError &error : view->errors()) {
-            qWarning() << "OCR_PREFERENCES_LOAD_ERROR" << error.toString();
+            qWarning() << "SETTINGS_DIALOG_LOAD_ERROR" << error.toString();
         }
         delete view;
         return;
@@ -711,9 +713,46 @@ void CaptureWindow::showPreferencesDialog()
             view->deleteLater();
         }
     });
-    view->resize(560, 430);
+    view->resize(800, 620);
     preferencesView = view;
     view->show();
+}
+
+void spectacle_qt_show_help_action(int kind)
+{
+    if (kind == 1) {
+        QDesktopServices::openUrl(
+            QUrl(QStringLiteral("https://docs.kde.org/stable5/en/spectacle/spectacle/index.html")));
+        return;
+    }
+    QMessageBox *box = nullptr;
+    if (kind == 2) {
+        box = new QMessageBox(QMessageBox::Information,
+                              QStringLiteral("About Spectacle"),
+                              QStringLiteral("Spectacle 2.0.0 (base Spectacle 6.8.80)\n"
+                                             "KDE Screenshot Utility\n\n"
+                                             "Authors:\n"
+                                             "    Boudhayan Gupta <bgupta@kde.org>\n"
+                                             "    David Redondo <kde@david-redondo.de>\n"
+                                             "    Noah Davis <noahadvs@gmail.com>\n\n"
+                                             "License: GPL v2"),
+                              QMessageBox::Ok,
+                              nullptr);
+    } else {
+        box = new QMessageBox(QMessageBox::Information,
+                              QStringLiteral("About KDE"),
+                              QStringLiteral("KDE is a world-wide community of software engineers, "
+                                             "artists, writers, translators and creators."),
+                              QMessageBox::Ok,
+                              nullptr);
+    }
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    box->open();
+}
+
+void CaptureWindow::showPreferencesDialog()
+{
+    spectacle_qt_show_preferences_dialog();
 }
 void CaptureWindow::showFontDialog()
 {

@@ -107,3 +107,5 @@ void spectacle_qt_core_clipboard_set_text(const QString &text);
 void spectacle_qt_core_hold_event_loop();
 void spectacle_qt_core_release_event_loop();
 void spectacle_qt_core_schedule_call(std::size_t owner, int delay_ms, const QString &method);
+void spectacle_qt_show_preferences_dialog();
+void spectacle_qt_show_help_action(int kind);

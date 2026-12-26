@@ -9,9 +9,9 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 
 use spectacle_config::{
-    CaptureMode, ClipboardGroup as ConfigClipboardGroup, DefaultLocations, RectF as ConfigRectF,
-    RememberSelectionRect as ConfigRemember, Settings, SettingsStore,
-    ShowMagnifier as ConfigShowMagnifier,
+    CaptureMode, ClipboardGroup as ConfigClipboardGroup, DefaultLocations, LaunchAction,
+    PrintKeyRunningAction, RectF as ConfigRectF, RememberSelectionRect as ConfigRemember, Settings,
+    SettingsStore, ShowMagnifier as ConfigShowMagnifier,
 };
 use spectacle_domain::VideoFormat;
 use spectacle_domain::geometry::RectF;
@@ -131,6 +131,42 @@ pub fn remember_from_i32(value: i32) -> Option<ConfigRemember> {
         0 => Some(ConfigRemember::Never),
         1 => Some(ConfigRemember::Always),
         2 => Some(ConfigRemember::UntilClosed),
+        _ => None,
+    }
+}
+
+pub fn launch_action_to_i32(action: LaunchAction) -> i32 {
+    match action {
+        LaunchAction::TakeRectangularScreenshot => 0,
+        LaunchAction::TakeFullscreenScreenshot => 1,
+        LaunchAction::UseLastUsedCaptureMode => 2,
+        LaunchAction::DoNotTakeScreenshot => 3,
+    }
+}
+
+pub fn launch_action_from_i32(value: i32) -> Option<LaunchAction> {
+    match value {
+        0 => Some(LaunchAction::TakeRectangularScreenshot),
+        1 => Some(LaunchAction::TakeFullscreenScreenshot),
+        2 => Some(LaunchAction::UseLastUsedCaptureMode),
+        3 => Some(LaunchAction::DoNotTakeScreenshot),
+        _ => None,
+    }
+}
+
+pub fn print_key_to_i32(action: PrintKeyRunningAction) -> i32 {
+    match action {
+        PrintKeyRunningAction::TakeNewScreenshot => 0,
+        PrintKeyRunningAction::StartNewInstance => 1,
+        PrintKeyRunningAction::FocusWindow => 2,
+    }
+}
+
+pub fn print_key_from_i32(value: i32) -> Option<PrintKeyRunningAction> {
+    match value {
+        0 => Some(PrintKeyRunningAction::TakeNewScreenshot),
+        1 => Some(PrintKeyRunningAction::StartNewInstance),
+        2 => Some(PrintKeyRunningAction::FocusWindow),
         _ => None,
     }
 }

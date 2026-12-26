@@ -12,9 +12,12 @@ use chrono::{DateTime, TimeZone, Utc};
 use cxx_qt::CxxQtType;
 use cxx_qt::casting::Upcast;
 use cxx_qt_lib::{QRectF, QString, QStringList};
+use spectacle_config::{DefaultLocations, Settings as ConfigSettings};
 use spectacle_domain::DateTimeFormatter;
+use spectacle_domain::filename::FILENAME_PLACEHOLDERS;
 use spectacle_domain::format_filename;
 use spectacle_domain::geometry::RectF;
+use spectacle_export::ImageFormat;
 
 use crate::config;
 
@@ -43,6 +46,14 @@ pub mod qobject {
     unsafe extern "C++" {
         include!("spectacle-qt/qlocale_shim.h");
         fn qt_format_date_token(msecs_since_epoch: i64, token: &QString) -> QString;
+    }
+
+    unsafe extern "C++" {
+        include!("spectacle-qt/export_shim.h");
+        #[cxx_name = "spectacle_qt_export_image_format_supported"]
+        fn image_format_supported(format: &QString) -> bool;
+        #[cxx_name = "spectacle_qt_export_image_format_supports_quality"]
+        fn image_format_supports_quality(format: &QString) -> bool;
     }
 
     #[qenum(Settings)]
@@ -93,6 +104,15 @@ pub mod qobject {
         #[qproperty(i32, clipboardGroup, READ, WRITE = write_clipboard_group, NOTIFY)]
         #[qproperty(bool, closeAfterOcr, READ, WRITE = write_close_after_ocr, NOTIFY)]
         #[qproperty(QStringList, ocrLanguages, READ, WRITE = write_ocr_languages, NOTIFY)]
+        #[qproperty(i32, launchAction, READ, WRITE = write_launch_action, NOTIFY)]
+        #[qproperty(i32, printKeyRunningAction, READ, WRITE = write_print_key_running_action, NOTIFY)]
+        #[qproperty(QString, imageSaveLocation, READ, WRITE = write_image_save_location, NOTIFY)]
+        #[qproperty(i32, imageCompressionQuality, READ, WRITE = write_image_compression_quality, NOTIFY)]
+        #[qproperty(QString, preferredImageFormat, READ, WRITE = write_preferred_image_format, NOTIFY)]
+        #[qproperty(QString, imageSavePreview, READ, NOTIFY)]
+        #[qproperty(QString, videoSaveLocation, READ, WRITE = write_video_save_location, NOTIFY)]
+        #[qproperty(QString, videoFilenameTemplate, READ, WRITE = write_video_filename_template, NOTIFY)]
+        #[qproperty(QString, videoSavePreview, READ, NOTIFY)]
         type Settings = super::SettingsRust;
 
         #[qinvokable]
@@ -180,6 +200,62 @@ pub mod qobject {
         fn write_ocr_languages(self: Pin<&mut Self>, value: &QStringList);
 
         #[qinvokable]
+        #[cxx_name = "writeLaunchAction"]
+        fn write_launch_action(self: Pin<&mut Self>, value: i32);
+
+        #[qinvokable]
+        #[cxx_name = "writePrintKeyRunningAction"]
+        fn write_print_key_running_action(self: Pin<&mut Self>, value: i32);
+
+        #[qinvokable]
+        #[cxx_name = "writeImageSaveLocation"]
+        fn write_image_save_location(self: Pin<&mut Self>, value: &QString);
+
+        #[qinvokable]
+        #[cxx_name = "writeImageCompressionQuality"]
+        fn write_image_compression_quality(self: Pin<&mut Self>, value: i32);
+
+        #[qinvokable]
+        #[cxx_name = "writePreferredImageFormat"]
+        fn write_preferred_image_format(self: Pin<&mut Self>, value: &QString);
+
+        #[qinvokable]
+        #[cxx_name = "writeVideoSaveLocation"]
+        fn write_video_save_location(self: Pin<&mut Self>, value: &QString);
+
+        #[qinvokable]
+        #[cxx_name = "writeVideoFilenameTemplate"]
+        fn write_video_filename_template(self: Pin<&mut Self>, value: &QString);
+
+        #[qinvokable]
+        #[cxx_name = "imageFormatSupported"]
+        fn image_format_supported_qml(&self, format: &QString) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "imageFormatSupportsQuality"]
+        fn image_format_supports_quality_qml(&self, format: &QString) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "imageFormatExtension"]
+        fn image_format_extension(&self, format: &QString) -> QString;
+
+        #[qinvokable]
+        #[cxx_name = "videoFormatExtension"]
+        fn video_format_extension(&self, format: i32) -> QString;
+
+        #[qinvokable]
+        #[cxx_name = "filenamePlaceholders"]
+        fn filename_placeholders(&self, show_extras: bool) -> QStringList;
+
+        #[qinvokable]
+        #[cxx_name = "defaultImageSaveLocation"]
+        fn default_image_save_location(&self) -> QString;
+
+        #[qinvokable]
+        #[cxx_name = "defaultVideoSaveLocation"]
+        fn default_video_save_location(&self) -> QString;
+
+        #[qinvokable]
         #[cxx_name = "saveNow"]
         fn save_now(&self) -> bool;
 
@@ -228,6 +304,30 @@ pub fn preview_for(template: &str, msecs_since_epoch: i64) -> String {
     )
 }
 
+pub fn image_extension(format: &str) -> String {
+    ImageFormat::from_name(format)
+        .map(|format| format.preferred_extension().to_string())
+        .unwrap_or_else(|| "png".to_string())
+}
+
+pub fn video_extension(format: i32) -> &'static str {
+    match format {
+        2 => "mp4",
+        4 => "webp",
+        8 => "gif",
+        _ => "webm",
+    }
+}
+
+fn preview_with_extension(template: &str, extension: &str, msecs_since_epoch: i64) -> String {
+    let full = if extension.is_empty() {
+        template.to_string()
+    } else {
+        format!("{template}.{extension}")
+    };
+    preview_for(&full, msecs_since_epoch)
+}
+
 #[allow(non_snake_case)]
 pub struct SettingsRust {
     pub autoSaveImage: bool,
@@ -252,13 +352,36 @@ pub struct SettingsRust {
     pub clipboardGroup: i32,
     pub closeAfterOcr: bool,
     pub ocrLanguages: QStringList,
+    pub launchAction: i32,
+    pub printKeyRunningAction: i32,
+    pub imageSaveLocation: QString,
+    pub imageCompressionQuality: i32,
+    pub preferredImageFormat: QString,
+    pub imageSavePreview: QString,
+    pub videoSaveLocation: QString,
+    pub videoFilenameTemplate: QString,
+    pub videoSavePreview: QString,
 }
 
 impl Default for SettingsRust {
     fn default() -> Self {
         let settings = config::load_settings();
         let template = settings.image_save.image_filename_template.clone();
-        let preview = preview_for(&template, now_ms());
+        let now = now_ms();
+        let preview = preview_for(&template, now);
+        let image_preview = preview_with_extension(
+            &template,
+            &image_extension(&settings.image_save.preferred_image_format),
+            now,
+        );
+        let video_template = settings.video_save.video_filename_template.clone();
+        let video_preview = preview_with_extension(
+            &video_template,
+            video_extension(config::video_format_to_i32(
+                settings.video_save.preferred_video_format,
+            )),
+            now,
+        );
         let stored_rect = config::rect_from_config(settings.gui.selection_rect);
         Self {
             autoSaveImage: settings.general.auto_save_image,
@@ -292,6 +415,19 @@ impl Default for SettingsRust {
             clipboardGroup: config::clipboard_group_to_i32(settings.general.clipboard_group),
             closeAfterOcr: settings.general.close_after_ocr,
             ocrLanguages: strings_to_qstringlist(&settings.general.ocr_languages),
+            launchAction: config::launch_action_to_i32(settings.general.launch_action),
+            printKeyRunningAction: config::print_key_to_i32(
+                settings.general.print_key_running_action,
+            ),
+            imageSaveLocation: QString::from(settings.image_save.image_save_location.as_str()),
+            imageCompressionQuality: settings.image_save.image_compression_quality as i32,
+            preferredImageFormat: QString::from(
+                settings.image_save.preferred_image_format.as_str(),
+            ),
+            imageSavePreview: QString::from(image_preview.as_str()),
+            videoSaveLocation: QString::from(settings.video_save.video_save_location.as_str()),
+            videoFilenameTemplate: QString::from(video_template.as_str()),
+            videoSavePreview: QString::from(video_preview.as_str()),
         }
     }
 }
@@ -478,18 +614,55 @@ impl qobject::Settings {
     }
 
     pub fn write_image_filename_template(mut self: Pin<&mut Self>, value: &QString) {
-        let template = String::from(value);
+        let mut template = String::from(value);
+        let mut format_override: Option<&str> = None;
+        let lower = template.to_lowercase();
+        for (extension, format) in [
+            (".png", "png"),
+            (".jpg", "jpeg"),
+            (".jpeg", "jpeg"),
+            (".jpe", "jpeg"),
+            (".jfif", "jpeg"),
+            (".webp", "webp"),
+            (".avif", "avif"),
+            (".jxl", "jxl"),
+        ] {
+            if lower.ends_with(extension) && template.len() > extension.len() {
+                template.truncate(template.len() - extension.len());
+                format_override = Some(format);
+                break;
+            }
+        }
+        let effective_format = if let Some(format) = format_override {
+            config::with_store(|store| {
+                store.settings_mut().image_save.preferred_image_format = format.to_string();
+            });
+            if String::from(self.preferredImageFormat()) != format {
+                self.as_mut().rust_mut().preferredImageFormat = QString::from(format);
+                self.as_mut().preferredImageFormat_changed();
+            }
+            format.to_string()
+        } else {
+            String::from(self.preferredImageFormat())
+        };
         config::with_store(|store| {
             store.settings_mut().image_save.image_filename_template = template.clone();
         });
-        let preview = preview_for(&template, now_ms());
+        let now = now_ms();
+        let preview = preview_for(&template, now);
+        let image_preview =
+            preview_with_extension(&template, &image_extension(&effective_format), now);
         if String::from(self.imageFilenameTemplate()) != template {
-            self.as_mut().rust_mut().imageFilenameTemplate = value.clone();
+            self.as_mut().rust_mut().imageFilenameTemplate = QString::from(template.as_str());
             self.as_mut().imageFilenameTemplate_changed();
         }
         if String::from(self.filenamePreview()) != preview {
             self.as_mut().rust_mut().filenamePreview = QString::from(preview.as_str());
             self.as_mut().filenamePreview_changed();
+        }
+        if String::from(self.imageSavePreview()) != image_preview {
+            self.as_mut().rust_mut().imageSavePreview = QString::from(image_preview.as_str());
+            self.as_mut().imageSavePreview_changed();
         }
     }
 
@@ -517,6 +690,179 @@ impl qobject::Settings {
             self.as_mut().rust_mut().preferredVideoFormat = value;
             self.as_mut().preferredVideoFormat_changed();
         }
+        let preview = preview_with_extension(
+            &String::from(self.videoFilenameTemplate()),
+            video_extension(value),
+            now_ms(),
+        );
+        if String::from(self.videoSavePreview()) != preview {
+            self.as_mut().rust_mut().videoSavePreview = QString::from(preview.as_str());
+            self.as_mut().videoSavePreview_changed();
+        }
+    }
+
+    pub fn write_launch_action(mut self: Pin<&mut Self>, value: i32) {
+        let Some(action) = config::launch_action_from_i32(value) else {
+            return;
+        };
+        config::with_store(|store| {
+            store.settings_mut().general.launch_action = action;
+        });
+        if *self.launchAction() != value {
+            self.as_mut().rust_mut().launchAction = value;
+            self.as_mut().launchAction_changed();
+        }
+    }
+
+    pub fn write_print_key_running_action(mut self: Pin<&mut Self>, value: i32) {
+        let Some(action) = config::print_key_from_i32(value) else {
+            return;
+        };
+        config::with_store(|store| {
+            store.settings_mut().general.print_key_running_action = action;
+        });
+        if *self.printKeyRunningAction() != value {
+            self.as_mut().rust_mut().printKeyRunningAction = value;
+            self.as_mut().printKeyRunningAction_changed();
+        }
+    }
+
+    pub fn write_image_save_location(mut self: Pin<&mut Self>, value: &QString) {
+        let location = String::from(value);
+        config::with_store(|store| {
+            store.settings_mut().image_save.image_save_location = location.clone();
+        });
+        if String::from(self.imageSaveLocation()) != location {
+            self.as_mut().rust_mut().imageSaveLocation = value.clone();
+            self.as_mut().imageSaveLocation_changed();
+        }
+    }
+
+    pub fn write_image_compression_quality(mut self: Pin<&mut Self>, value: i32) {
+        let value = value.clamp(0, 100);
+        config::with_store(|store| {
+            store.settings_mut().image_save.image_compression_quality = value as u32;
+        });
+        if *self.imageCompressionQuality() != value {
+            self.as_mut().rust_mut().imageCompressionQuality = value;
+            self.as_mut().imageCompressionQuality_changed();
+        }
+    }
+
+    pub fn write_preferred_image_format(mut self: Pin<&mut Self>, value: &QString) {
+        let requested = String::from(value);
+        let format = ImageFormat::from_name(&requested)
+            .map(|format| format.qt_format().to_string())
+            .unwrap_or_else(|| "png".to_string());
+        config::with_store(|store| {
+            store.settings_mut().image_save.preferred_image_format = format.clone();
+        });
+        if String::from(self.preferredImageFormat()) != format {
+            self.as_mut().rust_mut().preferredImageFormat = QString::from(format.as_str());
+            self.as_mut().preferredImageFormat_changed();
+        }
+        let preview = preview_with_extension(
+            &String::from(self.imageFilenameTemplate()),
+            &image_extension(&format),
+            now_ms(),
+        );
+        if String::from(self.imageSavePreview()) != preview {
+            self.as_mut().rust_mut().imageSavePreview = QString::from(preview.as_str());
+            self.as_mut().imageSavePreview_changed();
+        }
+    }
+
+    pub fn write_video_save_location(mut self: Pin<&mut Self>, value: &QString) {
+        let location = String::from(value);
+        config::with_store(|store| {
+            store.settings_mut().video_save.video_save_location = location.clone();
+        });
+        if String::from(self.videoSaveLocation()) != location {
+            self.as_mut().rust_mut().videoSaveLocation = value.clone();
+            self.as_mut().videoSaveLocation_changed();
+        }
+    }
+
+    pub fn write_video_filename_template(mut self: Pin<&mut Self>, value: &QString) {
+        let mut template = String::from(value);
+        let mut format_override: Option<i32> = None;
+        let lower = template.to_lowercase();
+        for (extension, format) in [(".webm", 1), (".mp4", 2), (".webp", 4), (".gif", 8)] {
+            if lower.ends_with(extension) && template.len() > extension.len() {
+                template.truncate(template.len() - extension.len());
+                format_override = Some(format);
+                break;
+            }
+        }
+        let effective_format = if let Some(format) = format_override {
+            if let Some(parsed) = config::video_format_from_i32(format) {
+                config::with_store(|store| {
+                    store.settings_mut().video_save.preferred_video_format = parsed;
+                });
+            }
+            if *self.preferredVideoFormat() != format {
+                self.as_mut().rust_mut().preferredVideoFormat = format;
+                self.as_mut().preferredVideoFormat_changed();
+            }
+            format
+        } else {
+            *self.preferredVideoFormat()
+        };
+        config::with_store(|store| {
+            store.settings_mut().video_save.video_filename_template = template.clone();
+        });
+        if String::from(self.videoFilenameTemplate()) != template {
+            self.as_mut().rust_mut().videoFilenameTemplate = QString::from(template.as_str());
+            self.as_mut().videoFilenameTemplate_changed();
+        }
+        let preview =
+            preview_with_extension(&template, video_extension(effective_format), now_ms());
+        if String::from(self.videoSavePreview()) != preview {
+            self.as_mut().rust_mut().videoSavePreview = QString::from(preview.as_str());
+            self.as_mut().videoSavePreview_changed();
+        }
+    }
+
+    pub fn image_format_supported_qml(&self, format: &QString) -> bool {
+        qobject::image_format_supported(format)
+    }
+
+    pub fn image_format_supports_quality_qml(&self, format: &QString) -> bool {
+        qobject::image_format_supports_quality(format)
+    }
+
+    pub fn image_format_extension(&self, format: &QString) -> QString {
+        QString::from(image_extension(&String::from(format)).as_str())
+    }
+
+    pub fn video_format_extension(&self, format: i32) -> QString {
+        QString::from(video_extension(format))
+    }
+
+    pub fn filename_placeholders(&self, show_extras: bool) -> QStringList {
+        let mut rows: Vec<QString> = FILENAME_PLACEHOLDERS
+            .iter()
+            .filter(|placeholder| {
+                !placeholder.flags.is_hidden() && (show_extras || !placeholder.flags.is_extra())
+            })
+            .map(|placeholder| {
+                QString::from(
+                    format!("{}\t{}", placeholder.token, placeholder.description_en).as_str(),
+                )
+            })
+            .collect();
+        rows.push(QString::from("/\tTo save to a sub-folder"));
+        rows.iter().collect()
+    }
+
+    pub fn default_image_save_location(&self) -> QString {
+        let defaults = ConfigSettings::defaults(&DefaultLocations::from_env());
+        QString::from(defaults.image_save.image_save_location.as_str())
+    }
+
+    pub fn default_video_save_location(&self) -> QString {
+        let defaults = ConfigSettings::defaults(&DefaultLocations::from_env());
+        QString::from(defaults.video_save.video_save_location.as_str())
     }
 
     pub fn write_close_after_ocr(mut self: Pin<&mut Self>, value: bool) {
