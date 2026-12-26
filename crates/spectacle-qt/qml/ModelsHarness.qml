@@ -17,6 +17,7 @@ Item {
     Repeater { id: cmRep; model: CaptureModeModel; delegate: Item { width: 1; height: 1 } }
     Repeater { id: cmTextRep; model: CaptureModeModel; delegate: Text { text: model.display } }
     Repeater { id: rmRep; model: RecordingModeModel; delegate: Item { width: 1; height: 1 } }
+    Repeater { id: vfRep; model: VideoFormatModel; delegate: Item { width: 1; height: 1 } }
     InlineMessageList { id: msgList; width: 300; visible: false }
     CaptureModeButtonsColumn { id: modeColumn; visible: false }
     RecordingModeButtonsColumn { id: recColumn; visible: false }
@@ -51,6 +52,37 @@ Item {
               && SpectacleCore.videoPlatform.formatForPath("a.webp") === 4
               && SpectacleCore.videoPlatform.formatForPath("a.gif") === 8
               && SpectacleCore.videoPlatform.formatForPath("a.png") === 0, "path")
+
+        // VideoFormatModel
+        check("video_format_model_count", VideoFormatModel.count === 4 && vfRep.count === 4,
+              VideoFormatModel.count + " rep=" + vfRep.count)
+        check("video_format_rows",
+              VideoFormatModel.formatAt(0) === 1 && VideoFormatModel.displayAt(0) === "WebM/VP9"
+              && VideoFormatModel.extensionAt(0) === "webm"
+              && VideoFormatModel.formatAt(1) === 2 && VideoFormatModel.displayAt(1) === "MP4/H.264"
+              && VideoFormatModel.extensionAt(1) === "mp4"
+              && VideoFormatModel.formatAt(2) === 4
+              && VideoFormatModel.displayAt(2) === "Animated WebP (better than GIF)"
+              && VideoFormatModel.extensionAt(2) === "webp"
+              && VideoFormatModel.formatAt(3) === 8
+              && VideoFormatModel.displayAt(3) === "GIF (compatible, but inefficient)"
+              && VideoFormatModel.extensionAt(3) === "gif",
+              VideoFormatModel.displayAt(0) + "|" + VideoFormatModel.displayAt(1) + "|"
+              + VideoFormatModel.displayAt(2) + "|" + VideoFormatModel.displayAt(3))
+        check("video_format_index_of",
+              VideoFormatModel.indexOfFormat(4) === 2
+              && VideoFormatModel.indexOfFormat(8) === 3
+              && VideoFormatModel.indexOfFormat(0) === -1, "index")
+        VideoFormatModel.setFormats(4) // WebP
+        check("video_format_set_webp",
+              VideoFormatModel.count === 1 && vfRep.count === 1
+              && VideoFormatModel.formatAt(0) === 4
+              && VideoFormatModel.displayAt(0) === "Animated WebP (better than GIF)"
+              && VideoFormatModel.extensionAt(0) === "webp",
+              VideoFormatModel.count + " " + VideoFormatModel.displayAt(0) + " " + VideoFormatModel.extensionAt(0))
+        VideoFormatModel.setFormats(15)
+        check("video_format_restore", VideoFormatModel.count === 4 && vfRep.count === 4,
+              VideoFormatModel.count)
 
         // CaptureModeModel
         check("capture_model_count", CaptureModeModel.count === 5, CaptureModeModel.count)
@@ -133,17 +165,24 @@ Item {
               && SpectacleCore.videoPlatform.supportedFormats === 4
               && RecordingModeModel.count === 2 && rmRep.count === 2
               && RecordingModeModel.displayAt(0) === "Full Screen"
-              && RecordingModeModel.displayAt(1) === "Window",
+              && RecordingModeModel.displayAt(1) === "Window"
+              && VideoFormatModel.count === 1 && vfRep.count === 1
+              && VideoFormatModel.formatAt(0) === 4
+              && VideoFormatModel.displayAt(0) === "Animated WebP (better than GIF)"
+              && VideoFormatModel.extensionAt(0) === "webp",
               RecordingModeModel.count + " " + RecordingModeModel.displayAt(0) + "|"
               + RecordingModeModel.displayAt(1) + " rec=" + SpectacleCore.videoPlatform.supportedRecordingModes
-              + " fmt=" + SpectacleCore.videoPlatform.supportedFormats)
+              + " fmt=" + SpectacleCore.videoPlatform.supportedFormats
+              + " vf=" + VideoFormatModel.count + ":" + VideoFormatModel.displayAt(0))
         SpectacleCore.videoPlatform.setFakeModes(7, 15) // todos os formatos/modos
         check("recording_model_restored_with_platform",
               SpectacleCore.videoPlatform.supportedRecordingModes === 7
               && SpectacleCore.videoPlatform.supportedFormats === 15
-              && RecordingModeModel.count === 3 && rmRep.count === 3,
+              && RecordingModeModel.count === 3 && rmRep.count === 3
+              && VideoFormatModel.count === 4 && vfRep.count === 4,
               RecordingModeModel.count + " rec=" + SpectacleCore.videoPlatform.supportedRecordingModes
-              + " fmt=" + SpectacleCore.videoPlatform.supportedFormats)
+              + " fmt=" + SpectacleCore.videoPlatform.supportedFormats
+              + " vf=" + VideoFormatModel.count)
 
         // InlineMessageModel
         check("inline_initial_count", InlineMessageModel.count === 0, InlineMessageModel.count)

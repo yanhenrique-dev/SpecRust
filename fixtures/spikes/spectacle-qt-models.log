@@ -9,6 +9,11 @@ qml: MODELS_TEST PASS video_platform_modes
 qml: MODELS_TEST PASS video_enum_values
 qml: MODELS_TEST PASS format_supports_audio
 qml: MODELS_TEST PASS format_for_path
+qml: MODELS_TEST PASS video_format_model_count
+qml: MODELS_TEST PASS video_format_rows
+qml: MODELS_TEST PASS video_format_index_of
+qml: MODELS_TEST PASS video_format_set_webp
+qml: MODELS_TEST PASS video_format_restore
 qml: MODELS_TEST PASS capture_model_count
 qml: MODELS_TEST PASS capture_repeater_count
 qml: MODELS_TEST PASS capture_column_delegates
@@ -45,4 +50,4 @@ qml: MODELS_TEST PASS inline_pop
 qml: MODELS_TEST PASS inline_clear
 qml: MODELS_TEST PASS time_from_milliseconds
 qml: MODELS_TEST PASS core_fake_defaults
-qml: MODELS_TEST_RESULT pass=39 fail=0
+qml: MODELS_TEST_RESULT pass=44 fail=0

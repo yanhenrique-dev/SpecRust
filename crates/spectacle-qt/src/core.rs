@@ -19,6 +19,7 @@ pub const DEFAULT_FORMATS: i32 = 1 | 2 | 4 | 8; // WebM|MP4|WebP|GIF
 static CURRENT_GRAB_MODES: AtomicI32 = AtomicI32::new(DEFAULT_GRAB_MODES);
 static CURRENT_SHUTTER_MODES: AtomicI32 = AtomicI32::new(DEFAULT_SHUTTER_MODES);
 static CURRENT_RECORDING_MODES: AtomicI32 = AtomicI32::new(DEFAULT_RECORDING_MODES);
+static CURRENT_FORMATS: AtomicI32 = AtomicI32::new(DEFAULT_FORMATS);
 
 /// Modos atuais da plataforma fake (espelho usado por modelos/menus até a
 /// fiação com os backends reais na F4/F5).
@@ -32,6 +33,10 @@ pub fn current_shutter_modes() -> i32 {
 
 pub fn current_recording_modes() -> i32 {
     CURRENT_RECORDING_MODES.load(Ordering::Relaxed)
+}
+
+pub fn current_formats() -> i32 {
+    CURRENT_FORMATS.load(Ordering::Relaxed)
 }
 
 #[cxx_qt::bridge]
@@ -59,6 +64,8 @@ pub mod qobject {
         fn broadcast_capture_modes(modes: i32);
         #[cxx_name = "spectacle_qt_broadcast_recording_modes"]
         fn broadcast_recording_modes(modes: i32);
+        #[cxx_name = "spectacle_qt_broadcast_video_formats"]
+        fn broadcast_video_formats(formats: i32);
     }
 
     #[qenum(VideoPlatform)]
@@ -204,7 +211,9 @@ impl qobject::VideoPlatform {
         }
         if *self.supportedFormats() != formats {
             self.as_mut().rust_mut().supportedFormats = formats;
+            CURRENT_FORMATS.store(formats, Ordering::Relaxed);
             self.as_mut().supportedFormats_changed();
+            qobject::broadcast_video_formats(formats);
         }
     }
 

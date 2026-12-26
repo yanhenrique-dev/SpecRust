@@ -17,6 +17,7 @@ pub mod overlay;
 pub mod recording_mode_model;
 pub mod selection;
 pub mod settings;
+pub mod video_format_model;
 
 /// Força a inicialização/registro do módulo QML `org.kde.spectacle.private`
 /// em binários que linkam este crate (equivalente ao plugin gerado pelo

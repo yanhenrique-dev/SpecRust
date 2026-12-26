@@ -10,6 +10,7 @@
 namespace {
 QList<QPointer<QObject>> g_captureModeModels;
 QList<QPointer<QObject>> g_recordingModeModels;
+QList<QPointer<QObject>> g_videoFormatModels;
 QPointer<QObject> g_inlineMessageModel;
 QPointer<QObject> g_exportManager;
 
@@ -58,6 +59,11 @@ void spectacle_qt_register_recording_mode_model(std::size_t model)
     registerModel(g_recordingModeModels, model);
 }
 
+void spectacle_qt_register_video_format_model(std::size_t model)
+{
+    registerModel(g_videoFormatModels, model);
+}
+
 void spectacle_qt_broadcast_capture_modes(int modes)
 {
     broadcastModes(g_captureModeModels, "setGrabModes", modes);
@@ -66,6 +72,11 @@ void spectacle_qt_broadcast_capture_modes(int modes)
 void spectacle_qt_broadcast_recording_modes(int modes)
 {
     broadcastModes(g_recordingModeModels, "setRecordingModes", modes);
+}
+
+void spectacle_qt_broadcast_video_formats(int formats)
+{
+    broadcastModes(g_videoFormatModels, "setFormats", formats);
 }
 
 void spectacle_qt_register_inline_message_model(std::size_t model)

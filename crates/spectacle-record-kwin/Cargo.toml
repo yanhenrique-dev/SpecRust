@@ -1,0 +1,18 @@
+[package]
+name = "spectacle-record-kwin"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+spectacle-domain = { path = "../spectacle-domain" }
+spectacle-record = { path = "../spectacle-record" }
+wayland-backend = "=0.3.17"
+wayland-client = "=0.31.15"
+wayland-scanner = "=0.31.11"
+zbus = "=5.19.0"
+
+[dev-dependencies]
+tempfile = "3"

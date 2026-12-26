@@ -96,6 +96,7 @@ fn main() {
         "src/inline_message_model.rs",
         "src/menus.rs",
         "src/export_manager.rs",
+        "src/video_format_model.rs",
     ]);
     let kf6_window_system = [
         "/usr/lib/libKF6WindowSystem.so",

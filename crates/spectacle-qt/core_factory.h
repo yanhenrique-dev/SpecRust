@@ -14,8 +14,10 @@ void spectacle_qt_destroy_video_platform_object(std::size_t video_platform);
 // feitos nos construtores de CaptureModeModel/RecordingModeModel no C++).
 void spectacle_qt_register_capture_mode_model(std::size_t model);
 void spectacle_qt_register_recording_mode_model(std::size_t model);
+void spectacle_qt_register_video_format_model(std::size_t model);
 void spectacle_qt_broadcast_capture_modes(int modes);
 void spectacle_qt_broadcast_recording_modes(int modes);
+void spectacle_qt_broadcast_video_formats(int formats);
 
 // InlineMessageModel (singleton QML): registro para pushes a partir do
 // ExportManager/KIO sem depender de engine QML.
