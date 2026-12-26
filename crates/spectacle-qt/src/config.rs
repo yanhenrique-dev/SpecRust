@@ -10,8 +10,9 @@ use std::path::PathBuf;
 
 use spectacle_config::{
     CaptureMode, ClipboardGroup as ConfigClipboardGroup, DefaultLocations, LaunchAction,
-    PrintKeyRunningAction, RectF as ConfigRectF, RememberSelectionRect as ConfigRemember, Settings,
-    SettingsStore, ShowMagnifier as ConfigShowMagnifier,
+    LocalizedDefaults, PrintKeyRunningAction, RectF as ConfigRectF,
+    RememberSelectionRect as ConfigRemember, Settings, SettingsStore,
+    ShowMagnifier as ConfigShowMagnifier,
 };
 use spectacle_domain::VideoFormat;
 use spectacle_domain::geometry::RectF;
@@ -43,8 +44,23 @@ pub fn with_store<R>(f: impl FnOnce(&mut SettingsStore) -> R) -> R {
         if slot.is_none() {
             let path = config_path();
             let locations = DefaultLocations::from_env();
-            let store = SettingsStore::open(&path, locations.clone())
+            let mut store = SettingsStore::open(&path, locations.clone())
                 .unwrap_or_else(|_| SettingsStore::from_text("", locations));
+            let localized = LocalizedDefaults {
+                screenshots_folder: crate::i18n::tr("translatable folder name", "Screenshots"),
+                screencasts_folder: crate::i18n::tr("translatable folder name", "Screencasts"),
+                image_template_prefix: crate::i18n::tr(
+                    "part of default image filename template",
+                    "Screenshot",
+                ),
+                video_template_prefix: crate::i18n::tr(
+                    "part of default video filename template",
+                    "Screencast",
+                ),
+            };
+            if store.apply_first_run_localized_defaults(&localized) {
+                let _ = store.save();
+            }
             *slot = Some(store);
         }
         f(slot.as_mut().expect("store initialized"))

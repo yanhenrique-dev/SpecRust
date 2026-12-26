@@ -638,6 +638,23 @@ int spectacle_qt_export_selftest()
               && inlineText(0) == QStringLiteral("The screenshot has been saved as <link url=\"file://%1\">path-test.png</link> and its location has been copied to clipboard").arg(savedPathTest),
           QStringLiteral("count=%1 text=%2").arg(inlineCount()).arg(inlineText(0)));
 
+    // 10a-bis. EXP-29: CopyPath de URL remota preserva a URL no clipboard.
+    clearInline();
+    const QString remoteImageUrl = QStringLiteral("sftp://example.invalid/remote/path/foto.png");
+    const int beforeRemoteCopy = manager->property("exportCount").toInt();
+    const bool remoteCopyOk = invokeExport(manager, 8, remoteImageUrl);
+    pump(4);
+    check("copy_path_remote_url",
+          remoteCopyOk && manager->property("exportCount").toInt() == beforeRemoteCopy + 1
+              && spectacle_qt_export_clipboard_text() == remoteImageUrl
+              && manager->property("lastExportedUrl").toString() == remoteImageUrl,
+          QStringLiteral("ok=%1 count=%2 clip=%3 url=%4")
+              .arg(remoteCopyOk).arg(manager->property("exportCount").toInt())
+              .arg(spectacle_qt_export_clipboard_text(),
+                   manager->property("lastExportedUrl").toString()));
+    manager->setProperty("lastExportedUrl", QString());
+    pump(2);
+
     // 10b. Erro de salvamento gera mensagem inline Error.
     clearInline();
     const bool badSaveOk = invokeExport(
@@ -1902,6 +1919,28 @@ int spectacle_qt_export_selftest()
           QStringLiteral("ok=%1 clip=%2 saved=%3 inline=%4 text=%5")
               .arg(videoCopyPathOk).arg(spectacle_qt_export_clipboard_text())
               .arg(QFileInfo::exists(copyOnlyPath)).arg(inlineCount()).arg(inlineText(0)));
+
+    // EXP-29: CopyPath de vídeo com URL remota copia a URL (sem salvar).
+    clearInline();
+    const int beforeRemoteVideoCopy = manager->property("exportCount").toInt();
+    const QString remoteVideoUrl =
+        QStringLiteral("sftp://example.invalid/remote/path/Screencast_remote.webm");
+    const bool videoRemoteCopyOk = invokeExportVideo(8, remoteVideoUrl, QString());
+    pump(4);
+    check("export_video_copy_path_remote_url",
+          videoRemoteCopyOk
+              && manager->property("exportCount").toInt() == beforeRemoteVideoCopy + 1
+              && spectacle_qt_export_clipboard_text() == remoteVideoUrl
+              && manager->property("lastExportedUrl").toString() == remoteVideoUrl
+              && inlineCount() == 1 && inlineInt("typeAt", 0) == 1
+              && inlineInt("subtypeAt", 0) == 1 && inlineInt("behaviorsAt", 0) == 1
+              && inlineText(0) == QStringLiteral("The video location has been copied to the clipboard."),
+          QStringLiteral("ok=%1 clip=%2 url=%3 inline=%4 text=%5")
+              .arg(videoRemoteCopyOk).arg(spectacle_qt_export_clipboard_text())
+              .arg(manager->property("lastExportedUrl").toString())
+              .arg(inlineCount()).arg(inlineText(0)));
+    manager->setProperty("lastExportedUrl", QString());
+    pump(2);
 
     clearInline();
     const bool missingInputOk = invokeExportVideo(

@@ -930,6 +930,28 @@ fn set_raw_encoded_string(file: &mut KConfigFile, group: &str, key: &str, raw: &
 // SettingsStore: preserves unknown entries and writes atomically
 // ---------------------------------------------------------------------------
 
+/// Traduções do primeiro uso (EXP-20): nomes das pastas padrão e prefixos
+/// dos templates automáticos. Aplicadas uma única vez e persistidas no
+/// `spectaclerc`, para que trocar o idioma depois não crie pastas novas.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LocalizedDefaults {
+    pub screenshots_folder: String,
+    pub screencasts_folder: String,
+    pub image_template_prefix: String,
+    pub video_template_prefix: String,
+}
+
+impl LocalizedDefaults {
+    fn folder_or_default<'a>(value: &'a str, fallback: &'a str) -> &'a str {
+        let trimmed = value.trim();
+        if trimmed.is_empty() {
+            fallback
+        } else {
+            trimmed
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct SettingsStore {
     path: Option<PathBuf>,
@@ -1008,6 +1030,55 @@ impl SettingsStore {
     /// typed kcfg schema (e.g. `[ViewerWindow]`).
     pub fn file_mut(&mut self) -> &mut KConfigFile {
         &mut self.file
+    }
+
+    /// EXP-20: aplica no primeiro uso os nomes traduzidos das pastas padrão
+    /// (`translatedScreenshotsFolder`/`translatedScreencastsFolder`) e os
+    /// prefixos traduzidos dos templates (`Captura_de_tela_...`). As chaves
+    /// são persistidas no arquivo e nunca sobrescritas depois (`translated
+    /// once`), mesmo que o idioma mude. Retorna `true` se algo foi alterado.
+    pub fn apply_first_run_localized_defaults(&mut self, localized: &LocalizedDefaults) -> bool {
+        let mut changed = false;
+        let image_folder =
+            LocalizedDefaults::folder_or_default(&localized.screenshots_folder, "Screenshots");
+        let video_folder =
+            LocalizedDefaults::folder_or_default(&localized.screencasts_folder, "Screencasts");
+        let image_prefix =
+            LocalizedDefaults::folder_or_default(&localized.image_template_prefix, "Screenshot");
+        let video_prefix =
+            LocalizedDefaults::folder_or_default(&localized.video_template_prefix, "Screencast");
+        if self
+            .file
+            .get_raw(IMAGE, "translatedScreenshotsFolder")
+            .is_none()
+        {
+            let value = image_folder.to_string();
+            set_string(&mut self.file, IMAGE, "translatedScreenshotsFolder", &value);
+            changed = true;
+        }
+        if self
+            .file
+            .get_raw(VIDEO, "translatedScreencastsFolder")
+            .is_none()
+        {
+            let value = video_folder.to_string();
+            set_string(&mut self.file, VIDEO, "translatedScreencastsFolder", &value);
+            changed = true;
+        }
+        if self.file.get_raw(IMAGE, "imageFilenameTemplate").is_none() {
+            let template = format!("{image_prefix}_<yyyy><MM><dd>_<HH><mm><ss>");
+            set_string(&mut self.file, IMAGE, "imageFilenameTemplate", &template);
+            changed = true;
+        }
+        if self.file.get_raw(VIDEO, "videoFilenameTemplate").is_none() {
+            let template = format!("{video_prefix}_<yyyy><MM><dd>_<HH><mm><ss>");
+            set_string(&mut self.file, VIDEO, "videoFilenameTemplate", &template);
+            changed = true;
+        }
+        if changed {
+            self.settings = Settings::from_kconfig(&self.file, &self.locations);
+        }
+        changed
     }
 
     /// Persist to the path passed to `open`.
@@ -1675,6 +1746,112 @@ keep=\sx\s
         assert_eq!(
             reopened.settings().image_save.image_filename_template,
             "Foto_<yyyy><mm><#>_<###>"
+        );
+    }
+}
+
+#[cfg(test)]
+mod localized_defaults_tests {
+    use super::*;
+
+    fn locs() -> DefaultLocations {
+        DefaultLocations::new("/home/user/Pictures", "/home/user/Videos")
+    }
+
+    #[test]
+    fn first_run_localized_defaults_are_persisted_once() {
+        let mut store = SettingsStore::from_text("", locs());
+        let pt = LocalizedDefaults {
+            screenshots_folder: "Capturas de tela".into(),
+            screencasts_folder: "Capturas de vídeo".into(),
+            image_template_prefix: "Captura_de_tela".into(),
+            video_template_prefix: "Gravação_de_tela".into(),
+        };
+        assert!(store.apply_first_run_localized_defaults(&pt));
+        assert_eq!(
+            store.settings().image_save.image_save_location,
+            "file:///home/user/Pictures/Capturas de tela/"
+        );
+        assert_eq!(
+            store.settings().image_save.image_filename_template,
+            "Captura_de_tela_<yyyy><MM><dd>_<HH><mm><ss>"
+        );
+        assert_eq!(
+            store.settings().video_save.video_save_location,
+            "file:///home/user/Videos/Capturas de vídeo/"
+        );
+        assert_eq!(
+            store.settings().video_save.video_filename_template,
+            "Gravação_de_tela_<yyyy><MM><dd>_<HH><mm><ss>"
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("spectaclerc");
+        store.save_to(&path).unwrap();
+        let saved = fs::read_to_string(&path).unwrap();
+        assert!(saved.contains("translatedScreenshotsFolder=Capturas de tela"));
+        assert!(saved.contains("translatedScreencastsFolder=Capturas de vídeo"));
+        assert!(
+            saved.contains("imageFilenameTemplate=Captura_de_tela_<yyyy><MM><dd>_<HH><mm><ss>")
+        );
+        assert!(
+            saved.contains("videoFilenameTemplate=Gravação_de_tela_<yyyy><MM><dd>_<HH><mm><ss>")
+        );
+        assert!(saved.contains("imageSaveLocation=file:///home/user/Pictures/Capturas de tela/"));
+        assert!(saved.contains("videoSaveLocation=file:///home/user/Videos/Capturas de vídeo/"));
+
+        // "translated once": uma segunda chamada (mesmo com outro idioma) não muda nada.
+        let en = LocalizedDefaults {
+            screenshots_folder: "Screenshots".into(),
+            screencasts_folder: "Screencasts".into(),
+            image_template_prefix: "Screenshot".into(),
+            video_template_prefix: "Screencast".into(),
+        };
+        assert!(!store.apply_first_run_localized_defaults(&en));
+        assert_eq!(
+            store.settings().image_save.image_filename_template,
+            "Captura_de_tela_<yyyy><MM><dd>_<HH><mm><ss>"
+        );
+        let mut reopened = SettingsStore::open(&path, locs()).unwrap();
+        assert!(!reopened.apply_first_run_localized_defaults(&en));
+        assert_eq!(
+            reopened.settings().image_save.image_save_location,
+            "file:///home/user/Pictures/Capturas de tela/"
+        );
+        assert_eq!(
+            reopened.settings().video_save.video_save_location,
+            "file:///home/user/Videos/Capturas de vídeo/"
+        );
+        assert_eq!(
+            reopened.settings().image_save.image_filename_template,
+            "Captura_de_tela_<yyyy><MM><dd>_<HH><mm><ss>"
+        );
+    }
+
+    #[test]
+    fn explicit_template_and_location_are_not_overwritten() {
+        let mut store = SettingsStore::from_text(
+            "[ImageSave]\nimageSaveLocation=file:///tmp/custom/\nimageFilenameTemplate=Custom\n",
+            locs(),
+        );
+        let pt = LocalizedDefaults {
+            screenshots_folder: "Capturas de tela".into(),
+            screencasts_folder: "Capturas de vídeo".into(),
+            image_template_prefix: "Captura_de_tela".into(),
+            video_template_prefix: "Gravação_de_tela".into(),
+        };
+        assert!(store.apply_first_run_localized_defaults(&pt));
+        assert_eq!(
+            store.settings().image_save.image_save_location,
+            "file:///tmp/custom/"
+        );
+        assert_eq!(
+            store.settings().image_save.image_filename_template,
+            "Custom"
+        );
+        // Vídeo sem chaves explícitas recebe os defaults localizados.
+        assert_eq!(
+            store.settings().video_save.video_filename_template,
+            "Gravação_de_tela_<yyyy><MM><dd>_<HH><mm><ss>"
         );
     }
 }

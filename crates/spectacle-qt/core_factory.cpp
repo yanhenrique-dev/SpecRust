@@ -605,6 +605,7 @@ void spectacle_qt_core_show_viewer()
     auto *window = new CaptureWindow();
     if (window->loadViewerExisting()) {
         g_ocrViewerWindow = window;
+        window->applyTitlePreset(CaptureWindow::Unsaved);
         window->show();
     } else {
         delete window;

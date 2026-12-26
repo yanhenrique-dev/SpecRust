@@ -1,4 +1,4 @@
-i18n_catalogs compiled=58 bad=0 dir=/tmp/tmp.WZbrPdAM4Z untranslated_pt_BR=0 untranslated_en=0
+i18n_catalogs compiled=58 bad=0 dir=/tmp/tmp.SDkgnru40n untranslated_pt_BR=0 untranslated_en=0
 spectacle: SPECTACLE_LOG_CATEGORY name= spectacle env= default debug_enabled= true
 spectacle: SPECTACLE_SESSION_MANAGEMENT disabled=1 restart_hint=RestartNever
 I18N_LANGUAGES count= 59 sample= ar,ast,az,bg,ca,ca@valencia
@@ -6,10 +6,11 @@ I18N_TEST PASS available_languages_58
 I18N_TEST PASS rust_translate_new_f7_strings
 I18N_TEST PASS plural_and_context_translations
 I18N_TEST PASS dialog_load
+OCR_EVENT init success=true available=["afr"] active=["afr"] workerActive=["afr"]
 I18N_TEST PASS native_text_rendering_enabled
 I18N_TEST PASS window_title_preset_translated
 I18N_TEST PASS qml_dialog_pt_BR_texts
-OCR_EVENT init success=true available=["afr"] active=["afr"] workerActive=["afr"]
+I18N_TEST PASS first_run_localized_defaults_once_pt_BR
 I18N_TEST PASS locale_decimal_seconds_pt_BR
 I18N_TEST PASS locale_date_token_pt_BR
 This plugin does not support raise()
@@ -38,8 +39,6 @@ This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
-This plugin does not support propagateSizeHints()
-This plugin does not support propagateSizeHints()
 I18N_TEST PASS export_error_pt_BR
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
@@ -56,6 +55,8 @@ This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 I18N_TEST PASS rtl_layout_mirroring
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
 I18N_TEST PASS accessibility_tool_button_role_name
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
@@ -87,16 +88,12 @@ This plugin does not support propagateSizeHints()
 I18N_TEST PASS theme_dark_palette_applied
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
-This plugin does not support propagateSizeHints()
-This plugin does not support propagateSizeHints()
 I18N_TEST PASS theme_breeze_icons_available
-This plugin does not support propagateSizeHints()
-This plugin does not support propagateSizeHints()
 I18N_TEST PASS runtime_language_switch_reloads_texts
-I18N_TEST_RESULT pass= 27 fail= 0
-ObjectCache(0x7f6b037a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f6ad90cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7f6b037a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f6ad90ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7f6b037a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f6ad90cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7f6b037a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f6ad90cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7f6b037a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f6ad90cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+I18N_TEST_RESULT pass= 28 fail= 0
+ObjectCache(0x7fc989fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc9610cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7fc989fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc9610ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7fc989fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc9610cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7fc989fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc9610cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7fc989fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc9610cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
 i18n_probe_exit=0

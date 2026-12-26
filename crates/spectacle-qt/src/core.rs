@@ -1108,6 +1108,8 @@ impl qobject::SpectacleCore {
         }
         self.as_mut().videoMode_changed();
         self.as_mut().currentVideo_changed();
+        let no_name = QString::from("");
+        qobject::set_viewer_title(2, &no_name); // Unsaved*
         true
     }
 
@@ -1126,6 +1128,8 @@ impl qobject::SpectacleCore {
         }
         self.as_mut().videoMode_changed();
         self.as_mut().currentVideo_changed();
+        let no_name = QString::from("");
+        qobject::set_viewer_title(2, &no_name); // Unsaved*
         true
     }
 

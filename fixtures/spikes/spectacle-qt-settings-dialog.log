@@ -22,6 +22,7 @@ OCR_PREFS cancel suspended=false
 OCR_PREFS begin available=false processing=false suspended=false
 SETTINGS_DIALOG_TEST PASS image_page_controls_exist
 SETTINGS_DIALOG_TEST PASS image_quality_follows_format_capability
+SETTINGS_DIALOG_TEST PASS image_quality_formats_detected
 SETTINGS_DIALOG_TEST PASS image_extension_autodetect_and_preview
 SETTINGS_DIALOG_TEST PASS image_placeholder_table_expand_and_insert
 OCR_PREFS cancel suspended=false
@@ -62,9 +63,9 @@ This plugin does not support raise()
 HELP_MENU_ACTION kind=5 dialog=about_spectacle
 HELP_MENU_ACTION kind=5 index=5 checked=0
 SETTINGS_DIALOG_TEST PASS help_menu_about_opens_dialog
-SETTINGS_DIALOG_TEST_RESULT pass= 26 fail= 0
-ObjectCache(0x7fc5cf7a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc5a58313e0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7fc5cf7a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc5a5830780 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7fc5cf7a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc5a5830ad0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7fc5cf7a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc5a5830e10 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7fc5cf7a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc5a5830ec0 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+SETTINGS_DIALOG_TEST_RESULT pass= 27 fail= 0
+ObjectCache(0x7fdb829a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdb598313e0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7fdb829a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdb59830780 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7fdb829a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdb59830ad0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7fdb829a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdb59830e10 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7fdb829a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdb59830ec0 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

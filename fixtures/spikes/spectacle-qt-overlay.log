@@ -100,8 +100,8 @@ OVERLAY_TEST PASS multi_instance_unregistered_on_destroy
 This plugin does not support raise()
 OVERLAY_TEST PASS screen_removed_unregisters_capture_window
 OVERLAY_TEST_RESULT pass= 80 fail= 0
-ObjectCache(0x7f392fda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f39050cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7f392fda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f39050ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7f392fda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f39050cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7f392fda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f39050cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7f392fda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f39050cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+ObjectCache(0x7f9fa8da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9f7d0cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f9fa8da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9f7d0ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f9fa8da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9f7d0cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f9fa8da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9f7d0cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f9fa8da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9f7d0cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

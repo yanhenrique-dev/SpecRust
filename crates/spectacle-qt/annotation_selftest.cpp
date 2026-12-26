@@ -1282,8 +1282,10 @@ int spectacle_qt_annotation_selftest()
         QMetaObject::invokeMethod(core, "editExistingUrl", Qt::DirectConnection,
                                   Q_RETURN_ARG(QString, editUrlAfterCapture));
         check("new_capture_clears_edit_existing_url",
-              captureOk && editUrlAfterCapture.isEmpty(),
-              QStringLiteral("ok=%1 url=[%2]").arg(captureOk).arg(editUrlAfterCapture));
+              captureOk && editUrlAfterCapture.isEmpty()
+                  && spectacle_qt_core_viewer_title() == QStringLiteral("Unsaved*"),
+              QStringLiteral("ok=%1 url=[%2] title=[%3]").arg(captureOk)
+                  .arg(editUrlAfterCapture, spectacle_qt_core_viewer_title()));
 
         if (settings) {
             settings->setProperty("autoSaveImage", true);
@@ -1354,7 +1356,7 @@ int spectacle_qt_annotation_selftest()
                   && (acceptedActions & 1) != 0 && (acceptedActions & 4) == 0
                   && savedUrl != lastUrlBefore && savedFileOk && savedAnnotated
                   && spectacle_qt_core_viewer_visible()
-                  && spectacle_qt_core_viewer_title() == QStringLiteral("Unsaved*")
+                  && spectacle_qt_core_viewer_title() == QUrl(savedUrl).fileName()
                   && !spectacle_qt_core_viewer_annotating(),
               QStringLiteral("loaded=%1 accepted=%2 count=%3 actions=%4 visible=%5 shared=%6 crop=%7x%8 logical=%9,%10 pixel=%11 undo=%12->%13 exports=%14->%15 saved=%16 fileOk=%17 annotated=%18 viewer=%19 title=[%20] annotating=%21")
                   .arg(overlayLoaded).arg(accepted).arg(overlay.acceptedCount())

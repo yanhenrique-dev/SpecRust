@@ -345,6 +345,43 @@ int spectacle_qt_settings_selftest()
               QStringLiteral("pngEnabled=%1 jpegEnabled=%2 spin=%3")
                   .arg(pngQualityEnabled).arg(jpegQualityEnabled)
                   .arg(qualitySpin->property("value").toInt()));
+        auto supportsQuality = [&](const QString &format) {
+            bool result = false;
+            QMetaObject::invokeMethod(settings, "imageFormatSupportsQuality",
+                                      Qt::DirectConnection, Q_RETURN_ARG(bool, result),
+                                      Q_ARG(QString, format));
+            return result;
+        };
+        auto formatSupported = [&](const QString &format) {
+            bool result = false;
+            QMetaObject::invokeMethod(settings, "imageFormatSupported",
+                                      Qt::DirectConnection, Q_RETURN_ARG(bool, result),
+                                      Q_ARG(QString, format));
+            return result;
+        };
+        const bool jpegSupported = formatSupported(QStringLiteral("jpeg"));
+        const bool webpSupported = formatSupported(QStringLiteral("webp"));
+        settings->setProperty("preferredImageFormat", QStringLiteral("webp"));
+        pump(4);
+        const bool webpQualityEnabled = qualitySpin->property("enabled").toBool();
+        settings->setProperty("preferredImageFormat", QStringLiteral("jpeg"));
+        pump(4);
+        check("image_quality_formats_detected",
+              !supportsQuality(QStringLiteral("png"))
+                  && !supportsQuality(QStringLiteral("exr"))
+                  && jpegSupported && supportsQuality(QStringLiteral("jpeg"))
+                  && (!webpSupported
+                      || (supportsQuality(QStringLiteral("webp")) && webpQualityEnabled))
+                  && qualitySpin->property("enabled").toBool(),
+              QStringLiteral("png=%1 exr=%2 jpeg=%3/%4 webp=%5/%6 webpSpin=%7 jpegSpin=%8")
+                  .arg(supportsQuality(QStringLiteral("png")))
+                  .arg(supportsQuality(QStringLiteral("exr")))
+                  .arg(jpegSupported)
+                  .arg(supportsQuality(QStringLiteral("jpeg")))
+                  .arg(webpSupported)
+                  .arg(supportsQuality(QStringLiteral("webp")))
+                  .arg(webpQualityEnabled)
+                  .arg(qualitySpin->property("enabled").toBool()));
         settings->setProperty("imageFilenameTemplate", QStringLiteral("Shot_<yyyy>"));
         pump(4);
         const QString shotPreview = settings->property("imageSavePreview").toString();

@@ -6,6 +6,7 @@
 #include <QDialog>
 #include <QDoubleSpinBox>
 #include <QEventLoop>
+#include <QFile>
 #include <QFont>
 #include <QColor>
 #include <QGuiApplication>
@@ -223,6 +224,32 @@ int spectacle_qt_i18n_selftest()
         QObject *settings = engine->singletonInstance<QObject *>(
             QStringLiteral("org.kde.spectacle.private"), QStringLiteral("Settings"));
         if (settings) {
+            // EXP-20: defaults do primeiro uso traduzidos e persistidos uma vez.
+            const QString imageTemplate = settings->property("imageFilenameTemplate").toString();
+            const QString videoTemplate = settings->property("videoFilenameTemplate").toString();
+            const QString imageLocation = settings->property("imageSaveLocation").toString();
+            const QString videoLocation = settings->property("videoSaveLocation").toString();
+            bool savedConfig = false;
+            QMetaObject::invokeMethod(settings, "saveNow", Qt::DirectConnection,
+                                      Q_RETURN_ARG(bool, savedConfig));
+            const QString configText =
+                QString::fromUtf8([&] {
+                    QFile file(QString::fromLocal8Bit(qgetenv("SPECTACLE_CONFIG")));
+                    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+                }());
+            check("first_run_localized_defaults_once_pt_BR",
+                  imageTemplate.startsWith(QStringLiteral("Captura_de_tela_"))
+                      && videoTemplate.startsWith(QStringLiteral("Gravação_de_tela_"))
+                      && imageLocation.contains(QStringLiteral("Capturas de tela"))
+                      && videoLocation.contains(QStringLiteral("Capturas de vídeo"))
+                      && savedConfig
+                      && configText.contains(QStringLiteral("translatedScreenshotsFolder=Capturas de tela"))
+                      && configText.contains(QStringLiteral("translatedScreencastsFolder=Capturas de vídeo"))
+                      && configText.contains(QStringLiteral("imageFilenameTemplate=Captura_de_tela_<yyyy>"))
+                      && configText.contains(QStringLiteral("videoFilenameTemplate=Gravação_de_tela_<yyyy>")),
+                  QStringLiteral("imgTemplate=[%1] videoTemplate=[%2] imgLoc=[%3] videoLoc=[%4] saved=%5 cfg=%6")
+                      .arg(imageTemplate, videoTemplate, imageLocation, videoLocation)
+                      .arg(savedConfig).arg(configText.left(600)));
             settings->setProperty("captureDelay", 1.5);
             pump(6);
             const QStringList delayedTexts = collectTexts(dialog.overlayRoot());

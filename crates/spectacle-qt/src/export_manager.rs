@@ -1036,6 +1036,11 @@ impl ExportManagerRust {
                 qobject::add_recent_document(&QString::from(normalized.as_str()));
                 exported_url = normalized;
             }
+            if saved {
+                let file_name = url_file_name(&exported_url).unwrap_or_default();
+                let file_name_q = QString::from(file_name.as_str());
+                crate::core::qobject::set_viewer_title(3, &file_name_q); // Saved
+            }
             self.lastExportedUrl = QString::from(exported_url.as_str());
             self.lastExportedActions = actions;
             self.exportCount += 1;
@@ -1296,6 +1301,11 @@ impl ExportManagerRust {
                 exported_url = Some(settings.image_save.last_image_save_location.clone());
             }
             let exported_url = exported_url.unwrap_or_default();
+            if saved_ok {
+                let file_name = url_file_name(&exported_url).unwrap_or_default();
+                let file_name_q = QString::from(file_name.as_str());
+                crate::core::qobject::set_viewer_title(3, &file_name_q); // Saved
+            }
             self.lastExportedUrl = QString::from(exported_url.as_str());
             self.lastExportedActions = actions.bits() as i32;
             self.exportCount += 1;

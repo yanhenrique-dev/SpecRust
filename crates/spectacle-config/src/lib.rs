@@ -19,7 +19,7 @@ pub use migrations::{
 };
 pub use settings::{
     ClipboardGroup, DefaultLocations, GeneralSettings, GuiConfigSettings, ImageSaveSettings,
-    LaunchAction, PrintKeyRunningAction, RectF, RememberSelectionRect, Settings, SettingsStore,
-    ShowMagnifier, VideoSaveSettings,
+    LaunchAction, LocalizedDefaults, PrintKeyRunningAction, RectF, RememberSelectionRect, Settings,
+    SettingsStore, ShowMagnifier, VideoSaveSettings,
 };
 pub use spectacle_domain::CaptureMode;

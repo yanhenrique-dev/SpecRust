@@ -23,6 +23,12 @@
 
 - **Situação (F9.1 — OVL 35/38):** o QML do overlay já era o porte completo do C++ (máscaras, contorno tracejado, 8 alças, lupa, labels, barras flutuantes, opções, actions, RTL); faltavam testes observáveis e alguns atalhos de janela. Foram adicionados `objectName`s de teste no QML (sem mudança visual), a dica do CropTool ganhou `objectName` no `Viewer` e `CaptureWindow` passou a tratar `QKeySequence::Quit/Close/Cancel` (Escape), `Preferences` (incluindo fallback `Ctrl+Shift+,` em plataformas sem tema de atalhos), `New` (Ctrl+N → `takeNewScreenshot`) e `HelpContents` (F1 → `handbook`), seguindo `SpectacleWindow::keyReleaseEvent`. `scripts/overlay_probe.sh` executa o probe offscreen e valida também as linhas de log de Ctrl+N/F1. O `overlay_probe` passou de 50 para **80 checagens verdes** (máscara 0.25/0.5 e cor clara, contorno/DPR e ferramenta inativa, alças escondidas durante drag e 8 visíveis depois, label de tamanho raw 201×151, dica de seleção, `allowToolbars`, toolbar principal imagem/vídeo com menus/Record/Cancel, finalizer com Accept/Cancel/Save/SaveAs/Copy/OCR/Export, auto-posição e inversão perto da borda + ocultação em colisão, barra de anotações/opções ancorada, drag com posição lembrada/z-order, ações Accept/Save/SaveAs/Copy, cancelar mantendo viewer e título `Unsaved*`, atalhos registrados/Escape/Preferences, RTL); o `annotation_probe` ganhou `crop_tool_help_hint_visible` (**72/0**). Ficaram em aberto apenas OVL-01 (exclusão de telas fora do recorte/multi-tela), OVL-28 e OVL-29 (overlay de gravação de região com LayerShell/input transparente). Matriz **387/495** (OVL **35/38**).
 
+- **Situação (F9.2 — EXP 46/46):** fechamento dos 4 itens restantes de exportação:
+  - **EXP-08:** `image_quality_formats_detected` no `settings_probe` valida a matriz de `imageFormatSupportsQuality`/`imageFormatSupported` (PNG/EXR sem qualidade; JPEG/WebP com `QImageWriter::supportsOption(Quality)`) e o estado `enabled` do spinbox QML ao trocar PNG/JPEG/WebP.
+  - **EXP-20:** `LocalizedDefaults` + `SettingsStore::apply_first_run_localized_defaults` (`spectacle-config`) aplica e persiste uma única vez `translatedScreenshotsFolder`/`translatedScreencastsFolder` e os prefixos traduzidos dos templates (`Captura_de_tela_...`/`Gravação_de_tela_...`), sem sobrescrever `imageSaveLocation`/`imageFilenameTemplate` explícitos; `spectacle-qt/src/config.rs` alimenta os textos via KI18n na abertura do store e salva o arquivo quando o primeiro uso é detectado. Testes unitários no crate + `first_run_localized_defaults_once_pt_BR` no `i18n_probe` (pt_BR: pastas/templates traduzidos gravados no `spectaclerc`).
+  - **EXP-29:** `copy_path_remote_url` e `export_video_copy_path_remote_url` no `export_probe` comprovam que CopyPath de imagem/vídeo com URL remota (`sftp://…`) copia a URL literal no clipboard sem tentar salvar localmente.
+  - **EXP-44:** `set_capture_image`/`set_capture_image_variant`/`show_ocr_viewer` aplicam o preset `Unsaved*` a uma nova captura, e o `ExportManager` atualiza o título do viewer para o nome do arquivo quando um save de imagem/vídeo é aceito (`set_viewer_title(3, fileName)`); `annotation_probe` valida `Unsaved*` em nova captura e o título salvo após o aceite com auto-save.
+
 ## Implementado (F8.1)
 
 Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacle-ipc`, `spectacle-cli`, `spectacle-config`, `spectacle-capture`, `spectacle-domain`).
@@ -77,7 +83,7 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 - `fixtures/spikes/f84-kwin-live-probe.log`: KWin 6.8.4 virtual, screenshot real `backend=kwin ok=true width=320 height=200`, overlay de região `CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true` → PNG 120×80, gravação `RECORDING_EVENT saved+exported` WebM VP9 320×200, `kwin_screencast_pipewire=ok`.
 - `fixtures/spikes/spectacle-main-probe.log`: seção F8.6 overlay de região com imagem real (fake capture + auto-aceite) `region_overlay=true`, `CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true actions=1`, PNG 120×80.
 - Regressões verdes: `pages_probe` **113/0**, `export_probe` **138/0**, `settings_probe` **26/0**, `ocr_probe` **63/0**, `annotation_probe` **71/0**, `overlay_probe` **50/0**, `models` **44/0**, `selection` **32/0**, `geometry` **33/0**, `i18n_probe` **27/0**, `sys_probe` **7/0**, workspace **457 testes** (`spectacle-record-kwin` 43 com `is_starting_tracks_stream_start_until_created_event`), `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
-- Matriz (após F8.6): **367/495 verdes** (**PKG 14/14**: `PKG-01/02/06/08/10/11/14` fechados); após F9.1: **387/495** (**OVL 35/38**).
+- Matriz (após F8.6): **367/495 verdes** (**PKG 14/14**: `PKG-01/02/06/08/10/11/14` fechados); após F9.1: **387/495** (**OVL 35/38**); após F9.2: **391/495** (**EXP 46/46**).
 
 ## Evidências F9.1
 
@@ -86,6 +92,17 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 - Regressões: `pages_probe` **113/0**, `export_probe` **138/0**, `settings_probe` **26/0**, `ocr_probe` **63/0** (uma execução intermediária teve flake de timing em `preferences_cancel_while_processing_resumes_sync`), `i18n_probe` **27/0**, `sys_probe` **7/0**, `geometry` **33/0** (base para OVL-36).
 - Arquivos: `crates/spectacle-qt/qml/CaptureOverlay.qml` (`objectName` de teste), `crates/spectacle-qt/qml/ScreenshotView.qml` (`viewerCropHint`), `crates/spectacle-qt/qml/ViewerPage.qml` (fallback do atalho Preferences), `crates/spectacle-qt/capture_window.cpp/.h` (atalhos de janela), `crates/spectacle-qt/overlay_selftest.cpp`, `crates/spectacle-qt/annotation_selftest.cpp`, `scripts/overlay_probe.sh`.
 - Matriz: **387/495 verdes** — OVL **35/38** (20 itens novos: `OVL-03/04/05/17/18/19/20/21/22/23/24/25/26/27/30/31/32/33/36/37`; restam `OVL-01/28/29`).
+
+## Evidências F9.2
+
+- `fixtures/spikes/spectacle-qt-settings-dialog.log`: **27/0** — `image_quality_formats_detected` (PNG/EXR/JPEG/WebP + spinbox QML; EXP-08).
+- `fixtures/spikes/spectacle-config-crate.log`: **32 testes** — `first_run_localized_defaults_are_persisted_once` e `explicit_template_and_location_are_not_overwritten` (EXP-20).
+- `fixtures/spikes/spectacle-i18n-probe.log`: **28/0** — `first_run_localized_defaults_once_pt_BR` grava `Captura_de_tela_`/`Gravação_de_tela_` e `Capturas de tela`/`Capturas de vídeo` no `spectaclerc` (EXP-20).
+- `fixtures/spikes/spectacle-qt-export.log`: **140/0** — `copy_path_remote_url` e `export_video_copy_path_remote_url` (EXP-29).
+- `fixtures/spikes/spectacle-qt-annotation.log`: **72/0** — `new_capture_clears_edit_existing_url` (título `Unsaved*`) e `accept_overlay_crops_shared_document_and_exports` (título salvo `Screenshot_…png`; EXP-44).
+- Regressões: overlay 80/0, pages 113/0, ocr 63/0, sys 7/0, main probe verde; `fixtures/spikes/spectacle-main-probe.log` atualizado.
+- Arquivos: `crates/spectacle-config/src/settings.rs`/`lib.rs`, `crates/spectacle-qt/src/config.rs`, `crates/spectacle-qt/src/core.rs`, `crates/spectacle-qt/src/export_manager.rs`, `crates/spectacle-qt/core_factory.cpp`, `settings_selftest.cpp`, `export_selftest.cpp`, `annotation_selftest.cpp`, `i18n_selftest.cpp`.
+- Matriz: **391/495 verdes** — EXP **46/46** (4 itens novos: `EXP-08/20/29/44`); restantes: CAP 0/36, OVL 35/38 (OVL-01/28/29), REC 27/38, UID 3/24, UIV 3/36.
 
 ## Próximos passos (pós-F8)
 
@@ -97,3 +114,8 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 
 1. F9.2 — fechar OVL-01 (uma CaptureWindow por tela, excluindo telas fora do recorte da imagem quando houver crop) e OVL-28/29 (overlay de gravação de região com LayerShell, input transparente, contorno tracejado e barras ocultas; integra REC-05).
 2. Depois avançar EXP (42/46), REC (27/38), UID/UIV e CAP (0/36) com evidências em `fixtures/spikes/`.
+
+## Próximos passos F9 (atualizado)
+
+1. EXP fechada em 46/46. Ficam OVL-01/28/29 (multi-tela/recorte e overlay de gravação de região/LayerShell, REC-05), REC 27/38, UID 3/24, UIV 3/36 e CAP 0/36.
+2. QA final: CI real do workflow de release, build Flatpak real, teste em desktop Wayland/KWin físico e cutover final de pacote.
