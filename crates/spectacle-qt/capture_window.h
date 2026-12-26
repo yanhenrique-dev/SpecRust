@@ -20,6 +20,7 @@
 #include <memory>
 
 class QQmlComponent;
+class QKeyEvent;
 
 // Fallback de tradução quando o KF6I18nQml não está disponível no build:
 // devolve o texto fonte (com %1..%n substituídos). Com KF6, o CaptureWindow
@@ -206,6 +207,8 @@ protected:
     void showEvent(QShowEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
+    void keyPressEvent(QKeyEvent *event) override;
+    void keyReleaseEvent(QKeyEvent *event) override;
 
 private Q_SLOTS:
     void syncGeometryWithScreen();
@@ -241,6 +244,7 @@ private:
     int m_acceptedCount = 0;
     QRectF m_lastAcceptedRect;
     int m_lastAcceptedActions = 0;
+    int m_pressedKeys = 0;
 
     static QList<CaptureWindow *> s_captureWindows;
     static qreal s_maxDevicePixelRatio;

@@ -186,11 +186,13 @@ EmptyPage {
         }
 
         AnimatedLoader {
+            objectName: "viewerCropHintLoader"
             parent: flickable
             anchors.centerIn: parent
             state: cropTool.item && !cropTool.item.activeFocus && cropTool.item.opacity === 0 ? "active" : "inactive"
             sourceComponent: Kirigami.Heading {
                 id: cropToolHelp
+                objectName: "viewerCropHint"
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: i18nc("@info crop tool explanation", "Click and drag to make a selection.\nDouble click the selection to accept and crop.\nRight click to clear the selection.")

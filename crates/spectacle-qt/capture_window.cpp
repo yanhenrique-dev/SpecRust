@@ -1337,6 +1337,50 @@ void CaptureWindow::updateItemCursor(QQuickItem *item)
     }
 }
 
+void CaptureWindow::keyPressEvent(QKeyEvent *event)
+{
+    // Eventos precisam ser processados primeiro pelos itens QML (igual ao
+    // SpectacleWindow::keyPressEvent do C++).
+    QQuickView::keyPressEvent(event);
+    if (event->isAccepted()) {
+        return;
+    }
+    m_pressedKeys = event->key() | int(event->modifiers());
+}
+
+void CaptureWindow::keyReleaseEvent(QKeyEvent *event)
+{
+    QQuickView::keyReleaseEvent(event);
+    const bool preferences = event->matches(QKeySequence::Preferences)
+        || (event->key() == Qt::Key_Comma
+            && event->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier));
+    const bool newScreenshot = event->matches(QKeySequence::New);
+    const bool helpContents = event->matches(QKeySequence::HelpContents);
+    // Atalhos globais da janela continuam válidos mesmo quando o Qt Quick
+    // marca o evento como aceito em plataformas sem tema de atalhos completo.
+    if (event->isAccepted() && !preferences && !newScreenshot && !helpContents) {
+        return;
+    }
+    const int currentKeys = event->key() | int(event->modifiers());
+    if ((event->matches(QKeySequence::Quit)
+         || event->matches(QKeySequence::Close)
+         || event->matches(QKeySequence::Cancel))
+        && m_pressedKeys == currentKeys) {
+        event->accept();
+        cancel();
+    } else if (preferences) {
+        event->accept();
+        showPreferencesDialog();
+    } else if (newScreenshot) {
+        event->accept();
+        spectacle_qt_core_take_new_screenshot();
+    } else if (helpContents) {
+        event->accept();
+        spectacle_qt_show_help_action(1);
+    }
+    m_pressedKeys = 0;
+}
+
 bool CaptureWindow::eventFilter(QObject *watched, QEvent *event)
 {
     auto *item = qobject_cast<QQuickItem *>(watched);

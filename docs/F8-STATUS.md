@@ -21,6 +21,8 @@
   - **Overlay de região + KWin→PipeWire ao vivo:** `scripts/f82_main_probe.sh` cobre overlay real (imagem 320×200, auto-aceite `SPECTACLE_REGION_FAKE_RECT`, recorte 120×80 exportado); `scripts/kwin_live_probe.sh` roda KWin 6.8.4 Wayland virtual headless (`--virtual`) e valida **captura real** ScreenShot2 (`backend=kwin`, PNG 320×200), **overlay de região com pixels reais** recortado para 120×80 e **gravação real** `zkde_screencast_unstable_v1` + KPipeWireRecord (WebM VP9 320×200, `RECORDING_EVENT saved+exported`), usando clique sintético via `org_kde_kwin_fake_input` para o `queryWindowInfo` interativo.
   - **Correções de runtime descobertas no probe ao vivo:** `start_recording`/`finish_recording` agora agendam ticks curtos (50 ms) até o stream Wayland/PipeWire entregar node/serial e o recorder transitar a `Recording`/`Rendering`/`Finished` (`RecordingController::is_starting`); `spectacle_qt_export_manager_export_recording` resolve o singleton QML `ExportManager` sob demanda em `--dbus`/`--background`; testes de probe ajustados (atalho padrão do `CaptureModeModel`, `lastVideoSaveAsLocation` do export probe e tolerância de arredondamento do spinbox de zoom).
 
+- **Situação (F9.1 — OVL 35/38):** o QML do overlay já era o porte completo do C++ (máscaras, contorno tracejado, 8 alças, lupa, labels, barras flutuantes, opções, actions, RTL); faltavam testes observáveis e alguns atalhos de janela. Foram adicionados `objectName`s de teste no QML (sem mudança visual), a dica do CropTool ganhou `objectName` no `Viewer` e `CaptureWindow` passou a tratar `QKeySequence::Quit/Close/Cancel` (Escape), `Preferences` (incluindo fallback `Ctrl+Shift+,` em plataformas sem tema de atalhos), `New` (Ctrl+N → `takeNewScreenshot`) e `HelpContents` (F1 → `handbook`), seguindo `SpectacleWindow::keyReleaseEvent`. `scripts/overlay_probe.sh` executa o probe offscreen e valida também as linhas de log de Ctrl+N/F1. O `overlay_probe` passou de 50 para **80 checagens verdes** (máscara 0.25/0.5 e cor clara, contorno/DPR e ferramenta inativa, alças escondidas durante drag e 8 visíveis depois, label de tamanho raw 201×151, dica de seleção, `allowToolbars`, toolbar principal imagem/vídeo com menus/Record/Cancel, finalizer com Accept/Cancel/Save/SaveAs/Copy/OCR/Export, auto-posição e inversão perto da borda + ocultação em colisão, barra de anotações/opções ancorada, drag com posição lembrada/z-order, ações Accept/Save/SaveAs/Copy, cancelar mantendo viewer e título `Unsaved*`, atalhos registrados/Escape/Preferences, RTL); o `annotation_probe` ganhou `crop_tool_help_hint_visible` (**72/0**). Ficaram em aberto apenas OVL-01 (exclusão de telas fora do recorte/multi-tela), OVL-28 e OVL-29 (overlay de gravação de região com LayerShell/input transparente). Matriz **387/495** (OVL **35/38**).
+
 ## Implementado (F8.1)
 
 Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacle-ipc`, `spectacle-cli`, `spectacle-config`, `spectacle-capture`, `spectacle-domain`).
@@ -75,10 +77,23 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 - `fixtures/spikes/f84-kwin-live-probe.log`: KWin 6.8.4 virtual, screenshot real `backend=kwin ok=true width=320 height=200`, overlay de região `CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true` → PNG 120×80, gravação `RECORDING_EVENT saved+exported` WebM VP9 320×200, `kwin_screencast_pipewire=ok`.
 - `fixtures/spikes/spectacle-main-probe.log`: seção F8.6 overlay de região com imagem real (fake capture + auto-aceite) `region_overlay=true`, `CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true actions=1`, PNG 120×80.
 - Regressões verdes: `pages_probe` **113/0**, `export_probe` **138/0**, `settings_probe` **26/0**, `ocr_probe` **63/0**, `annotation_probe` **71/0**, `overlay_probe` **50/0**, `models` **44/0**, `selection` **32/0**, `geometry` **33/0**, `i18n_probe` **27/0**, `sys_probe` **7/0**, workspace **457 testes** (`spectacle-record-kwin` 43 com `is_starting_tracks_stream_start_until_created_event`), `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
-- Matriz: **367/495 verdes** (**PKG 14/14**: `PKG-01/02/06/08/10/11/14` fechados).
+- Matriz (após F8.6): **367/495 verdes** (**PKG 14/14**: `PKG-01/02/06/08/10/11/14` fechados); após F9.1: **387/495** (**OVL 35/38**).
+
+## Evidências F9.1
+
+- `fixtures/spikes/spectacle-qt-overlay.log`: `scripts/overlay_probe.sh` → **OVERLAY_TEST_RESULT pass= 80 fail= 0**; inclui as checagens OVL-03/04/05/17/18/19/21/22/23/24/25/26/27/30/31/32/33/37 e as linhas `SPECTACLE_CAPTURE_REQUEST mode=1` (Ctrl+N) e `HELP_MENU_ACTION kind=1` (F1).
+- `fixtures/spikes/spectacle-qt-annotation.log`: `annotation_probe` **72/0** com `crop_tool_help_hint_visible` (OVL-20: “Click and drag…/Double click…/Right click…” visível com CropTool).
+- Regressões: `pages_probe` **113/0**, `export_probe` **138/0**, `settings_probe` **26/0**, `ocr_probe` **63/0** (uma execução intermediária teve flake de timing em `preferences_cancel_while_processing_resumes_sync`), `i18n_probe` **27/0**, `sys_probe` **7/0**, `geometry` **33/0** (base para OVL-36).
+- Arquivos: `crates/spectacle-qt/qml/CaptureOverlay.qml` (`objectName` de teste), `crates/spectacle-qt/qml/ScreenshotView.qml` (`viewerCropHint`), `crates/spectacle-qt/qml/ViewerPage.qml` (fallback do atalho Preferences), `crates/spectacle-qt/capture_window.cpp/.h` (atalhos de janela), `crates/spectacle-qt/overlay_selftest.cpp`, `crates/spectacle-qt/annotation_selftest.cpp`, `scripts/overlay_probe.sh`.
+- Matriz: **387/495 verdes** — OVL **35/38** (20 itens novos: `OVL-03/04/05/17/18/19/20/21/22/23/24/25/26/27/30/31/32/33/36/37`; restam `OVL-01/28/29`).
 
 ## Próximos passos (pós-F8)
 
 1. F8.6 fechada: PKG 14/14, overlay de região real e KWin→PipeWire ao vivo validados em KWin virtual headless. O cutover final (trocar o pacote `spectacle`/`replaces/conflicts`) continua restrito ao release final (F9/QA) e o workflow de release deve ser exercitado em CI real com tag.
-2. Frentes restantes da matriz (367/495): CAP 0/36, OVL 15/38, EXP 42/46, REC 27/38, UID 3/24, UIV 3/36 — ver `MATRIZ-PARIDADE.md`.
+2. Frentes restantes da matriz (387/495): CAP 0/36, OVL 35/38 (restam OVL-01/28/29), EXP 42/46, REC 27/38, UID 3/24, UIV 3/36 — ver `MATRIZ-PARIDADE.md`.
 3. QA em desktop Wayland/KWin físico (múltiplos monitores, áudio real, Flatpak build real, DAW/portal) e empacotamento nas distros alvo.
+
+## Próximos passos F9
+
+1. F9.2 — fechar OVL-01 (uma CaptureWindow por tela, excluindo telas fora do recorte da imagem quando houver crop) e OVL-28/29 (overlay de gravação de região com LayerShell, input transparente, contorno tracejado e barras ocultas; integra REC-05).
+2. Depois avançar EXP (42/46), REC (27/38), UID/UIV e CAP (0/36) com evidências em `fixtures/spikes/`.

@@ -1,4 +1,4 @@
-F8.2 main probe — 2026-12-26T20:41:50Z
+F8.2 main probe — 2026-12-26T21:51:10Z
 $ target/debug/spectacle --version
 spectacle 2.0.0 (base Spectacle 6.8.80)
 exit=0
@@ -37,9 +37,9 @@ SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=false windows=1 
 capture_bg_exit=0
 SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle
 SPECTACLE_MAIN_CMD capture grab_mode=AllScreens delay_ms=0 start_mode=Background
-SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 viewer=false output=/tmp/tmp.ShrB8hNgE5/capture-bg.png
+SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 viewer=false output=/tmp/tmp.OdoLbw6fM8/capture-bg.png
 SPECTACLE_MAIN_PROBE result=background commands=1 windows=0 dialogs=false
-/tmp/tmp.ShrB8hNgE5/capture-bg.png: PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
+/tmp/tmp.OdoLbw6fM8/capture-bg.png: PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
 record_gdbus_exit=0
 record_primary_exit=0
 SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle
@@ -55,38 +55,38 @@ SPECTACLE_MAIN_DELAY start ms=300
 SPECTACLE_LAUNCHER_UPDATE kind=started value=
 SPECTACLE_LAUNCHER_UPDATE kind=stopped value=
 SPECTACLE_MAIN_DELAY done ms=300
-SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 viewer=false output=/tmp/tmp.ShrB8hNgE5/delayed.png
+SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 viewer=false output=/tmp/tmp.OdoLbw6fM8/delayed.png
 SPECTACLE_MAIN_PROBE result=background commands=1 windows=0 dialogs=false
 launcher_progress_updates=16
 SPECTACLE_LAUNCHER_UPDATE kind=progress value=0.0000
 SPECTACLE_LAUNCHER_UPDATE kind=progress value=0.0667
 SPECTACLE_LAUNCHER_UPDATE kind=progress value=0.1367
 SPECTACLE_LAUNCHER_UPDATE kind=progress value=0.2067
-/tmp/tmp.ShrB8hNgE5/delayed.png: PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
+/tmp/tmp.OdoLbw6fM8/delayed.png: PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
 unity_update_signals=19
 unity_visible_false=2 visible_true=1 progress_max=1
-signal time=1798317714.437982 sender=:1.1 -> destination=(null destination) serial=8 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
-         variant             double 0
+signal time=1798321874.359723 sender=:1.1 -> destination=(null destination) serial=8 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          string "progress-visible"
          variant             boolean false
-signal time=1798317714.442426 sender=:1.1 -> destination=(null destination) serial=9 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+         variant             double 0
+signal time=1798321874.362353 sender=:1.1 -> destination=(null destination) serial=9 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          string "progress-visible"
          variant             boolean true
-signal time=1798317714.442449 sender=:1.1 -> destination=(null destination) serial=10 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798321874.362378 sender=:1.1 -> destination=(null destination) serial=10 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          variant             double 0
-signal time=1798317714.463366 sender=:1.1 -> destination=(null destination) serial=11 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798321874.383383 sender=:1.1 -> destination=(null destination) serial=11 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          variant             double 0.0666667
-signal time=1798317714.484066 sender=:1.1 -> destination=(null destination) serial=12 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798321874.404228 sender=:1.1 -> destination=(null destination) serial=12 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          variant             double 0.136667
-signal time=1798317714.505180 sender=:1.1 -> destination=(null destination) serial=13 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798321874.425157 sender=:1.1 -> destination=(null destination) serial=13 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          variant             double 0.206667
-signal time=1798317714.525842 sender=:1.1 -> destination=(null destination) serial=14 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
-         variant             double 0.273333
-signal time=1798317714.546760 sender=:1.1 -> destination=(null destination) serial=15 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798321874.445854 sender=:1.1 -> destination=(null destination) serial=14 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+         variant             double 0.276667
+signal time=1798321874.466641 sender=:1.1 -> destination=(null destination) serial=15 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          variant             double 0.343333
-signal time=1798317714.567660 sender=:1.1 -> destination=(null destination) serial=16 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798321874.487427 sender=:1.1 -> destination=(null destination) serial=16 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          variant             double 0.413333
-signal time=1798317714.588445 sender=:1.1 -> destination=(null destination) serial=17 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798321874.508183 sender=:1.1 -> destination=(null destination) serial=17 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
 
 ## F8.6 overlay de região com imagem real (captura fake + auto-aceite) e crop/export
 region_exit=0
@@ -94,4 +94,4 @@ SPECTACLE_MAIN_CMD capture grab_mode=PerScreenImageNative delay_ms=0 start_mode=
 SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 region_overlay=true output=
 CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true actions=1 willQuit=false
 SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=false windows=1 primary=true recording=none keepalive=none
-region_export=Screenshot_20261226_204205.png PNG image data, 120 x 80, 8-bit/color RGBA, non-interlaced
+region_export=Screenshot_20261226_215125.png PNG image data, 120 x 80, 8-bit/color RGBA, non-interlaced

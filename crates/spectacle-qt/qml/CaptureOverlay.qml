@@ -113,6 +113,7 @@ MouseArea {
     }
     Overlay { // top / full overlay when nothing selected
         id: topOverlay
+        objectName: "topOverlay"
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -120,6 +121,7 @@ MouseArea {
     }
     Overlay { // bottom
         id: bottomOverlay
+        objectName: "bottomOverlay"
         anchors.left: parent.left
         anchors.top: selectionRectangle.visible ? selectionRectangle.bottom : undefined
         anchors.right: parent.right
@@ -127,6 +129,7 @@ MouseArea {
         visible: selectionRectangle.visible && height > 0
     }
     Overlay { // left
+        objectName: "leftOverlay"
         anchors {
             left: topOverlay.left
             top: topOverlay.bottom
@@ -136,6 +139,7 @@ MouseArea {
         visible: selectionRectangle.visible && height > 0 && width > 0
     }
     Overlay { // right
+        objectName: "rightOverlay"
         anchors {
             left: selectionRectangle.visible ? selectionRectangle.right : undefined
             top: topOverlay.bottom
@@ -146,11 +150,14 @@ MouseArea {
     }
 
     AnimatedLoader {
+        id: selectionHintLoader
+        objectName: "selectionHintLoader"
         anchors.centerIn: parent
         visible: opacity > 0 && !SpectacleCore.videoPlatform.isRecording
         state: topOverlay.opacity === 0.25 ? "active" : "inactive"
         sourceComponent: Kirigami.Heading {
             id: cropToolHelp
+            objectName: "selectionHint"
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: i18nc("@info basic crop tool explanation", "Click and drag to make a selection.")
@@ -171,6 +178,7 @@ MouseArea {
 
     DashedOutline {
         id: selectionRectangle
+        objectName: "selectionRectangle"
         // We need to be a bit careful about staying out of the recorded area
         function roundPos(value: real) : real {
             return SpectacleCore.videoPlatform.isRecording ? dprFloor(value - (strokeWidth + 1 / contextWindow.devicePixelRatio)) : dprRound(value - strokeWidth)
@@ -200,6 +208,7 @@ MouseArea {
     }
 
     Item {
+        objectName: "handlesContainer"
         x: -root.viewportRect.x
         y: -root.viewportRect.y
         enabled: selectionRectangle.enabled
@@ -254,6 +263,7 @@ MouseArea {
 
     Item { // separate item because it needs to be above the stuff defined above
         id: screensRectItem
+        objectName: "screensRectItem"
         readonly property bool allowToolbars: {
             let emptyHovered = (root.containsMouse || annotationsLoader.item?.hovered) && SelectionEditor.selection.empty
             let menuVisible = ExportMenu.visible
@@ -337,6 +347,7 @@ MouseArea {
         // Magnifier
         Loader {
             id: magnifierLoader
+            objectName: "magnifierLoader"
             readonly property point targetPoint: {
                 if (SelectionEditor.magnifierLocation === SelectionEditor.FollowMouse) {
                     return SelectionEditor.mousePosition
@@ -429,6 +440,7 @@ MouseArea {
         }
 
         AnimatedLoader {
+            objectName: "dragSizeLabelLoader"
             z: 100
             state: SelectionEditor.dragLocation && Geometry.rectIntersects(root.viewportRect, SelectionEditor.selection.rect)
                 && Geometry.rectContains(root.viewportRect, x, y, width, height)
@@ -456,6 +468,7 @@ MouseArea {
                 return dprRound(y)
             }
             sourceComponent: SizeLabel {
+                objectName: "dragSizeLabel"
                 size: root.rawSelectionSize
                 padding: Kirigami.Units.smallSpacing
                 leftPadding: QmlUtils.fontMetrics.descent + padding
@@ -489,6 +502,7 @@ MouseArea {
         // Main ToolBar
         FloatingToolBar {
             id: mainToolBar
+            objectName: "mainToolBar"
             readonly property rect rect: Qt.rect(x, y, width, height)
             property bool rememberPosition: false
             property alias dragging: mtbDragHandler.active
@@ -666,12 +680,14 @@ MouseArea {
 
         Loader {
             id: atbLoader
+            objectName: "annotationsToolBarLoader"
             readonly property rect rect: Qt.rect(x, y, width, height)
             visible: annotationsLoader.visible
             active: visible
             z: 2
             sourceComponent: FloatingToolBar {
                 id: annotationsToolBar
+                objectName: "annotationsToolBar"
                 property bool rememberPosition: false
 
                 readonly property rect bounds: SelectionEditor.selection.empty 
@@ -829,6 +845,7 @@ MouseArea {
 
                 AnimatedLoader {
                     id: otbLoader
+                    objectName: "optionsToolBarLoader"
                     parent: annotationsToolBar
                     readonly property int valignment: {
                         if ((annotationsToolBar.valignment & Qt.AlignBottom) || SelectionEditor.selection.empty) {
@@ -861,6 +878,7 @@ MouseArea {
                         return "inactive"
                     }
                     sourceComponent: FloatingToolBar {
+                        objectName: "optionsToolBar"
                         focusPolicy: Qt.NoFocus
                         contentItem: AnnotationOptionsToolBarContents {
                             spacing: parent.spacing
@@ -879,11 +897,13 @@ MouseArea {
         // Finalizer ToolBar
         Loader {
             id: ftbLoader
+            objectName: "finalizerToolBarLoader"
             readonly property rect rect: Qt.rect(x, y, width, height)
             visible: !SpectacleCore.videoPlatform.isRecording && !SelectionEditor.selection.empty
             active: visible
             sourceComponent: FloatingToolBar {
                 id: toolBar
+                objectName: "finalizerToolBar"
                 property bool rememberPosition: false
                 property alias dragging: dragHandler.active
 
@@ -988,7 +1008,7 @@ MouseArea {
     // FIXME: This shortcut only exists here because spectacle interprets "Ctrl+Shift+,"
     // as "Ctrl+Shift+<" for some reason unless we use a QML Shortcut.
     Shortcut {
-        sequences: [StandardKey.Preferences]
+        sequences: [StandardKey.Preferences, "Ctrl+Shift+,"]
         onActivated: contextWindow.showPreferencesDialog()
     }
 

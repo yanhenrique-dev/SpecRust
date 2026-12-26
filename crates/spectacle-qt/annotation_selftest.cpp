@@ -1810,6 +1810,26 @@ int spectacle_qt_annotation_selftest()
                 pump(2);
                 clickButton(root, QStringLiteral("Crop"));
                 pump(5);
+                QTest::qWait(120);
+                pump(3);
+                QObject *cropHint = nullptr;
+                for (QObject *object : allObjects(root)) {
+                    if (object->objectName() == QStringLiteral("viewerCropHint")) {
+                        cropHint = object;
+                        break;
+                    }
+                }
+                const QString cropHintText = cropHint
+                    ? cropHint->property("text").toString() : QString();
+                check("crop_tool_help_hint_visible",
+                      cropHint && cropHint->property("visible").toBool()
+                          && cropHintText.contains(QStringLiteral("Click and drag to make a selection."))
+                          && cropHintText.contains(QStringLiteral("Double click the selection to accept and crop."))
+                          && cropHintText.contains(QStringLiteral("Right click to clear the selection.")),
+                      QStringLiteral("hint=%1 visible=%2 text=[%3]")
+                          .arg(cropHint != nullptr)
+                          .arg(cropHint ? cropHint->property("visible").toBool() : false)
+                          .arg(cropHintText));
                 QObject *cropItem = findCropItem(root);
                 QQuickItem *cropQuick = qobject_cast<QQuickItem *>(cropItem);
                 int overlayCount = 0;

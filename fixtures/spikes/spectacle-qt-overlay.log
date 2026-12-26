@@ -41,9 +41,49 @@ OVERLAY_TEST PASS return_accepts_selection
 OVERLAY_TEST PASS right_click_clears_selection
 OVERLAY_TEST PASS double_click_empty_accepts_screens
 OVERLAY_TEST PASS capture_window_accept_invokable
+OVERLAY_TEST PASS overlay_test_hooks_present
+OCR_EVENT init success=true available=["afr"] active=["afr"] workerActive=["afr"]
+OVERLAY_TEST PASS overlay_mask_quarter_black_empty
+OVERLAY_TEST PASS overlay_selection_hint_visible
+OVERLAY_TEST PASS overlay_handles_hidden_empty
+OVERLAY_TEST PASS overlay_allow_toolbars_empty_hover
+OVERLAY_TEST PASS overlay_handles_hidden_while_dragging
+OVERLAY_TEST PASS overlay_allow_toolbars_false_while_dragging
+OVERLAY_TEST PASS overlay_drag_size_label_raw
+OVERLAY_TEST PASS overlay_eight_handles_visible_after_drag
+OVERLAY_TEST PASS overlay_mask_half_selected_four_rects
+OVERLAY_TEST PASS overlay_mask_light_color_white
+OVERLAY_TEST PASS overlay_dashed_outline_active_dpr
+OVERLAY_TEST PASS overlay_dashed_outline_inactive_tool_colors
+OVERLAY_TEST PASS overlay_selection_hint_hidden_with_selection
+OVERLAY_TEST PASS overlay_toolbars_allowed_with_selection
+OVERLAY_TEST PASS overlay_toolbar_autoposition_main_and_finalizer
+OVERLAY_TEST PASS overlay_toolbar_finalizer_flips_near_bottom
+OVERLAY_TEST PASS overlay_toolbar_main_hides_on_collision
+OVERLAY_TEST PASS overlay_magnifier_shift_and_bounds
+OVERLAY_TEST PASS overlay_magnifier_never_always_modes
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+OVERLAY_TEST PASS overlay_annotations_toolbar_and_options_anchor
+OVERLAY_TEST PASS overlay_main_toolbar_image_actions
+OVERLAY_TEST PASS overlay_video_toolbar_record_cancel
+OVERLAY_TEST PASS overlay_toolbar_actions_trigger
+OVERLAY_TEST PASS overlay_toolbar_drag_remembers_position_and_z
+OVERLAY_TEST PASS overlay_rtl_mirroring
+OVERLAY_TEST PASS overlay_cancel_keeps_previous_viewer
+This plugin does not support raise()
+OVERLAY_TEST PASS overlay_escape_closes_capture_window
+OVERLAY_TEST PASS overlay_window_shortcuts_registered
+SPECTACLE_CAPTURE_REQUEST mode=1
+This plugin does not support QPlatformServices::openUrl() for 'https://docs.kde.org/stable5/en/spectacle/spectacle/index.html'.
+HELP_MENU_ACTION kind=1 handbook opened= false url= https://docs.kde.org/stable5/en/spectacle/spectacle/index.html
+OCR_EVENT configSyncSuspended=true
+OCR_PREFS begin available=true processing=false suspended=true
+OVERLAY_TEST PASS overlay_preferences_shortcut_opens_dialog
+OCR_EVENT configSyncSuspended=false
+OCR_PREFS cancel suspended=false
 OVERLAY_TEST PASS multi_settings_remember_never
 OVERLAY_TEST PASS multi_setup_selection_non_empty
-OCR_EVENT init success=true available=["afr"] active=["afr"] workerActive=["afr"]
+This plugin does not support raise()
 OVERLAY_TEST PASS multi_load_and_show
 OVERLAY_TEST PASS multi_instances_list
 OVERLAY_TEST PASS multi_all_exposed_signal
@@ -59,9 +99,9 @@ OVERLAY_TEST PASS multi_visibility_for_all_fullscreen
 OVERLAY_TEST PASS multi_instance_unregistered_on_destroy
 This plugin does not support raise()
 OVERLAY_TEST PASS screen_removed_unregisters_capture_window
-OVERLAY_TEST_RESULT pass= 50 fail= 0
-ObjectCache(0x7fda3f3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fda150cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7fda3f3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fda150ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7fda3f3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fda150cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7fda3f3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fda150cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7fda3f3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fda150cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+OVERLAY_TEST_RESULT pass= 80 fail= 0
+ObjectCache(0x7f392fda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f39050cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f392fda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f39050ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f392fda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f39050cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f392fda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f39050cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f392fda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f39050cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
