@@ -74,6 +74,26 @@ QStringList spectacle_qt_core_ocr_language_codes();
 QStringList spectacle_qt_core_ocr_language_names();
 bool spectacle_qt_core_start_ocr_with_language(const QString &language_code);
 
+// F6.3: Settings/OcrPreferences, SelectionEditor e fluxo OCR overlay/aceite.
+void spectacle_qt_register_settings(std::size_t settings);
+void spectacle_qt_settings_sync_ocr(bool close_after_ocr, const QStringList &languages);
+void spectacle_qt_register_selection_editor(std::size_t editor);
+bool spectacle_qt_selection_editor_accept(int actions);
+int spectacle_qt_capture_windows_count();
+void spectacle_qt_core_handle_selection_accepted(double x,
+                                                 double y,
+                                                 double width,
+                                                 double height,
+                                                 int actions);
+void spectacle_qt_core_show_viewer();
+bool spectacle_qt_core_viewer_visible();
+int spectacle_qt_core_visible_capture_windows();
+void spectacle_qt_core_close_capture_windows();
+int spectacle_qt_export_manager_auto_export_actions();
+bool spectacle_qt_export_manager_export_actions(int actions, const QString &url);
+void spectacle_qt_core_set_ocr_config_sync_suspended(bool suspended);
+bool spectacle_qt_core_ocr_config_sync_suspended();
+
 // Wrappers com nomes próprios para o bridge SpectacleCore (evitam duplicar
 // símbolos cxxbridge já expostos por ExportManager/Settings).
 void spectacle_qt_core_clipboard_set_text(const QString &text);

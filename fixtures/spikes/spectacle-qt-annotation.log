@@ -75,8 +75,8 @@ This plugin does not support propagateSizeHints()
 ANNOTATION_TEST PASS color_dialog_select_text_updates_wrapper_and_commits
 ANNOTATION_TEST PASS viewer_normal_state_after_tests
 ANNOTATION_TEST_RESULT pass= 47 fail= 0
-ObjectCache(0x7f0dcbda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0da10cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7f0dcbda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0da10ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7f0dcbda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0da10cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7f0dcbda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0da10cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7f0dcbda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0da10cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+ObjectCache(0x7f6cd15a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f6ca50cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f6cd15a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f6ca50ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f6cd15a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f6ca50cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f6cd15a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f6ca50cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f6cd15a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f6ca50cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

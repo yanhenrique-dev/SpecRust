@@ -1,11 +1,14 @@
 #include "core_factory.h"
 
+#include <QGuiApplication>
 #include <QList>
 #include <QMetaObject>
 #include <QObject>
 #include <QPointer>
 #include <QVariantMap>
+#include <QWindow>
 
+#include "capture_window.h"
 #include "export_shim.h"
 #include "spectacle-qt/src/core.cxxqt.h"
 
@@ -16,6 +19,9 @@ QList<QPointer<QObject>> g_videoFormatModels;
 QPointer<QObject> g_inlineMessageModel;
 QPointer<QObject> g_exportManager;
 QPointer<QObject> g_spectacleCore;
+QPointer<QObject> g_settings;
+QPointer<QObject> g_selectionEditor;
+QPointer<CaptureWindow> g_ocrViewerWindow;
 
 void registerModel(QList<QPointer<QObject>> &registry, std::size_t address)
 {
@@ -437,4 +443,178 @@ void spectacle_qt_core_release_event_loop()
 void spectacle_qt_core_schedule_call(std::size_t owner, int delay_ms, const QString &method)
 {
     spectacle_qt_export_schedule_call(owner, delay_ms, method);
+}
+
+void spectacle_qt_register_settings(std::size_t settings)
+{
+    auto *object = reinterpret_cast<QObject *>(settings);
+    if (object) {
+        g_settings = object;
+    }
+}
+
+void spectacle_qt_settings_sync_ocr(bool close_after_ocr, const QStringList &languages)
+{
+    QObject *object = g_settings.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object,
+                              "writeCloseAfterOcr",
+                              Qt::DirectConnection,
+                              Q_ARG(bool, close_after_ocr));
+    QMetaObject::invokeMethod(object,
+                              "writeOcrLanguages",
+                              Qt::DirectConnection,
+                              Q_ARG(QStringList, languages));
+}
+
+void spectacle_qt_register_selection_editor(std::size_t editor)
+{
+    auto *object = reinterpret_cast<QObject *>(editor);
+    if (object) {
+        g_selectionEditor = object;
+    }
+}
+
+bool spectacle_qt_selection_editor_accept(int actions)
+{
+    QObject *object = g_selectionEditor.data();
+    if (!object) {
+        return false;
+    }
+    bool result = false;
+    const bool invoked = QMetaObject::invokeMethod(object,
+                                                   "acceptSelection",
+                                                   Qt::DirectConnection,
+                                                   Q_RETURN_ARG(bool, result),
+                                                   Q_ARG(int, actions));
+    return invoked && result;
+}
+
+int spectacle_qt_capture_windows_count()
+{
+    return int(CaptureWindow::instances().size());
+}
+
+void spectacle_qt_core_handle_selection_accepted(double x,
+                                                 double y,
+                                                 double width,
+                                                 double height,
+                                                 int actions)
+{
+    QObject *object = g_spectacleCore.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object,
+                              "handleSelectionAccepted",
+                              Qt::DirectConnection,
+                              Q_ARG(double, x),
+                              Q_ARG(double, y),
+                              Q_ARG(double, width),
+                              Q_ARG(double, height),
+                              Q_ARG(int, actions));
+}
+
+void spectacle_qt_core_show_viewer()
+{
+    if (g_ocrViewerWindow) {
+        g_ocrViewerWindow->show();
+        g_ocrViewerWindow->raise();
+        return;
+    }
+    auto *window = new CaptureWindow();
+    if (window->loadViewerExisting()) {
+        g_ocrViewerWindow = window;
+        window->show();
+    } else {
+        delete window;
+    }
+}
+
+bool spectacle_qt_core_viewer_visible()
+{
+    return g_ocrViewerWindow && g_ocrViewerWindow->isVisible();
+}
+
+int spectacle_qt_core_visible_capture_windows()
+{
+    int count = 0;
+    const QList<QWindow *> windows = QGuiApplication::allWindows();
+    for (QWindow *window : windows) {
+        if (auto *captureWindow = qobject_cast<CaptureWindow *>(window);
+            captureWindow && captureWindow->isVisible()) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+void spectacle_qt_core_close_capture_windows()
+{
+    spectacle_qt_export_close_all_windows();
+    if (g_ocrViewerWindow) {
+        g_ocrViewerWindow->close();
+    }
+}
+
+int spectacle_qt_export_manager_auto_export_actions()
+{
+    QObject *object = g_exportManager.data();
+    if (!object) {
+        return 0;
+    }
+    int actions = 0;
+    const bool invoked = QMetaObject::invokeMethod(object,
+                                                   "autoExportActions",
+                                                   Qt::DirectConnection,
+                                                   Q_RETURN_ARG(int, actions),
+                                                   Q_ARG(bool, false),
+                                                   Q_ARG(bool, false),
+                                                   Q_ARG(bool, false),
+                                                   Q_ARG(bool, false));
+    return invoked ? actions : 0;
+}
+
+bool spectacle_qt_export_manager_export_actions(int actions, const QString &url)
+{
+    QObject *object = g_exportManager.data();
+    if (!object) {
+        return false;
+    }
+    bool result = false;
+    const bool invoked = QMetaObject::invokeMethod(object,
+                                                   "exportImage",
+                                                   Qt::DirectConnection,
+                                                   Q_RETURN_ARG(bool, result),
+                                                   Q_ARG(int, actions),
+                                                   Q_ARG(QString, url));
+    return invoked && result;
+}
+
+void spectacle_qt_core_set_ocr_config_sync_suspended(bool suspended)
+{
+    QObject *object = g_spectacleCore.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object,
+                              "ocrSetConfigSyncSuspended",
+                              Qt::DirectConnection,
+                              Q_ARG(bool, suspended));
+}
+
+bool spectacle_qt_core_ocr_config_sync_suspended()
+{
+    QObject *object = g_spectacleCore.data();
+    if (!object) {
+        return false;
+    }
+    bool suspended = false;
+    const bool invoked = QMetaObject::invokeMethod(object,
+                                                   "ocrConfigSyncSuspended",
+                                                   Qt::DirectConnection,
+                                                   Q_RETURN_ARG(bool, suspended));
+    return invoked && suspended;
 }

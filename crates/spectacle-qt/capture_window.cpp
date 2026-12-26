@@ -26,6 +26,7 @@
 #include "spectacle-qt/src/overlay.cxxqt.h"
 #include "spectacle-qt/src/selection.cxxqt.h"
 #include "annotation_shim.h"
+#include "core_factory.h"
 #include "export_shim.h"
 
 #ifdef SPECTACLE_QT_KF6_I18N
@@ -256,7 +257,12 @@ bool CaptureWindow::loadViewer()
     return loadPage(QStringLiteral("ViewerPage.qml"), false, false);
 }
 
-bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool annotating)
+bool CaptureWindow::loadViewerExisting()
+{
+    return loadPage(QStringLiteral("ViewerPage.qml"), false, false, false);
+}
+
+bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool annotating, bool resetCapture)
 {
     if (m_engine == nullptr) {
         return false;
@@ -297,12 +303,15 @@ bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool an
     m_editor = m_engine->singletonInstance<QObject *>(
         QStringLiteral("org.kde.spectacle.private"), QStringLiteral("SelectionEditor"));
     if (auto *editor = selectionEditor(m_editor)) {
+        spectacle_qt_register_selection_editor(reinterpret_cast<std::size_t>(m_editor));
         if (!m_editorConnected) {
             QObject::connect(editor, &spectacle_qt::SelectionEditor::accepted, this,
                              [this](QRectF rect, qint32 actions) {
                                  ++m_acceptedCount;
                                  m_lastAcceptedRect = rect;
                                  m_lastAcceptedActions = actions;
+                                 spectacle_qt_core_handle_selection_accepted(
+                                     rect.x(), rect.y(), rect.width(), rect.height(), actions);
                              });
             m_editorConnected = true;
         }
@@ -386,9 +395,12 @@ bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool an
     if ((m_mode == Dialog || m_mode == Viewer) && rootObject()) {
         // Viewer/Diálogo alimentados pelo AnnotationDocument renderizado
         // (AnnotationBridge F6); fallback para a imagem fake se o KQuickImageEditor
-        // não estiver disponível no build.
+        // não estiver disponível no build. No fluxo OCR (loadViewerExisting)
+        // preserva a captura/anotação atual já recortada.
         QObject *manager = exportManagerFor(m_engine);
-        if (!spectacle_qt_annotation_new_capture_from_file(ensureFakeImage()) && manager) {
+        if (resetCapture
+            && !spectacle_qt_annotation_new_capture_from_file(ensureFakeImage())
+            && manager) {
             QMetaObject::invokeMethod(manager,
                                       "setImageFromFile",
                                       Qt::DirectConnection,
@@ -666,7 +678,43 @@ void CaptureWindow::copyLocation()
     invokeExport(exportManagerFor(m_engine), 8 | 16); // CopyPath | UserAction
 }
 
-void CaptureWindow::showPreferencesDialog() {}
+void CaptureWindow::showPreferencesDialog()
+{
+    static QPointer<QQuickView> preferencesView;
+    if (preferencesView) {
+        preferencesView->show();
+        preferencesView->raise();
+        preferencesView->requestActivate();
+        return;
+    }
+    QQmlEngine *engine = sharedQmlEngine();
+    auto *view = new QQuickView(engine, nullptr);
+    view->setResizeMode(QQuickView::SizeRootObjectToView);
+    view->setTitle(QStringLiteral("Configure Spectacle"));
+    view->setColor(QGuiApplication::palette().color(QPalette::Window));
+    view->setSource(QUrl(QStringLiteral(
+        "qrc:/qt/qml/org/kde/spectacle/private/qml/OcrPreferencesDialog.qml")));
+    for (int i = 0; i < 200 && view->status() == QQuickView::Loading; ++i) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+    }
+    if (view->status() != QQuickView::Ready || !view->rootObject()) {
+        for (const QQmlError &error : view->errors()) {
+            qWarning() << "OCR_PREFERENCES_LOAD_ERROR" << error.toString();
+        }
+        delete view;
+        return;
+    }
+    QObject *root = view->rootObject();
+    QObject::connect(root, SIGNAL(closeRequested()), view, SLOT(close()));
+    QObject::connect(view, &QWindow::visibleChanged, view, [view](bool visible) {
+        if (!visible) {
+            view->deleteLater();
+        }
+    });
+    view->resize(560, 430);
+    preferencesView = view;
+    view->show();
+}
 void CaptureWindow::showFontDialog()
 {
     spectacle_qt_annotation_show_font_dialog(this, spectacle_qt_annotation_document_variant());

@@ -10,6 +10,7 @@
 pub mod language;
 pub mod menu;
 pub mod messages;
+pub mod selector;
 pub mod state;
 pub mod status;
 
@@ -29,6 +30,7 @@ pub use messages::{
     inline_no_screenshot, inline_no_text, inline_not_available, languages_text, notification_for,
     notification_text, ocr_temp_filename,
 };
+pub use selector::{DEFAULT_OCR_LANGUAGE, LanguageItem, LanguageSelector};
 pub use state::{
     CompletionOutcome, InitOutcome, OcrCoordinator, RecognitionRequest, RecognitionSignal,
     RejectReason, StartRecognition,

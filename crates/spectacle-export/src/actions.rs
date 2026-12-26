@@ -78,6 +78,23 @@ pub const fn should_copy_path(
         || (saved && matches!(clipboard_group, ClipboardGroup::PostScreenshotCopyLocation))
 }
 
+/// Port of the `m_ocrExportInProgress` adjustments in the
+/// `SelectionEditor::accepted` handler (`SpectacleCore.cpp`):
+/// CopyImage is always dropped for OCR; with `closeAfterOcr` Save and
+/// CopyPath are also dropped (skips auto-save/copy location).
+pub const fn adjust_actions_for_ocr_export(
+    actions: ExportAction,
+    close_after_ocr: bool,
+) -> ExportAction {
+    let mut result = actions.without(ExportAction::COPY_IMAGE);
+    if close_after_ocr {
+        result = result
+            .without(ExportAction::SAVE)
+            .without(ExportAction::COPY_PATH);
+    }
+    result
+}
+
 /// `SpectacleCore` `quitAfterSaveCopyExport` rule.
 pub const fn should_quit_after_export(
     actions: ExportAction,
@@ -250,5 +267,35 @@ mod tests {
             false
         ));
         assert!(!should_quit_after_export(ExportAction::USER_ACTION, true));
+    }
+
+    #[test]
+    fn ocr_normal_export_drops_copy_image_but_keeps_save_and_copy_path() {
+        let actions = ExportAction::SAVE | ExportAction::COPY_PATH | ExportAction::COPY_IMAGE;
+        assert_eq!(
+            adjust_actions_for_ocr_export(actions, false),
+            ExportAction::SAVE | ExportAction::COPY_PATH
+        );
+        assert_eq!(
+            adjust_actions_for_ocr_export(ExportAction::COPY_IMAGE, false),
+            ExportAction::NONE
+        );
+    }
+
+    #[test]
+    fn close_after_ocr_drops_save_copy_path_and_copy_image() {
+        let actions = ExportAction::SAVE
+            | ExportAction::SAVE_AS
+            | ExportAction::COPY_IMAGE
+            | ExportAction::COPY_PATH
+            | ExportAction::USER_ACTION;
+        assert_eq!(
+            adjust_actions_for_ocr_export(actions, true),
+            ExportAction::SAVE_AS | ExportAction::USER_ACTION
+        );
+        assert_eq!(
+            adjust_actions_for_ocr_export(ExportAction::SAVE | ExportAction::COPY_PATH, true),
+            ExportAction::NONE
+        );
     }
 }

@@ -13,6 +13,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use cxx_qt::CxxQtType;
 use cxx_qt::casting::Upcast;
 use cxx_qt_lib::{QString, QStringList, QUrl, QVariant};
+use spectacle_domain::ExportAction;
 use spectacle_ocr::{
     CompletionOutcome, InitOutcome, InlineMessageSpec, OcrCoordinator, RecognitionRequest,
     RecognitionSignal,
@@ -105,6 +106,18 @@ pub mod qobject {
         fn export_manager_current_image() -> QVariant;
         #[cxx_name = "spectacle_qt_export_manager_update_timestamp"]
         fn export_manager_update_timestamp();
+        #[cxx_name = "spectacle_qt_selection_editor_accept"]
+        fn selection_editor_accept(actions: i32) -> bool;
+        #[cxx_name = "spectacle_qt_capture_windows_count"]
+        fn capture_windows_count() -> i32;
+        #[cxx_name = "spectacle_qt_core_show_viewer"]
+        fn show_ocr_viewer();
+        #[cxx_name = "spectacle_qt_core_close_capture_windows"]
+        fn close_capture_windows();
+        #[cxx_name = "spectacle_qt_export_manager_auto_export_actions"]
+        fn export_manager_auto_export_actions() -> i32;
+        #[cxx_name = "spectacle_qt_export_manager_export_actions"]
+        fn export_manager_export_actions(actions: i32, url: &QString) -> bool;
         #[cxx_name = "spectacle_qt_core_clipboard_set_text"]
         fn core_clipboard_set_text(text: &QString);
         #[cxx_name = "spectacle_qt_core_hold_event_loop"]
@@ -331,6 +344,25 @@ pub mod qobject {
             width: f64,
             height: f64,
         ) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "handleSelectionAccepted"]
+        fn handle_selection_accepted(
+            self: Pin<&mut Self>,
+            x: f64,
+            y: f64,
+            width: f64,
+            height: f64,
+            actions: i32,
+        );
+
+        #[qinvokable]
+        #[cxx_name = "ocrSetConfigSyncSuspended"]
+        fn ocr_set_config_sync_suspended(self: Pin<&mut Self>, suspended: bool);
+
+        #[qinvokable]
+        #[cxx_name = "ocrConfigSyncSuspended"]
+        fn ocr_config_sync_suspended(self: Pin<&mut Self>) -> bool;
 
         #[qinvokable]
         #[cxx_name = "cancelScreenshot"]
@@ -660,6 +692,8 @@ pub struct SpectacleCoreRust {
     ocr_names: BTreeMap<String, String>,
     ocr_configured_at_init: Vec<String>,
     ocr_notification_pending: i32,
+    ocr_export_in_progress: bool,
+    quit_after_ocr: bool,
 }
 
 impl Default for SpectacleCoreRust {
@@ -678,6 +712,8 @@ impl Default for SpectacleCoreRust {
             ocr_names: BTreeMap::new(),
             ocr_configured_at_init: Vec::new(),
             ocr_notification_pending: 0,
+            ocr_export_in_progress: false,
+            quit_after_ocr: false,
         }
     }
 }
@@ -802,7 +838,7 @@ fn sync_ocr_props(mut core: Pin<&mut qobject::SpectacleCore>) {
 
 impl qobject::SpectacleCore {
     pub fn start_ocr_extraction(mut self: Pin<&mut Self>) -> bool {
-        self.as_mut().perform_ocr_extraction(None)
+        self.as_mut().start_ocr_flow(None)
     }
 
     pub fn start_ocr_extraction_with_language(
@@ -811,7 +847,23 @@ impl qobject::SpectacleCore {
     ) -> bool {
         let code = String::from(language_code);
         let code = if code.is_empty() { None } else { Some(code) };
-        self.as_mut().perform_ocr_extraction(code)
+        self.as_mut().start_ocr_flow(code)
+    }
+
+    fn start_ocr_flow(mut self: Pin<&mut Self>, language_code: Option<String>) -> bool {
+        if *self.videoMode() {
+            return false;
+        }
+        if qobject::capture_windows_count() > 0 {
+            self.as_mut().rust_mut().ocr_export_in_progress = true;
+            // Like upstream: accepts the current selection (emitting accepted
+            // synchronously) and then runs OCR on the cropped/exported image.
+            let accepted = qobject::selection_editor_accept(0);
+            if !accepted {
+                self.as_mut().rust_mut().ocr_export_in_progress = false;
+            }
+        }
+        self.as_mut().perform_ocr_extraction(language_code)
     }
 
     fn perform_ocr_extraction(mut self: Pin<&mut Self>, language_code: Option<String>) -> bool {
@@ -1005,6 +1057,69 @@ impl qobject::SpectacleCore {
         qobject::annotation_crop_canvas(x, y, width, height)
     }
 
+    pub fn handle_selection_accepted(
+        mut self: Pin<&mut Self>,
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+        actions: i32,
+    ) {
+        if !self.as_ref().rust().ocr_export_in_progress {
+            return;
+        }
+        self.as_mut().rust_mut().ocr_export_in_progress = false;
+        let close_after_ocr = crate::config::load_settings().general.close_after_ocr;
+        qobject::close_capture_windows();
+        qobject::annotation_crop_canvas(x, y, width, height);
+        let base_actions = if (actions & ExportAction::ANY_ACTION.bits() as i32) != 0 {
+            actions
+        } else {
+            qobject::export_manager_auto_export_actions()
+        };
+        let adjusted = spectacle_export::adjust_actions_for_ocr_export(
+            ExportAction::from_bits((base_actions & 0xFF) as u8),
+            close_after_ocr,
+        );
+        qobject::show_ocr_viewer();
+        if adjusted.bits() != 0 {
+            let url = QString::from("");
+            let _ = qobject::export_manager_export_actions(adjusted.bits() as i32, &url);
+        }
+        if close_after_ocr {
+            self.as_mut().rust_mut().quit_after_ocr = true;
+        }
+        eprintln!(
+            "OCR_EVENT accepted rect={},{} {}x{} actions={} adjusted={} closeAfterOcr={}",
+            x,
+            y,
+            width,
+            height,
+            base_actions,
+            adjusted.bits(),
+            close_after_ocr
+        );
+    }
+
+    pub fn ocr_set_config_sync_suspended(mut self: Pin<&mut Self>, suspended: bool) {
+        let settings_languages = crate::config::load_settings().general.ocr_languages;
+        let apply = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.ocr
+                .set_config_sync_suspended(suspended, &settings_languages)
+        };
+        if let Some(languages) = apply {
+            let languages_q = strings_to_qstringlist(&languages);
+            qobject::ocr_set_languages(&languages_q);
+        }
+        eprintln!("OCR_EVENT configSyncSuspended={}", suspended);
+    }
+
+    pub fn ocr_config_sync_suspended(self: Pin<&mut Self>) -> bool {
+        let this = self.as_ref();
+        this.rust().ocr.is_config_sync_suspended()
+    }
+
     fn handle_ocr_signal(mut self: Pin<&mut Self>, signal: RecognitionSignal, copy_text: bool) {
         push_ocr_inline(spectacle_ocr::inline_for_recognition(&signal));
         if copy_text && !signal.text.is_empty() {
@@ -1028,6 +1143,18 @@ impl qobject::SpectacleCore {
             let owner = core_owner(self.as_mut());
             self.as_mut().rust_mut().ocr_notification_pending += 1;
             qobject::core_schedule_call(owner, timeout, &QString::from("ocrNotificationExpired"));
+            let quit_after_ocr = {
+                let mut rust = self.as_mut().rust_mut();
+                let quit = rust.quit_after_ocr;
+                if quit {
+                    rust.quit_after_ocr = false;
+                }
+                quit
+            };
+            if quit_after_ocr {
+                qobject::close_capture_windows();
+                eprintln!("OCR_EVENT quitAfterOcr closing windows");
+            }
         }
     }
 

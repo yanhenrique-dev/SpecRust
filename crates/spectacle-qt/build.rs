@@ -49,6 +49,7 @@ fn main() {
         qml("NewScreenshotToolButton"),
         qml("HelpMenuButton"),
         qml("OptionsHarness"),
+        qml("OcrPreferencesDialog"),
         // Páginas de diálogo e viewer (F3)
         qml("EmptyPage"),
         qml("InlineMessageList"),
@@ -101,6 +102,7 @@ fn main() {
         "src/inline_message_model.rs",
         "src/menus.rs",
         "src/export_manager.rs",
+        "src/ocr_preferences.rs",
         "src/video_format_model.rs",
         "src/recording.rs",
     ]);

@@ -20,6 +20,49 @@ Possible conflicting items:
     spectacle_qt::InlineMessageModel.Control.Copy from scope spectacle_qt::InlineMessageModel injected by spectacle_qt::InlineMessageModel
 EXPORT_MENU_ACTION ocr language=afr started=true
 OCR_TEST PASS export_menu_ocr_language_triggers_extraction
+OCR_TEST PASS preferences_singletons
+OCR_EVENT configSyncSuspended=true
+OCR_PREFS begin available=true processing=false suspended=true
+OCR_TEST PASS preferences_opens_with_ocr_section
+OCR_TEST PASS preferences_suspends_ocr_config_sync
+OCR_EVENT configSyncSuspended=false
+OCR_PREFS cancel suspended=false
+OCR_TEST PASS preferences_cancel_resumes_ocr_config_sync
+OCR_EVENT configSyncSuspended=true
+OCR_PREFS begin available=true processing=false suspended=true
+OCR_TEST PASS preferences_language_checkboxes_rebuilt
+OCR_PREFS languageToggle code=deu checked=true accepted=true selected=["afr", "deu"]
+OCR_PREFS languageToggle code=eng checked=true accepted=true selected=["afr", "deu", "eng"]
+OCR_PREFS languageToggle code=fra checked=true accepted=true selected=["afr", "deu", "eng", "fra"]
+OCR_TEST PASS preferences_four_selected_disables_unchecked
+OCR_PREFS languageToggle code=fra checked=false accepted=true selected=["afr", "deu", "eng"]
+OCR_TEST PASS preferences_unchecking_reenables_unchecked
+OCR_PREFS languageToggle code=deu checked=false accepted=true selected=["afr", "eng"]
+OCR_PREFS languageToggle code=eng checked=false accepted=true selected=["afr"]
+OCR_PREFS languageToggle code=afr checked=false accepted=true selected=["eng"]
+OCR_TEST PASS preferences_unchecking_last_restores_default
+OCR_PREFS languageToggle code=spa checked=true accepted=true selected=["eng", "spa"]
+OCR_TEST PASS preferences_modified_enables_apply
+OCR_TEST PASS preferences_defaults_button_restores_default_selection
+OCR_EVENT configSyncSuspended=false
+OCR_PREFS cancel suspended=false
+OCR_TEST PASS preferences_cancel_discards_test_catalog_changes
+OCR_EVENT configSyncSuspended=true
+OCR_PREFS begin available=true processing=false suspended=true
+OCR_TEST PASS preferences_close_after_ocr_initial_state
+OCR_TEST PASS preferences_close_after_ocr_modified_enables_apply
+OCR_EVENT configSyncSuspended=false
+OCR_PREFS apply langChanged=false closeChanged=true closeAfterOcr=true suspended=false
+OCR_TEST PASS preferences_apply_persists_close_after_ocr_and_resumes_sync
+OCR_EVENT configSyncSuspended=false
+OCR_PREFS cancel suspended=false
+OCR_TEST PASS preferences_cancel_keeps_applied_close_after_ocr
+OCR_EVENT configSyncSuspended=true
+OCR_PREFS begin available=true processing=true suspended=true
+OCR_TEST PASS preferences_disabled_while_processing
+OCR_EVENT configSyncSuspended=false
+OCR_PREFS cancel suspended=false
+OCR_TEST PASS preferences_cancel_while_processing_resumes_sync
 OCR_TEST PASS ocr_real_started
 Estimating resolution as 674
 OCR_TEST PASS ocr_real_completes_and_copies_text
@@ -54,14 +97,26 @@ kf.windowsystem: Could not find any platform plugin
 OCR_TEST PASS ocr_action_button_visible_in_overlay
 OCR_TEST PASS ocr_syncs_annotated_image_before_recognition
 OCR_TEST PASS ocr_annotated_flow_completes
+OCR_EVENT accepted rect=50,60 200x150 actions=1 adjusted=1 closeAfterOcr=false
+OCR_TEST PASS ocr_overlay_auto_accepts_selection_and_crops
+OCR_TEST PASS ocr_normal_flow_auto_exports_without_copy_image_and_shows_viewer
+OCR_TEST PASS ocr_normal_flow_completes_and_keeps_viewer
+This plugin does not support raise()
+OCR_EVENT accepted rect=40,50 160x120 actions=9 adjusted=0 closeAfterOcr=true
+OCR_TEST PASS ocr_close_after_ocr_accepts_and_skips_auto_export
+OCR_EVENT quitAfterOcr closing windows
+OCR_TEST PASS ocr_close_after_ocr_copies_text_notifies_and_closes_windows
 OCR_EVENT init success=false available=[] active=[] workerActive=[]
 This plugin does not support raise()
 This plugin does not support grabbing the keyboard
 This plugin does not support propagateSizeHints()
 OCR_TEST PASS export_menu_ocr_submenu_unavailable_message
 OCR_TEST PASS ocr_unavailable_message
-OCR_TEST_RESULT pass= 35 fail= 0
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
-QQmlComponent: Cannot create a component in an invalid context
+OCR_EVENT configSyncSuspended=true
+OCR_PREFS begin available=false processing=false suspended=true
+OCR_TEST PASS preferences_unavailable_hides_selector_and_shows_message
+OCR_TEST PASS preferences_unavailable_suspends_sync
+OCR_EVENT configSyncSuspended=false
+OCR_PREFS cancel suspended=false
+OCR_TEST PASS preferences_unavailable_cancel_resumes_sync
+OCR_TEST_RESULT pass= 60 fail= 0

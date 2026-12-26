@@ -123,9 +123,10 @@ public:
     ~CaptureWindow() override;
 
     bool loadOverlay();
-    bool loadPage(const QString &qmlFile, bool captureEvents, bool annotating);
+    bool loadPage(const QString &qmlFile, bool captureEvents, bool annotating, bool resetCapture = true);
     bool loadDialog();
     bool loadViewer();
+    bool loadViewerExisting();
     QQuickItem *overlayRoot() const;
     QObject *selectionEditorObject() const { return m_editor; }
 

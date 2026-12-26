@@ -13,6 +13,7 @@ pub mod export_manager;
 pub mod geometry;
 pub mod inline_message_model;
 pub mod menus;
+pub mod ocr_preferences;
 pub mod overlay;
 pub mod recording;
 pub mod recording_mode_model;

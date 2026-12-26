@@ -15,8 +15,8 @@ pub mod session;
 pub mod temp_workspace;
 
 pub use actions::{
-    AutoExportSettings, CliExportOptions, StartMode, auto_export_actions, should_copy_path,
-    should_quit_after_export,
+    AutoExportSettings, CliExportOptions, StartMode, adjust_actions_for_ocr_export,
+    auto_export_actions, should_copy_path, should_quit_after_export,
 };
 pub use error::{ExportError, ExportResult};
 pub use format::{

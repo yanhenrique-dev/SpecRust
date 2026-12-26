@@ -10,7 +10,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use chrono::{DateTime, TimeZone, Utc};
 use cxx_qt::CxxQtType;
-use cxx_qt_lib::{QRectF, QString};
+use cxx_qt::casting::Upcast;
+use cxx_qt_lib::{QRectF, QString, QStringList};
 use spectacle_domain::DateTimeFormatter;
 use spectacle_domain::format_filename;
 use spectacle_domain::geometry::RectF;
@@ -27,6 +28,16 @@ pub mod qobject {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qrectf.h");
         type QRectF = cxx_qt_lib::QRectF;
+    }
+    unsafe extern "C++" {
+        include!("cxx-qt-lib/qstringlist.h");
+        type QStringList = cxx_qt_lib::QStringList;
+    }
+
+    unsafe extern "C++" {
+        include!("spectacle-qt/core_factory.h");
+        #[cxx_name = "spectacle_qt_register_settings"]
+        fn register_settings(settings: usize);
     }
 
     unsafe extern "C++" {
@@ -80,6 +91,8 @@ pub mod qobject {
         #[qproperty(bool, videoRecordMicrophone, READ, WRITE = write_video_record_microphone, NOTIFY)]
         #[qproperty(i32, preferredVideoFormat, READ, WRITE = write_preferred_video_format, NOTIFY)]
         #[qproperty(i32, clipboardGroup, READ, WRITE = write_clipboard_group, NOTIFY)]
+        #[qproperty(bool, closeAfterOcr, READ, WRITE = write_close_after_ocr, NOTIFY)]
+        #[qproperty(QStringList, ocrLanguages, READ, WRITE = write_ocr_languages, NOTIFY)]
         type Settings = super::SettingsRust;
 
         #[qinvokable]
@@ -159,6 +172,14 @@ pub mod qobject {
         fn write_clipboard_group(self: Pin<&mut Self>, value: i32);
 
         #[qinvokable]
+        #[cxx_name = "writeCloseAfterOcr"]
+        fn write_close_after_ocr(self: Pin<&mut Self>, value: bool);
+
+        #[qinvokable]
+        #[cxx_name = "writeOcrLanguages"]
+        fn write_ocr_languages(self: Pin<&mut Self>, value: &QStringList);
+
+        #[qinvokable]
         #[cxx_name = "saveNow"]
         fn save_now(&self) -> bool;
 
@@ -166,6 +187,8 @@ pub mod qobject {
         #[cxx_name = "previewForAt"]
         fn preview_for_at(&self, template_string: &QString, msecs_since_epoch: i64) -> QString;
     }
+
+    impl cxx_qt::Initialize for Settings {}
 }
 
 pub(crate) struct QtLocaleDateFormatter;
@@ -227,6 +250,8 @@ pub struct SettingsRust {
     pub videoRecordMicrophone: bool,
     pub preferredVideoFormat: i32,
     pub clipboardGroup: i32,
+    pub closeAfterOcr: bool,
+    pub ocrLanguages: QStringList,
 }
 
 impl Default for SettingsRust {
@@ -265,7 +290,32 @@ impl Default for SettingsRust {
                 settings.video_save.preferred_video_format,
             ),
             clipboardGroup: config::clipboard_group_to_i32(settings.general.clipboard_group),
+            closeAfterOcr: settings.general.close_after_ocr,
+            ocrLanguages: strings_to_qstringlist(&settings.general.ocr_languages),
         }
+    }
+}
+
+fn strings_to_qstringlist(values: &[String]) -> QStringList {
+    let qstrings: Vec<QString> = values
+        .iter()
+        .map(|value| QString::from(value.as_str()))
+        .collect();
+    qstrings.iter().collect()
+}
+
+fn qstringlist_to_strings(values: &QStringList) -> Vec<String> {
+    values.iter().map(String::from).collect()
+}
+
+impl cxx_qt::Initialize for qobject::Settings {
+    fn initialize(mut self: Pin<&mut Self>) {
+        let owner = {
+            let pinned: Pin<&mut cxx_qt::QObject> = self.as_mut().upcast_pin();
+            let obj: &cxx_qt::QObject = &pinned;
+            obj as *const cxx_qt::QObject as usize
+        };
+        qobject::register_settings(owner);
     }
 }
 
@@ -466,6 +516,27 @@ impl qobject::Settings {
         if *self.preferredVideoFormat() != value {
             self.as_mut().rust_mut().preferredVideoFormat = value;
             self.as_mut().preferredVideoFormat_changed();
+        }
+    }
+
+    pub fn write_close_after_ocr(mut self: Pin<&mut Self>, value: bool) {
+        config::with_store(|store| {
+            store.settings_mut().general.close_after_ocr = value;
+        });
+        if *self.closeAfterOcr() != value {
+            self.as_mut().rust_mut().closeAfterOcr = value;
+            self.as_mut().closeAfterOcr_changed();
+        }
+    }
+
+    pub fn write_ocr_languages(mut self: Pin<&mut Self>, value: &QStringList) {
+        let languages = qstringlist_to_strings(value);
+        config::with_store(|store| {
+            store.settings_mut().general.ocr_languages = languages;
+        });
+        if self.ocrLanguages() != value {
+            self.as_mut().rust_mut().ocrLanguages = value.clone();
+            self.as_mut().ocrLanguages_changed();
         }
     }
 
