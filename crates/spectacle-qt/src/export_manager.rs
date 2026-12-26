@@ -277,6 +277,16 @@ pub mod qobject {
             output: bool,
             video_mode: bool,
         ) -> i32;
+
+        #[qinvokable]
+        #[cxx_name = "notifyRecordingSaved"]
+        fn notify_recording_saved(
+            &self,
+            actions: i32,
+            save_url: &QString,
+            recording_mode: i32,
+            default_video_save_url: &QString,
+        ) -> bool;
     }
 
     impl cxx_qt::Initialize for ExportManager {}
@@ -1454,5 +1464,20 @@ impl qobject::ExportManager {
             },
         );
         actions.bits() as i32
+    }
+
+    pub fn notify_recording_saved(
+        &self,
+        actions: i32,
+        save_url: &QString,
+        recording_mode: i32,
+        default_video_save_url: &QString,
+    ) -> bool {
+        let Some(mode) = spectacle_record::recording_mode_for_bit(recording_mode as u8) else {
+            return false;
+        };
+        let label = QString::from(spectacle_record::recording_mode_label(mode));
+        qobject::notify_recording(actions, save_url, &label, default_video_save_url);
+        true
     }
 }

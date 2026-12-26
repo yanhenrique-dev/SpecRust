@@ -217,7 +217,7 @@
 
 ### Evidências F4.8
 
-- `fixtures/spikes/spectacle-qt-export.log`: **106 PASS, 0 FAIL** (novos: `open_with_dialog_saves_before_launching`, `open_with_dialog_offscreen_dialog` com classe `KOpenWithDialog`/título `Choose Application`, `open_with_dialog_cancel_does_not_launch`, `notification_screenshot_pictures_folder`, `notification_screenshot_custom_path`, `notification_recording_screencasts_folder`, `notification_recording_videos_folder`, `notification_recording_custom_path_copy_path`, `notification_recording_custom_path`, `auto_export_actions_bridge_gui`, `auto_export_actions_bridge_background`, `auto_export_actions_bridge_dbus`).
+- `fixtures/spikes/spectacle-qt-export.log`: **106 PASS, 0 FAIL** na F4.8 (108/0 após a F5.1, com `notification_recording_via_export_manager` e `notification_recording_invalid_mode_rejected`; novos da F4.8: `open_with_dialog_saves_before_launching`, `open_with_dialog_offscreen_dialog` com classe `KOpenWithDialog`/título `Choose Application`, `open_with_dialog_cancel_does_not_launch`, `notification_screenshot_pictures_folder`, `notification_screenshot_custom_path`, `notification_recording_screencasts_folder`, `notification_recording_videos_folder`, `notification_recording_custom_path_copy_path`, `notification_recording_custom_path`, `auto_export_actions_bridge_gui`, `auto_export_actions_bridge_background`, `auto_export_actions_bridge_dbus`).
 - Regressões reexecutadas: Overlay 49/0, Pages 63/0, Models 39/0, Selection 32/0, Geometry 33/0, Settings golden; workspace **147 testes**, fmt/clippy limpos.
 
 ### Itens da matriz cobertos na F4.8
@@ -226,7 +226,7 @@
 
 ## Próximos passos
 
-1. Iniciar F5: núcleo puro de gravação (`spectacle-record`: estados, modos/formatos, frame budget, tempo), integrando o notificador `recordingSaved` e o restante de REC-01..REC-38.
+1. F5 iniciada em `docs/F5-STATUS.md` (F5.1: crate puro `spectacle-record` + notificador `recordingSaved` conectado ao `ExportManager`): continuar por F5.2 (`VideoFormatModel` QML + backend `spectacle-record-kwin`/zbus/PipeWire), F5.3 (exportação de vídeo/notificações/bandeja) e F5.4 (player/Viewer).
 2. Integração real do `AnnotationBridge`/`syncExportImage` (substituindo imagem fake no Viewer), consumo do `autoExportActions`, título `Saved` na janela e `allDone` ligado ao `QApplication`/main (F8).
 3. Klipper real em Plasma, matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.
 4. Fechar pendências F3 (snapshots visuais, atalhos de janela) e seguir F6–F8.

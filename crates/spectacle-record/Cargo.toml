@@ -1,0 +1,10 @@
+[package]
+name = "spectacle-record"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+spectacle-domain = { path = "../spectacle-domain" }

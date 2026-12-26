@@ -13,6 +13,7 @@ cxx-qt-lib = { version = "0.10", features = ["qt_full"] }
 spectacle-config = { path = "../spectacle-config" }
 spectacle-domain = { path = "../spectacle-domain" }
 spectacle-export = { path = "../spectacle-export" }
+spectacle-record = { path = "../spectacle-record" }
 chrono = { workspace = true }
 
 [build-dependencies]

@@ -7,39 +7,10 @@ use std::pin::Pin;
 use cxx_qt::CxxQtType;
 use cxx_qt::casting::Upcast;
 use cxx_qt_lib::{QHash, QModelIndex, QString, QVariant};
+pub use spectacle_record::{RecordingModeItem, build_recording_items};
 
 pub const DISPLAY_ROLE: i32 = 0;
 pub const RECORDING_MODE_ROLE: i32 = 257;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct RecordingModeItem {
-    pub mode: i32,
-    pub label: &'static str,
-}
-
-/// Port of `RecordingModeModel::setRecordingModes`: Region, Screen, Window.
-pub fn build_recording_items(modes: i32) -> Vec<RecordingModeItem> {
-    let mut items = Vec::new();
-    if modes & 4 != 0 {
-        items.push(RecordingModeItem {
-            mode: 4,
-            label: "Rectangular Region",
-        });
-    }
-    if modes & 1 != 0 {
-        items.push(RecordingModeItem {
-            mode: 1,
-            label: "Full Screen",
-        });
-    }
-    if modes & 2 != 0 {
-        items.push(RecordingModeItem {
-            mode: 2,
-            label: "Window",
-        });
-    }
-    items
-}
 
 #[cxx_qt::bridge]
 pub mod qobject {

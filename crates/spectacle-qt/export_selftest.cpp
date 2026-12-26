@@ -1530,6 +1530,48 @@ int spectacle_qt_export_selftest()
     manager->setProperty("startMode", 0);
     pump(2);
 
+    // 19k. Notificador recordingSaved via ExportManager (rótulo do
+    // spectacle-record; modo inválido é rejeitado sem notificar).
+    const QString notifyRecPath = shotsDir + QStringLiteral("/Screencast_notify.webm");
+    const QString notifyRecUrl = QUrl::fromLocalFile(notifyRecPath).toString();
+    const int beforeNotifyRecording = spectacle_qt_export_notification_count();
+    const int notifyRecMode = 4; // Region
+    bool notifyRecordingOk = false;
+    const bool notifyRecordingInvoked = QMetaObject::invokeMethod(
+        manager, "notifyRecordingSaved", Qt::DirectConnection,
+        Q_RETURN_ARG(bool, notifyRecordingOk), Q_ARG(int, 1), Q_ARG(QString, notifyRecUrl),
+        Q_ARG(int, notifyRecMode), Q_ARG(QString, defaultSaveDirUrl));
+    const QString notifyRecordingText = spectacle_qt_export_last_notification_text();
+    check("notification_recording_via_export_manager",
+          notifyRecordingInvoked && notifyRecordingOk
+              && spectacle_qt_export_notification_count() == beforeNotifyRecording + 1
+              && spectacle_qt_export_last_notification_event()
+                  == QStringLiteral("recordingSaved")
+              && spectacle_qt_export_last_notification_title()
+                  == QStringLiteral("Rectangular Region")
+              && notifyRecordingText.contains(QStringLiteral(
+                     "A recording was saved as 'Screencast_notify.webm' to your <a href='"))
+              && notifyRecordingText.contains(QStringLiteral(
+                     "#select=Screencast_notify.webm'>Screencasts</a> folder."))
+              && spectacle_qt_export_last_notification_urls().contains(notifyRecUrl),
+          QStringLiteral("invoked=%1 ok=%2 count=%3 event=%4 title=%5 text=%6")
+              .arg(notifyRecordingInvoked).arg(notifyRecordingOk)
+              .arg(spectacle_qt_export_notification_count())
+              .arg(spectacle_qt_export_last_notification_event())
+              .arg(spectacle_qt_export_last_notification_title())
+              .arg(notifyRecordingText));
+    const int invalidRecMode = 3; // combinação inválida (Screen|Window)
+    bool invalidNotifyOk = true;
+    QMetaObject::invokeMethod(manager, "notifyRecordingSaved", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, invalidNotifyOk), Q_ARG(int, 1),
+                              Q_ARG(QString, notifyRecUrl), Q_ARG(int, invalidRecMode),
+                              Q_ARG(QString, defaultSaveDirUrl));
+    check("notification_recording_invalid_mode_rejected",
+          !invalidNotifyOk
+              && spectacle_qt_export_notification_count() == beforeNotifyRecording + 1,
+          QStringLiteral("ok=%1 count=%2").arg(invalidNotifyOk)
+              .arg(spectacle_qt_export_notification_count()));
+
     // 20. quitAfterSaveCopyExport: UserAction + setting fecha as janelas.
     {
         CaptureWindow quitWindow;

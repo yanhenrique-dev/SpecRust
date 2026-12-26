@@ -209,19 +209,12 @@ impl qobject::VideoPlatform {
     }
 
     pub fn format_supports_audio(&self, format: i32) -> bool {
-        matches!(format, 1 | 2)
+        spectacle_record::format_supports_audio_bits(format)
     }
 
     pub fn format_for_path(&self, path: &QString) -> i32 {
-        let path = String::from(path).to_ascii_lowercase();
-        let ext = path.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
-        match ext {
-            "webm" => 1,
-            "mp4" => 2,
-            "webp" => 4,
-            "gif" => 8,
-            _ => 0,
-        }
+        let path = String::from(path);
+        spectacle_record::format_for_path_bits(&path)
     }
 }
 
@@ -303,15 +296,7 @@ impl cxx_qt::Initialize for qobject::SpectacleCore {
 }
 
 fn format_duration(milliseconds: i64) -> String {
-    let total_seconds = (milliseconds.max(0)) / 1000;
-    let hours = total_seconds / 3600;
-    let minutes = (total_seconds % 3600) / 60;
-    let seconds = total_seconds % 60;
-    if hours > 0 {
-        format!("{hours:02}:{minutes:02}:{seconds:02}")
-    } else {
-        format!("{minutes:02}:{seconds:02}")
-    }
+    spectacle_record::format_duration(milliseconds)
 }
 
 impl qobject::SpectacleCore {

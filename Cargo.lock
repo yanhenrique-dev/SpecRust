@@ -1002,6 +1002,14 @@ dependencies = [
  "spectacle-config",
  "spectacle-domain",
  "spectacle-export",
+ "spectacle-record",
+]
+
+[[package]]
+name = "spectacle-record"
+version = "0.1.0"
+dependencies = [
+ "spectacle-domain",
 ]
 
 [[package]]

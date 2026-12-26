@@ -46,7 +46,7 @@ Se precisar comparar com o C++ original, baixe/extraia o snapshot do Spectacle 6
 
 ```bash
 cargo fmt --all -- --check
-cargo test --workspace                                   # esperado: 147 testes
+cargo test --workspace                                   # esperado: 185 testes
 cargo clippy --workspace --all-targets -- -D warnings
 
 cargo build -p spectacle-qt --examples
@@ -66,7 +66,7 @@ LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
   SPECTACLE_CONFIG=$SPECTACLE_CONFIG target/debug/examples/pages_probe     # pass=63 fail=0 (inclui menus)
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
-  target/debug/examples/export_probe                                        # pass=106 fail=0 (ExportManager real)
+  target/debug/examples/export_probe                                        # pass=108 fail=0 (ExportManager real)
 # Settings (golden precisa de pt_BR para os nomes de data do QLocale):
 printf '[General]\nautoSaveImage=false\n[ImageSave]\nimageFilenameTemplate=Old_<yyyy>\n' > .tmp/settings.spectaclerc
 LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
@@ -83,6 +83,8 @@ LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LO
 | `crates/spectacle-capture` | Contratos de captura, `orchestration.rs` (modos/atraso/shutter), `composition.rs` (multi-monitor/DPR) |
 | `crates/spectacle-capture-kwin` | Backend KWin ScreenShot3→ScreenShot2 (zbus) |
 | `crates/spectacle-capture-xcb` | Backend X11 via x11rb (RandR/XFixes, cursor, sombra aprox., grab on-click) |
+| `crates/spectacle-export` | Núcleo puro de exportação (formatos/nomes/workspace/`autoExportActions`) |
+| `crates/spectacle-record` | Núcleo puro de gravação (estados/clock, modos, formatos/encoders/áudio, frame budget, tempo) |
 | `crates/spectacle-qt` | Ponte CXX-Qt/QML: `Settings`, `Geometry`, `SelectionEditor`/`Selection`, modelos, `SpectacleCore`/`VideoPlatform`/`ImagePlatform`, menus `QMenu` (shim C++), `CaptureWindow` multi-tela/Diálogo/Viewer |
 
 ## Estado atual por fase
@@ -99,8 +101,9 @@ LC_ALL=pt_BR.UTF-8 LANG=pt_BR.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LO
   sync de visibilidade/títulos, `xdg_toplevel` via KWaylandExtras, `screenRemoved`), `[ViewerWindow]`
   compatível com `KWindowConfig` (`"<L>x<A> screen: Width/Height"`).
   Matriz de paridade: **21/495 verdes** (muitos itens `[~]` parciais). Ver `docs/F3-STATUS.md` (limitações numeradas) e `MATRIZ-PARIDADE.md`.
-- **F4** (exportação): núcleo puro `spectacle-export` (37 testes) + ponte Qt real (`export_shim`/`ExportManager`: QImageWriter/scale, QFileDialog, KSystemClipboard assíncrono, Save/SaveAs/CopyImage/CopyPath, KIO remoto List/Mkpath/FileCopy, KRecentDocument, abrir pasta padrão, PostScreenshotCopyLocation, KNotification background/DBus com variantes Pictures/Screenshots/Vídeos/Screencasts/CopyPath e recordingSaved, QEventLoopLocker/250 ms/noNotify, quitAfterSaveCopyExport, impressão QPrinter/QPrintDialog/pdf/preview, abrir em apps via KService/ApplicationLauncherJob e Other Application via KOpenWithDialog offscreen, Purpose Share, DnD imagem/vídeo, QR via PrisonScanner, bridge autoExportActions, mensagens inline, slots do Viewer; probe `export_probe` 106/0). Falta Klipper real e fluxo F5/F8 — ver `docs/F4-STATUS.md`. Matriz: **64/495 verdes** (REC-30 iniciado).
-- **F5–F8**: não iniciadas (gravação, OCR/anotação, integrações KDE, paridade/cutover).
+- **F4** (exportação): núcleo puro `spectacle-export` (37 testes) + ponte Qt real (`export_shim`/`ExportManager`: QImageWriter/scale, QFileDialog, KSystemClipboard assíncrono, Save/SaveAs/CopyImage/CopyPath, KIO remoto List/Mkpath/FileCopy, KRecentDocument, abrir pasta padrão, PostScreenshotCopyLocation, KNotification background/DBus com variantes Pictures/Screenshots/Vídeos/Screencasts/CopyPath e recordingSaved, QEventLoopLocker/250 ms/noNotify, quitAfterSaveCopyExport, impressão QPrinter/QPrintDialog/pdf/preview, abrir em apps via KService/ApplicationLauncherJob e Other Application via KOpenWithDialog offscreen, Purpose Share, DnD imagem/vídeo, QR via PrisonScanner, bridge autoExportActions, notificador `recordingSaved` via ExportManager, mensagens inline, slots do Viewer; probe `export_probe` 108/0). Falta Klipper real e fluxo F5/F8 — ver `docs/F4-STATUS.md`.
+- **F5** (gravação): iniciada em F5.1 — crate puro `spectacle-record` (38 testes: `RecordingSession`, modos/labels, formatos/encoders/áudio, frame budget e tempo), integrado ao `spectacle-qt` (`VideoPlatform` fake, `RecordingModeModel`, `ExportManager.notifyRecordingSaved` → `recordingSaved`; probe 108/0). Falta backend `spectacle-record-kwin`/Wayland, `VideoFormatModel` QML, exportação/bandeja/player — ver `docs/F5-STATUS.md`. Matriz: **70/495 verdes** (REC 6/38, SYS inicial).
+- **F6–F8**: não iniciadas (OCR/anotação, integrações KDE, paridade/cutover).
 
 ## Convenções importantes (aprendidas na prática)
 
