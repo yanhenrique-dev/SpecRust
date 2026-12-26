@@ -2,6 +2,8 @@ Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8
 Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
 If this causes problems, reconfigure your locale. See the locale(1) manual
 for more information.
+spectacle: SPECTACLE_LOG_CATEGORY name= spectacle env= default debug_enabled= true
+spectacle: SPECTACLE_SESSION_MANAGEMENT disabled=1 restart_hint=RestartNever
 kf.windowsystem: Could not find any platform plugin
 OVERLAY_TEST PASS load_overlay
 OVERLAY_TEST PASS selection_editor_singleton
@@ -41,6 +43,7 @@ OVERLAY_TEST PASS double_click_empty_accepts_screens
 OVERLAY_TEST PASS capture_window_accept_invokable
 OVERLAY_TEST PASS multi_settings_remember_never
 OVERLAY_TEST PASS multi_setup_selection_non_empty
+OCR_EVENT init success=true available=["afr"] active=["afr"] workerActive=["afr"]
 OVERLAY_TEST PASS multi_load_and_show
 OVERLAY_TEST PASS multi_instances_list
 OVERLAY_TEST PASS multi_all_exposed_signal
@@ -57,8 +60,8 @@ OVERLAY_TEST PASS multi_instance_unregistered_on_destroy
 This plugin does not support raise()
 OVERLAY_TEST PASS screen_removed_unregisters_capture_window
 OVERLAY_TEST_RESULT pass= 50 fail= 0
-ObjectCache(0x7fda115a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fd9e50cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7fda115a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fd9e50ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7fda115a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fd9e50cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7fda115a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fd9e50cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7fda115a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fd9e50cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+ObjectCache(0x7fda3f3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fda150cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7fda3f3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fda150ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7fda3f3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fda150cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7fda3f3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fda150cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7fda3f3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fda150cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

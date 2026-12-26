@@ -173,23 +173,37 @@ fn perform_capture(
         Ok(frame) => {
             let show_viewer = matches!(start_mode, StartMode::Gui);
             let output_url = output.clone().unwrap_or_default();
-            let ok = spectacle_qt::main_runtime::present_capture(
-                &frame.rgba,
-                frame.width,
-                frame.height,
-                frame.scale,
-                &frame.title,
-                show_viewer,
-                &output_url,
-                start_mode_i32(start_mode),
-            );
-            if let (Some(handle), Some(path)) = (service, output.as_deref()) {
-                let _ = handle.emit_screenshot_taken(path);
+            if grab_bits == 64 && show_viewer {
+                let ok = spectacle_qt::main_runtime::show_region_overlay(
+                    &frame.rgba,
+                    frame.width,
+                    frame.height,
+                    frame.scale,
+                    &frame.title,
+                );
+                eprintln!(
+                    "SPECTACLE_MAIN_CAPTURE_RESULT backend={} ok={} width={} height={} region_overlay=true output={}",
+                    frame.backend, ok, frame.width, frame.height, output_url
+                );
+            } else {
+                let ok = spectacle_qt::main_runtime::present_capture(
+                    &frame.rgba,
+                    frame.width,
+                    frame.height,
+                    frame.scale,
+                    &frame.title,
+                    show_viewer,
+                    &output_url,
+                    start_mode_i32(start_mode),
+                );
+                if let (Some(handle), Some(path)) = (service, output.as_deref()) {
+                    let _ = handle.emit_screenshot_taken(path);
+                }
+                eprintln!(
+                    "SPECTACLE_MAIN_CAPTURE_RESULT backend={} ok={} width={} height={} viewer={} output={}",
+                    frame.backend, ok, frame.width, frame.height, show_viewer, output_url
+                );
             }
-            eprintln!(
-                "SPECTACLE_MAIN_CAPTURE_RESULT backend={} ok={} width={} height={} viewer={} output={}",
-                frame.backend, ok, frame.width, frame.height, show_viewer, output_url
-            );
         }
         Err(error) => {
             eprintln!("SPECTACLE_MAIN_CAPTURE_ERROR {error}");

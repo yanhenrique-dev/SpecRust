@@ -12,9 +12,13 @@
 #include <QQuickView>
 #include <QWindow>
 #include <QImage>
+#include <QTimer>
+#include <QQmlEngine>
+#include <QQuickItem>
 #include <QVariant>
 
 #include "export_shim.h"
+#include "spectacle_debug.h"
 
 namespace {
 QPointer<CaptureWindow> g_mainDialog;
@@ -144,6 +148,78 @@ void spectacle_qt_main_set_fake_recording(bool enabled)
         QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
                                   Q_ARG(bool, enabled));
     }
+}
+
+bool spectacle_qt_main_show_region_overlay(const QByteArray &rgba,
+                                        int width,
+                                        int height,
+                                        double scale,
+                                        const QString &title)
+{
+    if (width <= 0 || height <= 0 || rgba.size() < width * height * 4) {
+        return false;
+    }
+    spectacle_qt_capture_activation_token();
+    QObject *core = spectacleCoreObject();
+    if (!core) {
+        return false;
+    }
+    QImage image(width, height, QImage::Format_RGBA8888);
+    for (int y = 0; y < height; ++y) {
+        memcpy(image.scanLine(y), rgba.constData() + y * width * 4, width * 4);
+    }
+    if (scale > 0.0) {
+        image.setDevicePixelRatio(scale);
+    }
+    if (!title.isEmpty()) {
+        image.setText(QStringLiteral("title"), title);
+    }
+    auto *window = new CaptureWindow();
+    if (!window->loadOverlay()) {
+        delete window;
+        return false;
+    }
+    bool captureOk = false;
+    QMetaObject::invokeMethod(core, "setCaptureImageFromVariant", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, captureOk),
+                              Q_ARG(QVariant, QVariant::fromValue(image)));
+    if (!captureOk) {
+        qCWarning(SPECTACLE_LOG).noquote() << "SPECTACLE_MAIN_REGION overlay capture image failed";
+        delete window;
+        return false;
+    }
+    window->applyTitlePreset(CaptureWindow::Unsaved);
+    window->show();
+    window->setWindowStates(Qt::WindowFullScreen);
+    window->requestActivate();
+    const QByteArray fakeRect = qgetenv("SPECTACLE_REGION_FAKE_RECT");
+    if (!fakeRect.isEmpty()) {
+        const QList<QByteArray> parts = fakeRect.split(',');
+        if (parts.size() == 4) {
+            const double x = parts.at(0).toDouble();
+            const double y = parts.at(1).toDouble();
+            const double w = parts.at(2).toDouble();
+            const double h = parts.at(3).toDouble();
+            QTimer::singleShot(80, window, [x, y, w, h]() {
+                QQmlEngine *engine = spectacle_qt_shared_qml_engine();
+                QObject *editor = engine
+                    ? engine->singletonInstance<QObject *>(
+                          QStringLiteral("org.kde.spectacle.private"),
+                          QStringLiteral("SelectionEditor"))
+                    : nullptr;
+                if (editor) {
+                    QMetaObject::invokeMethod(editor, "setSelectionRect", Qt::DirectConnection,
+                                              Q_ARG(double, x), Q_ARG(double, y),
+                                              Q_ARG(double, w), Q_ARG(double, h));
+                }
+                spectacle_qt_selection_editor_accept(0);
+            });
+        }
+    }
+    qCInfo(SPECTACLE_LOG).noquote() << "SPECTACLE_MAIN_REGION overlay shown" << width << "x"
+                                    << height << "scale=" << scale << "title=" << title
+                                    << "auto_rect=" << fakeRect;
+    return true;
 }
 
 bool spectacle_qt_main_present_capture(const QByteArray &rgba,

@@ -213,6 +213,12 @@ impl<S: ScreencastBackend, R: Recorder, P: WindowInfoProvider> RecordingControll
         self.drain_pending(events)
     }
 
+    /// True while a start is waiting for the backend stream event (PipeWire
+    /// node/serial) or while another start is queued behind it.
+    pub fn is_starting(&self) -> bool {
+        self.start_in_flight || !self.pending_starts.is_empty()
+    }
+
     fn error_events(mode: RecordingMode, error: RecordError) -> Vec<RecordEvent> {
         match error {
             RecordError::Cancelled(_) => vec![RecordEvent::RecordingCanceled(error.to_string())],
@@ -907,6 +913,27 @@ mod tests {
         );
         c.on_stream_event(created_event(&c), 1_000);
         assert_eq!(c.recorder().configs[0].max_pending_frames, 50);
+    }
+
+    #[test]
+    fn is_starting_tracks_stream_start_until_created_event() {
+        let mut c = controller(
+            FakeBackend::available(),
+            FakeRecorder::default(),
+            Ok(window("{w}")),
+        );
+        assert!(!c.is_starting());
+        let mut req = request(RecordingMode::Screen, output("screen.webm"));
+        req.options.screen = Some(screens()[0].clone());
+        assert!(c.start_recording(req).is_empty());
+        assert!(c.is_starting());
+        let created = created_event(&c);
+        c.backend_mut().events.push_back(created);
+        let events = c.poll_backend_events(1_000);
+        assert!(!c.is_starting());
+        assert!(events.contains(&RecordEvent::RecordingStateChanged(
+            RecordingState::Recording
+        )));
     }
 
     #[test]

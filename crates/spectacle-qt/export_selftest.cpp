@@ -229,7 +229,9 @@ int spectacle_qt_export_selftest()
             "[VideoSave]\n"
             "videoSaveLocation=file://%1/\n"
             "preferredVideoFormat=WebM_VP9\n"
-            "videoFilenameTemplate=Screencast_<yyyy><MM><dd>_<HH><mm><ss>\n")
+            "videoFilenameTemplate=Screencast_<yyyy><MM><dd>_<HH><mm><ss>\n"
+            "lastVideoSaveLocation=file://%1/\n"
+            "lastVideoSaveAsLocation=file://%1/\n")
                              .arg(shotsDir)
                              .toUtf8());
         configFile.close();

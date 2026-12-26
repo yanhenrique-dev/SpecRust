@@ -11,6 +11,7 @@
 #include <QVariantMap>
 #include <QSessionManager>
 #include <QWindow>
+#include <QQmlEngine>
 
 #include "capture_window.h"
 #include "spectacle_debug.h"
@@ -170,6 +171,18 @@ QString spectacle_qt_export_manager_export_recording(const QString &inputUrl,
                                                       const QString &modeLabel)
 {
     QObject *object = g_exportManager.data();
+    if (!object) {
+        // Em --dbus/--background o singleton QML ExportManager pode ainda não
+        // ter sido instanciado; resolve sob demanda para exportar a gravação.
+        if (QQmlEngine *engine = spectacle_qt_shared_qml_engine()) {
+            object = engine->singletonInstance<QObject *>(
+                QStringLiteral("org.kde.spectacle.private"),
+                QStringLiteral("ExportManager"));
+            if (object) {
+                g_exportManager = object;
+            }
+        }
+    }
     if (!object) {
         return QString();
     }

@@ -1,8 +1,49 @@
-F8.4/F8.5 package probe — 2026-12-26T14:27:51Z
-installed prefix=/usr root=/tmp/tmp.cwPQRsfP1M/usr locales=58 files=78
-total_files=75 locales=58 icons=4 licenses=2
+F8.6 package probe — 2026-12-26T20:50:35Z
+binary=ceb601d7d7cb5bc4a8534498a43a23508ed17ca785d79b669c5321345ef041c1
+installed prefix=/usr root=/tmp/tmp.quHiz9bosH/destdir/usr locales=58 files=86
+total_files=83 locales=58 icons=4 licenses=10
 spectacle 2.0.0 (base Spectacle 6.8.80)
-uninstalled removed=74 root=/tmp/tmp.cwPQRsfP1M/usr
+installed_help_exit=0
+SPECTACLE_MAIN_READY primary=false new_instance=true
+SPECTACLE_MAIN_CMD open_dialog start_mode=Gui
+SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=true windows=1 primary=false recording=none keepalive=none
+installed_qml_smoke=ok
+Exec=/usr/bin/spectacle
+Exec=/usr/bin/spectacle -f
+Exec=/usr/bin/spectacle -m
+Exec=/usr/bin/spectacle -a
+Exec=/usr/bin/spectacle -r
+Exec=/usr/bin/spectacle -u
+Exec=/usr/bin/spectacle -R region
+Exec=/usr/bin/spectacle -R screen
+Exec=/usr/bin/spectacle -R window
+Exec=/usr/bin/spectacle -l
+uninstalled removed=82 root=/tmp/tmp.quHiz9bosH/destdir/usr
 remaining_files=0
-tarball=/tmp/tmp.NeLNXsHoLr/spectacle-rs-2.0.0-x86_64.tar.gz
-45e4bd2532d12dd0b5ef0f52ef764372a286adece82ae217809a7da7ad3b7e20  spectacle-rs-2.0.0-x86_64.tar.gz
+tarball_1=d2c5e665b22f9bf6bad31729d9b92af09f77ece53f654a1ac8c893158bb66b95
+tarball_2=d2c5e665b22f9bf6bad31729d9b92af09f77ece53f654a1ac8c893158bb66b95
+tarball_reproducible=1
+spectacle-rs-2.0.0-x86_64.tar.gz: OK
+deb=/tmp/tmp.quHiz9bosH/deb/spectacle-rs_2.0.0_amd64.deb
+fd1d1a20439c6261fb4245b8cd4856757e880dd18d8f4bb8846298ab1c92f265  spectacle-rs_2.0.0_amd64.deb
+deb_members=debian-binary,control.tar.gz,data.tar.gz,
+deb_package=spectacle-rs deb_version=1:2.0.0-1 deb_arch=amd64
+deb_files=83 deb_locales=58 deb_licenses=10
+spectacle 2.0.0 (base Spectacle 6.8.80)
+==> Checking for packaging issues...
+==> Creating package "spectacle-rs"...
+  -> Generating .PKGINFO file...
+  -> Generating .BUILDINFO file...
+  -> Generating .MTREE file...
+  -> Compressing package...
+==> Leaving fakeroot environment.
+==> Finished making: spectacle-rs 2.0.0-1 (Sat 26 Dec 2026 08:51:31 PM UTC)
+makepkg_exit=0
+arch_pkg=/tmp/tmp.quHiz9bosH/arch/spectacle-rs-2.0.0-1-x86_64.pkg.tar.zst size=5579259
+arch_members=225 arch_bin=1 arch_locales=58 arch_licenses=11
+spectacle 2.0.0 (base Spectacle 6.8.80)
+usr/bin/spectacle
+usr/lib/systemd/user/app-org.kde.spectacle.service
+usr/share/applications/org.kde.spectacle.desktop
+usr/share/knotifications6/spectacle.notifyrc
+package_probe_done

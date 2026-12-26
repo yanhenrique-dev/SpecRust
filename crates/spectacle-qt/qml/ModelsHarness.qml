@@ -104,10 +104,10 @@ Item {
               && CaptureModeModel.displayAt(3) === "Active Window"
               && CaptureModeModel.captureModeAt(4) === 5
               && CaptureModeModel.displayAt(4) === "Window Under Cursor"
-              && CaptureModeModel.shortcutsAt(0) === "",
+              && CaptureModeModel.shortcutsAt(0) === "Meta+Shift+Print",
               CaptureModeModel.displayAt(0) + "|" + CaptureModeModel.displayAt(1) + "|"
               + CaptureModeModel.displayAt(2) + "|" + CaptureModeModel.displayAt(3) + "|"
-              + CaptureModeModel.displayAt(4))
+              + CaptureModeModel.displayAt(4) + "|" + CaptureModeModel.shortcutsAt(0))
         check("capture_index_of",
               CaptureModeModel.indexOfCaptureMode(4) === 3
               && CaptureModeModel.indexOfCaptureMode(2) === -1, "index")

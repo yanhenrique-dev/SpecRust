@@ -1,4 +1,4 @@
-i18n_catalogs compiled=58 bad=0 dir=/tmp/tmp.HokDqWDEsk untranslated_pt_BR=0 untranslated_en=0
+i18n_catalogs compiled=58 bad=0 dir=/tmp/tmp.pHiKKNs2hm untranslated_pt_BR=0 untranslated_en=0
 spectacle: SPECTACLE_LOG_CATEGORY name= spectacle env= default debug_enabled= true
 spectacle: SPECTACLE_SESSION_MANAGEMENT disabled=1 restart_hint=RestartNever
 I18N_LANGUAGES count= 59 sample= ar,ast,az,bg,ca,ca@valencia
@@ -90,9 +90,9 @@ This plugin does not support propagateSizeHints()
 I18N_TEST PASS theme_breeze_icons_available
 I18N_TEST PASS runtime_language_switch_reloads_texts
 I18N_TEST_RESULT pass= 27 fail= 0
-ObjectCache(0x7f8921ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f88f90cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7f8921ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f88f90ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7f8921ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f88f90cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7f8921ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f88f90cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7f8921ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f88f90cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+ObjectCache(0x7f0173fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f01490cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f0173fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f01490ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f0173fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f01490cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f0173fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f01490cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f0173fa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f01490cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
 i18n_probe_exit=0

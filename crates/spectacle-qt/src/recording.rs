@@ -685,6 +685,14 @@ impl RecordingRuntime {
         self.controller.session().is_recording()
     }
 
+    pub fn is_starting(&self) -> bool {
+        self.controller.is_starting()
+    }
+
+    pub fn state_id(&self) -> RecordingState {
+        self.controller.session().state()
+    }
+
     pub fn recorded_time_ms(&self) -> i64 {
         self.controller.session().recorded_time_ms()
     }

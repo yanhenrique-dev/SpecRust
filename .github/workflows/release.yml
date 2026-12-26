@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+env:
+  SOURCE_DATE_EPOCH: "1767225600"
+  CARGO_TERM_COLOR: always
+
 jobs:
   package:
     runs-on: ubuntu-24.04
@@ -15,32 +19,40 @@ jobs:
       - uses: actions/checkout@v5
       - name: Install Rust/Qt/KF6 dependencies
         run: |
-          rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          rustup default stable
+          rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy
+          rustup default 1.100.0
           sudo apt-get update
           sudo apt-get install -y qt6-base-dev qt6-declarative-dev qt6-tools-dev libgl1-mesa-dev \
             gettext libkf6config-dev libkf6i18n-dev libkf6kio-dev libkf6notifications-dev \
             libkf6statusnotifieritem-dev libkf6globalaccel-dev libkf6windowsystem-dev \
             libkf6configwidgets-dev libkf6xmlgui-dev libkf6guiaddons-dev libtesseract-dev \
-            libkquickimageeditor-dev libkpipewire-dev
+            libkquickimageeditor-dev libkpipewire-dev libwayland-dev pkg-config binutils xvfb
       - name: Clean build + tests
         run: |
           cargo fmt --all -- --check
           cargo clippy --workspace --all-targets -- -D warnings
           cargo test --workspace
-          cargo build -p spectacle-qt --bin spectacle
-      - name: Package tarball + checksums + SBOM
+          cargo build --locked -p spectacle-qt --bin spectacle
+      - name: Reproducible build check (PKG-01)
+        run: scripts/reproducible_build.sh
+      - name: Package tarball + .deb + SBOM + checksums (PKG-07/08)
         run: |
-          packaging/build_tarball.sh "$PWD/target/dist" target/debug/spectacle
-          python3 scripts/generate_sbom.py Cargo.lock target/dist/spectacle-rs-2.0.0-sbom.cdx.json
-          sha256sum target/dist/spectacle-rs-2.0.0-sbom.cdx.json >> target/dist/spectacle-rs-2.0.0-x86_64.tar.gz.sha256
-      - name: Smoke test installed binary
-        run: |
-          dest="$(mktemp -d)"
-          packaging/install.sh --prefix /usr --destdir "$dest" --binary target/debug/spectacle
-          "$dest/usr/bin/spectacle" --version
-          "$dest/usr/bin/spectacle" --help >/dev/null
-          packaging/uninstall.sh --prefix /usr --destdir "$dest"
+          dist="$PWD/target/dist"
+          mkdir -p "$dist"
+          packaging/build_tarball.sh "$dist" target/repro/debug/spectacle
+          packaging/build_deb.sh "$dist" target/repro/debug/spectacle
+          python3 scripts/generate_sbom.py Cargo.lock "$dist/spectacle-rs-2.0.0-sbom.cdx.json"
+          (cd "$dist" && sha256sum \
+            spectacle-rs-2.0.0-x86_64.tar.gz \
+            spectacle-rs_2.0.0_amd64.deb \
+            spectacle-rs-2.0.0-sbom.cdx.json > SHA256SUMS && sha256sum -c SHA256SUMS)
+          ls -la "$dist"
+      - name: Release probe — destroot limpo, offscreen + X11/Xvfb (PKG-10)
+        run: scripts/release_probe.sh target/repro/debug/spectacle
+      - name: Package probe — install/uninstall, tarball, .deb, Arch se disponível (PKG-02/06/08/14)
+        run: scripts/package_probe.sh target/repro/debug/spectacle
+      - name: KWin→PipeWire live smoke quando disponível (F8.6)
+        run: scripts/kwin_live_probe.sh target/repro/debug/spectacle
       - uses: actions/upload-artifact@v4
         with:
           name: spectacle-rs-2.0.0

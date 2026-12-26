@@ -7,7 +7,7 @@ spectacle: SPECTACLE_SESSION_MANAGEMENT disabled=1 restart_hint=RestartNever
 EXPORT_TEST PASS temp_dir_valid
 EXPORT_TEST PASS source_image_saved
 EXPORT_TEST PASS kio_shim_available
-kf.kio.workers.file: copy() QUrl("file:///tmp/spectacle.xyKHjb") to QUrl("file:///root/spectacle-export-selftest-2493819/kio-remote/nested/remote.png") mode= -1
+kf.kio.workers.file: copy() QUrl("file:///tmp/spectacle.WNmLyD") to QUrl("file:///root/spectacle-export-selftest-2745565/kio-remote/nested/remote.png") mode= -1
 EXPORT_TEST PASS kio_remote_save_list_mkpath_filecopy
 EXPORT_TEST PASS kio_remote_save_mkpath_error
 EXPORT_TEST PASS shim_plain_png_roundtrip
@@ -56,7 +56,7 @@ EXPORT_TEST PASS copy_path_with_save
 EXPORT_TEST PASS copy_path_with_save_clipboard
 EXPORT_TEST PASS inline_message_saved_and_copied_location
 spectacle: SPECTACLE_ERROR_MESSAGE start_mode= 0 message= Cannot save screenshot because creating the directory failed:
-/root/spectacle-export-selftest-2493819/source.png
+/root/spectacle-export-selftest-2745565/source.png
 This plugin does not support propagateSizeHints()
 spectacle: SPECTACLE_ERROR_DIALOG shown=1 start_mode= 0
 EXPORT_TEST PASS inline_message_save_error
@@ -115,9 +115,9 @@ EXPORT_TEST PASS viewer_drag_image_pixmap_scaled_to_256
 qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version n9.1 GPL version 3 or later
 qt.multimedia.pipewire.registry: Failed to connect to pipewire instance "Host is down"
 PulseAudioService: pa_context_connect() failed
-[matroska,webm @ 0x7fbec4006580] Format matroska,webm detected only with low score of 1, misdetection possible!
+[matroska,webm @ 0x7f0030006580] Format matroska,webm detected only with low score of 1, misdetection possible!
 Truncating packet of size 11109 to 5
-[matroska,webm @ 0x7fbec4006580] EBML header parsing failed
+[matroska,webm @ 0x7f0030006580] EBML header parsing failed
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
 EXPORT_TEST PASS viewer_drag_video_url_suggested_and_pixmap
 EXPORT_TEST PASS qr_prison_available
@@ -151,10 +151,10 @@ EXPORT_TEST PASS recording_fake_starts_via_core
 EXPORT_TEST PASS recording_started_notification_and_tray
 EXPORT_TEST PASS recording_time_ticks_update_platform_and_core
 EXPORT_TEST PASS recording_finish_enters_rendering
-RECORDING_EVENT saved+exported: file:///root/spectacle-export-selftest-2493819/shots/Screencast_1798308491317.webm
-[matroska,webm @ 0x7fbec4006580] Format matroska,webm detected only with low score of 1, misdetection possible!
+RECORDING_EVENT saved+exported: file:///root/spectacle-export-selftest-2745565/shots/Screencast_1798317682264.webm
+[matroska,webm @ 0x7f0030006580] Format matroska,webm detected only with low score of 1, misdetection possible!
 Truncating packet of size 11109 to 10
-[matroska,webm @ 0x7fbec4006580] EBML header parsing failed
+[matroska,webm @ 0x7f0030006580] EBML header parsing failed
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
 EXPORT_TEST PASS recording_saved_sets_video_mode_and_tray_cleanup
 RECORDING_EVENT canceled: Recording canceled: No recording mode
@@ -178,9 +178,9 @@ This plugin does not support propagateSizeHints()
 EXPORT_TEST PASS export_video_save_as_cancelled
 EXPORT_TEST PASS export_recorded_video_auto_export_actions_gui
 EXPORT_TEST PASS export_recorded_video_auto_export_actions_background_notify
-[matroska,webm @ 0x7fbec4006580] Format matroska,webm detected only with low score of 1, misdetection possible!
+[matroska,webm @ 0x7f0030006580] Format matroska,webm detected only with low score of 1, misdetection possible!
 Truncating packet of size 11109 to 14
-[matroska,webm @ 0x7fbec4006580] EBML header parsing failed
+[matroska,webm @ 0x7f0030006580] EBML header parsing failed
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
 EXPORT_TEST PASS viewer_video_copy_location_uses_export_video
 This plugin does not support propagateSizeHints()
@@ -205,8 +205,8 @@ EXPORT_TEST PASS error_message_dbus_dialog
 spectacle: SPECTACLE_ERROR_MESSAGE start_mode= 1 message= Cannot save an empty screenshot image.
 EXPORT_TEST PASS error_message_background_stderr_only
 EXPORT_TEST_RESULT pass= 138 fail= 0
-ObjectCache(0x7fbf049a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fbed10cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7fbf049a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fbed10ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7fbf049a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fbed10cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7fbf049a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fbed10cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7fbf049a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fbed10cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+ObjectCache(0x7f006a5a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f00350cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f006a5a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f00350ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f006a5a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f00350cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f006a5a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f00350cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f006a5a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f00350cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

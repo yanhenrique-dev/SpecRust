@@ -37,6 +37,15 @@ pub mod qobject {
         fn capture_activation_token_raw() -> bool;
         #[cxx_name = "spectacle_qt_main_show_error_message"]
         fn show_error_message_raw(message: &QString, start_mode: i32);
+        #[cxx_name = "spectacle_qt_main_show_region_overlay"]
+        #[allow(clippy::too_many_arguments)]
+        fn show_region_overlay(
+            rgba: &QByteArray,
+            width: i32,
+            height: i32,
+            scale: f64,
+            title: &QString,
+        ) -> bool;
         #[cxx_name = "spectacle_qt_main_present_capture"]
         #[allow(clippy::too_many_arguments)]
         fn present_capture(
@@ -126,6 +135,18 @@ pub fn capture_activation_token() -> bool {
 pub fn show_error_message(message: &str, start_mode: i32) {
     let message = QString::from(message);
     qobject::show_error_message_raw(&message, start_mode);
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn show_region_overlay(rgba: &[u8], width: u32, height: u32, scale: f64, title: &str) -> bool {
+    let bytes = QByteArray::from(rgba);
+    qobject::show_region_overlay(
+        &bytes,
+        width as i32,
+        height as i32,
+        scale,
+        &QString::from(title),
+    )
 }
 
 #[allow(clippy::too_many_arguments)]

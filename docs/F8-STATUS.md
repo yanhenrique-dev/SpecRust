@@ -12,6 +12,15 @@
 
 - **Situação (F8.5):** release/assets/CI e dual-run: `.github/workflows/release.yml` (build limpo, testes, tarball, SBOM, SHA-256, smoke test do binário instalado) + `scripts/generate_sbom.py` (CycloneDX 1.4 com 164 componentes do `Cargo.lock`); `packaging/arch/PKGBUILD` e `packaging/flatpak/org.kde.spectacle.rust.yml` validados por sintaxe/YAML; ícones (SVG do app + 3 WebP de gravação, pulse animado), `LICENSES/GPL-2.0-or-later.txt`, `LICENSES/THIRD-PARTY.md` e `CHANGELOG.md` criados e instalados; `scripts/dual_run_probe.sh` compara C++ 6.8.4 instalado × Rust 2.0.0 (`cli_probe` 20/0, `spectacle-config` 30 testes, help smoke). `PKG-05`/`PKG-12` verdes; `PKG-01/02/06/08/10/11/14` parciais (workflows/PKGBUILD/Flatpak não executados em CI/ambiente Arch/Flatpak real, textos completos de licenças de terceiros fora do repo).
 
+- **Situação (F8.6 — F8 concluída):** fechamento dos PKG parciais e das validações ao vivo:
+  - **PKG-01:** `rust-toolchain.toml` fixa Rust 1.100.0; `vendor/qt-build-utils` patcheado (propaga `SOURCE_DATE_EPOCH`/`QT_RCC_SOURCE_DATE_OVERRIDE` ao `rcc` e ordena os módulos Qt antes do link); `scripts/reproducible_build.sh` reconstrói duas vezes e obtém `binary_reproducible=1` e `tarball_reproducible=1` (`binary_hash` 5d670b2d…, `tarball_hash` cd4e1b95…); `docs/BUILD-REPRODUCIBLE.md` documenta o processo.
+  - **PKG-02/14:** `scripts/package_probe.sh` instala pelo `packaging/install.sh` (**83 arquivos**, 58 locales, 4 ícones, **10 licenças** completas: GPL/LGPL/Apache/BSD/MIT/PipeWire + `RUST-CRATES.md` com 163 crates e 0 `UNKNOWN` + `THIRD-PARTY.md`), valida `--version`/`--help`, smoke QML offscreen do binário instalado (`installed_qml_smoke=ok`) e `uninstall.sh` → `remaining_files=0`.
+  - **PKG-06/08:** `makepkg` real como usuário não-root (`makepkg_exit=0`) gerou `spectacle-rs-2.0.0-1-x86_64.pkg.tar.zst` (225 entradas, 58 locales, binário funcional); `packaging/build_deb.sh` gera `.deb` real via `ar` (`debian-binary`/`control.tar.gz`/`data.tar.gz`, `Version: 1:2.0.0-1`, 83 arquivos, 58 locales, 10 licenças); manifesto Flatpak YAML validado.
+  - **PKG-10:** `.github/workflows/release.yml` atualizado (Rust 1.100.0, `reproducible_build.sh`, tarball + `.deb` + SBOM CycloneDX 1.4 com 164 componentes + `SHA256SUMS`, `release_probe.sh` e `package_probe.sh`, smoke KWin quando disponível); `scripts/release_probe.sh` verde (offscreen + X11/Xvfb, 0 arquivos restantes).
+  - **PKG-11:** `scripts/rollback_probe.sh` verde: Rust grava `spectaclerc`, `kreadconfig6` lê os valores, instalação isolada (83 arquivos), uninstall → 0 arquivos, binário C++ `spectacle 1:6.8.4-1` com SHA-256 inalterado e config preservado/relido após o rollback; `docs/CUTOVER-ROLLBACK.md` atualizado.
+  - **Overlay de região + KWin→PipeWire ao vivo:** `scripts/f82_main_probe.sh` cobre overlay real (imagem 320×200, auto-aceite `SPECTACLE_REGION_FAKE_RECT`, recorte 120×80 exportado); `scripts/kwin_live_probe.sh` roda KWin 6.8.4 Wayland virtual headless (`--virtual`) e valida **captura real** ScreenShot2 (`backend=kwin`, PNG 320×200), **overlay de região com pixels reais** recortado para 120×80 e **gravação real** `zkde_screencast_unstable_v1` + KPipeWireRecord (WebM VP9 320×200, `RECORDING_EVENT saved+exported`), usando clique sintético via `org_kde_kwin_fake_input` para o `queryWindowInfo` interativo.
+  - **Correções de runtime descobertas no probe ao vivo:** `start_recording`/`finish_recording` agora agendam ticks curtos (50 ms) até o stream Wayland/PipeWire entregar node/serial e o recorder transitar a `Recording`/`Rendering`/`Finished` (`RecordingController::is_starting`); `spectacle_qt_export_manager_export_recording` resolve o singleton QML `ExportManager` sob demanda em `--dbus`/`--background`; testes de probe ajustados (atalho padrão do `CaptureModeModel`, `lastVideoSaveAsLocation` do export probe e tolerância de arredondamento do spinbox de zoom).
+
 ## Implementado (F8.1)
 
 Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacle-ipc`, `spectacle-cli`, `spectacle-config`, `spectacle-capture`, `spectacle-domain`).
@@ -56,3 +65,20 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 
 1. F8.6 — fechar PKG parciais (executar release workflow em CI real, `makepkg`/Flatpak build reais, licenças completas de terceiros, rollback com reinstalação C++), overlay de região com imagem real e validação KWin→PipeWire ao vivo.
 2. F7 fechada em SYS/MNU/I18N/SET/CFG/CLI/DB/ANN/OCR; restam PKG parciais e F8.6.
+
+## Evidências F8.6
+
+- `fixtures/spikes/f84-reproducible-build.log`: `binary_reproducible=1`, `tarball_reproducible=1`, `reproducible_result binary=1 tarball=1` (Rust 1.100.0, Qt 6.12.1, KF6 6.33.0).
+- `fixtures/spikes/f84-package-probe.log`: `total_files=83 locales=58 icons=4 licenses=10`, `installed_qml_smoke=ok`, `remaining_files=0`, `tarball_reproducible=1`, `deb_files=83 deb_locales=58 deb_licenses=10`, `makepkg_exit=0`, `arch_members=225 arch_bin=1 arch_locales=58`.
+- `fixtures/spikes/f84-release-probe.log`: SBOM CycloneDX 1.4 `components=164`, `SHA256SUMS` OK para tarball/`.deb`/SBOM, `offscreen_smoke=ok`, `x11_xvfb_smoke=ok`, `remaining_files=0`.
+- `fixtures/spikes/f84-rollback-probe.log`: C++ `spectacle 1:6.8.4-1`/`spectacle 6.8.4`, `kconfig_reads_rust_config captureDelay=1.5 captureMode=ActiveWindow autoSaveImage=true`, `rust_uninstalled_remaining=0`, `cpp_binary_unchanged=1`, `rust_config_preserved=1 bytes=1126`, `kconfig_after_rollback captureDelay=1.5`.
+- `fixtures/spikes/f84-kwin-live-probe.log`: KWin 6.8.4 virtual, screenshot real `backend=kwin ok=true width=320 height=200`, overlay de região `CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true` → PNG 120×80, gravação `RECORDING_EVENT saved+exported` WebM VP9 320×200, `kwin_screencast_pipewire=ok`.
+- `fixtures/spikes/spectacle-main-probe.log`: seção F8.6 overlay de região com imagem real (fake capture + auto-aceite) `region_overlay=true`, `CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true actions=1`, PNG 120×80.
+- Regressões verdes: `pages_probe` **113/0**, `export_probe` **138/0**, `settings_probe` **26/0**, `ocr_probe` **63/0**, `annotation_probe` **71/0**, `overlay_probe` **50/0**, `models` **44/0**, `selection` **32/0**, `geometry` **33/0**, `i18n_probe` **27/0**, `sys_probe` **7/0**, workspace **457 testes** (`spectacle-record-kwin` 43 com `is_starting_tracks_stream_start_until_created_event`), `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
+- Matriz: **367/495 verdes** (**PKG 14/14**: `PKG-01/02/06/08/10/11/14` fechados).
+
+## Próximos passos (pós-F8)
+
+1. F8.6 fechada: PKG 14/14, overlay de região real e KWin→PipeWire ao vivo validados em KWin virtual headless. O cutover final (trocar o pacote `spectacle`/`replaces/conflicts`) continua restrito ao release final (F9/QA) e o workflow de release deve ser exercitado em CI real com tag.
+2. Frentes restantes da matriz (367/495): CAP 0/36, OVL 15/38, EXP 42/46, REC 27/38, UID 3/24, UIV 3/36 — ver `MATRIZ-PARIDADE.md`.
+3. QA em desktop Wayland/KWin físico (múltiplos monitores, áudio real, Flatpak build real, DAW/portal) e empacotamento nas distros alvo.

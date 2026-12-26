@@ -347,8 +347,8 @@
   - `theme_breeze_fallback_and_icons` (`fallback= breeze`, `spectacle_icon= true`, `camera_icon= true`, search paths com `/usr/share/icons`);
   - `no_window_icon_pixmaps` (`SYS_WINDOW_ICON null= true`); `AboutData.program_logo=spectacle` já coberto por `about_data_matches_main_cpp_metadata` (`spectacle-cli` 50 testes).
 - Regressões: `pages_probe` **113/0**, `export_probe` **138/0**, `settings_probe` **26/0**, `ocr_probe` **63/0**, `i18n_probe` **27/0**, `spectacle-main-probe.log` F8.2/F8.3/F7.10 verde (captura fake GUI/background/atraso Unity/gravação/keepalive).
-- `cargo test --workspace`: **456 testes**; `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
-- `MATRIZ-PARIDADE.md`: **360/495 verdes** (**SYS 25/25**: `SYS-16`, `SYS-17`, `SYS-19`, `SYS-21`, `SYS-23` novos).
+- `cargo test --workspace`: **457 testes** (F8.6); `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
+- `MATRIZ-PARIDADE.md`: **367/495 verdes** (F8.6: PKG 14/14) (**SYS 25/25**: `SYS-16`, `SYS-17`, `SYS-19`, `SYS-21`, `SYS-23` novos).
 
 ### Decisões e observações (F7.11)
 
@@ -356,4 +356,4 @@
 - **Activation token:** seguindo `SpectacleWindow.cpp`, o token é copiado do ambiente na ativação e reaplicado em `XDG_ACTIVATION_TOKEN` antes de mostrar cada janela, sendo limpo do ambiente e do estado após o show; `setVisibilityForAll` cobre múltiplas janelas/fullscreen.
 - **Logging:** a categoria Qt `spectacle` segue o padrão ECM/`DebugUtils.h`; `SPECTACLE_LOG` funciona como atalho além de `QT_LOGGING_RULES`; warnings/infos relevantes continuam no stderr e os erros do Core passam pela categoria.
 - **Tema/ícone:** `QIcon::fallbackThemeName() == "breeze"` com fallback para `/usr/share/icons`; nenhum `setWindowIcon`/pixmap extra é criado (o logo fica no `AboutData`).
-- **F7 concluída** em SYS/MNU/I18N/SET/CFG/CLI/DB/ANN/OCR; restam apenas `PKG-01/02/06/08/10/11/14` parciais e F8.6 (overlay de região real, validação KWin→PipeWire ao vivo, cutover final).
+- **F7 concluída** em SYS/MNU/I18N/SET/CFG/CLI/DB/ANN/OCR; `PKG-01/02/06/08/10/11/14` e F8.6 (overlay de região real, validação KWin→PipeWire ao vivo, cutover/rollback) fechados em `docs/F8-STATUS.md` (PKG 14/14, matriz 367/495, workspace 457 testes).

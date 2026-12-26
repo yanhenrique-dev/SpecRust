@@ -142,6 +142,8 @@ pub mod qobject {
         include!("spectacle-qt/annotation_shim.h");
         #[cxx_name = "spectacle_qt_annotation_new_capture_from_file"]
         fn annotation_new_capture_from_file(path: &QString) -> bool;
+        #[cxx_name = "spectacle_qt_annotation_new_capture_from_image"]
+        fn annotation_new_capture_from_image(image: &QVariant) -> bool;
         #[cxx_name = "spectacle_qt_annotation_sync_now"]
         fn annotation_sync_now() -> bool;
         #[cxx_name = "spectacle_qt_annotation_render_image"]
@@ -346,6 +348,10 @@ pub mod qobject {
         fn set_capture_image(self: Pin<&mut Self>, path: &QString) -> bool;
 
         #[qinvokable]
+        #[cxx_name = "setCaptureImageFromVariant"]
+        fn set_capture_image_variant(self: Pin<&mut Self>, image: &QVariant) -> bool;
+
+        #[qinvokable]
         #[cxx_name = "editExistingImage"]
         fn edit_existing_image(self: Pin<&mut Self>, path: &QString) -> bool;
 
@@ -491,11 +497,18 @@ impl qobject::VideoPlatform {
             record_system_audio: settings.gui.video_record_system_audio,
             record_microphone: settings.gui.video_record_microphone,
         };
-        let events = {
+        let (events, starting) = {
             let mut rust = self.as_mut().rust_mut();
-            rust.runtime.start(mode, with_pointer, recording_settings)
+            let events = rust.runtime.start(mode, with_pointer, recording_settings);
+            (events, rust.runtime.is_starting())
         };
         self.as_mut().apply_recording_events(owner, &events);
+        // O stream Wayland/PipeWire só entrega node/serial e muda o estado do
+        // recorder via `recordingTick`; agenda um tick curto até entrar em
+        // Recording (o timer é trocado para 1 s ao atingir esse estado).
+        if starting {
+            recording::timer_start(owner, 50);
+        }
     }
 
     pub fn finish_recording(mut self: Pin<&mut Self>) {
@@ -506,11 +519,25 @@ impl qobject::VideoPlatform {
         };
         self.as_mut().apply_recording_events(owner, &events);
         let now = now_ms();
-        let tick_events = {
+        let (tick_events, pending) = {
             let mut rust = self.as_mut().rust_mut();
-            rust.runtime.tick(now)
+            let events = rust.runtime.tick(now);
+            let state = rust.runtime.state_id();
+            (
+                events,
+                rust.runtime.is_starting()
+                    || matches!(
+                        state,
+                        spectacle_record::RecordingState::Recording
+                            | spectacle_record::RecordingState::Rendering
+                    ),
+            )
         };
         self.as_mut().apply_recording_events(owner, &tick_events);
+        // Acelera Rendering/Finished do recorder ao encerrar a gravação.
+        if pending {
+            recording::timer_start(owner, 50);
+        }
     }
 
     pub fn recording_tick(mut self: Pin<&mut Self>) {
@@ -1068,6 +1095,24 @@ impl qobject::SpectacleCore {
 
     pub fn set_capture_image(mut self: Pin<&mut Self>, path: &QString) -> bool {
         if !qobject::annotation_new_capture_from_file(path) {
+            return false;
+        }
+        qobject::export_manager_update_timestamp();
+        qobject::inline_message_clear();
+        {
+            let mut rust = self.as_mut().rust_mut();
+            rust.videoMode = false;
+            rust.currentVideo = QUrl::default();
+            rust.edit_existing_url = QString::from("");
+            rust.capture_session_active = true;
+        }
+        self.as_mut().videoMode_changed();
+        self.as_mut().currentVideo_changed();
+        true
+    }
+
+    pub fn set_capture_image_variant(mut self: Pin<&mut Self>, image: &QVariant) -> bool {
+        if !qobject::annotation_new_capture_from_image(image) {
             return false;
         }
         qobject::export_manager_update_timestamp();

@@ -116,3 +116,29 @@ grep -E "member=Update|progress-visible|boolean|double" "'"$tmp"'/unity.log" | h
 ' 2>/dev/null
 )"
 echo "$delayout"
+
+echo
+echo "## F8.6 overlay de região com imagem real (captura fake + auto-aceite) e crop/export"
+regionout="$(
+dbus-run-session -- bash -c '
+work="'"$tmp"'"
+export LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen SPECTACLE_CONFIG="$work/region.spectaclerc"
+export SPECTACLE_CAPTURE_FAKE=1 SPECTACLE_MAIN_NO_KGLOBALACCEL=1
+export SPECTACLE_REGION_FAKE_RECT=10,20,120,80 SPECTACLE_MAIN_PROBE_TIMEOUT_MS=900
+mkdir -p "$work/region-shots"
+cat > "$work/region.spectaclerc" <<RC
+[General]
+autoSaveImage=true
+[ImageSave]
+imageSaveLocation=file://$work/region-shots
+RC
+'"$bin"' -r > "$work/region.log" 2>&1
+echo region_exit=$?
+grep -E "SPECTACLE_MAIN_CMD capture|SPECTACLE_MAIN_REGION|SPECTACLE_MAIN_CAPTURE_RESULT|CAPTURE_EVENT accepted|SPECTACLE_MAIN_PROBE" "$work/region.log" || true
+shot="$(find "$work/region-shots" -name "*.png" | head -1 || true)"
+if [ -n "$shot" ]; then
+  echo "region_export=$(basename "$shot") $(file -b "$shot")"
+fi
+' 2>/dev/null
+)"
+echo "$regionout"

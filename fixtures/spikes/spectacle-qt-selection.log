@@ -2,6 +2,8 @@ Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8
 Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
 If this causes problems, reconfigure your locale. See the locale(1) manual
 for more information.
+spectacle: SPECTACLE_LOG_CATEGORY name= spectacle env= default debug_enabled= true
+spectacle: SPECTACLE_SESSION_MANAGEMENT disabled=1 restart_hint=RestartNever
 qml: SELECTION_TEST_ENUMS none=0 follow=1 topLeft=2 inside=6 bottomRight=10
 qml: SELECTION_TEST PASS enum_values
 qml: SELECTION_TEST PASS screens_rect

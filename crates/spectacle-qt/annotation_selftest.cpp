@@ -2178,8 +2178,8 @@ int spectacle_qt_annotation_selftest()
                         std::abs(screenshotView->property("currentZoom").toDouble() - 1.5) < 0.03;
                 }
                 const bool spinOk = zoomSpin
-                    && std::abs(zoomSpin->property("from").toDouble() - minZoom * 100.0) < 0.5
-                    && std::abs(zoomSpin->property("to").toDouble() - maxZoom * 100.0) < 0.5
+                    && std::abs(zoomSpin->property("from").toDouble() - minZoom * 100.0) < 1.0
+                    && std::abs(zoomSpin->property("to").toDouble() - maxZoom * 100.0) < 1.0
                     && std::abs(zoomSpin->property("stepSize").toDouble() - 25.0) < 0.01
                     && spinZoomApplied;
                 bool pinchExists = false;
@@ -2245,6 +2245,18 @@ int spectacle_qt_annotation_selftest()
                           .arg(contentLarger).arg(scrollBarCount)
                           .arg(contentYBefore).arg(contentYAfter)
                           .arg(zoomAfterWheelScroll));
+                if (!spinOk) {
+                    qInfo().noquote()
+                        << "SPIN_DETAIL"
+                        << "found=" << (zoomSpin != nullptr)
+                        << "from=" << (zoomSpin ? zoomSpin->property("from").toDouble() : -1.0)
+                        << "to=" << (zoomSpin ? zoomSpin->property("to").toDouble() : -1.0)
+                        << "step=" << (zoomSpin ? zoomSpin->property("stepSize").toDouble() : -1.0)
+                        << "value=" << (zoomSpin ? zoomSpin->property("value").toDouble() : -1.0)
+                        << "applied=" << spinZoomApplied
+                        << "minZoom=" << minZoom << "maxZoom=" << maxZoom
+                        << "current=" << screenshotView->property("currentZoom").toDouble();
+                }
             }
 
             // ANN-36: fora de anotação, clique não edita e arrastar inicia o

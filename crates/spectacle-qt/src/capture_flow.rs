@@ -88,7 +88,7 @@ pub fn capture(
             .capture_interactive(InteractiveKind::Window, &options)
             .map_err(|error| error.to_string())?,
         64 => backend
-            .capture_interactive(InteractiveKind::Screen, &options)
+            .capture_workspace(&options)
             .map_err(|error| error.to_string())?,
         other => return Err(format!("unsupported grab mode {other}")),
     };
