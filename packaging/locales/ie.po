@@ -1,0 +1,411 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: spectacle\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2024-08-04 16:55+0700\n"
+"Last-Translator: OIS <mistresssilvara@hotmail.com>\n"
+"Language-Team: Interlingue <>\n"
+"Language: ie\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Lokalize 24.07.70\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Sin retarde"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Ne successat gardar li captura pro que li creation del fólder ne successat:"
+"<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Ne successat gardar li captura pro que li creation del lontan fólder ne "
+"successat:<nl/><filename>%1</filename>"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 ne es un valid mode por --record"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr "Ja registrat: %1 Fa un clic por finir"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle registra"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Plen-ecran"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Rectangulari region"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Fenestre"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Far un registration:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Parametres"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Capturar li ecran:"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Registration"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Captura del ecran"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 seconde"
+msgstr[1] "%1 secondes"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Íngardat"
+
+msgid "After taking a screenshot:"
+msgstr "Pos captura del ecran:"
+
+msgid "Always"
+msgstr "Sempre"
+
+msgid "Annotate"
+msgstr "Anotar"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Anullar (%1 seconde)"
+msgstr[1] "Anullar (%1 secondes)"
+
+msgid "Cancel:"
+msgstr "Anullar:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Gardar un vacui image es ínpossibil."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Capturar un rectangulari region del ecran"
+
+msgid "Capture on click"
+msgstr "Capturar pos un clic"
+
+msgid "Capture the active window"
+msgstr "Capturar li activ fenestre"
+
+msgid "Capture the current monitor"
+msgstr "Capturar li actual monitor"
+
+msgid "Capture the current pop-up only"
+msgstr "Capturar solmen li actual menú"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Capturar li tot Pupitre (predefinit)"
+
+msgid "Compression Quality:"
+msgstr "Qualitá de compression:"
+
+msgid "Configure Spectacle…"
+msgstr "Configurar Spectacle…"
+
+msgid "Copy file location to clipboard"
+msgstr "Copiar li localisation de file al Paperiere"
+
+msgid "Copy image to clipboard"
+msgstr "Copiar li image al Paperiere"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " secondes"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 secondes"
+
+msgid "Default filename"
+msgstr "Nómine de file predefinit"
+
+msgid "Default save image format"
+msgstr "Formate predefinit de image"
+
+msgid "Default video format"
+msgstr "Formate predefinit de video"
+
+msgid "Delay"
+msgstr "Retarde"
+
+msgid "Delay:"
+msgstr "Retarde:"
+
+msgid "Do not copy anything"
+msgstr "Ne copiar"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Ne capter li ecran automaticmen"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "mistresssilvara@hotmail.com"
+
+msgid "Filename:"
+msgstr "Nómine de file:"
+
+msgid "Finish recording"
+msgstr "Finir registration"
+
+msgid "Font Color"
+msgstr "Color de funde"
+
+msgid "Font:"
+msgstr "Fonde:"
+
+msgid "General:"
+msgstr "General:"
+
+msgid "Help"
+msgstr "Auxilie"
+
+msgid "Include mouse pointer"
+msgstr "Includer li apuntator del mus"
+
+msgid "Include window shadow"
+msgstr "Includer li ombre de fenestre"
+
+msgid "Include window titlebar and borders"
+msgstr "Includer li borde e li barra de titul de fenestre"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " seconde"
+msgstr[1] " secondes"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 seconde"
+msgstr[1] "%2 secondes"
+
+msgid "KDE Screenshot Utility"
+msgstr "Utensile de captura del ecran de KDE"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+Shift: Lupe"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Flechett-tastes"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Flechett-tastes + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Duplic clic"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Dextri clic"
+
+msgid "Move selection rectangle:"
+msgstr "Mover li rectangul de selection:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "OIS"
+
+msgid "Never"
+msgstr "Nequande"
+
+msgid "New Screenshot"
+msgstr "Nov captura"
+
+msgid "Only capture the current pop up menu"
+msgstr "Capturar solmen li actual menú"
+
+msgid "Open a new Spectacle window"
+msgstr "Aperte un nov fenestre de Spectacle"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Aperter"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Play"
+msgstr "Reproducter"
+
+msgid "Press screenshot key to:"
+msgstr "Li taste de captura del ecran:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Previder:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Printation ne successat. Li printator ne successat inicialisar se."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Surtir pos manual gardation o copiation"
+
+msgid "Recording Settings"
+msgstr "Parametres de registration"
+
+msgid "Rectangular Region Selection"
+msgstr "Selection de un rectangulari region"
+
+msgid "Redo"
+msgstr "Refar"
+
+msgid "Remember selected area:"
+msgstr "Memorar li selectet region:"
+
+msgid "Remember the last rectangular region"
+msgstr "Memorar li ultim usat rectangulari region"
+
+msgid "Resize selection rectangle:"
+msgstr "Redimensionar li rectangul de selection:"
+
+msgid "Return focus to Spectacle"
+msgstr "Retorna li foco al Spectacle"
+
+msgid "Save &Location:"
+msgstr "&Loc a gardar:"
+
+msgid "Save Location:"
+msgstr "Loc a gardar:"
+
+msgid "Save file to default folder"
+msgstr "Gardar it al fólder predefinit"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "General"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Rapid-tastes"
+
+msgid "Share"
+msgstr "Partir"
+
+msgid "Shortcuts"
+msgstr "Rapid-tastes"
+
+msgid "Show magnifier:"
+msgstr "Monstrar un lupe:"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid "Take Screenshot:"
+msgstr "Capturar li ecran:"
+
+msgid "Take a new Screenshot"
+msgstr "Fa un nov caption"
+
+msgid "Take a new screenshot"
+msgstr "Fa un nov captura"
+
+msgid "Take full screen screenshot"
+msgstr "Capter li tot ecran"
+
+msgid "Take screenshot on click"
+msgstr "Capter li ecran pos un clic"
+
+msgid "To save to a sub-folder"
+msgstr "Por gardar a un sub-fólder"
+
+msgid "Undo"
+msgstr "Defar"
+
+msgid "Until Spectacle is closed"
+msgstr "Ante li clusion de Spectacle"
+
+msgid "Use last-used capture mode"
+msgstr "Usat li ultim usat mode"
+
+msgid "Use light background"
+msgstr "Usar lucid funde"
+
+msgid "When launching Spectacle:"
+msgstr "Al inicie de Spectacle:"
+
+msgid "Zoom:"
+msgstr "Scale:"
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Captura"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Registration"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1px"
+msgstr[1] "%1px"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle registra"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Registrationes"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Capturas"

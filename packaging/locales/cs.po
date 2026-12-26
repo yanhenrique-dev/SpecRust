@@ -1,0 +1,1647 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-08-04 19:53+0200\n"
+"Last-Translator: Libor Filípek <libor.filipek@gmail.com>\n"
+"Language-Team: Czech <kde-i18n-doc@kde.org>\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+"X-Generator: Lokalize 26.08.3\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "QImageWriter nemůže zapsat obrázek: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "Záznam byl uložen jako '%1' do vaší složky Videa."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "Snímek obrazovky byl uložen jako '%1' do vaší složky Obrázky."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"Záznam byl uložen jako  '%1' do '%2' cesta k jeho umístění byla uložena do "
+"schránky."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "Záznam byl uložen jako '%1' do '%2'."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"Snímek obrazovky byl uložen jako '%1' do '%2' cesta k jeho umístění byla "
+"uložena do schránky."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "Snímek obrazovky byl uložen jako '%1' do '%2'."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1pt"
+msgstr[1] "%2 %1pts"
+msgstr[2] "%2 %1pts"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1pt"
+msgstr[1] "%2 %3 %1pts"
+msgstr[2] "%2 %3 %1pts"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Žádná prodleva"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "Kopírovat"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "Kopírovat umístění"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "Exportovat"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "Extrahovat text"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "Nápověda"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "Možnosti"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "Uložit"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "Uložit jako…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "Použít"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "Upravit…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Zachytit aktivní okno"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Zachytit aktuální monitor"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Zachytit celou plochu"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Zachytit obdélníkovou oblast"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "Zachytit vybrané okno"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Zachytit okno pod kurzorem"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Spustit Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "Spustit Spectacle bez zachycování obrazovky"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "Spustit/ukončit nahrávání oblasti"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "Spustit/ukončit nahrávání obrazovky"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "Spustit/ukončit nahrávání okna"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "Aktivní okno"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "Všechny obrazovky"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "Všechny obrazovky (zmenšené na stejnou velikost)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "Aktuální obrazovka"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Celá obrazovka"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Obdélníková oblast"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "Vybrané okno"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "Okno pod kurzorem"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "Nové nahrávání"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "Nový snímek obrazovky"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "Nahrávat"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "Zkopírovat do schránky"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "Otevřít odpovídající složku"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "Otevřít v textovém editoru"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "Zavřít"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "Jiná aplikace…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "Šipka"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "Rozmazat"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "Oříznout"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "Elipsa"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "Volná ruka"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "Zvýrazňovač"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "Žádné"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "Číslice"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "Pixelizovat"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "Obdélník"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "Vybrat"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "Čára"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "Text"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "Extrahovat Text podle jazyka"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "Při pokusu o záznam obrazovky se vyskytla chyba."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "Při zachycování obrazovky se vyskytla chyba."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Nelze uložit snímek obrazovky protože vytvoření adresáře selhalo:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Nelze uložit snímek obrazovky protože vytvoření vzdáleného adresáře selhalo:"
+"<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "Kód nalezen: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr "Nepodařilo se otevřít souborový descriptor pro KWin snímek obrazovky."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "Získávám text z obrázku..."
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "Nalezen QR kód s binární obsahem."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "Nahrávání obrazovky KWin není dostupné."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "Není dostupný žádný snímek obrazovky."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "V obrázku nebyl nalezen žádný text"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "OCR není k dispozici."
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "Prosím, vyberte oblast před zahájením získávání textu"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Potenciálně relevantní informace:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "Záznam obrazovky není v X11 dostupný."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "Získání textu bylo dokončeno"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "Získání textu selhalo"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "Snímek obrazovky byl zkopírován do schránky."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"Snímek obrazovky byl uložen jako <link url=\"%1\">%2</link> a jeho umístění "
+"bylo zkopírováno do schránky"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr ""
+"Snímek obrazovky byl zkopírován do schránky a uložen jako <link "
+"url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "Snímek obrazovky byl uložen jako <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The selected video format does not support audio."
+msgstr "Vybraný video formát nepodporuje zvuk."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"Záznam byl zrušen, protože se obrazovka, která obsahovala cílovou oblast, "
+"změnila způsobem, kterým narušila nahrávání."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Záznam byl zrušen, protože se cílová obrazovka změnila způsobem, kterým "
+"narušila nahrávání."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Záznam byl zrušen, protože se cílové okno změnilo způsobem, kterým narušilo "
+"nahrávání."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"Video bylo uloženo jako <link url=\"%1\">%2</link> a jeho umístění bylo "
+"zkopírováno do schránky"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "Pozice videa byla zkopírována do schránky."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "Video bylo uloženo jako <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Nepodporovaná metadata pro KWin snímek obrazovky: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 a %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "Výběr proveďte kliknutím a tažením."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Výběr proveďte kliknutím a tažením.\n"
+"Ořezání dle výběru schválíte dvojitým poklepáním.\n"
+"Zrušení výběru provedete pravým kliknutí myši."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "Neplatný formát pro KWin snímek obrazovky: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr "Záznam nelze uložit. Soubor nelze přesunout do: %1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "pipe2() selhal pro KWin snímek obrazovky: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"Požadavek na KWin snímek obrazovky selhal:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "Při sdílení obrázku došlo k problému: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "Neplatná výška pro KWin snímek obrazovky: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "Neplatná šířka pro KWin snímek obrazovky: %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "Text byl zkopírován do schránky.<nl/>Použité jazyky: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "Text byl získán"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 není platný režim pro --record"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr ""
+"--scaled je povoleno pouze ve spojení s -f/--fullscreen a bude ignorováno"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Export videa se nezdařil: URL výstupního souboru musí být platná URL s "
+"názvem souboru."
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Export videa se nezdařil: URL dočasného souboru musí být existující místní "
+"soubor."
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "Záznam selhal: Zadaná URL není místní soubor"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr ""
+"Selhal výběr obrazovky: Žádná obrazovka neobsahovala pozici ukazatele myši"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "Selhal výběr okna: Nebylo nalezeno žádné okno"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Záznam obrazovky byl zrušen"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Záznam okna byl zrušen"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "Záznam selhal: Nelze vytvořit složku (%1)"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "Selhal výběr obrazovky: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "Selhal výběr okna: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr "Záznam selhal: URL k výstupnímu souboru není místní soubor (%1)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr "Záznam selhal: URL k dočasnému souboru není místní soubor (%1)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"Při pořizování snímku okna zachytit pouze aktuální vyskakovací okno (např. "
+"menu, tooltip).\n"
+"Pokud je zakázáno, vyskakovací okno je zachyceno spolu s rodičovským oknem."
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording"
+msgstr "Zahrnuje zvuk z výchozího mikrofonu do záznamu"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording."
+msgstr "Zahrnuje zvuk z výchozího mikrofonu do záznamu."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording"
+msgstr "Zahrnuje zvuk, který je aktuálně přehráván v systému do záznamu"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording."
+msgstr "Zahrnuje zvuk, který je aktuálně přehráván v systému do záznamu."
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "Ukončit Spectacle po uložení nebo zkopírování obrázku"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Shift: Přichytit po 45 stupních"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Shift: Přichytit k diagonálám\n"
+"Control: Změnit velikost ze středu"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Shift: Přichytit k přímkám"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "Zobrazit kurzor myši při nahrávání obrazovky"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "Zobrazit kurzor myši při nahrávání obrazovky."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "Zobrazit kurzor myši na snímku obrazovky"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "Zobrazit stín okna"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr ""
+"Zobrazit titulkový pruh okna, tlačítka minimalizace, maximalizace a zavření "
+"a okraj okna."
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "Síla efektu."
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "Tato funkce není na současné platformě podporována"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Délka nahrávání: %1\n"
+"Kliknutím ukončíte nahrávání"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"Délka nahrávání: %1\n"
+"Kliknutím ukončíte nahrávání předčasně (tím se ztratí data)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle nahrává"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle nahrává se zvukem"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle ukončuje nahrávání"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "Žádná prodleva"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Celá obrazovka"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Obdélníková oblast"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Okno"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "Orientace a detekce skriptu"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "Animovaný WebP (lepší než GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (kompatibilní, ale málo efektivní)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Síla:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "Prodleva:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "Zachytit při kliknutí"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "Zachytit pouze aktuální vyskakovací okno."
+
+msgctxt "@option:check"
+msgid "Include mouse pointer"
+msgstr "Zahrnout ukazatel myši"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "Zahrnout stín okna"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "Zahrnout titulkový pruh a okraj okna."
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "Ukončit po manuálním uložení nebo zkopírování"
+
+msgctxt "@option:check"
+msgid "Record microphone"
+msgstr "Nahrávat mikrofon"
+
+msgctxt "@option:check"
+msgid "Record system audio"
+msgstr "Nahrávat systémový zvuk"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "Zahrnout ukazatel myši"
+
+msgctxt "@option:check for recordings"
+msgid "Record microphone"
+msgstr "Nahrávat mikrofon"
+
+msgctxt "@option:check for recordings"
+msgid "Record system audio"
+msgstr "Nahrávat systémový zvuk"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "Zahrnout ukazatel myši"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Provést nahrávání:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Možnosti"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Nastavení snímku obrazovky"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Zachytit snímek:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "Exportovat"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Nápověda"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "Možnosti nahrávání"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "Nastavení nahrávání"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "Možnosti snímku obrazovky"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "Nastavení snímku obrazovky"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Nahrávání"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Snímek obrazovky"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 sekunda"
+msgstr[1] "%1 sekundy"
+msgstr[2] "%1 sekund"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Neuloženo"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Snímek obrazovky byl uložen do schránky."
+
+msgid "Accept on click-and-release"
+msgstr "Použít při kliknutí-a-uvolnění"
+
+msgid "Accept region selection on click-and-release"
+msgstr "Přijmout výběr oblasti po kliknutí a uvolnění tlačítka"
+
+msgid "After taking a screenshot:"
+msgstr "Po sejmutí obrazovky:"
+
+msgid "Always"
+msgstr "Vždy"
+
+msgid "Annotate"
+msgstr "Anotace"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Zrušit (%1 sekunda)"
+msgstr[1] "Zrušit (%1 sekundy)"
+msgstr[2] "Zrušit (%1 sekund)"
+
+msgid "Cancel:"
+msgstr "Zrušit:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Nelze uložit prázdný snímek obrazovky."
+
+msgid "Cannot save screenshot. Error while opening file."
+msgstr "Nelze uložit snímek obrazovky. Chyba při otevírání souboru."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "Nelze uložit snímek obrazovky. Chyba při zápisu souboru."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr "Nelze uložit snímek obrazovky. Chyba při zápisu dočasného souboru."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "Snímek obrazovky nelze uložit. Název souboru je neplatný."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Zachytit obdélníkový výběr na obrazovce"
+
+msgid "Capture on click"
+msgstr "Zachytit při kliknutí"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"Při pořizování snímku okna zachytit pouze aktuální vyskakovací okno (např. "
+"menu, tooltip). Pokud je zakázáno, vyskakovací okno je zachyceno spolu s "
+"rodičovským oknem."
+
+msgid "Capture the active window"
+msgstr "Zachytit aktivní okno"
+
+msgid "Capture the current monitor"
+msgstr "Zachytit současný monitor"
+
+msgid "Capture the current pop-up only"
+msgstr "Zachytit pouze současné vyskakovací okno"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Zachytit celou plochu (výchozí)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Zachytit okno pod kurzorem bez rodičovských oken a vyskakovacích nabídek."
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Zachytit okno pod kurzorem včetně rodičovských oken a vyskakovacích nabídek"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "Činnost schránky, která má být provedena po zachycení snímku obrazovky"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "Zavřít po extrakci (přeskočí automatické ukládání)"
+
+msgid "Compression Quality:"
+msgstr "Kvalita komprese:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Kvalita komprese pro ztrátové formáty souborů"
+
+msgid "Configure Spectacle…"
+msgstr "Nastavit Spectacle…"
+
+msgid "Copy file location to clipboard"
+msgstr "Kopírovat pozici do schránky"
+
+msgid "Copy image to clipboard"
+msgstr "Zkopírovat obrázek do schránky"
+
+msgid "Create new selection rectangle:"
+msgstr "Vytvořit nový výběr obdélníkem:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " sekund"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 sekund"
+
+msgid "Default filename"
+msgstr "Výchozí název souboru"
+
+msgid "Default languages for OCR text recognition"
+msgstr "Výchozí jazyk pro rozpoznání textu v OCR"
+
+msgid "Default save image format"
+msgstr "Výchozí formát obrázků pro uložení"
+
+msgid "Default video format"
+msgstr "Výchozí formát videa:"
+
+msgid "Delay"
+msgstr "Prodleva"
+
+msgid "Delay:"
+msgstr "Zpoždění:"
+
+msgid "Do not copy anything"
+msgstr "Nekopírovat nic"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Nezachycovat snímek obrazovky automaticky"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "vit@pelcak.org"
+
+msgid "Filename:"
+msgstr "Název souboru:"
+
+msgid "Fill Color"
+msgstr "Barva výplně"
+
+msgid "Fill:"
+msgstr "Výplň:"
+
+msgid "Finish recording"
+msgstr "Dokončit záznam"
+
+msgid "Font Color"
+msgstr "Barva"
+
+msgid "Font:"
+msgstr "Písmo:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "Pro ztrátové formáty obrázků jako JPEG"
+
+msgid "General:"
+msgstr "Obecné:"
+
+msgid "Help"
+msgstr "Nápověda"
+
+msgid "Image Zoom"
+msgstr "Přiblížení obrázku"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "Při režimu na pozadí, zkopírovat cestu ke snímku do schránky"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"Při režimu na pozadí, zkopírovat snímek obrazovky do schránky, pokud není "
+"také použito -o."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr ""
+"Při režimu na pozadí, se zpožděním před pořízením snímku (v milisekundách)."
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr ""
+"Při režimu na pozadí, nezobrazovat oznámení při pořizování snímku obrazovky."
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "Při režimu na pozadí, vyjmou dekorace ze snímku obrazovky"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "Při režimu na pozadí, vyjmou ze snímku obrazovky stíny"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "Při režimu na pozadí, zahrnout do snímku obrazovky ukazatel"
+
+msgid "In background mode, save image to specified file"
+msgstr "Při režimu na pozadí, uložit snímek do daného souboru."
+
+msgid "Include mouse pointer"
+msgstr "Zahrnout ukazatel myši"
+
+msgid "Include window shadow"
+msgstr "Zahrnout stín oken"
+
+msgid "Include window titlebar and borders"
+msgstr "Zahrnout popisky a okraje okna"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " sekunda"
+msgstr[1] " sekundy"
+msgstr[2] " sekund"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 sekunda"
+msgstr[1] "%2 sekundy"
+msgstr[2] "%2 sekund"
+
+msgid "KDE Screenshot Utility"
+msgstr "Nástroj na snímání obrazovky pro KDE"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift: Lupa"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift: Posunovat po 1 pixelu"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift: Měnit velikost po 1 pixelu"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Šipky"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Šipky + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Languages for OCR:"
+msgstr "Jazyk pro OCR:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "Poslední cesta použitá v činnosti „Uložit jako”"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Spustit Spectacle bez zachycování obrazovky"
+
+msgid "Math/Equation Detection"
+msgstr "Detekce matematiky/rovnic"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Dvojité kliknutí"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Táhněte za úchyty"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Táhnout uvnitř obdélníku výběru"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Táhnout vně obdélníku výběru"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Uvolnit levý klik"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Kliknutí pravým tlačítkem myši"
+
+msgid "Move selection rectangle:"
+msgstr "Posunout obdélník výběru:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Vít Pelčák"
+
+msgid "Never"
+msgstr "Nikdy"
+
+msgid "New Screenshot"
+msgstr "Nový snímek obrazovky"
+
+msgid "No OCR language data available."
+msgstr "Nejsou dostupná žádná data jazyka pro OCR"
+
+msgid "Number for number annotations"
+msgstr "Číslice pro číselné anotace"
+
+msgid "Number:"
+msgstr "Číslice:"
+
+msgid "OCR engine is initializing…"
+msgstr "Probíhá inicializace nástroje OCR..."
+
+msgid "OCR engine is not available."
+msgstr "Nástroj OCR není dostupný."
+
+msgid "OCR functionality is not available"
+msgstr "Funkce OCR jsou nedostupné"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr "OCR není k dispozici. Prosím, nainstalujte Tesseract OCR."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"Na Waylandu Spectacle vyžaduje kompozitor KWin, který se ale nezdá být "
+"dostupný. Použijte Spectacle na KDE Plasma nebo využijte jiný program na "
+"vytváření snímků obrazovky."
+
+msgid "Only capture the current pop up menu"
+msgstr "Zachytit pouze současnou vyskakovací nabídku"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Otevřít výchozí složku se snímky"
+
+msgid "Open a new Spectacle window"
+msgstr "Otevřít nové okno Spectacle"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Otevřít a upravit existující soubor snímku"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Otevřít"
+
+msgid "Orientation and Script Detection"
+msgstr "Orientace a detekce skriptu"
+
+msgid "Pause"
+msgstr "Pozastavit"
+
+msgid "Play"
+msgstr "Přehrát"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"Prosím, nainstalujte potřebné balíčky:\n"
+"• tesseract\n"
+"• jazyková data tesseract (např., tesseract-ocr-eng pro angličtinu)"
+
+msgid "Press screenshot key to:"
+msgstr "Stiskněte klávesu pro snímek obrazovky pro:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Náhled:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Tisk selhal. Selhala inicializace tiskárny."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Ukončit Spectacle po uložení nebo zkopírování obrázku."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Ukončit po manuálním uložení nebo zkopírování"
+
+msgid "Quit after saving or copying an image"
+msgstr "Ukončit po uložení nebo zkopírování obrázku"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"Záznam obrazovky pomocí daného režimu. Režimy:\n"
+"- r, oblast\n"
+"- s, obrazovka\n"
+"- w, okno"
+
+msgid "Recording Settings"
+msgstr "Nastavení záznamu"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"Nahrávání:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "Výběr obdélníkové oblasti"
+
+msgid "Redo"
+msgstr "Znovu"
+
+msgid "Remember selected area:"
+msgstr "Zapamatovat si zvolenou oblast:"
+
+msgid "Remember the last rectangular region"
+msgstr "Zapamatovat si poslední obdélníkovou oblast"
+
+msgid "Reset selection:"
+msgstr "Obnovit výběr:"
+
+msgid "Resize selection rectangle:"
+msgstr "Změnit velikost výběru:"
+
+msgid "Return focus to Spectacle"
+msgstr "Přepnout zpět na Spectacle"
+
+msgid "Save &Location:"
+msgstr "Umístění uk&ládaných souborů:"
+
+msgid "Save Location:"
+msgstr "Umístění ukládaných souborů:"
+
+msgid "Save file to default folder"
+msgstr "Uložit soubor do výchozí složky"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Uložit snímek obrazovky automaticky po zachycení"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Obecné"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Ukládání obrázků"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Zkratky"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Ukládání videa"
+
+msgid "Shadow"
+msgstr "Stín"
+
+msgid "Share"
+msgstr "Sdílet"
+
+msgid "Shortcuts"
+msgstr "Zkratky"
+
+msgid "Show magnifier:"
+msgstr "Zobrazit lupu:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Zobrazit kurzor myši na snímku obrazovky"
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "Při pořizování snímku okna zahrnout stín okna."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr "Při pořizování snímku okna zahrnout titulkový pruh a rám."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr ""
+"Po extrahování textu se aplikace Spectacle zavře a automatické ukládání bude "
+"přeskočeno."
+
+msgid "Start in DBus-Activation mode"
+msgstr "Spustit v režimu DBus-Activation"
+
+msgid "Start in GUI mode (default)"
+msgstr "Spustit v režimu GUI (výchozí)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr ""
+"Spustí novou instanci grafického rozhraní spectacle bez registrace do DBus."
+
+msgid "Stroke Color"
+msgstr "Barva tahu"
+
+msgid "Stroke Width"
+msgstr "Šířka tahu"
+
+msgid "Stroke:"
+msgstr "Tah:"
+
+msgid "Take Screenshot:"
+msgstr "Zachytit snímek:"
+
+msgid "Take a new Screenshot"
+msgstr "Zachytit nový snímek"
+
+msgid "Take a new screenshot"
+msgstr "Zachytit nový snímek"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Zachytit snímek a ukončit bez zobrazení GUI"
+
+msgid "Take full screen screenshot"
+msgstr "Zachytit snímek celé obrazovky"
+
+msgid "Take rectangular screenshot"
+msgstr "Zachytit obdélníkový snímek"
+
+msgid "Take screenshot on click"
+msgstr "Zachytit snímek při kliknutí"
+
+msgid "Text Recognition (OCR)"
+msgstr "Rozpoznávání textu (OCR)"
+
+msgid "Text extraction:"
+msgstr "Extrakce textu:"
+
+msgid "The filename template used when saving screencasts"
+msgstr "Šablona názvu souboru použitého při ukládání sdílení obrazovky"
+
+msgid "The filename template used when saving screenshots"
+msgstr "Šablona názvu souboru použitého při ukládání snímků obrazovky"
+
+msgid "The last used region the user selected"
+msgstr "Naposledy použitá oblast vybraná uživatelem"
+
+msgid "The path of the file saved last"
+msgstr "Cesta k naposledy uloženému souboru"
+
+msgid "To save to a sub-folder"
+msgstr "Pro uložení do podsložky"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr "Snímek nelze uložit. Nelze jej odeslat na vzdálené úložiště."
+
+msgid "Undo"
+msgstr "Zpět"
+
+msgid "Until Spectacle is closed"
+msgstr "Pokud není Spectacle ukončeno"
+
+msgid "Use last-used capture mode"
+msgstr "Naposledy použitý režim sejmutí"
+
+msgid "Use light background"
+msgstr "Použít světlé pozadí"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "Před pořizování snímku obrazovky počkat na kliknutí. Zruší zpoždění."
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Počkat na kliknutí myší před zachycením snímku obrazovky."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr "Co se má stát pokud je klávesa stisknuta a Spectacle již běží"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Co dělat při spuštění Spectacle"
+
+msgid "When launching Spectacle:"
+msgstr "Při spuštění Spectacle"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"Při použití s parametrem -f/--fullscreen se zachytí všechny obrazovky "
+"škálované ve stejné velikosti"
+
+msgid "Whether microphone audio is included in the recording"
+msgstr "Zda bude zvuk z mikrofonu zahrnut v záznamu"
+
+msgid "Whether system audio is included in the recording"
+msgstr "Zda bude systémový zvuk zahrnut v záznamu"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Zda bude kurzor zahrnut ve snímku"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Zda bude kurzor zahrnut ve videu"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr "Zda má být snímek obrazovky zachycen po výběru oblasti a uvolnění myši"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Zda budou dekorace oken zahrnuty ve snímku"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Zda bude stín okna zahrnut ve snímku obrazovky"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "Zda použít světlou barevnou masku při výběru oblasti"
+
+msgid "While Spectacle is running"
+msgstr "Zatímco běží Spectacle"
+
+msgid "While holding Shift"
+msgstr "Během podržení Shift"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"V názvu souboru můžete použít následující zástupné znaky, které budou "
+"nahrazeny při jeho ukládání skutečným  hodnotou:"
+
+msgid "Zoom:"
+msgstr "Zvětšení:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "ODP./DOP."
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "DOP./ODP. nebo dop./odp. (přeloženo)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "Den (01–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "Den (1–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "Den (celý název)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "Den (zkratka)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "Hodina (00–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "Hodina (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "Hodina (0–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "Hodina (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "Milisekunda (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "Milisekunda (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "Minuta (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "Minuta (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "Měsíc (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "Měsíc (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "Měsíc (celý název)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "Měsíc (zkratka)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "Sekunda (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "Sekunda (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Sekundy od počátku unixového času"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "Pořadové číslování s doplněním nulami na délku danou počtem znaků „#“"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "Časové pásmo (celý název)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "Časové pásmo (zkratka)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "Časový posun (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "Časový posun (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "Název okna"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "Rok (dvě číslice)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "Rok (čtyři číslice)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "dop./odp."
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Pro zobrazení animovaných ikon programu Spectacle v systémové části panelu "
+"je potřebná podpora Qt Image Formats. Proto tuto chybu baličku nahlaste jeho "
+"distributorovi."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "Podpora pro WebP chybí."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Snímek obrazovky"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Sdílení obrazovky"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1px"
+msgstr[1] "%1px"
+msgstr[2] "%1px"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "Počkejte prosím"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"K ukončení nahrávání klikněte na blikající červenou ikonu v Systémové části "
+"panelu nebo stiskněte <shortcut>%1</shortcut>."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"K ukončení nahrávání klikněte na blikající červenou ikonu v Systémové části "
+"panelu."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle ukončuje nahrávání"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle nahrává"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle nahrává se zvukem"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "Zobrazit méně"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Zobrazit více"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Sdílet obrazovku"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Snímky obrazovky"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 Boudhayan Gupta"

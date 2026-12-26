@@ -1,0 +1,1655 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-09-06 10:35+0200\n"
+"Last-Translator: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>\n"
+"Language-Team: pl\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
+"|| n%100>=20) ? 1 : 2);\n"
+"X-Generator: Lokalize 26.08.0\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "QImageWriter nie może zapisać obrazu: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "Nagranie zapisano pod nazwą '%1' w katalogu Filmów."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "Zrzut ekranu zapisano pod nazwą '%1' w katalogu Zdjęcia."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"Zapisano nagranie jako '%1' w '%2' i umieszczono jego ścieżkę w schowku."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "Nagranie zapisano pod nazwą '%1' w katalogu '%2'."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"Zapisano zrzut ekranu jako '%1' w '%2' i umieszczono jego ścieżkę w schowku."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "Zrzut ekranu zapisano pod nazwą '%1' w katalogu '%2'."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1pt"
+msgstr[1] "%2 %1pts"
+msgstr[2] "%2 %1pts"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1pt"
+msgstr[1] "%2 %3 %1pts"
+msgstr[2] "%2 %3 %1pts"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Bez opóźnienia"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "Skopiuj"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "Skopiuj położenie"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "Wyeksportuj"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "Rozpoznaj tekst"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "Pomoc"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "Ustawienia"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "Zapisz"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "Zapisz jako…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "Zatwierdź"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "Edytuj…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Zrzuć bieżące okno"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Zrzuć bieżący monitor"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Zrzuć cały pulpit"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Zrzuć obszar prostokątny"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "Zrzuć zaznaczone okno"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Zrzuć okno pod wskaźnikiem"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Uruchom Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "Uruchom Spectacle bez wykonania zrzutu"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "Rozpocznij/zatrzymaj nagrywanie regionu"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "Rozpocznij/zatrzymaj nagrywanie ekranu"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "Rozpocznij/zatrzymaj nagrywanie okna"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "Bieżące okno"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "Wszystkie ekrany"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "Wszystkie ekrany (przeskalowane do tego samego rozmiaru)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "Bieżący ekran"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Cały ekran"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Prostokątny obszar"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "Wybierz okno"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "Okno pod wskaźnikiem"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "Nowe nagranie"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "Nowy zrzut ekranu"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "Nagraj"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "Skopiuj do schowka"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "Otwórz jego katalog"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "Otwórz w edytorze tekstu"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "Zamknij"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "Inny program…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "Strzałka"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "Rozmycie"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "Przytnij"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "Elipsa"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "Odręcznie"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "Podświetlenie"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "Brak"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "Numer"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "Spikselizuj"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "Prostokąt"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "Zaznacz"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "Linia"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "Tekst"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "Rozpoznaj tekst wg języka"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "Wystąpił błąd podczas próby nagrania ekranu."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "Wystąpił błąd w trakcie zrzucania ekranu."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Nie można zapisać zrzutu ekranu, bo nie udało się utworzyć katalogu:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Nie można zapisać zrzutu ekranu, bo nie udało się utworzyć zdalnego katalogu:"
+"<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "Znaleziono kod: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr "Nie można było otworzyć opisu pliku do odczytania zrzutu ekranu KWin."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "Rozpoznawanie tekstu na obrazie…"
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "Znaleziono kod QR z treścią dwójkową."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "Nagrywanie ekranu KWin jest niedostępne."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "Nie jest dostępny żaden zrzut ekranu."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "Nie znaleziono żadnego tekstu na obrazie"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "OCR jest niedostępny."
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "Zaznacz obszar, na którym rozpoznać tekst"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Prawdopodobnie przydane dane:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "Nagrywanie ekranu jest niedostępne na X11."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "Ukończone rozpoznawanie tekstu"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "Nie udało się rozpoznać tekstu"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "Zrzut ekranu został skopiowany do schowka."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"Zrzut ekranu zapisano w <link url=\"%1\">%2</link>, a jego położenie "
+"skopiowano do schowka"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr "Zrzut skopiowano do schowka i zapisano jako <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "Zrzut zapisano pod nazwą <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The selected video format does not support audio."
+msgstr "Wybrany format nagrania nie obsługuje dźwięku."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"Strumień zamknął się, bo ekran zawierający docelowy obszar zmienił się w "
+"sposób uniemożliwiający nagrywanie."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Strumień zamknął się, bo docelowy ekran zmienił się w sposób "
+"uniemożliwiający nagrywanie."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Strumień zamknął się, bo docelowe okno zmieniło się w sposób "
+"uniemożliwiający nagrywanie."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"Nagranie zapisano w <link url=\"%1\">%2</link>, a jego położenie skopiowano "
+"do schowka"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "Skopiowano miejsce nagrania do schowka."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "Nagranie zapisano pod nazwą <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Nieobsługiwany rodzaj metadanych zrzutu ekranu KWin: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 oraz %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "Kliknij i przeciągnij, aby wykonać zaznaczenie."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Naciśnij i przeciągnij, aby zaznaczyć.\n"
+"Naciśnij dwukrotnie na zaznaczeniu, aby zatwierdzić przycięcie.\n"
+"Naciśnij prawym, aby wyczyścić zaznaczenie."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "Zły format dla zrzutu ekranu KWin: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr "Nie można zapisać nagrania. Nie można przenieść pliku do miejsca: %1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "Nie udało się wykonać pipe2() dla zrzutu ekranu KWin: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"Nie udało się wykonać zrzutu ekranu KWin:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "Napotkano kłopot przy udostępnianiu obrazu: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "Zła wysokość dla zrzutu ekranu KWin: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "Zła szerokość dla zrzutu ekranu KWin: %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "Skopiowano tekst do schowka.<nl/>Wykryte języki: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "Rozpoznano tekst"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 nie jest prawidłowym trybem do --record"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr ""
+"--scaled można użyć tylko wraz z -f/--fullscreen więc zostanie pominięte"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Nie udało się wyeksportować nagrania: Adres URL wynikowego pliku musi być "
+"prawidłowym adresem"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Nie udało się wyeksportować nagrania: Adres URL tymczasowego pliku musi "
+"wskazywać na istniejący plik"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "Nie udało się nagrać: Adres URL nie wskazuje na plik lokalny"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr ""
+"Nie udało się wybrać ekranu: Żaden z ekranów nie zawierał położenia "
+"wskaźnika myszy"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "Nie udało się wybrać okna: Nie znaleziono żadnego okna"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Zaniechano nagrywania ekranu"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Zaniechano nagrywania okna"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "Nie udało się nagrać: Nie można było utworzyć katalogu (%1)"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "Nie udało się wybrać ekranu: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "Nie udało się wybrać okna: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr ""
+"Nie udało się nagrać: Adres URL wynikowego pliku nie wskazuje na plik "
+"lokalny (%1)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr ""
+"Nie udało się nagrać: Adres URL tymczasowego pliku nie wskazuje na plik "
+"lokalny (%1)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"Zrzuć tylko bieżące okno wyskakujące (takie jak menu, podpowiedź, itp.)\n"
+"Jeśli wyłączono, to okno wyskakujące zostanie zrzucone wraz z oknem "
+"nadrzędnym."
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording"
+msgstr "Z dźwiękiem z domyślnego mikrofonu na nagraniu"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording."
+msgstr "Z dźwiękiem z domyślnego mikrofonu na nagraniu."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording"
+msgstr "Z dźwiękiem, który obecnie jest odtwarzany na systemie na nagraniu"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording."
+msgstr "Z dźwiękiem, który obecnie jest odtwarzany na systemie na nagraniu."
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "Zakończ Spectacle po ręcznym zapisaniu lub skopiowaniu obrazu"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Shift: Przyciągaj co 45 stopni"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Shift: Prowadzenie po kierunkach prostokątnych\n"
+"Control: Zmiana rozmiaru od środka"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Shift: Przyciągaj do prostych linii"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "Pokaż wskaźnik myszy na nagraniach"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "Pokaż wskaźnik myszy na nagraniach ekranu."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "Pokaż wskaźnik myszy na zrzucie ekranu"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "Pokaż cień okna"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr ""
+"Pokaż pasek tytułowy okna, przyciski minimalizuj/maksymalizuj/zamknij oraz "
+"obramowanie okna"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "Siła efektu."
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "Ta rzecz nie jest obsługiwana na tej platformie"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Nagrana długość: %1\n"
+"Naciśnij, aby zakończ nagrywanie"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"Nagrana długość: %1\n"
+"Naciśnij, aby zakończ renderowanie wcześniej (część danych zostanie utracona)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle nagrywa"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle nagrywa z dźwiękiem"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle kończy nagrywanie"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "Bez opóźnienia"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Cały ekran"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Prostokątny obszar"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Okno"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "Wykrywanie kierunku i pisma"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "Animowane WebP (lepsze niż GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (zgodne, lecz niewydajne)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Siła:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "Opóźnienie:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "Zrzuć po naciśnięciu"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "Zrzuć tylko bieżące okno wyskakujące"
+
+msgctxt "@option:check"
+msgid "Include mouse pointer"
+msgstr "Ze wskaźnikiem myszy"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "Z cieniem okna"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "Z paskiem tytułowym i obramowaniem okna"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "Zakończ po ręcznym zapisaniu lub skopiowaniu"
+
+msgctxt "@option:check"
+msgid "Record microphone"
+msgstr "Nagraj mikrofon"
+
+msgctxt "@option:check"
+msgid "Record system audio"
+msgstr "Nagraj dźwięk systemowy"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "Ze wskaźnikiem myszy"
+
+msgctxt "@option:check for recordings"
+msgid "Record microphone"
+msgstr "Nagraj mikrofon"
+
+msgctxt "@option:check for recordings"
+msgid "Record system audio"
+msgstr "Nagraj dźwięk systemowy"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "Ze wskaźnikiem myszy"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Nagraj:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Ustawienia"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Ustawienia zrzucania"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Wykonaj zrzut ekranu:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "Wyeksportuj"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Pomoc"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "Tryby nagrywania"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "Ustawienia nagrania"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "Tryby zrzucania"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "Ustawienia zrzucania"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Nagrywanie"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Zrzut ekranu"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 sekunda"
+msgstr[1] "%1 sekundy"
+msgstr[2] "%1 sekund"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Niezapisany"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Zrzut zapisano w twoim schowku."
+
+msgid "Accept on click-and-release"
+msgstr "Zatwierdź po naciśnięciu i zwolnieniu klawisza myszy"
+
+msgid "Accept region selection on click-and-release"
+msgstr ""
+"Zatwierdź wybór obszaru, naciskając, a następnie zwalniając klawisz myszy"
+
+msgid "After taking a screenshot:"
+msgstr "Po zrzuceniu ekranu:"
+
+msgid "Always"
+msgstr "Zawsze"
+
+msgid "Annotate"
+msgstr "Opisz"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Anuluj (%1 sekunda)"
+msgstr[1] "Anuluj (%1 sekundy)"
+msgstr[2] "Anuluj (%1 sekund)"
+
+msgid "Cancel:"
+msgstr "Anuluj:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Nie można zapisać pustego zrzutu ekranu."
+
+msgid "Cannot save screenshot. Error while opening file."
+msgstr "Nie można zapisać zrzutu ekranu. Błąd przy otwieraniu pliku."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "Nie można zapisać zrzutu ekranu. Błąd przy zapisywaniu pliku."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"Nie można zapisać zrzutu ekranu. Błąd przy zapisie tymczasowego, lokalnego "
+"pliku."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "Nie można zapisać zrzutu ekranu. Nazwa pliku jest nieprawidłowa."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Zrzuć prostokątny obszar ekranu"
+
+msgid "Capture on click"
+msgstr "Zrzuć po naciśnięciu"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"Zrzuć tylko bieżące okno wyskakujące (takie jak menu, podpowiedź, itp.) na "
+"zrzucie okna. Jeśli wyłączono, to okno wyskakujące zostanie zrzucone wraz z "
+"oknem nadrzędnym."
+
+msgid "Capture the active window"
+msgstr "Zrzuć bieżące okno"
+
+msgid "Capture the current monitor"
+msgstr "Zrzuć bieżący monitor"
+
+msgid "Capture the current pop-up only"
+msgstr "Zrzuć tylko bieżące okno wyskakujące"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Zrzuć cały pulpit (domyślnie)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Zrzuć okno obecnie pod wskaźnikiem, wykluczając z tego okna nadrzędne okien "
+"wyskakujących."
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Zrzuć okno obecnie pod wskaźnikiem, uwzględniając w tym okna nadrzędne okien "
+"wyskakujących."
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "Działanie schowka, które wykonać po wykonaniu zrzutu ekranu"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "Zamknij po wydobyciu (pomiń samozapisywanie)"
+
+msgid "Compression Quality:"
+msgstr "Jakość obrazu:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Jakość obrazu dla stratnych formatów plików"
+
+msgid "Configure Spectacle…"
+msgstr "Ustawienia Spectacle…"
+
+msgid "Copy file location to clipboard"
+msgstr "Skopiuj miejsce pliku do schowka"
+
+msgid "Copy image to clipboard"
+msgstr "Skopiuj obraz do schowka"
+
+msgid "Create new selection rectangle:"
+msgstr "Utwórz nowy prostokąt zaznaczenia:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " sekund"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 sekund"
+
+msgid "Default filename"
+msgstr "Domyślna nazwa pliku"
+
+msgid "Default languages for OCR text recognition"
+msgstr "Domyślne języki do rozpoznawania tekstu OCR"
+
+msgid "Default save image format"
+msgstr "Domyślny format zapisu obrazu"
+
+msgid "Default video format"
+msgstr "Domyślny format zapisu nagrań"
+
+msgid "Delay"
+msgstr "Opóźnienie"
+
+msgid "Delay:"
+msgstr "Po czasie:"
+
+msgid "Do not copy anything"
+msgstr "Nie kopiuj niczego"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Nie zrzucaj ekranu samoczynnie"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "lukasz.wojnilowicz@gmail.com"
+
+msgid "Filename:"
+msgstr "Nazwa pliku:"
+
+msgid "Fill Color"
+msgstr "Kolor wypełnienia"
+
+msgid "Fill:"
+msgstr "Wypełnienie:"
+
+msgid "Finish recording"
+msgstr "Zakończ nagrywanie"
+
+msgid "Font Color"
+msgstr "Kolor czcionki"
+
+msgid "Font:"
+msgstr "Czcionka:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "Dla stratnych formatów obrazów takich jak JPEG"
+
+msgid "General:"
+msgstr "Ogólne:"
+
+msgid "Help"
+msgstr "Pomoc"
+
+msgid "Image Zoom"
+msgstr "Powiększenie obrazu"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "W trybie działania w tle, skopiuj ścieżkę pliku do schowka"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"W trybie działania w tle, skopiuj obraz do schowka, chyba że obecne jest "
+"także -o."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "W trybie działania w tle, opóźnij robienie zrzutu (w milisekundach)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr ""
+"W trybie działania w tle, nie wyświetlaj powiadomienia po wykonaniu zrzutu"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "W trybie działania w tle, usuwaj obramowania okien na zrzutach ekranu "
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "W trybie działania w tle, usuwaj cienie na zrzutach ekranu"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "W trybie działania w tle, zamieszczaj wskaźnik na zrzutach ekranu "
+
+msgid "In background mode, save image to specified file"
+msgstr "W trybie działania w tle, zapisz obraz do podanego pliku"
+
+msgid "Include mouse pointer"
+msgstr "Ze wskaźnikiem myszy"
+
+msgid "Include window shadow"
+msgstr "Z cieniem okna"
+
+msgid "Include window titlebar and borders"
+msgstr "Z paskiem tytułowym i obramowaniem okna"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " sekunda"
+msgstr[1] " sekundy"
+msgstr[2] " sekund"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 sekunda"
+msgstr[1] "%2 sekundy"
+msgstr[2] "%2 sekund"
+
+msgid "KDE Screenshot Utility"
+msgstr "Program do zrzutów ekranu"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift: Szkło powiększające"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift: Przesuwaj z krokiem 1 piksela"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift: Zmieniaj rozmiar z krokiem 1 piksela"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Klawisze strzałek"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Klawisze strzałek + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Languages for OCR:"
+msgstr "Języki dla OCR:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "Ostatnio używana ścieżka dla działania \"zapisz jako\""
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Uruchom Spectacle bez wykonania zrzutu ekranu"
+
+msgid "Math/Equation Detection"
+msgstr "Wykrywanie matematyki/równań"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Dwukrotne kliknięcie"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Uchwyty do przeciągania"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Przeciągnij do prostokąta zaznaczenia"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Przeciągnij poza prostokąt zaznaczenia"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Zwolnij po kliknięciu lewym"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Kliknięcie prawym"
+
+msgid "Move selection rectangle:"
+msgstr "Przesuń prostokąt zaznaczenia:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Łukasz Wojniłowicz"
+
+msgid "Never"
+msgstr "Nigdy"
+
+msgid "New Screenshot"
+msgstr "Nowy zrzut ekranu"
+
+msgid "No OCR language data available."
+msgstr "Brak danych językowych OCR."
+
+msgid "Number for number annotations"
+msgstr "Numer dla numerowanych opisów"
+
+msgid "Number:"
+msgstr "Numer:"
+
+msgid "OCR engine is initializing…"
+msgstr "Przygotowywanie silnika OCR…"
+
+msgid "OCR engine is not available."
+msgstr "Silnik OCR jest niedostępny."
+
+msgid "OCR functionality is not available"
+msgstr "OCR jest niedostępny"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr "OCR jest niedostępny. Wgraj Tesseract OCR."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"Na Waylandzie, Spectacle wymaga kompozytora Plazmy KWin, który wydaje się "
+"niedostępny. Użyj Spectacle na Plazmie lub innego narzędzia do zrzucania "
+"ekranu."
+
+msgid "Only capture the current pop up menu"
+msgstr "Zrzuć tylko bieżące menu wysuwne"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Otwórz domyślny katalog dla zrzutów"
+
+msgid "Open a new Spectacle window"
+msgstr "Otwiera nowe okno Spectacle"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Otwórz i zmieniaj bieżący plik zrzutu ekranu"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Otwórz"
+
+msgid "Orientation and Script Detection"
+msgstr "Wykrywanie kierunku i pisma"
+
+msgid "Pause"
+msgstr "Wstrzymaj"
+
+msgid "Play"
+msgstr "Odtwórz"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"Wgraj wymagane pakiety:\n"
+"• tesseract\n"
+"• dane językowe tesseract (np., tesseract-ocr-eng dla angielskiego)"
+
+msgid "Press screenshot key to:"
+msgstr "Naciśnięcie klawisza zrzutu ekranu:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Podgląd:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Nieudane drukowanie. Nie udało się zainicjować drukarki."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Zakończ Spectacle po ręcznym zapisaniu lub skopiowaniu obrazu."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Zakończ po ręcznym zapisaniu lub skopiowaniu"
+
+msgid "Quit after saving or copying an image"
+msgstr "Zakończ po zapisaniu lub skopiowaniu obrazu"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"Nagraj ekran w danym trybie. Tryby:\n"
+"- r, obszar\n"
+"- s, ekran\n"
+"- w, okno"
+
+msgid "Recording Settings"
+msgstr "Ustawienia nagrania"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"Nagrywanie:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "Zaznaczenie prostokątnym obszarem"
+
+msgid "Redo"
+msgstr "Przywróć"
+
+msgid "Remember selected area:"
+msgstr "Zapamiętaj obszar zaznaczenia:"
+
+msgid "Remember the last rectangular region"
+msgstr "Zapamiętaj ostatni prostokątny obszar"
+
+msgid "Reset selection:"
+msgstr "Wyzeruj zaznaczenie:"
+
+msgid "Resize selection rectangle:"
+msgstr "Zmień rozmiar prostokąt zaznaczenia:"
+
+msgid "Return focus to Spectacle"
+msgstr "Przywołuje Spectacle"
+
+msgid "Save &Location:"
+msgstr "&Miejsce zapisu:"
+
+msgid "Save Location:"
+msgstr "Miejsce zapisu:"
+
+msgid "Save file to default folder"
+msgstr "Zapisz plik w katalogu domyślnym"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Zapisz zrzut samoczynnie po jego wykonaniu"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Ogólne"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Zapisywanie obrazu"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Skróty"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Zapisywanie nagrań"
+
+msgid "Shadow"
+msgstr "Cień"
+
+msgid "Share"
+msgstr "Udostępnij"
+
+msgid "Shortcuts"
+msgstr "Skróty"
+
+msgid "Show magnifier:"
+msgstr "Pokaż szkło powiększające:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Pokaż wskaźnik myszy na zrzucie ekranu."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "Pokaż cień okna na jego zrzucie."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr "Pokaż pasek nazwy okna i jego obramowanie na zrzucie ekranu."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr "Spectacle zamknie się po wydobyciu tekstu i niczego sam nie zapisze."
+
+msgid "Start in DBus-Activation mode"
+msgstr "Uruchom w trybie aktywacji-DBus"
+
+msgid "Start in GUI mode (default)"
+msgstr "Uruchom w trybie interfejsu (domyślnie)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr "Rozpoczyna nowe wystąpienie Spectacle bez zgłaszania tego do DBus"
+
+msgid "Stroke Color"
+msgstr "Kolor kreski"
+
+msgid "Stroke Width"
+msgstr "Szerokość kreski"
+
+msgid "Stroke:"
+msgstr "Kreska:"
+
+msgid "Take Screenshot:"
+msgstr "Wykonaj zrzut ekranu:"
+
+msgid "Take a new Screenshot"
+msgstr "Wykonuje nowy zrzut ekranu"
+
+msgid "Take a new screenshot"
+msgstr "Wykonaj nowy zrzut ekranu"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Wykonaj zrzut ekranu i wyjdź bez pokazywania interfejsu użytkownika"
+
+msgid "Take full screen screenshot"
+msgstr "Zrzuć cały ekran"
+
+msgid "Take rectangular screenshot"
+msgstr "Wykonaj prostokątny zrzut ekranu"
+
+msgid "Take screenshot on click"
+msgstr "Wykonaj zrzut ekranu na kliknięcie"
+
+msgid "Text Recognition (OCR)"
+msgstr "Rozpoznawanie tekstu (OCR)"
+
+msgid "Text extraction:"
+msgstr "Wydobywanie tekstu:"
+
+msgid "The filename template used when saving screencasts"
+msgstr "Wzorzec nazwy pliku stosowany do zapisywania nagrań"
+
+msgid "The filename template used when saving screenshots"
+msgstr "Wzorzec nazwy pliku stosowany do zapisywania zrzutów"
+
+msgid "The last used region the user selected"
+msgstr "Ostatnio zaznaczany obszar"
+
+msgid "The path of the file saved last"
+msgstr "Ścieżka do ostatnio zapisanego pliku"
+
+msgid "To save to a sub-folder"
+msgstr "Aby zapisać do podkatalogu"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr ""
+"Nie można zapisać obrazu. Nie można wysłać pliku do położenia zdalnego."
+
+msgid "Undo"
+msgstr "Cofnij"
+
+msgid "Until Spectacle is closed"
+msgstr "Do czasu zamknięcia Spectacle"
+
+msgid "Use last-used capture mode"
+msgstr "Użyj ostatnio używanego trybu zrzucania"
+
+msgid "Use light background"
+msgstr "Użyj jasnego tła"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "Wykonaj zrzut po naciśnięciu myszą. Unieważnia opóźnienie"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Czeka na kliknięcie myszą przed wykonaniem zrzutu ekranu."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr ""
+"Co powinno nastąpić po naciśnięciu klawisza zrzutu, gdy Spectacle jest już "
+"otwarty"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Co zrobić po uruchomieniu Spectacle"
+
+msgid "When launching Spectacle:"
+msgstr "Po uruchomieniu Spectacle:"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"Gdy użyte z -f/--fullscreen, to zrzuci wszystkie ekrany przeskalowane do "
+"tego samego rozmiaru"
+
+msgid "Whether microphone audio is included in the recording"
+msgstr "Określa, czy dźwięk z mikrofonu ma znaleźć się na nagraniu"
+
+msgid "Whether system audio is included in the recording"
+msgstr "Określa, czy dźwięk ma znaleźć się na nagraniu"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Określa, czy wskaźnik myszy ma znaleźć się na zrzucie ekranu"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Określa, czy wskaźnik myszy ma znaleźć się na nagraniu"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"Określa, czy wykonać zrzut ekranu po zaznaczeniu obszaru i zwolnieniu "
+"przycisku myszy"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Określa, czy ozdoby okien mają znaleźć się na zrzucie ekranu"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Określa, czy cień okna maa znaleźć się na zrzucie ekranu"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr ""
+"Określa, czy używać maski o jasnym kolorze w obszarze okna dialogowego "
+"zaznaczenia"
+
+msgid "While Spectacle is running"
+msgstr "Gdy Spectacle jest uruchomiony"
+
+msgid "While holding Shift"
+msgstr "Trzymając naciśnięty Shift"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"W nazwie pliku można użyć następujących pól zastępczych, które zostaną "
+"zastąpione właściwym tekstem przy zapisie pliku:"
+
+msgid "Zoom:"
+msgstr "Powiększenie:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "AM/PM"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "AM/PM lub am/pm (zgodnie z regionem)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "Dzień (01–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "Dzień (1–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "Dzień (długa nazwa)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "Dzień (krótka nazwa)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "Godzina (00–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "Godzina (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "Godzina (0–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "Godzina (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "Milisekunda (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "Milisekunda (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "Minuta (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "Minuta (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "Miesiąc (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "Miesiąc (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "Miesiąc (długa nazwa)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "Miesiąc (krótka nazwa)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "Sekunda (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "Sekunda (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Sekund od epoch uniksowego"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "Numerowanie w ciągu, wypełnione dodatkowymi znakami '#'"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "Strefa czasowa (długa nazwa)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "Strefa czasowa (krótka nazwa)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "Przesunięcie strefy czasowej (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "Przesunięcie strefy czasowej (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "Nazwa okna"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "Rok (2 cyfry)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "Rok (4 cyfry)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "am/pm"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Wgraj formaty obrazów Qt, aby ikony Spectacle na tacce systemowej były "
+"animowane, a następnie zgłoś ten błąd przy pakowaniu do swojej dystrybucji."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "Obsługa WebP jest niedostępna."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Zrzut ekranu"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Nagranie ekranu"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1px"
+msgstr[1] "%1px"
+msgstr[2] "%1px"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "Proszę czekać"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"Aby ukończyć nagrywanie, naciśnij na pulsującej ikonie na tacce systemowej "
+"lub naciśnij <shortcut>%1</shortcut>."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"Aby ukończyć nagrywanie, naciśnij na pulsującej ikonie na tacce systemowej."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle kończy nagrywanie"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle nagrywa"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle nagrywa z dźwiękiem"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "Wyświetl mniej"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Pokaż więcej"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Nagranie ekranu"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Zrzuty ekranu"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 Boudhayan Gupta"

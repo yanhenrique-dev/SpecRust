@@ -1,0 +1,1650 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: spectacle\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-08-17 19:42+0300\n"
+"Last-Translator: Toms Trasuns <toms.trasuns@posteo.net>\n"
+"Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
+"Language: lv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : "
+"2);\n"
+"X-Generator: Lokalize 26.04.3\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "„QImageWriter“ neizdodas saglabāt attēlu: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "Ieraksts ir saglabāts video mapē ar nosaukumu „%1“."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "Ekrānattēls ir saglabāts attēlu mapē ar nosaukumu „%1“."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"Ieraksts ir saglabāts „%2“ ar nosaukumu „%1“, bet ceļš uz ierakstu ir "
+"saglabāts starpliktuvē."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "Ieraksts ir saglabāts „%2“ ar nosaukumu „%1“."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"Ekrānattēls ir saglabāts „%2“ ar nosaukumu „%1“, bet ceļš uz ekrānattēlu ir "
+"saglabāts starpliktuvē."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "Ekrānattēls ir saglabāts „%2“ ar nosaukumu „%1“."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "„%2“ %1 punkts"
+msgstr[1] "„%2“ %1 punkti"
+msgstr[2] "„%2“ %1 punktu"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "„%2“ „%3“ %1 punkts"
+msgstr[1] "„%2“ „%3“ %1 punkti"
+msgstr[2] "„%2“ „%3“ %1 punktu"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Bez aiztures"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "Kopēt"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "Kopēt atrašanās vietu"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "Eksportēt"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "Atpazīt tekstu"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "Palīdzība"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "Opcijas"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "Saglabāt"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "Saglabāt kā…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "Pieņemt"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "Atcelt"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "Rediģēt…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Uzņemt aktīvo logu"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Uzņemt pašreizējo monitoru"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Uzņemt visu darbvirsmu"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Uzņemt taisnstūra reģionu"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "Uzņemt atlasīto logu"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Uzņemt logu zem rādītāja"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Palaist „Spectacle“"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "Palaist „Spectacle“ bez uzņemšanas"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "Sākt/apturēt reģiona ierakstīšanu"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "Sākt/apturēt ekrāna ierakstīšanu"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "Sākt/apturēt loga ierakstīšanu"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "Aktīvais logs"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "Visi ekrāni"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "Visi ekrāni (mērogots līdz vienādam izmēram)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "Pašreizējais ekrāns"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Pilns ekrāns"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Taisnstūra reģions"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "Atlasītais logu"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "Logs zem rādītāja"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "Jauns ieraksts"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "Jauns ekrānattēls"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "Ierakstīt"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "Kopēt starpliktuvē"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "Atvērt saturošo mapi"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "Atvērt teksta redaktorā"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "Aizvērt"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "Cita programma…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "Bulta"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "Aizmiglot"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "Kadrēt"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "Elipse"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "Brīva roka"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "Izcelšanas rīks"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "Nav"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "Skaitļi"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "Pikselēt"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "Taisnstūris"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "Atlasīt"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "Līnija"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "Teksts"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "Izvilkt tekstu pēc valodas"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "Notika kļūda, mēģinot ierakstīt ekrānu."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "Kļūda, uzņemot ekrānattēlu."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Neizdodas saglabāt ekrānattēlu, jo nav izdevies izveidot direktoriju:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Neizdevās saglabāt ekrānattēlu, jo neizdevās izveidot attālinātu direktoriju:"
+"<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "Atrasts kvadrātkods: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr "Nevarēja atvērt datnes aprakstu, lai nolasītu „KWin“ ekrānattēlu."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "Atpazīst tekstu attēlā..."
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "Atrasts kvadrātkods ar bināru saturu."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "„KWin“ ekrānierakstīšana nav pieejama."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "Nav neviena ekrānattēla."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "Attēlā teksts nav atrasts"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "OCR nav pieejams"
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "Pirms teksta atpazīšanas norādiet teksta reģionu"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Potenciāli svarīga informācija:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "Lietojot X11 ekrāna ierakstīšana nav pieejama."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "Teksts ir atpazīšana veikta"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "Teksta atpazīšana neizdevās"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "Ekrānattēls ir nokopēts starpliktuvē."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"Ekrānattēls ir saglabāts kā <link url=\"%1\">%2</link>. Tā atrašanās vieta "
+"ir nokopēta starpliktuvē"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr ""
+"Ekrānattēls ir nokopēts starpliktuvē un saglabāts kā <link url=\"%1\">%2</"
+"link>"
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "Ekrānattēls ir saglabāts kā <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The selected video format does not support audio."
+msgstr "Atlasītais video formāts neatbalsta skaņu."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"Straume aizvērās, jo ekrāns, ka satur mērķa reģionu mainījās tādā veidā, kas "
+"izjauca ierakstīšanu."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Straume aizvērās, jo mērķa ekrāns mainījās tādā veidā, kas izjauca "
+"ierakstīšanu."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Straume aizvērās, jo mērķa logs mainījās tādā veidā, kas izjauca tā ierakstu."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"Video ir saglabāts kā <link url=\"%1\">%2</link>. Tā atrašanās vieta ir "
+"nokopēta starpliktuvē"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "Video atrašanās vieta ir nokopēta."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "Video ir saglabāts kā <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Neatbalstīti „KWin“ ekrānattēla tipa metadati: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 un %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "Klikšķiniet un velciet, lai atlasītu."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Spiediet un velciet, lai atlasītu.\n"
+"Veiciet dubultklikšķi atlasē, lai piekristu un kadrētu.\n"
+"Spiediet peles labo pogu, lai noņemtu atlasi."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "Nekorekts „KWin“ ekrānattēla formāts: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr "Neizdevās saglabāt ierakstu. Nevar pārvietot datni uz vietu: %1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "„pipe2()“ neizdevās apstrādāt „KWin“ ekrānattēlu: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"„KWin“ ekrānattēla pieprasījums neizdevās:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "Kopīgojot attēlu, radās problēma: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "Nekorekts „KWin“ ekrānattēla augstums: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "Nekorekts „KWin“ ekrānattēla platums: %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "Teksts ir nokopēts starpliktuvē.<nl/>Lietotās valodas: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "Teksts ir atpazīts"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "„%1“ nav derīgs „--record“ režīms"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr ""
+"„--scaled“ ir atļauts tikai ar „-f“ vai „--fullscreen“ un tiks ignorēts"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Neizdevās eksportēt video: izvades datnes URL jābūt derīgam URL ar datnes "
+"nosaukumu"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Neizdevās eksportēt video: pagaidu datnes URL ir jābūt eksistējošai lokālai "
+"datnei"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "Neizdevās ierakstīt: datnes URL nav lokāla datne"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr "Neizdevās atlasīt ekrānu: neviens ekrāns nesaturēja peles rādītāju"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "Neizdevās atlasīt logu: logs nav atrasts"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Ekrāna ierakstīšana ir atcelta"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Loga ierakstīšana ir atcelta"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "Neizdevās ierakstīt: neizdevās izveidot mapi (%1)"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "Neizdevās atlasīt ekrānu: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "Neizdevās atlasīt logu: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr "Neizdevās ierakstīt: izvades datnes URL nav lokāla datne (%1)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr "Neizdevās ierakstīt: pagaidu datnes URL nav lokāla datne (%1)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"Uzņemt tikai pašreizējo izlecošo logu (piemēram, izvēlni, paskaidri utt.).\n"
+"Ja izslēgts, izlecošais logs tiks uzņemts kopā ar pamatlogu"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording"
+msgstr "Ierakstā iekļaut skaņu, kas ir dzirdama noklusējuma mikrofona ierīcē"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording."
+msgstr "Ierakstā iekļaut skaņu, kas ir dzirdama noklusējuma mikrofonā."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording"
+msgstr "Ierakstā iekļaut skaņu, kas tiek atskaņota sistēmā"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording."
+msgstr "Ierakstā iekļaut skaņu, kas šobrīd tiek atskaņota sistēmā."
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "Iziet no „Spectacle“ pēc attēla manuālas saglabāšanas vai nokopēšanas"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "„Shift“ taustiņš: apstāties ik pēc 45 grādiem"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"„Shift“ taustiņš: pielipt pie diagonālām kustībām\n"
+"„Ctrl“ taustiņš: mainīt izmēru no centra"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "„Shift“ taustiņš: pielipt pie taisnām līnijām"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "Ekrāna ierakstā parādīt peles rādītāju"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "Ekrāna ierakstā iekļaut peles rādītāju."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "Ekrānattēlā parādīt peles rādītāju"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "Rādīt loga ēnu"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr ""
+"Parādīt loga virsrakstjoslu, minimizēšanas/maksimizēšanas/aizvēršanas pogas "
+"un loga apmali"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "Efekta stiprums."
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "Šī platforma neatbalsta šo iespēju"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Ieraksta laiks: %1\n"
+"Spiediet, lai ierakstu beigtu"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"Ieraksta laiks: %1\n"
+"Spiediet, lai apturēt renderēšanu priekšlaicīgi (zaudēsiet daļu datu)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "„Spectacle“ ieraksta"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording with Sound"
+msgstr "„Spectacle“ ieraksta ar skaņu"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "„Spectacle“ pabeidz ierakstīšanu"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "Bez aiztures"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Viss ekrāns"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Taisnstūra reģions"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Logs"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "Orientācijas un alfabēta noteikšana"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "Animēts „WebP“ (labāks par GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (augsta saderība, bet neefektīvs)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Stiprums:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "Aizture:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "Uzņemt pēc noklikšķināšanas"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "Uzņemt tikai pašreizējo izlecošo logu"
+
+msgctxt "@option:check"
+msgid "Include mouse pointer"
+msgstr "Iekļaut peles rādītāju"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "Iekļaut loga ēnu"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "Iekļaut logu virsrakstjoslas un apmales"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "Iziet pēc manuālas saglabāšanas vai nokopēšanas"
+
+msgctxt "@option:check"
+msgid "Record microphone"
+msgstr "Ierakstīt mikrofonā dzirdamo"
+
+msgctxt "@option:check"
+msgid "Record system audio"
+msgstr "Ierakstīt sistēmas skaņu"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "Iekļaut peles rādītāju"
+
+msgctxt "@option:check for recordings"
+msgid "Record microphone"
+msgstr "Ierakstīt mikrofonu"
+
+msgctxt "@option:check for recordings"
+msgid "Record system audio"
+msgstr "Ierakstīt sistēmas skaņu"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "Iekļaut peles rādītāju"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Ierakstīt video:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Opcijas"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Ekrānattēlu iestatījumi"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Uzņemt ekrānattēlu:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "Eksportēt"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Palīdzība"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "Ekrāna ieraksta režīmi"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "Ieraksta iestatījumi"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "Ekrānattēla režīmi"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "Ekrānattēlu iestatījumi"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Ekrāna ieraksts"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Ekrānattēls"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 sekunde"
+msgstr[1] "%1 sekundes"
+msgstr[2] "%1 sekunžu"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Nav saglabāts"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Ekrānattēls ir saglabāts starpliktuvē"
+
+msgid "Accept on click-and-release"
+msgstr "Apstiprināt pēc klikšķa un atlaišanas"
+
+msgid "Accept region selection on click-and-release"
+msgstr "Noklikšķinot un atlaižot klikšķi, pieņemt atlasīto reģionu"
+
+msgid "After taking a screenshot:"
+msgstr "Pēc ekrānattēla uzņemšanas:"
+
+msgid "Always"
+msgstr "Vienmēr"
+
+msgid "Annotate"
+msgstr "Anotēt"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Atcelts (%1 sekunde)"
+msgstr[1] "Atcelt (%1 sekundes)"
+msgstr[2] "Atcelt (%1 sekunžu)"
+
+msgid "Cancel:"
+msgstr "Atcelt:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Neizdevās saglabāt tukšu ekrānattēlu."
+
+msgid "Cannot save screenshot. Error while opening file."
+msgstr "Neizdodas saglabāt ekrānattēlu. Kļūda, atverot datni."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "Neizdodas saglabāt ekrānattēlu. Kļūda, saglabājot datni."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr "Neizdevās saglabāt ekrānattēlu. Kļūda saglabājot pagaidu lokālo datni."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "Neizdevās saglabāt ekrānattēlu. Datnes nosaukums ir nederīgs."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Uzņemt ekrānā taisnstūra reģionu"
+
+msgid "Capture on click"
+msgstr "Uzņemt pēc noklikšķināšanas"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"Uzņemt tikai loga izlecošo lodziņu (piemēram, izvēlni, paskaidri utt.). Ja "
+"izslēgts, izlecošais lodziņš tiks uzņemts kopā ar tā pamatlogu."
+
+msgid "Capture the active window"
+msgstr "Uzņemt aktīvo logu"
+
+msgid "Capture the current monitor"
+msgstr "Uzņemt pašreizējo ekrānu"
+
+msgid "Capture the current pop-up only"
+msgstr "Uzņemt tikai pašreizējo izlecošo logu"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Uzņemt visu darbvirsmu (noklusējums)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Uzņemt logu, kas atrodas zem rādītāja, izņemot izlecošo izvēļņu pamatlogus"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Uzņemt logu, kas šobrīd ir zem rādītāja, tostarp izlecošo izvēļņu pamatlogus"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "Starpliktuves darbība, kas ir jāizpilda pēc ekrānattēla uzņemšanas"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "Aizvērt pēc atpazīšanas (izlaiž automātisko saglabāšanu)"
+
+msgid "Compression Quality:"
+msgstr "Saspiešanas kvalitāte:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Saspiešanas kvalitāte saspiešanai ar zudumiem"
+
+msgid "Configure Spectacle…"
+msgstr "Konfigurēt „Spectacle“..."
+
+msgid "Copy file location to clipboard"
+msgstr "Starpliktuvē kopēt attēla atrašanās vietu"
+
+msgid "Copy image to clipboard"
+msgstr "Attēlu kopēt starpliktuvē"
+
+msgid "Create new selection rectangle:"
+msgstr "Iezīmēt jaunu izvēles taisnstūri:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " sekundes"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 sekundes"
+
+msgid "Default filename"
+msgstr "Noklusētais datnes nosaukums"
+
+msgid "Default languages for OCR text recognition"
+msgstr "Noklusējuma valoda OCR teksta atpazīšanai"
+
+msgid "Default save image format"
+msgstr "Noklusējuma attēla formāts"
+
+msgid "Default video format"
+msgstr "Noklusējuma video formāts"
+
+msgid "Delay"
+msgstr "Aizture"
+
+msgid "Delay:"
+msgstr "Aizture:"
+
+msgid "Do not copy anything"
+msgstr "Neko nekopēt"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Neuzņemt automātiskus ekrānattēlus"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "toms.trasuns@posteo.net"
+
+msgid "Filename:"
+msgstr "Datnes nosaukums:"
+
+msgid "Fill Color"
+msgstr "Aizpildījuma krāsa"
+
+msgid "Fill:"
+msgstr "Aizpildījums:"
+
+msgid "Finish recording"
+msgstr "Pabeigt ierakstu"
+
+msgid "Font Color"
+msgstr "Fonta krāsa:"
+
+msgid "Font:"
+msgstr "Fonts:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "Saspiešanai ar zudumiem JPEG vai līdzīgu formātu gadījumā"
+
+msgid "General:"
+msgstr "Vispārīgi:"
+
+msgid "Help"
+msgstr "Palīdzība"
+
+msgid "Image Zoom"
+msgstr "Attēla tālummaiņa"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "Darbojoties fona režīmā, starpliktuvē kopēt ceļu uz ekrānattēla datni"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"Darbojoties fona režīmā, starpliktuvē kopēt visu ekrānattēlu, izņemot, ja "
+"tiek lietots arī „-o“."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "Darbojoties fona režīmā, uzņemšanu veikt pēc pauzes (milisekundēs)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr ""
+"Darbojoties fona režīmā, neparādīt uzlecošu paziņojumu, kad tiek uzņemts "
+"ekrānattēls"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "Darbojoties fona režīmā, ekrānattēlā neiekļaut logu dekorācijas"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "Darbojoties fona režīmā, ekrānattēlā neiekļaut logu ēnas"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "Darbojoties fona režīmā, ekrānattēlā iekļaut rādītāju"
+
+msgid "In background mode, save image to specified file"
+msgstr "Darbojoties fona režīmā, attēlu saglabāt noteiktā datnē"
+
+msgid "Include mouse pointer"
+msgstr "Iekļaut peles rādītāju"
+
+msgid "Include window shadow"
+msgstr "Iekļaut logu ēnas"
+
+msgid "Include window titlebar and borders"
+msgstr "Iekļaut logu virsrakstus un apmales"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " sekunde"
+msgstr[1] " sekundes"
+msgstr[2] " sekunžu"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 sekunde"
+msgstr[1] "%2 sekundes"
+msgstr[2] "%2 sekunžu"
+
+msgid "KDE Screenshot Utility"
+msgstr "KDE ekrānattēlu rīks"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ „Shift“: Tālummaiņa"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ „Shift“: Pārvietot pa vienam pikselim"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ „Shift“: Mainīt izmēru pa vienam pikselim"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Bultu taustiņi"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Bultu taustiņi un „Alt“"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "„Enter“ taustiņš"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Iziet"
+
+msgid "Languages for OCR:"
+msgstr "OCR valodas:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "Pēdējais ceļš, izvēloties „saglabāt kā“"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Palaist „Spectacle“, neuzņemot ekrānattēlu"
+
+msgid "Math/Equation Detection"
+msgstr "Matemātisko izteiksmju noteikšana"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Dubultklikšķis"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Vilkšanas atzīmes"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Vilkt atlases taisnstūrī"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Vilkt ārpus atlases taisnstūrim"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Atlaist peles kreiso taustiņu"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Labai klikšķis"
+
+msgid "Move selection rectangle:"
+msgstr "Pārvietot izvēles taisnstūri:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Toms Trasūns"
+
+msgid "Never"
+msgstr "Nekad"
+
+msgid "New Screenshot"
+msgstr "Jauns ekrānattēls"
+
+msgid "No OCR language data available."
+msgstr "Nav pieejami OCR valodas dati."
+
+msgid "Number for number annotations"
+msgstr "Cipars skaitļu anotācijām"
+
+msgid "Number:"
+msgstr "Numurs:"
+
+msgid "OCR engine is initializing…"
+msgstr "Tiek ieslēgta OCR apakšsistēma…"
+
+msgid "OCR engine is not available."
+msgstr "OCR apakšsistēma nav pieejama."
+
+msgid "OCR functionality is not available"
+msgstr "OCR funkcijas nav pieejamas"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr "OCR nav pieejams. Ieinstalējiet „Tesseract OCR“."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"Izmantojot „Wayland“, „KDE Plasma“ nepieciešams „KWin“ kompozitors, kas, "
+"šķiet, nav pieejams. Izmantojiet „Spectacle“ kopā ar „KDE Plasma“ vai "
+"izvēlieties citu ekrānattēlu uzņemšanas rīku."
+
+msgid "Only capture the current pop up menu"
+msgstr "Uzņemt tikai pašreizējo uzlecošo izvēlni"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Atvērt noklusējuma ekrānattēlu mapi"
+
+msgid "Open a new Spectacle window"
+msgstr "Atver jaunu „Spectacle“ logu"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Atvērt un rediģēt esošo ekrānattēla datni"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Atvērt"
+
+msgid "Orientation and Script Detection"
+msgstr "Orientācijas un alfabēta noteikšana"
+
+msgid "Pause"
+msgstr "Pauze"
+
+msgid "Play"
+msgstr "Atskaņot"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"Ieinstalējiet nepieciešamās pakotnes:\n"
+"• tesseract\n"
+"• tesseract valodas datus (piemēram, „tesseract-ocr-lat“ vai „tesseract-"
+"langpack-lat“ latviešu valodai)"
+
+msgid "Press screenshot key to:"
+msgstr "Tastatūras ekrānattēla poga:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Priekšskatījums:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Drukāšanas kļūda. Neizdevās inicializēt printeri."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Iziet no „Spectacle“ pēc attēla manuālas saglabāšanas vai nokopēšanas."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Iziet pēc manuālas saglabāšanas vai nokopēšanas"
+
+msgid "Quit after saving or copying an image"
+msgstr "Iziet pēc saglabāšanas vai attēla kopēšanas"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"Ierakstīt ekrānu, izmantojot doto režīmu. Režīmi:\n"
+"- r, region (reģionam)\n"
+"- s, screen (ekrānam)\n"
+"- w, window (logam)"
+
+msgid "Recording Settings"
+msgstr "Ieraksta iestatījumi"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"Ieraksta:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "Taisnstūra reģiona iezīmēšana"
+
+msgid "Redo"
+msgstr "Atatsaukt"
+
+msgid "Remember selected area:"
+msgstr "Atcerēties izvēlēto reģionu:"
+
+msgid "Remember the last rectangular region"
+msgstr "Atcerēties pēdējo iezīmēto reģionu"
+
+msgid "Reset selection:"
+msgstr "Atstatīt izvēli:"
+
+msgid "Resize selection rectangle:"
+msgstr "Mainīt taisnstūra izmēru:"
+
+msgid "Return focus to Spectacle"
+msgstr "Atgriež fokusu uz „Spectacle“"
+
+msgid "Save &Location:"
+msgstr "Sag&labāšanas vieta:"
+
+msgid "Save Location:"
+msgstr "Saglabāšanas vieta:"
+
+msgid "Save file to default folder"
+msgstr "Saglabāt datni noklusējuma mapē"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Automātiski saglabāt ekrānattēlu pēc tā uzņemšanas"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Pamata"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Attēlu saglabāšana"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Saīsnes"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Video saglabāšana"
+
+msgid "Shadow"
+msgstr "Ēna"
+
+msgid "Share"
+msgstr "Kopīgot"
+
+msgid "Shortcuts"
+msgstr "Saīsnes"
+
+msgid "Show magnifier:"
+msgstr "Parādīt pietuvināšanas rīku:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Ekrānattēlā parādīt peles rādītāju."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "Rādīt logu ēnas, kad tiek uzņemts loga ekrānattēls."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr "Loga ekrānattēlā parādīt tā virsraksta joslu un apmales"
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr ""
+"„Spectacle“ aizvērsies pēc teksta atpazīšanas, izlaižot automātisko "
+"saglabāšanu."
+
+msgid "Start in DBus-Activation mode"
+msgstr "Ieslēgt „DBus“ aktivizācijas režīmā"
+
+msgid "Start in GUI mode (default)"
+msgstr "Ieslēgt GUI režīmā (noklusējums)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr "Sākt jaunu „Spectacle“ saskarnes instanci, to nereģistrējot „DBus“"
+
+msgid "Stroke Color"
+msgstr "Līnijas krāsa"
+
+msgid "Stroke Width"
+msgstr "Līnijas biezums"
+
+msgid "Stroke:"
+msgstr "Līnija:"
+
+msgid "Take Screenshot:"
+msgstr "Uzņemt ekrānattēlu:"
+
+msgid "Take a new Screenshot"
+msgstr "Uzņem jaunu ekrānattēlu"
+
+msgid "Take a new screenshot"
+msgstr "Uzņemt jaunu ekrānattēlu"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Uzņemt ekrānattēlu un iziet, neparādot GUI"
+
+msgid "Take full screen screenshot"
+msgstr "Uzņemt visa ekrāna attēlu"
+
+msgid "Take rectangular screenshot"
+msgstr "Uzņemt taisnstūra ekrānattēlu"
+
+msgid "Take screenshot on click"
+msgstr "Uzņemt ekrānattēlu pēc noklikšķināšanas"
+
+msgid "Text Recognition (OCR)"
+msgstr "Teksta atpazīšana (OCR)"
+
+msgid "Text extraction:"
+msgstr "Teksta atpazīšana:"
+
+msgid "The filename template used when saving screencasts"
+msgstr "Datnes nosaukuma šablons, ko izmantot, saglabājot video"
+
+msgid "The filename template used when saving screenshots"
+msgstr "Datnes nosaukuma šablons, ko izmantot, saglabājot ekrānattēlus"
+
+msgid "The last used region the user selected"
+msgstr "Pēdējais lietotāja iezīmētais reģions"
+
+msgid "The path of the file saved last"
+msgstr "Pēdējās saglabātās datnes ceļš"
+
+msgid "To save to a sub-folder"
+msgstr "Lai saglabātu apakšmapē"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr ""
+"Neizdevās saglabāt attēlu. Neizdevās datnes augšupielāde uz attālinātu vietu."
+
+msgid "Undo"
+msgstr "Atsaukt"
+
+msgid "Until Spectacle is closed"
+msgstr "Kamēr „Spectacle“ nav aizvērts"
+
+msgid "Use last-used capture mode"
+msgstr "Pēdējais izmantotais uzņemšanas režīms"
+
+msgid "Use light background"
+msgstr "Izmantot gaišu fonu"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr ""
+"Pirms ekrānattēla uzņemšanas gaidīt klikšķi. Aizturi padara par spēkā neesošu"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Pirms ekrānattēla uzņemšanas sagaidīt peles klikšķi."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr ""
+"Kas notiks, nospiežot tastatūras ekrānattēla pogu („Prtsc“), kad „Spectacle“ "
+"ir jau palaists"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Ko darīt pēc „Spectacle“ palaišanas"
+
+msgid "When launching Spectacle:"
+msgstr "Ieslēdzot „Spectacle“:"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"Kas lietots ar „-f“ vai „--fullscreen“, tvert visus ekrānus, kas mērogoti uz "
+"vienu izmēru"
+
+msgid "Whether microphone audio is included in the recording"
+msgstr "Vai ierakstā iekļaut mikrofonā dzirdamo skaņu"
+
+msgid "Whether system audio is included in the recording"
+msgstr "Vai ierakstā iekļaut sistēmā dzirdamo skaņu"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Vai ekrānattēlā ir jāparāda peles rādītājs"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Vai video ir jāparāda peles rādītājs"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"Vai pēc peles nospiešanas un atlaišanas, atlasot reģionu, ir jāuzņem "
+"ekrānattēls"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Vai loga dekorācijas (virsraksts, apmales) ir jāiekļauj ekrānattēlā"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Vai loga ēnas ir jāiekļauj ekrānattēlā"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "Vai reģiona iezīmēšanas lodziņā izvēlēties gaišas krāsas masku"
+
+msgid "While Spectacle is running"
+msgstr "Kamēr „Spectacle“ ir ieslēgts"
+
+msgid "While holding Shift"
+msgstr "Turot „Shift“"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"Datņu nosaukumam varat izmantot šos vietturus, kas datnes saglabāšanas brīdī "
+"tiks aizvietoti ar attiecīgu tekstu:"
+
+msgid "Zoom:"
+msgstr "Tālummaiņa:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "AM/PM"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "AM/PM vai am/pm (lokalizēti)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "Diena (01—31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "Diena (1—31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "Diena (pilns nosaukums)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "Diena (saīsināts nosaukums)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "Stunda (00—23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "Stunda (01—12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "Stunda (0—23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "Stunda (1—12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "Milisekunde (000—999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "Milisekunde (0—999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "Minūte (00—59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "Minūte (0—59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "Mēnesis (01—12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "Mēnesis (1—12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "Mēnesis (pilns nosaukums)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "Mēnesis (saīsināts nosaukums)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "Sekunde (00—59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "Sekunde (0—59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Sekundes kopš UNIX laika"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "Secīga numurēšana, kas atdalīta, ievietojot papildu '#' rakstzīmes"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "Laika josla (pilns nosaukums)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "Laika josla (saīsināts nosaukums)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "Laika joslas nobīde (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "Laika joslas nobīde (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "Loga virsraksts"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "Gads (divu ciparu formātā)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "Gads (četru ciparu formātā)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "am/pm"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Instalējiet „Qt Image Formats“, lai iegūtu kustīgas „Spectacle“ sistēmas "
+"ikonu joslas ikonas, bet pēc tam informējiet sistēmas izplatītāju par šo "
+"problēmu."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "Trūkst „WebP“ atbalsta."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Ekrānattēls"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Ekrānieraksts"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1 px"
+msgstr[1] "%1 px"
+msgstr[2] "%1 px"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "Uzgaidiet"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"Lai pabeigtu ierakstīšanu, klikšķiniet uz pulsējošo sarkanu ikonu sistēmas "
+"ikonu joslā vai spiediet <shortcut>%1</shortcut>."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"Lai pabeigtu ierakstīšanu, klikšķiniet uz pulsējošo sarkanu ikonu sistēmas "
+"ikonu joslā."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "„Spectacle“ pabeidz ierakstīšanu"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "„Spectacle“ ieraksta"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording with Sound"
+msgstr "„Spectacle“ ieraksta ar skaņu"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "Rādīt mazāk"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Rādīt vairāk"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Ekrānieraksti"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Ekrānattēli"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 Boudhayan Gupta"

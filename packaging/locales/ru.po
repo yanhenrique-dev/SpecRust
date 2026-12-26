@@ -1,0 +1,1681 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ksnapshot\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-09-06 19:40+0200\n"
+"Last-Translator: Alexander Yavorskiy <kekcuha@gmail.com>\n"
+"Language-Team: Russian <kde-russian@lists.kde.ru>\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Lokalize 26.08.0\n"
+"Plural-Forms: nplurals=4; plural=n==1 ? 3 : n%10==1 && n%100!=11 ? 0 : "
+"n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+"X-Environment: kde\n"
+"X-Accelerator-Marker: &\n"
+"X-Text-Markup: kde4\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "Ошибка записи изображения с помощью QImageWriter: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "Запись экрана сохранена в файл «%1» в папке «Видео» («Videos»)."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "Снимок экрана сохранён в файл «%1» в папке «Изображения» («Pictures»)."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"Запись экрана сохранена как «%1» в «%2», полный путь к ней скопирован в "
+"буфер обмена."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "Запись экрана сохранена в файл «%1» в папке «%2»."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"Снимок экрана сохранён как «%1» в «%2», полный путь к нему скопирован в "
+"буфер обмена."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "Снимок экрана сохранён в файл «%1» в папке «%2»."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1 пт"
+msgstr[1] "%2 %1 пт"
+msgstr[2] "%2 %1 пт"
+msgstr[3] "%2 %1 пт"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1 пт"
+msgstr[1] "%2 %3 %1 пт"
+msgstr[2] "%2 %3 %1 пт"
+msgstr[3] "%2 %3 %1 пт"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Без задержки"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "Копировать"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "Копировать путь к файлу"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "Экспорт"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "Извлечь текст"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "Справка"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "Параметры"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "Сохранить"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "Сохранить как…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "Принять"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "Редактировать…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Сделать снимок активного окна"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Сделать снимок текущего экрана"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Сделать снимок всего рабочего стола"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Сделать снимок прямоугольной области"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "Сделать снимок выбранного окна"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Сделать снимок окна под указателем мыши"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Запустить Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "Запустить Spectacle без создания снимка"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "Запустить или остановить запись области"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "Запустить или остановить запись экрана"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "Запустить или остановить запись окна"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "Активное окно"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "Все экраны"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "Все экраны (одинаковый масштаб)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "Текущий экран"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Весь экран"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Прямоугольная область"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "Выбранное окно"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "Окно под указателем мыши"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "Новая запись"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "Сделать новый снимок"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "Записать"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "Копировать в буфер обмена"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "Открыть папку с файлом"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "Открыть в текстовом редакторе"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "Закрыть"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "Другое приложение…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "Стрелка"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "Размытие"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "Кадрирование"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "Эллипс"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "Произвольная линия"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "Выделение"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "Ничего"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "Число"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "Пикселизация"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "Прямоугольник"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "Выбрать"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "Линия"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "Текст"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "Извлечение текста по языку"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "При создании записи экрана произошла ошибка."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "При создании снимка экрана произошла ошибка."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Не удалось сохранить снимок экрана из-за ошибки создания папки:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Не удалось сохранить снимок экрана из-за ошибки создания папки в сетевой "
+"файловой системе:<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "Найден код: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr "Не удалось открыть файловый дескриптор при чтении снимка экрана KWin."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "Извлечение текста из изображения…"
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "Найден QR-код, содержащий двоичные данные."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "Трансляция экрана KWin недоступна."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "Снимок экрана недоступен."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "Текст на изображении не найден"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "Средство распознавания текста недоступно."
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "Укажите участок, прежде чем извлекать текст"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Сведения, которые, возможно, будут полезны:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "Запись экрана недоступна при использовании X11."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "Извлечение текста завершено"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "Ошибка извлечения текста"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "Снимок экрана скопирован в буфер обмена."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"Снимок экрана сохранён в файл <link url=\"%1\">%2</link>, полный путь к нему "
+"скопирован в буфер обмена."
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr ""
+"Снимок экрана скопирован в буфер обмена и сохранён в файл <link "
+"url=\"%1\">%2</link>."
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "Снимок экрана сохранён в файл <link url=\"%1\">%2</link>."
+
+msgctxt "@info"
+msgid "The selected video format does not support audio."
+msgstr "Выбранный формат видео не поддерживает звук."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"Трансляция была прекращена, поскольку параметры целевой области были "
+"изменены таким образом, препятствующим продолжению записи."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Трансляция была прекращена, поскольку параметры целевого экрана были "
+"изменены таким образом, препятствующим продолжению записи."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Трансляция была прекращена, поскольку параметры целевого окна были изменены "
+"таким образом, препятствующим продолжению записи."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"Видео сохранено в файл (<link url=\"%1\">%2</link>) и полный путь к нему "
+"скопирован в буфер обмена."
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "Путь к файлу видео скопирован в буфер обмена."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "Запись экрана сохранена в файл <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Неподдерживаемый тип метаданных снимка экрана KWin: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 и %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "Щёлкните левой кнопкой мыши и, не отпуская её, выполните выделение."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Создать область выделения: зажмите левую кнопку и перемещайте указатель "
+"мыши.\n"
+"Обрезать по выделению: двойной щелчок по выделенной области.\n"
+"Сбросить выделение: щелчок правой кнопкой."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "Недопустимый формат снимка экрана KWin: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr ""
+"Ошибка при сохранении записи: не удалось переместить файл в расположение «%1»"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "Ошибка вызова pipe2() для создания снимка экрана KWin: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"Ошибка запроса создания снимка экрана KWin:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "Не удалось опубликовать изображение: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "Недопустимая высота снимка экрана KWin: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "Недопустимая ширина снимка экрана KWin: %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "Текст скопирован в буфер обмена.<nl/>Использованные языки: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "Текст извлечён"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 не является допустимым режимом при указании ключа --record"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr ""
+"Параметр --scaled допустим только совместно с -f/--fullscreen и будет "
+"игнорирован."
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Не удалось экспортировать видео: файл вывода должен быть корректным URL-"
+"адресом и содержать имя файла"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Не удалось экспортировать видео: адресом временного файла должен быть "
+"существующий локальный файл"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr ""
+"Не удалось выполнить запись: URL-адрес файла не является локальным файлом"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr "Не удалось выбрать экран: ни на одном экране нет указателя мыши"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "Не удалось выбрать окно: не найдено ни одного окна"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Запись экрана отменена"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Запись окна отменена"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "Не удалось выполнить запись: невозможно создать папку «%1»"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "Не удалось выбрать экран: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "Не удалось выбрать окно: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr ""
+"Не удалось выполнить запись: URL-адрес файла вывода не является локальным "
+"файлом («%1»)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr ""
+"Не удалось выполнить запись: URL-адрес временного файла не является "
+"локальным файлом («%1»)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"Захватить только текущее всплывающее окно (например, меню, всплывающую "
+"подсказку и тому подобное).\n"
+"Если флажок снят, то в снимок будет также включено родительское окно."
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording"
+msgstr "Включать в запись звук с микрофона по умолчанию"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording."
+msgstr "Включать звук с микрофона по умолчанию в запись"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording"
+msgstr "Включать в запись звук, воспроизводимый в системе в данный момент."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording."
+msgstr "Включать в запись звук, воспроизводимый в системе в данный момент"
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "Выйти из Spectacle после сохранения или копирования снимка экрана"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Shift: привязка к шагам в 45 градусов"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Shift: привязка к перемещениям по диагонали\n"
+"Control: изменение размера от центра"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Shift: привязка к прямым линиям"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "Показывать положение указателя мыши в записи экрана"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "Показывать положение указателя мыши в записи экрана."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "Добавить указатель мыши на снимок экрана"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "Включить в снимок экрана тень окна"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr ""
+"Включить в снимок заголовок окна, кнопки в заголовке («свернуть», "
+"«распахнуть», «закрыть» и другие) и границы окна"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "Интенсивность эффекта."
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "Возможность не поддерживается на текущей платформе."
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Продолжительность записи: %1\n"
+"Нажмите, чтобы остановить запись"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"Продолжительность записи: %1\n"
+"Нажмите, чтобы прервать обработку (это приведёт к потере данных)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Приложение Spectacle выполняет запись"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording with Sound"
+msgstr "Приложение Spectacle выполняет запись со звуком"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Приложение Spectacle завершает запись"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "Без задержки"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Весь экран"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Прямоугольная область"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Окно"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "Определение ориентации и письменности"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "Анимированный WebP (лучше, чем GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (совместимый, но неэффективный)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Интенсивность:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "Задержка:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "Снимать по щелчку"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "Захватить только текущее всплывающее окно"
+
+msgctxt "@option:check"
+msgid "Include mouse pointer"
+msgstr "Включая указатель мыши"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "Включая тень окна"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "Включая заголовок и границы окна"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "Выйти после сохранения или копирования"
+
+msgctxt "@option:check"
+msgid "Record microphone"
+msgstr "Записывать звук с микрофона"
+
+msgctxt "@option:check"
+msgid "Record system audio"
+msgstr "Записывать системный звук"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "Включая указатель мыши"
+
+msgctxt "@option:check for recordings"
+msgid "Record microphone"
+msgstr "Записывать звук с микрофона"
+
+msgctxt "@option:check for recordings"
+msgid "Record system audio"
+msgstr "Записывать системный звук"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "Включая указатель мыши"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Запись экрана:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Параметры"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Параметры снимка экрана"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Создание снимка экрана:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "Экспорт"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Справка"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "Режимы записи"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "Параметры записи"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "Режимы съёмки"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "Параметры снимка экрана"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Запись экрана"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Снимок экрана"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 секунда"
+msgstr[1] "%1 секунды"
+msgstr[2] "%1 секунд"
+msgstr[3] "%1 секунда"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Несохранённый снимок экрана"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Снимок экрана скопирован в буфер обмена."
+
+msgid "Accept on click-and-release"
+msgstr "Применять по нажатию и отпусканию левой кнопки мыши"
+
+msgid "Accept region selection on click-and-release"
+msgstr "Выделять область при отпускании кнопки мыши"
+
+msgid "After taking a screenshot:"
+msgstr "После создания снимка экрана:"
+
+msgid "Always"
+msgstr "Всегда"
+
+msgid "Annotate"
+msgstr "Комментировать"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Отмена (%1 секунда)"
+msgstr[1] "Отмена (%1 секунды)"
+msgstr[2] "Отмена (%1 секунд)"
+msgstr[3] "Отмена (%1 секунда)"
+
+msgid "Cancel:"
+msgstr "Отмена создания снимка экрана:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Невозможно сохранить пустой снимок экрана."
+
+msgid "Cannot save screenshot. Error while opening file."
+msgstr "Не удалось сохранить снимок экрана. Ошибка при открытии файла."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "Не удалось сохранить снимок экрана. Ошибка при записи файла."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"Не удалось сохранить снимок экрана. Ошибка при записи временного файла."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "Не удалось сохранить снимок экрана. Недопустимое имя файла."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Сделать снимок прямоугольной области экрана."
+
+msgid "Capture on click"
+msgstr "Снимать по щелчку"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"При съёмке окна захватить только текущее всплывающее окно (например, меню, "
+"всплывающую подсказку и тому подобное).\n"
+"Если флажок снят, то в снимок будет также включено родительское окно."
+
+msgid "Capture the active window"
+msgstr "Сделать снимок активного окна."
+
+msgid "Capture the current monitor"
+msgstr "Сделать снимок текущего экрана."
+
+msgid "Capture the current pop-up only"
+msgstr "Захватить только текущее всплывающее окно"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Сделать снимок всего рабочего стола (по умолчанию)."
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Сделать снимок окна под указателем мыши, не включая родительские окна "
+"всплывающих меню."
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Сделать снимок окна под указателем мыши, включая родительские окна "
+"всплывающих меню."
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "Действие с буфером обмена, выполняемое после создания снимка экрана"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "Закрыть после извлечения (автосохранение будет пропущено)"
+
+msgid "Compression Quality:"
+msgstr "Качество сжатия:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Качество сжатия для форматов с потерями"
+
+msgid "Configure Spectacle…"
+msgstr "Настроить Spectacle…"
+
+msgid "Copy file location to clipboard"
+msgstr "Копировать полный путь в буфер обмена"
+
+msgid "Copy image to clipboard"
+msgstr "Копировать изображение в буфер обмена"
+
+msgid "Create new selection rectangle:"
+msgstr "Создание прямоугольной области выделения:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " секунды"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 секунды"
+
+msgid "Default filename"
+msgstr "Имя файла по умолчанию"
+
+msgid "Default languages for OCR text recognition"
+msgstr "Языки по умолчанию для распознавания текста"
+
+msgid "Default save image format"
+msgstr "Формат для сохранения снимков экрана по умолчанию"
+
+msgid "Default video format"
+msgstr "Формат для сохранения видео по умолчанию"
+
+msgid "Delay"
+msgstr "Задержка"
+
+msgid "Delay:"
+msgstr "Задержка:"
+
+msgid "Do not copy anything"
+msgstr "Не использовать буфер обмена"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Не делать снимок экрана автоматически"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "dyp@perchine.com,skull@kde.ru,victorr2007@yandex.ru,aspotashev@gmail.com,kissmeoutbeforeugo@gmail.com,mornie@basealt.ru,farline99@yandex.ru"
+
+msgid "Filename:"
+msgstr "Имя файла:"
+
+msgid "Fill Color"
+msgstr "Цвет заливки"
+
+msgid "Fill:"
+msgstr "Заливка:"
+
+msgid "Finish recording"
+msgstr "Завершить запись"
+
+msgid "Font Color"
+msgstr "Цвет шрифта"
+
+msgid "Font:"
+msgstr "Шрифт:"
+
+msgid "For lossy image formats like JPEG"
+msgstr ""
+"При сохранении в форматах, использующих сжатие с потерями, таких как JPEG"
+
+msgid "General:"
+msgstr "Общее:"
+
+msgid "Help"
+msgstr "Справка"
+
+msgid "Image Zoom"
+msgstr "Масштаб изображения"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "В фоновом режиме скопировать путь к файлу изображения в буфер обмена."
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"В фоновом режиме скопировать изображение в буфер обмена (только если не "
+"использован аргумент -o)."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "В фоновом режиме сделать задержку перед съёмкой (в миллисекундах)."
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr ""
+"В фоновом режиме не показывать всплывающее уведомление после создания снимка "
+"экрана."
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "В фоновом режиме не включать заголовок и границы окна в снимок."
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "В фоновом режиме не включать тень окна в снимок."
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "В фоновом режиме включать указатель мыши в снимок экрана."
+
+msgid "In background mode, save image to specified file"
+msgstr "В фоновом режиме сохранить изображение в указанный файл."
+
+msgid "Include mouse pointer"
+msgstr "Включая указатель мыши"
+
+msgid "Include window shadow"
+msgstr "Включая тень окна"
+
+msgid "Include window titlebar and borders"
+msgstr "Включая заголовок и границы окна"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " секунда"
+msgstr[1] " секунды"
+msgstr[2] " секунд"
+msgstr[3] " секунда"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 секунда"
+msgstr[1] "%2 секунды"
+msgstr[2] "%2 секунд"
+msgstr[3] "%2 секунда"
+
+msgid "KDE Screenshot Utility"
+msgstr "Приложение для создания снимков экрана от KDE"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift: экранная лупа"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift: перемещение с шагом 1 пикс."
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift: изменение размера с шагом 1 пикс."
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Клавиши со стрелками"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Клавиши со стрелками + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Ввод"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Languages for OCR:"
+msgstr "Языки для распознавания:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "Путь, использованный при последнем сохранении"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Запустить Spectacle без создания снимка экрана"
+
+msgid "Math/Equation Detection"
+msgstr "Определение формул"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Двойной щелчок левой кнопкой мыши"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Перетаскивание маркеров"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Перемещение мыши с нажатой левой кнопкой внутри выделения"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Перемещение мыши с нажатой левой кнопкой вне выделения"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Отпускание левой кнопки мыши"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Щелчок правой кнопкой мыши"
+
+msgid "Move selection rectangle:"
+msgstr "Перемещение прямоугольной области выделения:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr ""
+"Денис Першин,Андрей Черепанов,Виктор Рыжих,Александр Поташев,Андрей "
+"Фомин,Дмитрий Астанков,Павел Чернышов"
+
+msgid "Never"
+msgstr "Никогда"
+
+msgid "New Screenshot"
+msgstr "Сделать новый снимок"
+
+msgid "No OCR language data available."
+msgstr "Нет доступных данных для распознавания на указанном языке."
+
+msgid "Number for number annotations"
+msgstr "Число для числовых аннотаций"
+
+msgid "Number:"
+msgstr "Число:"
+
+msgid "OCR engine is initializing…"
+msgstr "Инициализация модуля распознавания текста…"
+
+msgid "OCR engine is not available."
+msgstr "Модуль распознавания текста недоступен."
+
+msgid "OCR functionality is not available"
+msgstr "Функция распознавания текста недоступна"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr ""
+"Средство распознавания текста недоступно. Установите средство распознавания "
+"текста Tesseract."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"В Wayland для работы Spectacle необходим компоновщик KWin из KDE Plasma, но "
+"он, по-видимому, недоступен. Используйте Spectacle в KDE Plasma или другое "
+"средство создания снимков экрана."
+
+msgid "Only capture the current pop up menu"
+msgstr "Захватить только текущее всплывающее меню"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Открыть папку со снимками экрана, заданную по умолчанию"
+
+msgid "Open a new Spectacle window"
+msgstr "Открыть новое окно Spectacle"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Открыть и отредактировать существующий файл снимка экрана"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Открыть"
+
+msgid "Orientation and Script Detection"
+msgstr "Определение ориентации и письменности"
+
+msgid "Pause"
+msgstr "Приостановить"
+
+msgid "Play"
+msgstr "Воспроизвести"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"Установите необходимые пакеты:\n"
+"• tesseract\n"
+"• данные языка tesseract (например, tesseract-ocr-rus для русского)"
+
+msgid "Press screenshot key to:"
+msgstr "Действие при нажатии клавиши Print Screen:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Предварительный просмотр:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Ошибка печати: не удалось инициализировать принтер."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Выйти из Spectacle после сохранения или копирования снимка экрана."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Выйти после сохранения или копирования"
+
+msgid "Quit after saving or copying an image"
+msgstr "Выйти после сохранения или копирования"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"Выполнить запись экрана в заданном режиме. Возможные режимы:\n"
+"- r, область;\n"
+"- s, экран;\n"
+"- w, окно."
+
+msgid "Recording Settings"
+msgstr "Параметры записи"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"Запись экрана:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "Выделение прямоугольной области"
+
+msgid "Redo"
+msgstr "Повторить"
+
+msgid "Remember selected area:"
+msgstr "Запоминать выбранную область:"
+
+msgid "Remember the last rectangular region"
+msgstr "Запоминать прямоугольную область"
+
+msgid "Reset selection:"
+msgstr "Отмена выделения:"
+
+msgid "Resize selection rectangle:"
+msgstr "Изменение размера области выделения:"
+
+msgid "Return focus to Spectacle"
+msgstr "Переключиться на окно Spectacle"
+
+msgid "Save &Location:"
+msgstr "&Путь для сохранения:"
+
+msgid "Save Location:"
+msgstr "Путь для сохранения:"
+
+msgid "Save file to default folder"
+msgstr "Сохранять изображение в папку по умолчанию"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Сохранять снимок экрана в файл после его создания"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Общие"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Сохранение изображений"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Комбинации клавиш"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Сохранение видео"
+
+msgid "Shadow"
+msgstr "Тень"
+
+msgid "Share"
+msgstr "Опубликовать"
+
+msgid "Shortcuts"
+msgstr "Комбинации клавиш"
+
+msgid "Show magnifier:"
+msgstr "Показывать экранную лупу:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Добавить указатель мыши на снимок экрана."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "При съёмке окна захватывать его тень."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr "При съёмке окна захватывать его заголовок и границы."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr ""
+"Spectacle закроется после извлечения текста, и автоматическое сохранение "
+"будет пропущено."
+
+msgid "Start in DBus-Activation mode"
+msgstr "Запустить в режиме активации через D-Bus."
+
+msgid "Start in GUI mode (default)"
+msgstr "Запустить в графическом режиме (по умолчанию)."
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr ""
+"Запуск нового экземпляра приложения в графическом режиме без регистрации в "
+"DBus."
+
+msgid "Stroke Color"
+msgstr "Цвет обводки"
+
+msgid "Stroke Width"
+msgstr "Ширина обводки"
+
+msgid "Stroke:"
+msgstr "Обводка:"
+
+msgid "Take Screenshot:"
+msgstr "Создание снимка экрана:"
+
+msgid "Take a new Screenshot"
+msgstr "Сделать новый снимок"
+
+msgid "Take a new screenshot"
+msgstr "Сделать новый снимок"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr ""
+"Фоновый режим: сделать снимок экрана и выйти, не показывая графический "
+"интерфейс."
+
+msgid "Take full screen screenshot"
+msgstr "Сделать снимок всего экрана"
+
+msgid "Take rectangular screenshot"
+msgstr "Сделать снимок прямоугольной области"
+
+msgid "Take screenshot on click"
+msgstr "Создавать снимок по щелчку мышью"
+
+msgid "Text Recognition (OCR)"
+msgstr "Распознавание текста"
+
+msgid "Text extraction:"
+msgstr "Извлечение текста:"
+
+msgid "The filename template used when saving screencasts"
+msgstr "Шаблон имени файла для сохранения записей с экрана"
+
+msgid "The filename template used when saving screenshots"
+msgstr "Шаблон имени файла для сохранения снимков экрана"
+
+msgid "The last used region the user selected"
+msgstr "Последняя использованная прямоугольная область"
+
+msgid "The path of the file saved last"
+msgstr "Путь последнего сохранённого снимка экрана"
+
+msgid "To save to a sub-folder"
+msgstr "Сохранение во вложенную папку"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr ""
+"Ошибка при сохранении изображения. Не удалось загрузить файл на удалённый "
+"адрес."
+
+msgid "Undo"
+msgstr "Отменить"
+
+msgid "Until Spectacle is closed"
+msgstr "До закрытия Spectacle"
+
+msgid "Use last-used capture mode"
+msgstr "Использовать последний режим съёмки"
+
+msgid "Use light background"
+msgstr "Использовать светлый фон"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr ""
+"Ждать щелчка мышью, прежде чем сделать снимок экрана. Отменяет задержку."
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Ждать щелчка мышью перед съёмкой изображения экрана."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr "Поведение при нажатии клавиши PrintScr, если приложение уже запущено"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Что делать при запуске Spectacle"
+
+msgid "When launching Spectacle:"
+msgstr "При запуске Spectacle:"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"При использовании с параметром -f/--fullscreen захватываются все экраны, "
+"масштабированные до одного размера."
+
+msgid "Whether microphone audio is included in the recording"
+msgstr "Не убирать звук с микрофона при записи видео"
+
+msgid "Whether system audio is included in the recording"
+msgstr "Не убирать системный звук при записи видео"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Не убирать указатель мыши со снимка экрана"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Не убирать указатель мыши при записи видео"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"Выполнять снимок экрана при отпускании кнопки мыши после задания "
+"прямоугольной области"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Не убирать заголовок и границы окна со снимка экрана"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Не убирать тень окна со снимка экрана"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "Использовать светлый фон при создании прямоугольной области выделения"
+
+msgid "While Spectacle is running"
+msgstr "При работе Spectacle"
+
+msgid "While holding Shift"
+msgstr "При нажатой клавише Shift"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"В имени файла можно использовать следующие подстановочные знаки, которые "
+"будут заменены на фактический текст при сохранении файла:"
+
+msgid "Zoom:"
+msgstr "Масштаб:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "AM/PM"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "AM/PM или am/pm (локализовано)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "День (01–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "День (1–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "День (полное название)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "День (краткое название)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "Час (00–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "Час (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "Час (0–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "Час (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "Миллисекунда (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "Миллисекунда (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "Минута (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "Минута (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "Месяц (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "Месяц (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "Месяц (полное название)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "Месяц (краткое название)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "Секунда (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "Секунда (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Количество секунд с наступления эпохи Unix"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "Последовательная нумерация, дополненная символами «#»"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "Часовой пояс (полное наименование)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "Часовой пояс (краткое наименование)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "Смещение часового пояса (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "Смещение часового пояса (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "Заголовок окна"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "Год (2 цифры)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "Год (4 цифры)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "am/pm"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Чтобы в системном лотке появились анимированные значки для Spectacle, "
+"установите модуль Qt Image Formats, а затем сообщите о его нехватке в пакете "
+"разработчикам дистрибутива."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "Отсутствует поддержка WebP."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Снимок экрана"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Запись экрана"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1 пикс."
+msgstr[1] "%1 пикс."
+msgstr[2] "%1 пикс."
+msgstr[3] "%1 пикс."
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "Подождите"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"Для остановки записи нажмите на пульсирующий красный значок в системном "
+"лотке или нажмите <shortcut>%1</shortcut>."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"Для остановки записи нажмите на пульсирующий красный значок в системном "
+"лотке."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Приложение Spectacle завершает запись"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Приложение Spectacle выполняет запись"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording with Sound"
+msgstr "Приложение Spectacle выполняет запись со звуком"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "Показать меньше"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Показать больше"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Записи экрана"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Снимки экрана"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© Boudhayan Gupta, 2015"

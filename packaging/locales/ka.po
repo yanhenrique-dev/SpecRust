@@ -1,0 +1,1642 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: spectacle\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-08-01 03:57+0200\n"
+"Last-Translator: Temuri Doghonadze <temuri.doghonadze@gmail.com>\n"
+"Language-Team: Georgian <kde-i18n-doc@kde.org>\n"
+"Language: ka\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.9\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "QImageWriter-ის შეცდომა გამოსახულების შენახვისას: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "ჩანაწერი შენახულია, როგორც '%1' თქვენი ვიდეოების საქაღალდეში."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "ეკრანის ანაბეჭდი შენახულია, როგორც '%1' თქვენი სურათების საქაღალდეში."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"ჩანაწერი შენახულია, როგორც '%1' '%2'-ზე და ჩანაწერის ფაილის ბილიკი შენახულია "
+"ბუფერში."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "ჩანაწერი შენახულია, როგორც '%1' '%2'-ზე."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"ეკრანის ანაბეჭდი შენახულია, როგორც '%1' '%2'-ზე და ეკრანის ანაბეჭდის ფაილის "
+"ბილიკი შენახულია ბუფერში."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "ეკრანის ანაბეჭდი შენახულია, როგორც '%1' '%2'-ზე."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1წრტ"
+msgstr[1] "%2 %1წრტ"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1წრტ"
+msgstr[1] "%2 %3 %1წრტ"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "დაყოვნების გარეშე"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "კოპირება"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "მდებარეობის კოპირება"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "გატანა"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "ტექსტის ამოღება"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "დახმარება"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "პარამეტრები"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "შენახვა"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "შენახვა, როგორც…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "დასტური"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "გაუქმება"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "ჩასწორება…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "აქტიური ფანჯრის ჩაჭერა"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "მიმდინარე ეკრანის ჩაჭერა"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "მთელი სამუშაო მაგიდის ჩაჭერა"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "ოთხკუთხედი რეგიონის ჩაჭერა"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "მონიშნული ფანჯრის ჩაჭერა"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "კურსორის ქვეშ მყოფი ფანჯრის ჩაჭერა"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Spectacle-ის გაშვება"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "Spectacle-ის გაშვება გადაღების გარეშე"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "რეგიონის ჩაწერის დაწყება/გაჩერება"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "ეკრანის ჩაწერის დაწყება/გაჩერება"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "ფანჯრის ჩაწერის დაწყება/გაჩერება"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "აქტიური ფანჯარა"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "ყველა ეკრანი"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "ყველა ეკრანი (გადიდდება ერთ ზომამდე)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "მიმდინარე ეკრანი"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "სრული ეკრანი"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "მართკუთხედი რეგიონი"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "ფანჯრის არჩევა"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "ფანჯარა კურსორის ქვეშ"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "ახალი ჩანაწერი"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "ახალი ეკრანის ანაბეჭდი"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "ჩაწერა"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "ბუფერში კოპირება"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "შემცველი საქაღალდის გახსნა"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "ტექსტურ რედაქტორში გახსნა"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "დახურვა"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "სხვა პროგრამა…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "ისარი"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "ბუნდოვნება"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "ამოჭრა"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "ოვალი"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "ხელით დახატული"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "გამომკვეთი"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "არცერთი"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "რიცხვი"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "სურათის პიქსელებად დაყოფა"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "მართკუთხედი"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "არჩევა"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "ხაზი"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "ტექსტი"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "ტექსტის ამოღება ენის მიხედვით"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "შეცდომა ეკრანის ჩაწერის მცდელობისას."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "შეცდომა ეკრანის ანაბეჭდის აღებისას."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"ეკრანის ანაბეჭდის შენახვა შეუძლებელია. საქაღალდის შექმნის შეცდომა:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"ეკრანის ანაბეჭდის შენახვა შეუძლებელია. დაშორებული საქაღალდის შექმნის შეცდომა:"
+"<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "ნაპოვნია კოდი: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr "ვერ გავხსენი ფაილის დესკრიპტორი KWin-ის ეკრანის ანაბეჭდის დასაკითხად."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "მიმდინარეობს ტექსტის ამოღება გამოსახულებიდან..."
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "აღმოჩენილია QR კოდი ბინარული შემცველობით."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "KWin-ის ეკრანის გადაცემა ხელმისაწვდომი არაა."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "ეკრანის ანაბეჭდი ხელმისაწვდომი არაა."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "გამოსახულებაში ტექსტი აღმოჩენილი არაა"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "OCR ხელმისაწვდომი არაა."
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "აირჩიეთ რეგიონი ტექსტის ამოღებამდე"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"პოტენციურად შესაბამისი ინფორმაცია:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "ეკრანის ჩაწერა ხელმიუწვდომელია X11-ზე."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "ტექსტის ამოღება დასრულდა"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "ტექსტის ამოღება ჩავარდა"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "ეკრანის ანაბეჭდი დაკოპირდა ბუფერში."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"ეკრანის ანაბეჭდი შენახულია, როგორც <link url=\"%1\">%2</link> და მისი "
+"მდებარეობა ბუფერში დაკოპირდა"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr ""
+"ეკრანის ანაბეჭდი დაკოპირდა ბუფერში და შენახულია, როგორც <link url=\"%1\">%2</"
+"link>"
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "ეკრანის ანაბეჭდი შენახულია, როგორც <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The selected video format does not support audio."
+msgstr "არჩეულ ვიდეოს ფორმატს ხმის მხარდაჭერა არ აქვს."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"ნაკადი დაიხურა, რადგან ეკრანი, რომელიც სამიზნე ალაგს შეიცავს, ისე შეიცვალა, "
+"რომ ჩაწერა შეწყვიტა."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"ნაკადი დაიხურა, რადგან სამიზნე ეკრანი ისე შეიცვალა, რომ ჩანაწერი შეწყვიტა."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"ნაკადი დაიხურა, რადგან სამიზნე ფანჯარა ისე შეიცვალა, რომ ჩანაწერი შეწყვიტა."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"ვიდეო შენახულია, როგორც <link url=\"%1\">%2</link> და მისი მდებარეობა "
+"ბუფერში დაკოპირდა"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "ვიდეოს მდებარეობა ბუფერში დაკოპირდა."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "ვიდეო შენახულია, როგორც <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "მხარდაუჭერელი KWin-ის ეკრანის ანაბეჭდის ტიპის მეტამონაცემები: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 და %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "მოსანიშნად დააწკაპუნეთ და გადაათრიეთ."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"მოსანიშნად დააწკაპუნეთ და გადაათრიეთ.\n"
+"დააწკაპუნეთ ორჯერ მონიშნულზე, რომ მიიღოთ ის და ამოჭრათ.\n"
+"მარჯვენა ღილაკი მონიშნულის გასასუფთავებლად."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "არასწორი ფორმატი KWin-ის ეკრანის ანაბეჭდისთვის: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr "ჩანაწერის შენახვა შეუძლებელია. ფაილი ვერ გადავიტანე საქაღალდეში: %1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "pipe2() ჩავარდა KWin-ის ეკრანის ანაბეჭდისთვის: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"KWin-ის ეკრანის ანაბეჭდის გამოთხოვა ჩავარდა: \n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "პრობლემა გამოსახულების გაზიარებისას: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "არასწორი სიმაღლე KWin-ის ეკრანის ანაბეჭდისთვის: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "არასწორი სიგანე KWin-ის ეკრანის ანაბეჭდისთვის: %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "ტექსტი დაკოპირდა ბუფერში.<nl/>გამოყენებული ენები: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "ტექსტი ამოღებულია"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 პარამეტრისთვის --record სწორი რეჟიმი არაა"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr ""
+"პარამეტრი --scared, მხოლოდ, პარამეტრთან -f/--fullscreen ერთად გამოიყენება და "
+"გამოტოვებული იქნება"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"ვიდეოს გატანა ჩავარდა: გამოტანის ფაილის ბმული სახელის შემცველ სწორ ბმულს "
+"უნდა წარმოადგენდეს"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"ვიდეოს გატანა ჩავარდა: დროებით ფაილის ბმული არსებული ლოკალური ფაილი უნდა იყოს"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "ჩაწერის შეცდომა: ფაილის ბმული ლოკალური ფაილი არაა"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr ""
+"ეკრანის არჩევა ჩავარდა: ეკრანი, რომელიც თაგუნას კურსორს შეიცავს, ვერ ვიპოვე"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "ფანჯრის არჩევა ჩავარდა: ფანჯარა ვერ ვიპოვე"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "ეკრანის ჩაწერა გაუქმდა"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "ფანჯრის ჩაწერა გაუქმდა"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "ჩაწერის შეცდომა: საქაღალდის (%1) შექმნა შეუძლებელია"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "ეკრანის არჩევა ჩავარდა: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "ფანჯრის არჩევა ჩავარდა: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr "ჩაწერის შეცდომა: გამოტანის ფაილის ბმული ლოკალური ფაილი (%1) არაა"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr "ჩაწერის შეცდომა: ფაილის ბმული ლოკალური ფაილი (%1) არაა"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"მხოლოდ მიმდინარე მხტუნარა ფანჯრის გადაღება (მაგ: მენიუ, მინიშნება და ა.შ.).\n"
+"თუ გამორთულია, მხტუნარა მშობელ ფანჯარასთან ერთად გამოჩნდება"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording"
+msgstr "ჩანაწერში ნაგულისხმევი მიკროფონიდან მომავალი ხმის ჩასმა"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording."
+msgstr "ჩანაწერში ნაგულისხმევი მიკროფონიდან მომავალი ხმის ჩასმა."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording"
+msgstr "ჩანაწერში ამჟამად სისტემაში დაკრული ხმის ჩასმა"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording."
+msgstr "ჩანაწერში ამჟამად სისტემაში დაკრული ხმის ჩასმა."
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "Spectacle-დან გასვლა გამოსახულების ხელით შენახვის ან კოპირების შემდეგ"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Shift: მიმაგრება 45 გრადუსიან ზრდაზე"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Shift: მიმაგრება დიაგონალურ მოძრაობებზე\n"
+"Ctrl: ზომის შეცვლა ცენტრიდან"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Shift: მიმაგრება სწორ ხაზებზე"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "ეკრანის ჩანაწერზე თაგუნას კურსორის ჩვენება"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "ეკრანის ჩანაწერზე თაგუნას კურსორის ჩვენება."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "ეკრანის ანაბეჭდის სურათზე თაგუნას კურსორის ჩვენება"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "ფანჯრის ჩრდილის ჩვენება"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr ""
+"ფანჯრის სათაურის ზოლის, გადიდება/დაპატარავების/დახურვის ღილაკების და ფანჯრის "
+"საზღვრის ჩვენება"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "ეფექტის სიძლიერე."
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "ეს ფუნქცია მიმდინარე პლატფორმაზე მხარდაჭერილი არაა"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"ჩაწერის დრო: %1\n"
+"დააწკაპუნეთ ჩაწერის დასასრულებლად"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"ჩაწერის დრო: %1\n"
+"დააწკაპუნეთ რენდერის ადრე დასასრულებლად (ეს მონაცემებს დაკარგავს)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle იწერს"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle იწერს ხმით"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle ასრულებს ჩაწერას"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "დაყოვნების გარეშე"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "სრულეკრანიანი რეჟიმი"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "მართკუთხედი რეგიონი"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "ფანჯარა"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "ორიენტაცია და სკრიპტის ამოცნობა"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "ანიმაციის შემცველი WebP (უკეთესია, ვიდრე GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (თავსებადი, მაგრამ არაეფექტური)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "სიძლიერე:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "დაყოვნება:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "ჩაწერა დაწკაპუნებისას"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "მხოლოდ მიმდინარე მხტუნარას გადაღება"
+
+msgctxt "@option:check"
+msgid "Include mouse pointer"
+msgstr "თაგუნას კურსორის ჩასმა"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "ფანჯრის ჩრდილის ჩათვლა"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "ფანჯრის ქუდისა და საზღვრების ჩათვლით"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "გასვლა ხელით შენახვის ან კოპირების შემდეგ"
+
+msgctxt "@option:check"
+msgid "Record microphone"
+msgstr "მიკროფონის ჩაწერა"
+
+msgctxt "@option:check"
+msgid "Record system audio"
+msgstr "სისტემის ხმის ჩაწერა"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "თაგუნას კურსორის ჩასმა"
+
+msgctxt "@option:check for recordings"
+msgid "Record microphone"
+msgstr "მიკროფონის ჩაწერა"
+
+msgctxt "@option:check for recordings"
+msgid "Record system audio"
+msgstr "სისტემის ხმის ჩაწერა"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "თაგუნას კურსორის ჩასმა"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "ჩაწერა:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "მორგება"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "ეკრანის ანაბეჭდის მორგება"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "ეკრანის ანაბეჭდის გადაღება:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "გატანა"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "დახმარება"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "ჩაწერის რეჟიმები"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "ჩაწერის მორგება"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "ეკრანის ანაბეჭდის რეჟიმები"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "ეკრანის ანაბეჭდის მორგება"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "ჩაწერა"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "ეკრანის ანაბეჭდი"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 წამი"
+msgstr[1] "%1 წამი"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "შეუნახავი"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "ეკრანის ანაბეჭდი თქვენს ბაფერშია შენახული."
+
+msgid "Accept on click-and-release"
+msgstr "მიღება წკაპზე-და-გაშვებაზე"
+
+msgid "Accept region selection on click-and-release"
+msgstr "რეგიონის არჩევნის მიღება წკაპზე-და-გაშვებაზე"
+
+msgid "After taking a screenshot:"
+msgstr "ეკრანის ანაბეჭდის გადაღების შემდეგ:"
+
+msgid "Always"
+msgstr "ყოველთვის"
+
+msgid "Annotate"
+msgstr "ანოტაცია"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "გაუქმება (%1 წამი)"
+msgstr[1] "გაუქმება (%1 წამი)"
+
+msgid "Cancel:"
+msgstr "გაუქმება:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "ცარიელი ეკრანის ანაბეჭდის გამოსახულების შენახვა შეუძლებელია."
+
+msgid "Cannot save screenshot. Error while opening file."
+msgstr "ეკრანის ანაბეჭდის შენახვა შეუძლებელია. შეცდომა ფაილის გახსნისას."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "ეკრანის ანაბეჭდის შენახვის შეცდომა. ფაილის ჩაწერა შეუძლებელია."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"ეკრანის ანაბეჭდის შენახვის შეცდომა. დროებითი ლოკალური ფაილის ჩაწერა "
+"შეუძლებელია."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "ეკრანის ანაბეჭდის შენახვის შეცდომა. ფაილის სახელი არასწორია."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "ეკრანის მართკუთხა რეგიონის გადაღება"
+
+msgid "Capture on click"
+msgstr "გადაღება დაწკაპუნებისას"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"ფანჯრის ეკრანის ანაბეჭდის გადაღებისას მხოლოდ მიმდინარე მხტუნარა ფანჯრის "
+"გადაღება (მაგ: მენიუ, მინიშნება და ა.შ.). თუ გამორთულია, მხტუნარა მშობელ "
+"ფანჯარასთან ერთად გამოჩნდება."
+
+msgid "Capture the active window"
+msgstr "აქტიური ფანჯრის ჩაჭერა"
+
+msgid "Capture the current monitor"
+msgstr "მიმდინარე ეკრანის ჩაჭერა"
+
+msgid "Capture the current pop-up only"
+msgstr "მხოლოდ მიმდინარე მხტუნარა გადაღება"
+
+msgid "Capture the entire desktop (default)"
+msgstr "მთელი სამუშაო მაგიდის ჩაჭერა(ნაგულისხმევი)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"ამჟამად კურსორის ქვეშ მყოფი ფანჯრის მხტუნარა მენიუს მშობლების გარეშე გადაღება"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"ამჟამად კურსორის ქვეშ მყოფი ფანჯრის მხტუნარა მენიუს მშობლების ჩათვლით "
+"გადაღება"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "ბუფერს ქმედება, რომელიც შესრულდება ეკრანის ანაბეჭდის გადაღების შემდეგ"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "დახურვა ამოღების შემდეგ (ავტოშენახვის გამოტოვება)"
+
+msgid "Compression Quality:"
+msgstr "შეკუმშვის ხარისხი:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "შეკუმშვის ხარისხი კარგვის მქონე ფორმატებისთვის"
+
+msgid "Configure Spectacle…"
+msgstr "Spectacle-ის მორგება…"
+
+msgid "Copy file location to clipboard"
+msgstr "ფაილის მდებარეობის ბუფერში კოპირება"
+
+msgid "Copy image to clipboard"
+msgstr "გამოსახულების ბუფერში კოპირება"
+
+msgid "Create new selection rectangle:"
+msgstr "ახალი მონიშვნის მართკუთხედის შექმნა:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " წამი"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 წამი"
+
+msgid "Default filename"
+msgstr "ნაგულისხმევი ფაილის სახელი"
+
+msgid "Default languages for OCR text recognition"
+msgstr "ნაგულისხმევი ენა OCR ტექსტის ამოსაცნობად"
+
+msgid "Default save image format"
+msgstr "ნაგულისხმევი შესანახი ფაილის ფორმატი"
+
+msgid "Default video format"
+msgstr "ნაგულისხმევი ვიდეოფორმატი"
+
+msgid "Delay"
+msgstr "დაყოვნება"
+
+msgid "Delay:"
+msgstr "დაყოვნება:"
+
+msgid "Do not copy anything"
+msgstr "არაფერი დაკოპირდება"
+
+msgid "Do not take a screenshot automatically"
+msgstr "ანაბეჭდები ავტომატურად გადაღებული არ იქნება"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "Temuri.doghonadze@gmail.com"
+
+msgid "Filename:"
+msgstr "ფაილის სახელი:"
+
+msgid "Fill Color"
+msgstr "შემვსები ფერი"
+
+msgid "Fill:"
+msgstr "შევსება:"
+
+msgid "Finish recording"
+msgstr "ჩანაწერის დასრულება"
+
+msgid "Font Color"
+msgstr "ფონტის ფერი"
+
+msgid "Font:"
+msgstr "ფონტი:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "კარგვის მქონე ფორმატებში, როგორიცაა JPEG"
+
+msgid "General:"
+msgstr "საერთო:"
+
+msgid "Help"
+msgstr "დახმარება"
+
+msgid "Image Zoom"
+msgstr "გამოსახულების გადიდება"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "ფონურ რეჟიმში, ეკრანის ანაბეჭდის ფაილის ბილიკის ბუფერში კოპირება"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"ფონურ რეჟიმში ეკრანის ანაბეჭდის გამოსახულების ბუფერში კოპირება, თუ -o არ "
+"გამოიყენება."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "ფონურ რეჟიმში დაყოვნება გადაღებამდე (მილიწამებში)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr "ფონურ რეჟიმში ასლის გადაღებისას გაფრთხილება ნაჩვენები არ იქნება"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "ფონურ რეჟიმში ეკრანის ანაბეჭდს დეკორაციები არ ექნება"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "ფონურ რეჟიმში ეკრანის ანაბეჭდს ჩრდილი არ ექნება"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "ფონურ რეჟიმში ეკრანის ანაბეჭდზე კურსორის გამოჩენა"
+
+msgid "In background mode, save image to specified file"
+msgstr "ფონურ რეჟიმში სურათების მითითებულ ფაილში შენახვა"
+
+msgid "Include mouse pointer"
+msgstr "თაგუნას კურსორის ჩათვლით"
+
+msgid "Include window shadow"
+msgstr "ფანჯრის ჩრდილის ჩათვლით"
+
+msgid "Include window titlebar and borders"
+msgstr "ფანჯრის ქუდისა და საზღვრების ჩათვლით"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " წამი"
+msgstr[1] " წამი"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 წამი"
+msgstr[1] "%2 წამი"
+
+msgid "KDE Screenshot Utility"
+msgstr "KDE -ის ეკრანის ანაბეჭდის პროგრამა"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift: გადიდება"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift: 1 პიქსელიანი ბიჯებით გადაადგილება"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift: ზომის შეცვლა 1 პიქსელიანი ბიჯებით"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "ისრის ღილაკები"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "ისრის ღილაკები + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Languages for OCR:"
+msgstr "ენა OCR-ისთვის:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "ბოლო ბილიკი, რომელიც გამოყენებული იყო \"შენახვა, როგორც\" ქმედებისთვის"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Spectacle-ის ეკრანის ანაბეჭდის გადაღების გარეშე გაშვება"
+
+msgid "Math/Equation Detection"
+msgstr "მათემატიკის/ტოლობის ამოცნობა"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "ორმაგი წკაპი"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "გადათრევის ადგილები"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "მონიშვნის მართკუთხედის შიგნით შეთრევა"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "მონიშვნის მართკუთხედის გარეთ გამოთრევა"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "გაუშვით მარცხენა წკაპს"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "მარჯვენა-წკაპი"
+
+msgid "Move selection rectangle:"
+msgstr "მონიშვნის მართკუთხედის გადატანა:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Temuri Doghonadze"
+
+msgid "Never"
+msgstr "არასდროს"
+
+msgid "New Screenshot"
+msgstr "ახალი ეკრანის ანაბეჭდი"
+
+msgid "No OCR language data available."
+msgstr "OCR ენის მონაცემები ხელმისაწვდომი არაა."
+
+msgid "Number for number annotations"
+msgstr "რიცხვი რიცხვითი ანოტაციებისთვის"
+
+msgid "Number:"
+msgstr "რიცხვი:"
+
+msgid "OCR engine is initializing…"
+msgstr "მიმდინარეობს OCR-ის ძრავის ინიციალიზაცია…"
+
+msgid "OCR engine is not available."
+msgstr "OCR-ის ძრავა ხელმისაწვდომი არაა."
+
+msgid "OCR functionality is not available"
+msgstr "OCR-ის ფუნქციონალი ხელმისაწვდომი არაა"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr "OCR ხელმისაწვდომი არაა. დააყენეთ Tesseract OCR."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"Wayland-ზე Spectacle-ს KDE Plasma-ის Kwin კომპოზიტორი ესაჭიროება. რომელიც, "
+"როგორც ჩანს, ხელმისაწვდომი არაა. გამოიყენეთ Spectacle-ი KDE Plasma-ზე ან "
+"ეკრანის ანაბეჭდის სხვა პროგრამა გამოიყენეთ."
+
+msgid "Only capture the current pop up menu"
+msgstr "მხოლოდ მიმდინარე მხტუნარა მენიუს გადაღება"
+
+msgid "Open Default Screenshots Folder"
+msgstr "ეკრანის ანაბეჭდის ფაილების საქაღალდის გახსნა"
+
+msgid "Open a new Spectacle window"
+msgstr "Spectacle-ის ახალი ფანჯრის გახსნა"
+
+msgid "Open and edit existing screenshot file"
+msgstr "ეკრანის ანაბეჭდის არსებული ფაილის გახსნა და ჩასწორება"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "გახსნა"
+
+msgid "Orientation and Script Detection"
+msgstr "ორიენტაცია და სკრიპტის ამოცნობა"
+
+msgid "Pause"
+msgstr "პაუზა"
+
+msgid "Play"
+msgstr "დაკვრა"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"დააყენეთ აუცილებელი პაკეტები:\n"
+"• tesseract\n"
+"• tesseract-ის ენის მონაცემები (მაგ: tesseract-ocr-eng ინგლისურისთვის)"
+
+msgid "Press screenshot key to:"
+msgstr "ეკრანის ანაბეჭდის ღილაკის ქმედება:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "გადახედვა:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "დაბეჭდვის შეცდომა. პრინტერის ინიციალიზაცია შეუძლებელია."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Spectacle-დან გასვლა ხელით შენახვის ან კოპირების შემდეგ."
+
+msgid "Quit after manual Save or Copy"
+msgstr "გასვლა ხელით შენახვის ან კოპირების შემდეგ"
+
+msgid "Quit after saving or copying an image"
+msgstr "გასვლა გამოსახულების შენახვის ან კოპირების შემდეგ"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"ეკრანის ჩაწერა მითითებული რეჟიმით. რეჟიმები:\n"
+"- r, რეგიონი\n"
+"- s, ეკრანი\n"
+"- w, ფანჯარა"
+
+msgid "Recording Settings"
+msgstr "ჩაწერის მორგება"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"ჩაწერა:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "ოთხკუთხედი რეგიონის მონიშვნა"
+
+msgid "Redo"
+msgstr "ბრძანების აღდგენა"
+
+msgid "Remember selected area:"
+msgstr "მონიშნული ადგილის დამახსოვრება:"
+
+msgid "Remember the last rectangular region"
+msgstr "ბოლო მართკუთხედი რეგიონის დამახსოვრება"
+
+msgid "Reset selection:"
+msgstr "მონიშვნის გაუქმება:"
+
+msgid "Resize selection rectangle:"
+msgstr "მონიშვნის მართკუთხედის ზომის შეცვლა:"
+
+msgid "Return focus to Spectacle"
+msgstr "ფოკუსის Spectacle-ზე დაბრუნება"
+
+msgid "Save &Location:"
+msgstr "შენახვის &მდებარეობა:"
+
+msgid "Save Location:"
+msgstr "შენახვის მდებარეობა:"
+
+msgid "Save file to default folder"
+msgstr "ნაგულისხმევ საქაღალდეში შენახვა"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "ეკრანის ანაბეჭდის ავტომატური შენახვა გადაღების შემდეგ"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "ზოგადი"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "გამოსახულების შენახვა"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "მალსახმობები"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Შენახვა"
+
+msgid "Shadow"
+msgstr "ჩრდილი"
+
+msgid "Share"
+msgstr "გაზიარება"
+
+msgid "Shortcuts"
+msgstr "მალსახმობები"
+
+msgid "Show magnifier:"
+msgstr "გამადიდებლის ჩვენება:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "ეკრანის ანაბეჭდის სურათზე თაგუნას კურსორის ჩვენება."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "ფანჯრის ეკრანის ანაბეჭდის გადაღებისას ფანჯრის ჩრდილის ჩვენება."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr ""
+"ფანჯრის ეკრანის ანაბეჭდის გადაღებისას ფანჯრის სათაურის ზოლისა და საზღვრის "
+"ჩვენება."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr ""
+"Spectacle დაიხურება ტექსტის ამოღების შემდეგ და ავტომატური შენახვა "
+"გამოტოვებული იქნება."
+
+msgid "Start in DBus-Activation mode"
+msgstr "DBus-ის აქტივაციის რეჟიმში გაშვება"
+
+msgid "Start in GUI mode (default)"
+msgstr "GUI რეჟიმში გაშვება (ნაგულისხმევი)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr ""
+"Spectacle-ის ახალი GUI-ის გაშვებული ასლის DBus-თან რეგისტრაციის გარეშე "
+"გაშვება"
+
+msgid "Stroke Color"
+msgstr "გამოძრავების ფერი"
+
+msgid "Stroke Width"
+msgstr "გამოძრავების სიგანე"
+
+msgid "Stroke:"
+msgstr "გამოძრავება:"
+
+msgid "Take Screenshot:"
+msgstr "ეკრანის ანაბეჭდის გადაღება:"
+
+msgid "Take a new Screenshot"
+msgstr "ახალი ეკრანის ანაბეჭდის გადაღება"
+
+msgid "Take a new screenshot"
+msgstr "ახალი ეკრანის ანაბეჭდის გადაღება"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "ეკრანის ანაბეჭდის გადაღება და გასვლა ინტერფეისის ჩვენების გარეშე"
+
+msgid "Take full screen screenshot"
+msgstr "მთელი ეკრანის ანაბეჭდის გადაღება"
+
+msgid "Take rectangular screenshot"
+msgstr "მართკუთხა ეკრანის ანაბეჭდის გადაღება"
+
+msgid "Take screenshot on click"
+msgstr "ეკრანის ანაბეჭდის დაწკაპუნებისას გადაღება"
+
+msgid "Text Recognition (OCR)"
+msgstr "ტექსტის ამოცნობა (OCR)"
+
+msgid "Text extraction:"
+msgstr "ტექსტის ამოღება:"
+
+msgid "The filename template used when saving screencasts"
+msgstr "ეკრანის ვიდეოს შენახვისას გამოყენებული ფაილის სახელის ნიმუში"
+
+msgid "The filename template used when saving screenshots"
+msgstr "ეკრანის ანაბეჭდების შენახვისას გამოყენებული ფაილის სახელის ნიმუში"
+
+msgid "The last used region the user selected"
+msgstr "მომხმარებლის მიერ ბოლოს გამოყენებული რეგიონი"
+
+msgid "The path of the file saved last"
+msgstr "ბოლოს შენახული ფაილის ბილიკი"
+
+msgid "To save to a sub-folder"
+msgstr "ქვესაქაღალდეში შენახვა"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr "გამოსახულების შენახვის შეცდომა. დაშორებულ ადგილას ატვირთვის შეცდომა."
+
+msgid "Undo"
+msgstr "ბრძანების გაუქმება"
+
+msgid "Until Spectacle is closed"
+msgstr "სანამ Spectacle დაიხურება"
+
+msgid "Use last-used capture mode"
+msgstr "ჩაჭერის ბოლოს გამოყენებული რეჟიმის გამოყენება"
+
+msgid "Use light background"
+msgstr "ღია ფონის გამოყენება"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "ეკრანის ანაბეჭდის გადაღებამდე წკაპის მოლოდინი. აუქმებს დაყოვნებას"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "ეკრანის ანაბეჭდის გადაღებამდე თაგუნას წკაპის დალოდება."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr "რა მოხდება, თუ ბეჭდვის ღილაკი Spectacle-ის მუშაობის დროს დააწვებით"
+
+msgid "What to do when Spectacle is launched"
+msgstr "რა ვქნა, როცა Spectacle გაეშვება"
+
+msgid "When launching Spectacle:"
+msgstr "Spectacle-ის გაშვებისას:"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"როცა გამოიყენება პარამეტრთან -f/--fullscreen ერთად, ყველა ეკრანი იგივე "
+"ზომამდე გადიდებული ჩაიწერება"
+
+msgid "Whether microphone audio is included in the recording"
+msgstr "არის, თუ არა მიკროფონიდან მომავალი ხმა ჩასმული ჩანაწერში"
+
+msgid "Whether system audio is included in the recording"
+msgstr "არის, თუ არა სისტემური ხმა ჩასმული ჩანაწერში"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "ეკრანის ანაბეჭდის სურათზე თაგუნას კურსორის ჩვენება"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "ვიდეოზე თაგუნას კურსორის ჩვენება"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"მოხდება თუ არა ეკრანის ანაბეჭდის გადაღება რეგიონის მონიშვნის და თაგუნას "
+"ღილაკის გაშვებისას"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "გამოჩნდება ეკრანის ანაბეჭდში ფანჯრის დეკორაციები, თუ არა"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "გამოჩნდება ეკრანის ანაბეჭდში ფანჯრის ჩრდილი, თუ არა"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "რეგიონის მონიშვნის ფანჯარაში ღია ფერების ნიღაბი გამოიყენება, თუ არა"
+
+msgid "While Spectacle is running"
+msgstr "სანამ Spectacle გაშვებულია"
+
+msgid "While holding Shift"
+msgstr "გეჭიროთ ღილაკი Shift"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"შეგიძლიათ გამოიყენოთ ადგილმჭერები ფაილის სახელებში, რომლებიც შენახვისას "
+"ტექსტით ჩანაცვლდება:"
+
+msgid "Zoom:"
+msgstr "გადიდება:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "AM/PM"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "AM/PM ან am/pm (ლოკალიზებული)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "დღე (01–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "დღე (1–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "დღე (გრძელი სახელი)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "დღე (მოკლე სახელი)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "საათი (00–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "საათი (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "საათი (0–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "საათი (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "მილიწამი (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "მილიწამი (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "წუთი (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "წუთი (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "თვე (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "თვე (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "თვე (გრძელი სახელი)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "თვე (მოკლე სახელი)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "წამი (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "წამი (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "წამები Unix ეპოქის შემდეგ"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "მიმდევრული ნუმერაცია, შევსებული დამატებითი '#' სიმბოლოებით"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "დროის სარტყელი (გრძელი სახელი)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "დროის სარტყელი (მოკლე სახელი)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "დროის სარტყლის წანაცვლება (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "დროის სარტყლის წანაცვლება (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "ფანჯრის სათაური"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "წელი (2 ციფრი)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "წელი (4 ციფრი)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "am/pm"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"დააყენეთ Qt-ის გამოსახულების ფორმატები, რომ Spectacle-სთვის ანიმაციის მქონე "
+"სისტემურ საათთან არსებულ ხატულა მიიღოთ. შემდეგ კი მისწერეთ ამ პაკეტის "
+"პრობლემის შესახებ თქვენ დისტრიბუტორს."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "WebP-ის მხარდაჭერა აღმოჩენილი არაა."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "ეკრანის ანაბეჭდი"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "ეკრანის ვიდეოჩანაწერი"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1px"
+msgstr[1] "%1px"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "გთხოვთ, მოითმინოთ"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"ჩაწერის დასასრულებლად დააწკაპუნეთ მოციმციმე წითელ ხატულაზე სისტემურ საათთან, "
+"ან დააჭირეთ ღილაკს <shortcut>%1</shortcut>."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"ჩაწერის დასასრულებლად დააწკაპუნეთ მოციმციმე წითელ ხატულაზე სისტემურ საათთან."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle ასრულებს ჩაწერას"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle იწერს"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle იწერს ხმით"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "ნაკლების ჩვენება"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "მეტის ჩვენება"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "ეკრანის ვიდეოჩანაწერები"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "ეკრანის ანაბეჭდები"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 Boudhayan Gupta"

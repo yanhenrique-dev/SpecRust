@@ -1,0 +1,1677 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: trunk-kf 5\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-08-01 14:13+0300\n"
+"Last-Translator: Moo <<>>\n"
+"Language-Team: Lithuanian <kde-i18n-lt@kde.org>\n"
+"Language: lt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : n%10>=2 && (n%100<10 || "
+"n%100>=20) ? 1 : n%10==0 || (n%100>10 && n%100<20) ? 2 : 3);\n"
+"X-Generator: Poedit 3.9\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "QImageWriter negali rašyti paveikslo: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "Ekrano įrašas buvo įrašytas į jūsų Vaizdo įrašų aplanką kaip „%1“."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "Ekrano kopija buvo įrašyta į jūsų Paveikslų aplanką kaip „%1“."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"Ekrano įrašui buvo suteiktas pavadinimas „%1“ ir jis įrašytas į „%2“, o "
+"ekrano įrašo failo kelias įrašytas į iškarpinę."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "Ekrano įrašas buvo įrašytas į „%2“ kaip „%1“."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"Ekrano kopijai buvo suteiktas pavadinimas „%1“ ir ji įrašyta į „%2“, o "
+"ekrano kopijos failo kelias įrašytas į iškarpinę."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "Ekrano kopija buvo įrašyta į „%2“ kaip „%1“."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1tšk."
+msgstr[1] "%2 %1tšk."
+msgstr[2] "%2 %1tšk."
+msgstr[3] "%2 %1tšk."
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1tšk."
+msgstr[1] "%2 %3 %1tšk."
+msgstr[2] "%2 %3 %1tšk."
+msgstr[3] "%2 %3 %1tšk."
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Jokios delsos"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "Kopijuoti"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "Kopijuoti vietą"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "Eksportuoti"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "Ištraukti tekstą"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "Pagalba"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "Parinktys"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "Įrašyti"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "Įrašyti kaip…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "Priimti"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "Atsisakyti"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "Taisyti…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Fotografuoti aktyvų langą"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Fotografuoti dabartinį monitorių"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Fotografuoti visą darbalaukį"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Fotografuoti stačiakampę sritį"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "Fotografuoti pasirinktą langą"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Fotografuoti langą po žymekliu"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Paleisti Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "Paleisti Spectacle nefotografuojant"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "Pradėti/Stabdyti srities įrašą"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "Pradėti/Stabdyti ekrano įrašą"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "Pradėti/Stabdyti lango įrašą"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "Aktyvus langas"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "Visi ekranai"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "Visi ekranai (suvienodinto mastelio)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "Dabartinis ekranas"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Visas ekranas"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Stačiakampė sritis"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "Pasirinkti langą"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "Langas po žymekliu"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "Naujas ekrano įrašas"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "Nauja ekrano kopija"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "Filmuoti"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "Kopijuoti į iškarpinę"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "Atverti vidinį aplanką"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "Atverti tekstų redaktoriuje"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "Užverti"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "Kita programa…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "Rodyklė"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "Sulieti"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "Apkirpti"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "Elipsė"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "Laisvas piešimas"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "Markeris"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "Nėra"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "Skaičius"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "Iškloti pikseliais"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "Stačiakampis"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "Pasirinkti"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "Linija"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "Tekstas"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "Ištraukti tekstą pagal kalbą"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "Įvyko klaida bandant filmuoti ekraną."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "Įvyko klaida darant ekrano kopiją."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Nepavyksta įrašyti ekrano kopiją, nes nepavyko sukurti katalogą:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Nepavyksta įrašyti ekrano kopiją, nes nepavyko sukurti nuotolinio katalogo:"
+"<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "Rastas kodas: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr ""
+"Nepavyko atverti failo deskriptoriaus, skirto KWin ekrano kopijos skaitymui."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "Ištraukiamas tekstas iš paveikslo..."
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "Rastas QR kodas su dvejetainiu turiniu."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "KWin ekrano įrašymas yra neprieinamas."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "Neprieinama jokia ekrano kopija."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "Paveiksle nerasta jokio teksto"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "Optinis ženklų atpažinimas yra neprieinamas."
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "Prieš ištraukdami tekstą, pasirinkite sritį"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Galimai susijusi informacija:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "Ekrano filmavimas neprieinamas naudojant X11."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "Teksto ištraukimas užbaigtas"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "Nepavyko ištraukti teksto"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "Ekrano kopija nukopijuota į iškarpinę."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"Ekrano kopija įrašyta kaip <link url=\"%1\">%2</link>, o jos vieta "
+"nukopijuota į iškarpinę"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr ""
+"Ekrano kopija buvo nukopijuota į iškarpinę ir įrašyta kaip <link "
+"url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "Ekrano kopija buvo įrašyta kaip <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The selected video format does not support audio."
+msgstr "Pasirinktas vaizdo įrašo formatas nepalaiko garso."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"Srautas užsivėrė, nes ekranas, kuriame yra paskirties sritis, pasikeitė "
+"taip, kad sutrikdė filmavimą."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Srautas užsivėrė, nes paskirties ekranas pasikeitė taip, kad sutrikdė "
+"filmavimą."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Srautas užsivėrė, nes paskirties langas pasikeitė taip, kad sutrikdė "
+"filmavimą."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"Vaizdo įrašas įrašytas kaip <link url=\"%1\">%2</link>, o jo vieta "
+"nukopijuota į iškarpinę"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "Vaizdo įrašo vieta nukopijuota į iškarpinę."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "Vaizdo įrašas buvo įrašytas kaip <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Nepalaikomi KWin ekrano kopijos tipo metaduomenys: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 ir %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "Spustelėkite ir tempkite norėdami žymėti sritį."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Spustelėkite ir tempkite, kad sukurtumėte žymėjimą.\n"
+"Du kartus spustelėkite žymėjimą, kad patvirtintumėte ir apkirptumėte.\n"
+"Spustelėkite dešiniuoju pelės mygtuku norėdami panaikinti žymėjimą."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "Blogas KWin ekrano kopijos formatas: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr "Nepavyko įrašyti ekrano įrašo. Nepavyko perkelti failo į vietą: %1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "KWin ekrano kopijos pipe2() patyrė nesėkmę: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"KWin ekrano kopijos užklausa patyrė nesėkmę:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "Bendrinant paveikslą, atsirado problemų: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "Blogas KWin ekrano kopijos aukštis: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "Blogas KWin ekrano kopijos plotis: %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "Tekstas nukopijuotas į iškarpinę.<nl/>Naudotos kalbos: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "Tekstas ištrauktas"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 nėra tinkama --record veiksena"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr ""
+"--scaled yra leidžiamas tik kartu su -f/--fullscreen ir jo bus nepaisoma"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Nepavyko eksportuoti vaizdo įrašo: Išvesties failo URL privalo būti tinkamas "
+"URL adresas su failo pavadinimu"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Nepavyko eksportuoti vaizdo įrašo: Laikinuoju failo URL privalo būti esamas "
+"vietinis failas"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "Nepavyko filmuoti: Failo URL nėra vietinis failas"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr ""
+"Nepavyko pasirinkti ekrano: Jokiame ekrane nenurodyta nėra pelės žymeklio "
+"vieta"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "Nepavyko pasirinkti lango: Nerasta jokių langų"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Ekrano filmavimo atsisakyta"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Lango filmavimo atsisakyta"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "Nepavyko filmuoti: Nepavyko sukurti aplanko (%1)"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "Nepavyko pasirinkti ekrano: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "Nepavyko pasirinkti lango: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr ""
+"Nepavyko filmuoti: Išvesties failo URL adresas nėra vietinis failas (%1)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr ""
+"Nepavyko filmuoti: Laikinojo failo URL adresas nėra vietinis failas (%1)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"Fotografuoti tik esamą iškylantįjį langą (tokį kaip meniu, paaiškinimas ir "
+"t.t.).\n"
+"Jei išjungta, iškylantieji langai yra fotografuojami kartu su pirminiu langu"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording"
+msgstr "Įtraukti į ekrano įrašą garsą iš numatytojo mikrofono"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording."
+msgstr "Įtraukti į ekrano įrašą garsą iš numatytojo mikrofono."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording"
+msgstr "Įtraukti į ekrano įrašą garsą, kuris šiuo metu atkuriamas sistemoje"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording."
+msgstr "Įtraukti į ekrano įrašą garsą, kuris šiuo metu atkuriamas sistemoje."
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr ""
+"Išeiti iš Spectacle po to, kai paveikslas buvo rankiniu būdu įrašytas ar "
+"nukopijuotas"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Lyg2: Pritraukti, kad būtų 45 laipsnių padidėjimai"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Lyg2: Pritraukti, kad būtų diagonalūs judesiai\n"
+"Vald: Keisti dydį iš vidaus"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Lyg2: Pritraukti, kad būtų tiesios linijos"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "Rodyti ekrano įraše pelės žymeklį"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "Rodyti ekrano įraše pelės žymeklį."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "Rodyti ekrano kopijos paveiksle pelės žymeklį"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "Rodyti lango šešėlį"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr ""
+"Rodyti lango antraštės juostą su suskleidimo/išskleidimo/užvėrimo mygtukais "
+"bei lango rėmeliu"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "Efekto stiprumas."
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "Ši ypatybė nepalaikoma dabartinėje platformoje"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Kiek laiko filmuojama: %1\n"
+"Spustelėkite norėdami užbagti filmavimą"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"Kiek laiko filmuojama: %1\n"
+"Spustelėkite norėdami pirma laiko stabdyti perteikimą (bus prarasti duomenys)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle filmuoja"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle filmuoja su garsu"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle užbaigia ekrano įrašą"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "Jokios delsos"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Visas ekranas"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Stačiakampė sritis"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Langas"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "Orientacija ir scenarijų aptikimas"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "Animuotas WebP (geriau nei GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (suderinamas, bet neefektyvus)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Stiprumas:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "Delsa:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "Fotografuoti spustelėjus"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "Fotografuoti tik esamą iškylantįjį langą"
+
+msgctxt "@option:check"
+msgid "Include mouse pointer"
+msgstr "Įtraukti pelės rodyklę"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "Įtraukti lango šešėlį"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "Įtraukti lango antraštę ir rėmelį"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "Užverti po to, kai buvo rankiniu būdu įrašyta ar nukopijuota"
+
+msgctxt "@option:check"
+msgid "Record microphone"
+msgstr "Įrašinėti mikrofoną"
+
+msgctxt "@option:check"
+msgid "Record system audio"
+msgstr "Įrašinėti sistemos garsą"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "Įtraukti pelės rodyklę"
+
+msgctxt "@option:check for recordings"
+msgid "Record microphone"
+msgstr "Įrašinėti mikrofoną"
+
+msgctxt "@option:check for recordings"
+msgid "Record system audio"
+msgstr "Įrašinėti sistemos garsą"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "Įtraukti pelės rodyklę"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Filmuoti:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Parinktys"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Ekrano kopijos nuostatos"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Padaryti ekrano kopiją:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "Eksportuoti"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Pagalba"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "Filmavimo veiksenos"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "Filmavimo nuostatos"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "Ekrano kopijos veiksenos"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "Ekrano kopijos nuostatos"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Filmavimas"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Ekrano kopija"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 sekundė"
+msgstr[1] "%1 sekundės"
+msgstr[2] "%1 sekundžių"
+msgstr[3] "%1 sekundė"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Neįrašyta"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Ekrano kopija buvo įrašyta į jūsų iškarpinę."
+
+msgid "Accept on click-and-release"
+msgstr "Priimti spustelėjus ir atleidus"
+
+msgid "Accept region selection on click-and-release"
+msgstr "Priimti srities žymėjimą spustelėjus ir atleidus"
+
+msgid "After taking a screenshot:"
+msgstr "Padarius ekrano kopiją:"
+
+msgid "Always"
+msgstr "Visada"
+
+msgid "Annotate"
+msgstr "Kurti anotacijas"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Atsisakyti (%1 sekundė)"
+msgstr[1] "Atsisakyti (%1 sekundės)"
+msgstr[2] "Atsisakyti (%1 sekundžių)"
+msgstr[3] "Atsisakyti (%1 sekundė)"
+
+msgid "Cancel:"
+msgstr "Atsisakyti:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Nepavyksta įrašyti tuščio ekrano kopijos paveikslo."
+
+msgid "Cannot save screenshot. Error while opening file."
+msgstr "Nepavyksta įrašyti ekrano kopijos. Klaida atveriant failą."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "Nepavyksta įrašyti ekrano kopijos. Klaida rašant į failą."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"Nepavyksta įrašyti ekrano kopijos. Klaida rašant į laikinąjį vietinį failą."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr ""
+"Nepavyksta įrašyti ekrano kopijos. Įrašymui netinkamas failo pavadinimas."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Fotografuoti stačiakampę ekrano sritį"
+
+msgid "Capture on click"
+msgstr "Fotografuoti spustelėjus"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"Darant lango ekrano kopiją, fotografuoti tik esamą iškylantįjį langą (tokį "
+"kaip meniu, paaiškinimas ir t.t.). Jei išjungta, iškylantieji langai yra "
+"fotografuojami kartu su pirminiu langu."
+
+msgid "Capture the active window"
+msgstr "Fotografuoti aktyvų langą"
+
+msgid "Capture the current monitor"
+msgstr "Fotografuoti dabartinį monitorių"
+
+msgid "Capture the current pop-up only"
+msgstr "Fotografuoti tik esamą iškylantįjį langą"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Fotografuoti visą darbalaukį (pagal numatymą)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Fotografuoti šiuo metu po pele esantį langą, neskaitant iškylančiųjų meniu "
+"pirminius langus"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Fotografuoti šiuo metu po pele esantį langą, įskaitant iškylančiųjų meniu "
+"pirminius langus"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "Iškarpinės veiksmas, kurį reikėtų atlikti padarius ekrano kopiją"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "Užverti po ištraukimo (praleidžia automatinį įrašymą)"
+
+msgid "Compression Quality:"
+msgstr "Glaudinimo kokybė:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Nuostolingųjų failo formatų glaudinimo kokybė"
+
+msgid "Configure Spectacle…"
+msgstr "Konfigūruoti Spectacle…"
+
+msgid "Copy file location to clipboard"
+msgstr "Kopijuoti failo vietą į iškarpinę"
+
+msgid "Copy image to clipboard"
+msgstr "Kopijuoti paveikslą į iškarpinę"
+
+msgid "Create new selection rectangle:"
+msgstr "Sukurti naują žymėjimo stačiakampį:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " sek."
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 sek."
+
+msgid "Default filename"
+msgstr "Numatytasis failo pavadinimas"
+
+msgid "Default languages for OCR text recognition"
+msgstr "Numatytosios optinio ženklų atpažinimo kalbos"
+
+msgid "Default save image format"
+msgstr "Numatytasis įrašomo paveikslo formatas"
+
+msgid "Default video format"
+msgstr "Numatytasis vaizdo įrašo formatas"
+
+msgid "Delay"
+msgstr "Delsa"
+
+msgid "Delay:"
+msgstr "Delsa:"
+
+msgid "Do not copy anything"
+msgstr "Nieko nekopijuoti"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Nedaryti ekrano kopijos automatiškai"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "opensuse.lietuviu.kalba@gmail.com, <>"
+
+msgid "Filename:"
+msgstr "Pavadinimas:"
+
+msgid "Fill Color"
+msgstr "Užpildo spalva"
+
+msgid "Fill:"
+msgstr "Užpildas:"
+
+msgid "Finish recording"
+msgstr "Baigti filmavimą"
+
+msgid "Font Color"
+msgstr "Šrifto spalva"
+
+msgid "Font:"
+msgstr "Šriftas:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "Nuostolingiesiems paveikslų formatams, tokiems kaip JPEG"
+
+msgid "General:"
+msgstr "Bendri:"
+
+msgid "Help"
+msgstr "Pagalba"
+
+msgid "Image Zoom"
+msgstr "Paveikslo mastelis"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "Foninėje veiksenoje kopijuoti ekrano kopijos failo kelią į iškarpinę"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"Foninėje veiksenoje, kopijuoti ekrano kopijos paveikslą į iškarpinę, nebent "
+"taip pat yra naudojamas -o."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "Foninėje veiksenoje delsa prieš darant ekrano kopiją (milisekundėmis)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr "Foninėje veiksenoje nerodyti pranešimo, kai yra padaroma ekrano kopija"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "Foninėje veiksenoje į ekrano kopiją neįtraukti langų dekoracijų"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "Foninėje veiksenoje į ekrano kopiją neįtraukti šešėlių"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "Foninėje veiksenoje į ekrano kopiją įtraukti pelės rodyklę"
+
+msgid "In background mode, save image to specified file"
+msgstr "Foninėje veiksenoje įrašyti paveikslą į nurodytą failą"
+
+msgid "Include mouse pointer"
+msgstr "Įtraukti pelės rodyklę"
+
+msgid "Include window shadow"
+msgstr "Įtraukti lango šešėlį"
+
+msgid "Include window titlebar and borders"
+msgstr "Įtraukti lango antraštę ir rėmelį"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " sekundė"
+msgstr[1] " sekundės"
+msgstr[2] " sekundžių"
+msgstr[3] " sekundė"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 sekundė"
+msgstr[1] "%2 sekundės"
+msgstr[2] "%2 sekundžių"
+msgstr[3] "%2 sekundė"
+
+msgid "KDE Screenshot Utility"
+msgstr "KDE ekrano kopijų darymo programa"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Lyg2: Didintuvas"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Lyg2: Keisti dydį 1 pikselio žingsniais"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Lyg2: Keisti dydį 1 pikselio žingsniais"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Krypties klavišai"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Krypties klavišai + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Įvedimo (Enter) klavišas"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Grįžimo (Esc) klavišas"
+
+msgid "Languages for OCR:"
+msgstr "Optinio ženklų atpažinimo kalbos:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "Paskutinis \"Įrašyti kaip\" veiksmui naudotas kelias"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Paleisti Spectacle nedarant ekrano kopijos"
+
+msgid "Math/Equation Detection"
+msgstr "Matematikos/Lygčių aptikimas"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Dvikartis spustelėjimas"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Rankenėlių tempimas"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Tempimas žymėjimo stačiakampio viduje"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Tempimas už žymėjimo stačiakampio ribų"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Kairiojo mygtuko atleidimas"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Dešinysis spustelėjimas"
+
+msgid "Move selection rectangle:"
+msgstr "Perkelti žymėjimo stačiakampį:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Mindaugas Baranauskas, Moo"
+
+msgid "Never"
+msgstr "Niekada"
+
+msgid "New Screenshot"
+msgstr "Nauja ekrano kopija"
+
+msgid "No OCR language data available."
+msgstr "Nėra prieinama jokia optinio ženklų atpažinimo duomenų kalba."
+
+msgid "Number for number annotations"
+msgstr "Skaičių anotacijų skaičius"
+
+msgid "Number:"
+msgstr "Skaičius:"
+
+msgid "OCR engine is initializing…"
+msgstr "Inicijuojamas optinio ženklų atpažinimo modulis…"
+
+msgid "OCR engine is not available."
+msgstr "Optinio ženklų atpažinimo modulis yra neprieinamas."
+
+msgid "OCR functionality is not available"
+msgstr "Optinio ženklų atpažinimo funkcionalumas yra neprieinamas"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr ""
+"Optinis ženklų atpažinimas yra neprieinamas. Įsidiekite Tesseract optinį "
+"ženklų atpažinimą."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"Wayland aplinkoje, Spectacle reikalauja KDE Plasma KWin kompozitoriaus, "
+"kuris, atrodo, nėra prieinamas. Naudokite Spectacle programą KDE Plasma "
+"aplinkoje arba naudokite kitą ekrano kopijos įrankį."
+
+msgid "Only capture the current pop up menu"
+msgstr "Fotografuoti tik esamą iškylantįjį meniu"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Atverti numatytąjį ekrano kopijų aplanką"
+
+msgid "Open a new Spectacle window"
+msgstr "Atverti naują Spectacle langą"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Atverti ir taisyti esamą ekrano kopijos failą"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Atverti"
+
+msgid "Orientation and Script Detection"
+msgstr "Orientacija ir scenarijų aptikimas"
+
+msgid "Pause"
+msgstr "Pristabdyti"
+
+msgid "Play"
+msgstr "Atkurti"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"Įsidiekite reikalingus paketus:\n"
+"• tesseract\n"
+"• tesseract kalbos duomenis (pvz., tesseract-ocr-lit skirtas lietuvių kalbos "
+"palaikymui)"
+
+msgid "Press screenshot key to:"
+msgstr "Paspauskite ekrano kopijos klavišą, norėdami:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Peržiūra:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Nepavyko atspausdinti. Nepavyko inicijuoti spausdintuvo."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Rankiniu būdu įrašius ar nukopijavus paveikslą, išeiti iš Spectacle."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Rankiniu būdu įrašius ar nukopijavus, užverti"
+
+msgid "Quit after saving or copying an image"
+msgstr "Įrašius ar nukopijavus paveikslą, išeiti iš Spectacle"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"Filmuoti ekraną naudojant nurodytą veikseną. Veiksenos:\n"
+"- r, sritis\n"
+"- s, ekranas\n"
+"- w, langas"
+
+msgid "Recording Settings"
+msgstr "Filmavimo nuostatos"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"Filmuojama:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "Stačiakampės srities žymėjimas"
+
+msgid "Redo"
+msgstr "Grąžinti"
+
+msgid "Remember selected area:"
+msgstr "Įsiminti pažymėtą sritį:"
+
+msgid "Remember the last rectangular region"
+msgstr "Įsiminti paskutinę stačiakampę sritį"
+
+msgid "Reset selection:"
+msgstr "Atstatyti žymėjimą:"
+
+msgid "Resize selection rectangle:"
+msgstr "Keisti žymėjimo stačiakampio dydį:"
+
+msgid "Return focus to Spectacle"
+msgstr "Grąžinti fokusavimą į Spectacle"
+
+msgid "Save &Location:"
+msgstr "Įrašymo &vieta:"
+
+msgid "Save Location:"
+msgstr "Įrašymo vieta:"
+
+msgid "Save file to default folder"
+msgstr "Įrašyti failą į numatytąjį aplanką"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Padarius ekrano kopiją, automatiškai ją įrašyti"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Bendra"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Paveikslų įrašymas"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Spartieji klavišai"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Vaizdo įrašų įrašymas"
+
+msgid "Shadow"
+msgstr "Šešėlis"
+
+msgid "Share"
+msgstr "Bendrinti"
+
+msgid "Shortcuts"
+msgstr "Spartieji klavišai"
+
+msgid "Show magnifier:"
+msgstr "Rodyti didintuvą:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Rodyti ekrano kopijos paveiksle pelės žymeklį."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "Darant lango ekrano kopiją, rodyti lango šešėlį."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr "Darant lango ekrano kopiją, rodyti lango antraštės juostą ir rėmelį."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr ""
+"Po teksto ištraukimo Spectacle bus užverta, o automatinis įrašymas bus "
+"praleistas."
+
+msgid "Start in DBus-Activation mode"
+msgstr "Paleisti DBus-Activation veiksenoje"
+
+msgid "Start in GUI mode (default)"
+msgstr "Paleisti grafinės naudotojo sąsajos veiksenoje (pagal numatymą)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr ""
+"Paleidžia naują grafinės naudotojo sąsajos egzempliorių be registracijos su "
+"DBus"
+
+msgid "Stroke Color"
+msgstr "Brūkštelėjimo spalva"
+
+msgid "Stroke Width"
+msgstr "Brūkštelėjimo plotis"
+
+msgid "Stroke:"
+msgstr "Brūkštelėjimas:"
+
+msgid "Take Screenshot:"
+msgstr "Padaryti ekrano kopiją:"
+
+msgid "Take a new Screenshot"
+msgstr "Padaryti naują ekrano kopiją"
+
+msgid "Take a new screenshot"
+msgstr "Padaryti naują ekrano kopiją"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Padaryti ekrano kopiją ir išeiti, nerodant grafinės naudotojo sąsajos"
+
+msgid "Take full screen screenshot"
+msgstr "Padaryti viso ekrano kopiją"
+
+msgid "Take rectangular screenshot"
+msgstr "Padaryti stačiakampę ekrano kopiją"
+
+msgid "Take screenshot on click"
+msgstr "Padaryti ekrano kopiją spustelėjus"
+
+msgid "Text Recognition (OCR)"
+msgstr "Teksto atpažinimas (Optinis ženklų atpažinimas)"
+
+msgid "Text extraction:"
+msgstr "Teksto ištraukimas:"
+
+msgid "The filename template used when saving screencasts"
+msgstr "Failo pavadinimo šablonas, naudojamas įrašant ekrano įrašus"
+
+msgid "The filename template used when saving screenshots"
+msgstr "Failo pavadinimo šablonas, naudojamas įrašant ekrano kopijas"
+
+msgid "The last used region the user selected"
+msgstr "Paskutinė naudotojo naudota pažymėta sritis"
+
+msgid "The path of the file saved last"
+msgstr "Paskutinio įrašyto failo kelias"
+
+msgid "To save to a sub-folder"
+msgstr "Norėdami įrašyti į poaplankį"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr "Nepavyko įrašyti paveikslo. Nepavyko įkelti failo į nuotolinę vietą."
+
+msgid "Undo"
+msgstr "Atšaukti"
+
+msgid "Until Spectacle is closed"
+msgstr "Kol Spectacle bus užverta"
+
+msgid "Use last-used capture mode"
+msgstr "Naudoti paskutinę naudotą fotografavimo veikseną"
+
+msgid "Use light background"
+msgstr "Naudoti šviesų foną"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr ""
+"Prieš darant ekrano kopiją, laukti spustelėjimo. Padaro delsos parinktį "
+"negaliojančią"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Prieš fotografuojant ekrano kopiją, laukti pelės mygtuko spustelėjimo."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr ""
+"Kas turėtų nutikti, kai paspaudžiamas spausdinimo klavišas, o Spectacle jau "
+"yra paleista"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Ką daryti, kai Spectacle yra paleista"
+
+msgid "When launching Spectacle:"
+msgstr "Paleidžiant Spectacle:"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"Kai naudojamas kartu su -f/--fullscreen, fotografuoti visus ekranus "
+"suvienodinto mastelio"
+
+msgid "Whether microphone audio is included in the recording"
+msgstr "Ar mikrofono garsas bus įtrauktas į ekrano įrašą"
+
+msgid "Whether system audio is included in the recording"
+msgstr "Ar sistemos garsas bus įtrauktas į ekrano įrašą"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Ar pelės žymeklis bus įtrauktas į ekrano kopiją"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Ar pelės žymeklis bus įtrauktas į vaizdo įrašą"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"Ar ekrano kopija turėtų būti padaroma pažymėjus sritį ir paleidus pelės "
+"mygtuką"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Ar lango dekoracijos bus įtrauktos į ekrano kopiją"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Ar lango šešėlis bus įtrauktas į ekrano kopiją"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "Ar srities žymėjimo dialoge naudoti šviesios spalvos kaukę"
+
+msgid "While Spectacle is running"
+msgstr "Kol Spectacle yra paleista"
+
+msgid "While holding Shift"
+msgstr "Laikant nuspaustą Lyg2"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"Galite failo pavadinime naudoti šiuos pakaitos simbolius, kurie, įrašant "
+"failą, bus pakeisti faktiniu tekstu:"
+
+msgid "Zoom:"
+msgstr "Mastelis:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "AM/PM"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "AM/PM arba am/pm (lokalizuota)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "Diena (01–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "Diena (1–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr ""
+"Diena (\n"
+"inimas)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "Diena (trumpas pavadinimas)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "Valanda (00–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "Valanda (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "Valanda (0–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "Valanda (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "Milisekundė (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "Milisekundė (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "Minutė (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "Minutė (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "Mėnesis (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "Mėnesis (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "Mėnesis (ilgas pavadinimas)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "Mėnesis (trumpas pavadinimas)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "Sekundė (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "Sekundė (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Sekundės nuo Unix epochos pradžios"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr ""
+"Nuoseklus numeravimas, kai įterpiant papildomus „#“ simbolius, bus rašoma "
+"daugiau nulių"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "Laiko juosta (ilgas pavadinimas)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "Laiko juosta (trumpas pavadinimas)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "Laiko juostos poslinkis (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "Laiko juostos poslinkis (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "Lango antraštė"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "Metai (2 skaitmenys)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "Metai (4 skaitmenys)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "am/pm"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Įsidiekite Qt paveikslų formatus, kad matytumėte animuotas Spectacle "
+"sistemos dėklo piktogramas, o tuomet praneškite apie šią pakavimo problemą "
+"savo platinamojo paketo platintojui."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "Trūksta WebP palaikymo."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Ekrano kopija"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Ekrano įrašas"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1piks."
+msgstr[1] "%1piks."
+msgstr[2] "%1piks."
+msgstr[3] "%1piks."
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "Palaukite"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"Norėdami užbaigti filmavimą spustelėkite sistemos dėkle raudoną pulsuojančią "
+"piktogramą arba paspauskite <shortcut>%1</shortcut>."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"Norėdami užbaigti filmavimą spustelėkite sistemos dėkle raudoną pulsuojančią "
+"piktogramą."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle užbaigia ekrano įrašą"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle filmuoja"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle filmuoja su garsu"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "Rodyti mažiau"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Rodyti daugiau"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Ekrano įrašai"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Ekrano kopijos"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 Boudhayan Gupta"

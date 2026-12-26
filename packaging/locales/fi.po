@@ -1,0 +1,1645 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-08-25 10:12+0300\n"
+"Last-Translator: Tommi Nieminen <translator@legisign.org>\n"
+"Language-Team: Finnish <kde-i18n-doc@kde.org>\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Lokalize 25.04.0\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "QImageWriter ei voi kirjoittaa kuvaa: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "Nauhoitus tallennettiin Videot-kansioon nimellä ”%1”."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "Kuvakaappaus tallennettiin Kuvat-kansioon nimellä ”%1”."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"Nauhoitus tallennettiin kansioon ”%2” nimellä ”%1” ja sen sijainti "
+"kopioitiin leikepöydälle."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "Nauhoitus tallennettiin kansioon ”%2” nimellä ”%1”."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"Ruutukaappaus tallennettiin kansioon ”%2” nimellä ”%1” ja sen sijainti "
+"kopioitiin leikepöydälle."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "Kuvakaappaus tallennettiin kansioon ”%2” nimellä ”%1”."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1 pt"
+msgstr[1] "%2 %1 pt"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1 pt"
+msgstr[1] "%2 %3 %1 pt"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Ei viivettä"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "Kopioi"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "Kopioi sijainti"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "Vie"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "Lue teksti"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "Ohje"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "Valinnat"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "Tallenna"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "Tallenna nimellä…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "Hyväksy"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "Peru"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "Muokkaa…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Kaappaa aktiivinen ikkuna"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Kaappaa nykyinen näyttö"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Kaappaa koko työpöytä"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Kaappaa suorakulmainen alue"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "Kaappaa valittu ikkuna"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Kaappaa osoittimen alla oleva ikkuna"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Käynnistä Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "Käynnistä Spectacle kaappaamatta kuvaa"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "Aloita tai lopeta alueen nauhoitus"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "Aloita tai lopeta näytön nauhoitus"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "Aloita tai lopeta ikkunan nauhoitus"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "Aktiivinen ikkuna"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "Kaikki näytöt"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "Kaikki näytöt (skaalattuna samaan kokoon)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "Nykyinen näyttö"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Koko näyttö"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Suorakulmainen alue"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "Valitse ikkuna"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "Osoittimen alla oleva ikkuna"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "Uusi nauhoitus"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "Uusi kuvakaappaus"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "Nauhoita"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "Kopioi leikepöydälle"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "Avaa yläkansio"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "Avaa tekstimuokkaimeen"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "Sulje"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "Muu sovellus…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "Nuoli"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "Sumenna"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "Rajaa"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "Soikio"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "Vapaa käsi"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "Korostus"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "Ei mitään"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "Numero"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "Pikselöi"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "Nelikulmio"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "Valitse"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "Viiva"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "Teksti"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "Lue teksti kielen mukaan"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "Yritettäessä nauhoittaa näyttöä tapahtui virhe."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "Kuvakaappausta otettaessa tapahtui virhe."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Ruutukaappausta ei voitu tallentaa, koska kansion luonti epäonnistui:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Ruutukaappausta ei voitu tallentaa, koska etäkansion luonti epäonnistui:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "Löytyi koodi: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr "Ei voitu avata tiedostokuvainta KWin-kuvakaappauksen lukemiseksi."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "Luetaan kuvasta tekstiä…"
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "Löytyi binaaria sisältävä QR-koodi."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "KWin-näytöntoisto ei ole käytettävissä."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "Ruutukaappausta ei ole saatavilla."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "Kuvasta ei löytynyt tekstiä"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "Tekstintunnistus ei ole käytettävissä."
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "Valitse alue ennen tekstin lukua"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Mahdollisesti asiaan liittyvää tietoa:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "Näyttönauhoitus ei ole käytettävissä X11:ssä."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "Tekstin luku valmistui"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "Tekstin luku epäonnistui"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "Kuvakaappaus kopioitiin leikepöydälle."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"Kuvakaappaus tallennettiin nimelle <link href=\"%1\">%2</link>, ja sen "
+"sijainti kopioitiin leikepöydälle"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr ""
+"Kuvakaappaus kopioitiin leikepöydälle ja tallennettiin nimellä <link "
+"href=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "Kuvakaappaus tallennettiin nimelle <link href=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The selected video format does not support audio."
+msgstr "Valittu videomuoto ei tue ääntä."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"Virta sulkeutui, koska kohdealueen sisältävä näyttö muuttui nauhoitusta "
+"häiritsevällä tavalla."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Virta sulkeutui, koska kohdenäyttö muuttui nauhoitusta häiritsevällä tavalla."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Virta sulkeutui, koska kohdeikkuna muuttui nauhoitusta häiritsevällä tavalla."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"Video tallennettiin nimelle <link href=\"%1\">%2</link>, ja sen sijainti "
+"kopioitiin leikepöydälle"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "Videon sijainti on kopioitu leikepöydälle."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "Video tallennettiin nimelle <link href=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Ei-tuettu Kwin-kuvakaappaustyypin metatieto: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 ja %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "Valitse napsauttamalla ja vetämällä."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Valitse napsauttamalla ja vetämällä.\n"
+"Hyväksy ja rajaa valinta kaksoisnapsauttamalla.\n"
+"Tyhjennä valinta oikealla painikkeella."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "Virheellinen KWin-kuvakaappauksen muoto: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr ""
+"Nauhoituksen tallennus epäonnistui. Tiedostoa ei voitu siirtää kohteeseen: %1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "pipe2() epäonnistui KWin-kuvakaappaukselle: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"Kwin-kuvakaappauspyyntö epäonnistui:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "Kuvaa jaettaessa tapahtui virhe: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "Virheellinen KWin-kuvakaappauksen korkeus: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "Virheellinen KWin-kuvakaappauksen leveys: %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "Teksti kopioitiin leikepöydälle.<nl/>Käytetyt kielet: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "Teksti luettu"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 ei ole kelvollinen moodi --record"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr ""
+"--scaled sallitaan vain yhdessä -f/--fullscreen-valitsimen kanssa ja "
+"sivuutetaan"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Videon vienti epäonnistui: Tiedoston on oltava kelvollinen URL-osoite ja "
+"tiedostonimi"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Videon vienti epäonnistui: Väliaikaisen tiedoston URL on oltava paikallinen "
+"olemassa oleva tiedosto"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "Nauhoitus epäonnistui: Tiedoston URL ei ole paikallinen tiedosto"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr ""
+"Näytön valinta epäonnistui: Mikään näyttö ei sisältänyt hiiriosoittimen "
+"sijaintia"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "Ikkunaa ei voitu valita: Ikkunaa ei löytynyt"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Näytön nauhoitus on peruutettu"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Ikkunan nauhoitus on peruutettu"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "Nauhoitus epäonnistui: kansiota (%1) ei voi luoda"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "Näyttöä ei voitu valita: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "Ikkunaa ei voitu valita: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr "Nauhoitus epäonnistui: tulostiedoston osoite ei ole paikallinen (%1)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr ""
+"Nauhoitus epäonnistui: väliaikaistiedoston osoite ei ole paikallinen (%1)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"Kaappaa vain nykyinen ponnahdusikkuna (kuten valikko tai työkaluvihje).\n"
+"Ellei ole käytössä, ponnahdusikkuna tallennetaan pääikkunan kanssa"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording"
+msgstr "Sisällytä nauhoitukseen oletusmikrofonista tuleva ääni"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording."
+msgstr "Sisällytä nauhoitukseen oletusmikrofonista tuleva ääni."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording"
+msgstr "Sisällytä nauhoitukseen järjestelmässä toistettava ääni"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording."
+msgstr "Sisällytä nauhoitukseen järjestelmässä toistettava ääni."
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "Lopeta Spectacle kuvan tallentamisen tai kopioimisen jälkeen"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Vaihto: kiinnity 45° askelin"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Vaihto: kiinnity poikittaisliikkeisiin\n"
+"\n"
+"Ctrl: muuta kokoa keskeltä"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Vaihto: kiinnity suoriin viivoihin"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "Näytä näyttönauhoituksessa hiiriosoitin"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "Näytä hiiriosoitin näytön nauhoituksessa."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "Näytä kaapatussa kuvassa hiiriosoitin"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "Näytä ikkunan varjostus"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr "Näytä ikkunan otsikkopalkki, sen painikkeet ja reunus"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "Tehosteen voimakkuus."
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "Nykyinen alusta ei tue tätä ominaisuutta"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Nauhoituksen kesto: %1\n"
+"Lopeta nauhoitus napsauttamalla"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"Nauhoituksen kesto: %1\n"
+"Lopeta nauhoitus etuajassa napsauttamalla (tietoa menetetään)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle nauhoittaa"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle nauhoittaa (myös äänen)"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle viimeistelee nauhoitusta"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "Ei viivettä"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Koko näyttö"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Suorakulmainen alue"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Aktiivinen ikkuna"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "Suunta ja kirjoitusjärjestelmän tunnistus"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "Animoitu WebP (parempi kuin GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (yhteensopiva mutta tehoton)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Voimakkuus:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "Viive:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "Kaappaa napsautettaessa"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "Kaappaa vain nykyinen ponnahdusikkuna"
+
+msgctxt "@option:check"
+msgid "Include mouse pointer"
+msgstr "Sisällytä hiiriosoitin"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "Kaappaa ikkunan varjo"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "Kaappaa myös otsikkopalkki ja reunat"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "Lopeta tallennuksen tai kopioinnin jälkeen"
+
+msgctxt "@option:check"
+msgid "Record microphone"
+msgstr "Nauhoita mikrofoni"
+
+msgctxt "@option:check"
+msgid "Record system audio"
+msgstr "Nauhoita järjestelmä-ääni"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "Kaappaa myös hiiriosoitin"
+
+msgctxt "@option:check for recordings"
+msgid "Record microphone"
+msgstr "Nauhoita mikrofoni"
+
+msgctxt "@option:check for recordings"
+msgid "Record system audio"
+msgstr "Nauhoita järjestelmä-ääni"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "Kaappaa myös hiiriosoitin"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Tee nauhoitus:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Valinnat"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Kuvakaappausasetukset"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Ota kuvakaappaus:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "Vie"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Ohje"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "Nauhoitustilat"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "Nauhoitusasetukset"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "Kuvakaappaustilat"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "Kuvakaappausasetukset"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Nauhoitus"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Kuvakaappaus"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 sekunti"
+msgstr[1] "%1 sekuntia"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Ei tallennettu"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Kuvakaappaus tallennettiin leikepöydälle."
+
+msgid "Accept on click-and-release"
+msgstr "Painamalla ja vapauttaminen hyväksyy"
+
+msgid "Accept region selection on click-and-release"
+msgstr "Hyväksy alueen valinta napsauttamalla ja vapauttamalla"
+
+msgid "After taking a screenshot:"
+msgstr "Kuvakaappauksen jälkeen:"
+
+msgid "Always"
+msgstr "Aina"
+
+msgid "Annotate"
+msgstr "Merkitse"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Peru (%1 sekunti)"
+msgstr[1] "Peru (%1 sekuntia)"
+
+msgid "Cancel:"
+msgstr "Peru:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Tyhjää kuvakaappausta ei voi tallentaa."
+
+msgid "Cannot save screenshot. Error while opening file."
+msgstr "Kuvakaappausta ei voida tallentaa. Virhe avattaessa tiedostoa."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr ""
+"Kuvakaappauksen tallentaminen epäonnistui. Tiedostoa tallennettaessa sattui "
+"virhe."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"Kuvakaappauksen tallentaminen epäonnistui. Paikalliseen väliaikaistiedostoon "
+"kirjoitettaessa sattui virhe."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "Kuvakaappauksen tallennus epäonnistui. Tiedostonimi on virheellinen."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Kaappaa suorakulmainen alue näytöstä"
+
+msgid "Capture on click"
+msgstr "Napsautusviive"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"Kaappaa ikkunaa kaapattaessa vain nykyinen ponnahdusikkuna (kuten valikko "
+"tai työkaluvihje). Ellei asetus ole käytössä, kaapataan myös emoikkuna."
+
+msgid "Capture the active window"
+msgstr "Kaappaa aktiivinen ikkuna"
+
+msgid "Capture the current monitor"
+msgstr "Kaappaa nykyinen näyttö"
+
+msgid "Capture the current pop-up only"
+msgstr "Kaappaa vain nykyinen ponnahdusikkuna"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Kaappaa koko työpöytä (oletus)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Kaappaa osoittimen alla oleva ikkuna pois lukien ikkunat, joihin "
+"ponnahdusvalikot kuuluvat"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Kaappaa osoittimen alla oleva ikkuna mukaan lukien ikkunat, joihin "
+"ponnahdusvalikot kuuluvat"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr ""
+"Leikepöydän toiminto, joka suoritetaan kuvakaappauksen ottamisen jälkeen"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "Sulje luettuasi (ohittaa automaattitallennuksen)"
+
+msgid "Compression Quality:"
+msgstr "Pakkauksen laatu:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Häviöllisten tiedostomuotojen pakkauslaatu"
+
+msgid "Configure Spectacle…"
+msgstr "Spectaclen asetukset…"
+
+msgid "Copy file location to clipboard"
+msgstr "Kopioi tiedoston sijainti leikepöydälle"
+
+msgid "Copy image to clipboard"
+msgstr "Kopioi kuva leikepöydälle"
+
+msgid "Create new selection rectangle:"
+msgstr "Luo uusi valintakulmio:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " sekuntia"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 sekuntia"
+
+msgid "Default filename"
+msgstr "Oletustiedostonimi"
+
+msgid "Default languages for OCR text recognition"
+msgstr "Tekstintunnistuksen oletuskielet"
+
+msgid "Default save image format"
+msgstr "Oletustiedostomuoto"
+
+msgid "Default video format"
+msgstr "Oletus videomuoto"
+
+msgid "Delay"
+msgstr "Viive"
+
+msgid "Delay:"
+msgstr "Viive:"
+
+msgid "Do not copy anything"
+msgstr "Älä kopioi mitään"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Älä kaappaa automaattisesti"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "lasse.liehu@gmail.com, translator@legisign.org, mrkujansuu@gmail.com"
+
+msgid "Filename:"
+msgstr "Tiedostonimi:"
+
+msgid "Fill Color"
+msgstr "Täyttöväri"
+
+msgid "Fill:"
+msgstr "Täyttö:"
+
+msgid "Finish recording"
+msgstr "Lopeta nauhoitus"
+
+msgid "Font Color"
+msgstr "Fonttiväri"
+
+msgid "Font:"
+msgstr "Fontti:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "Häviöllisille kuvamuodoille (kuten JPEG)"
+
+msgid "General:"
+msgstr "Perusasetukset:"
+
+msgid "Help"
+msgstr "Ohje"
+
+msgid "Image Zoom"
+msgstr "Kuvan lähennys"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "Kopioi tausta-ajossa ruutukaappaustiedoston sijainti leikepöydälle"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"Kopioi tausta-ajossa ruutukaappaus leikepöydälle, ellei -o-valitsinta ole "
+"annettu."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "Viivytä tausta-ajossa kuvan kaappaamista (aika millisekunteina)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr "Tausta-ajossa älä näytä ilmoitusta, kun kaappaus otetaan"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "Sisällytä tausta-ajossa kuvakaappaukseen ikkunakoristeet"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "Jätä tausta-ajossa varjot pois kuvakaappauksesta"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "Sisällytä tausta-ajossa kuvakaappaukseen osoitin"
+
+msgid "In background mode, save image to specified file"
+msgstr "Tallenna tausta-ajossa kuva annettuun tiedostoon"
+
+msgid "Include mouse pointer"
+msgstr "Kaappaa myös hiiriosoitin"
+
+msgid "Include window shadow"
+msgstr "Kaappaa myös ikkunan varjo"
+
+msgid "Include window titlebar and borders"
+msgstr "Kaappaa myös otsikkopalkki ja reunat"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " sekunti"
+msgstr[1] " sekunti"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 sekunti"
+msgstr[1] "%2 sekuntia"
+
+msgid "KDE Screenshot Utility"
+msgstr "KDE:n kuvakaappaustyökalu"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Vaihto: Suurennuslasi"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Vaihto: Siirry 1 kuvapisteen askelin"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Vaihto: Muuta kokoa 1 kuvapisteen askelin"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Nuolinäppäimet"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Nuolinäppäimet + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Seuraavan merkin erikoismerkityksen poisto"
+
+msgid "Languages for OCR:"
+msgstr "Tekstintunnistuskielet:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "Viimeisin ”Tallenna nimellä” sijainti"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Käynnistä Spectacle kaappaamatta kuvaa"
+
+msgid "Math/Equation Detection"
+msgstr "Matematiikan tunnistus"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Kaksoisnapsautus"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Vetokahvat"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Vedä valintakulmion sisällä"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Vedä valintakulmion ulkopuolella"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Vapauta vasen napsautus"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Oikea napsautus"
+
+msgid "Move selection rectangle:"
+msgstr "Siirrä valintakulmiota:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Lasse Liehu, Tommi Nieminen, Kimmo Kujansuu"
+
+msgid "Never"
+msgstr "Ei koskaan"
+
+msgid "New Screenshot"
+msgstr "Uusi kuvakaappaus"
+
+msgid "No OCR language data available."
+msgstr "Tekstintunnistuksen kielitietoa ei ole saatavilla."
+
+msgid "Number for number annotations"
+msgstr "Numeeristen merkintöjen numero"
+
+msgid "Number:"
+msgstr "Numero:"
+
+msgid "OCR engine is initializing…"
+msgstr "Tekstintunnistusmoottoria alustetaan…"
+
+msgid "OCR engine is not available."
+msgstr "Tekstintunnistusmoottori ei ole käytettävissä."
+
+msgid "OCR functionality is not available"
+msgstr "Tekstintunnistustoiminto ei ole käytettävissä"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr "Tekstintunnistus ei ole käytettävissä. Asenna Tesseract OCR."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"Waylandissä Spectacle vaatii KDE Plasman KWin-koostimen, joka ei näyttäisi "
+"olevan käytettävissä. Käytä Spectaclea KDE Plasmassa tai valitse toinen "
+"ruutukaappaustyökalu."
+
+msgid "Only capture the current pop up menu"
+msgstr "Kaappaa vain nykyinen ponnahdusikkuna"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Avaa kaappaukseen oletuskansio"
+
+msgid "Open a new Spectacle window"
+msgstr "Spectacle avaa uuden ikkunan"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Avaa ruutukaappaustiedosto ja muokkaa sitä"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Avaa"
+
+msgid "Orientation and Script Detection"
+msgstr "Suunta ja kirjoitusjärjestelmän tunnistus"
+
+msgid "Pause"
+msgstr "Tauko"
+
+msgid "Play"
+msgstr "Toista"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"Asenna vaaditut paketit:\n"
+"– Tesseract\n"
+"– Tesseractin kielitieto (esim. suomelle tesseract-ocr-fin)"
+
+msgid "Press screenshot key to:"
+msgstr "Pikanäppäimen painallus:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Esikatselu:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Tulostus epäonnistui tulostimen alustuksen epäonnistuttua."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Lopeta Spectacle kuvan tallentamisen tai kopioimisen jälkeen."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Lopeta tallennuksen tai kopioinnin jälkeen"
+
+msgid "Quit after saving or copying an image"
+msgstr "Lopeta, kun kuva on tallennettu tai kopioitu"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"Nauhoita näyttöä valitussa tilassa. Tilat:\n"
+"- r, alue\n"
+"- s, näyttö\n"
+"- w, ikkuna"
+
+msgid "Recording Settings"
+msgstr "Nauhoitusasetukset"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"Nauhoitetaan:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "Suorakulmaisen alueen valinta"
+
+msgid "Redo"
+msgstr "Tee uudelleen"
+
+msgid "Remember selected area:"
+msgstr "Muista valittu alue:"
+
+msgid "Remember the last rectangular region"
+msgstr "Muista viimeisin suorakulmainen alue"
+
+msgid "Reset selection:"
+msgstr "Tyhjennä valinta:"
+
+msgid "Resize selection rectangle:"
+msgstr "Muuta valintakulmion kokoa:"
+
+msgid "Return focus to Spectacle"
+msgstr "Palauttaa kohdistuksen Spectacleen"
+
+msgid "Save &Location:"
+msgstr "&Tallennuspaikka:"
+
+msgid "Save Location:"
+msgstr "Tallennuspaikka:"
+
+msgid "Save file to default folder"
+msgstr "Tallenna tiedosto oletuskansioon"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Tallenna otettu kuva automaattisesti"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Yleiset"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Kuvan tallennus"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Pikanäppäimet"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Videon tallennus"
+
+msgid "Shadow"
+msgstr "Varjo"
+
+msgid "Share"
+msgstr "Jaa"
+
+msgid "Shortcuts"
+msgstr "Pikanäppäimet"
+
+msgid "Show magnifier:"
+msgstr "Näytä suurennuslasi:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Näytä kaappauskuvassa hiiriosoitin."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "Näytä ikkunan varjo, kun otat ikkunasta kuvakaappauksen."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr "Näytä ikkunaa kaapattaessa ikkunan otsikkopalkki ja reuna."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1 × %2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr ""
+"Spectacle sulkeutuu tekstin irrottamisen jälkeen ja sivuuttaa automaattisen "
+"tallentamisen."
+
+msgid "Start in DBus-Activation mode"
+msgstr "Käynnistä DBus-Activation-tilassa"
+
+msgid "Start in GUI mode (default)"
+msgstr "Käynnistä graafiseen käyttöliittymään (oletus)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr "Käynnistää uuden käyttöliittymäinstanssin rekisteröimättä DBusiin"
+
+msgid "Stroke Color"
+msgstr "Viivan väri"
+
+msgid "Stroke Width"
+msgstr "Viivan paksuus"
+
+msgid "Stroke:"
+msgstr "Viiva:"
+
+msgid "Take Screenshot:"
+msgstr "Ota kuvakaappaus:"
+
+msgid "Take a new Screenshot"
+msgstr "Kaappaa uuden kuvan"
+
+msgid "Take a new screenshot"
+msgstr "Ota uusi ruutukaappaus"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Kaappaa kuva ja lopeta ikkunaa avaamatta"
+
+msgid "Take full screen screenshot"
+msgstr "Ota koko ruudun kuvakaappaus"
+
+msgid "Take rectangular screenshot"
+msgstr "Ota nelikulmainen ruutukaappaus"
+
+msgid "Take screenshot on click"
+msgstr "Ota kuvakaappaus napsauttamalla"
+
+msgid "Text Recognition (OCR)"
+msgstr "Tekstintunnistus (OCR)"
+
+msgid "Text extraction:"
+msgstr "Tekstin irrottaminen:"
+
+msgid "The filename template used when saving screencasts"
+msgstr "Oletus tiedostonimimalli, jota käytetään tallennettaessa nauhoitusta"
+
+msgid "The filename template used when saving screenshots"
+msgstr "Tiedoston nimimalli, jota käytetään kuvakaappauksia tallennettaessa"
+
+msgid "The last used region the user selected"
+msgstr "Viimeisin käyttäjän valitsema alue"
+
+msgid "The path of the file saved last"
+msgstr "Viimeksi tallennetun tiedoston sijainti"
+
+msgid "To save to a sub-folder"
+msgstr "Tallenna alikansioon"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr ""
+"Kuvan tallennus epäonnistui. Tiedostoa ei voitu lähettää verkkokohteeseen."
+
+msgid "Undo"
+msgstr "Kumoa"
+
+msgid "Until Spectacle is closed"
+msgstr "Spectaclen sulkemiseen asti"
+
+msgid "Use last-used capture mode"
+msgstr "Käytä viimeisintä kaappaustapaa"
+
+msgid "Use light background"
+msgstr "Käytä vaaleaa taustaväriä"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "Odota napsautusta ennen kuvan kaappaamista. Viivettä ei huomioida"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Odota hiiren napsautusta ennen kuvan kaappausta."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr ""
+"Mitä tapahtuu, jos kaappausnäppäintä painetaan ja Spectacle on jo käynnissä"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Mitä tehdään kun Spectacle käynnistyy"
+
+msgid "When launching Spectacle:"
+msgstr "Kun Spectacle käynnistyy:"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"Yhdessä -f/--fullscreen-valitsimen kanssa kaappaa kaikki näytöt skaalattuna "
+"samankokoisiksi"
+
+msgid "Whether microphone audio is included in the recording"
+msgstr "Sisällytetäänkö mikrofoniääni nauhoitukseen"
+
+msgid "Whether system audio is included in the recording"
+msgstr "Sisällytetäänkö järjestelmä-ääni nauhoitukseen"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Sisällytetäänkö hiiriosoitin kaappaukseen"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Sisällytetäänkö hiiriosoitin videon nauhoitukseen"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"Otetaanko kuvakaappaus heti alueen valinnan jälkeen, kun hiiren painike on "
+"vapautettu"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Sisällytetäänkö ikkunakoristeet kaappaukseen"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Sisällytetäänkö ikkunan varjo osana kaappausta"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "Käytetäänkö alueen valintaikkunassa vaaleaa värimaskia"
+
+msgid "While Spectacle is running"
+msgstr "Spectaclen ollessa käynnissä"
+
+msgid "While holding Shift"
+msgstr "Painettaessa vaihtonäppäintä"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"Tiedostonimessä voi käyttää seuraavia muuttujia. Ne korvataan varsinaisella "
+"tekstillä, kun tiedosto tallennetaan:"
+
+msgid "Zoom:"
+msgstr "Lähennys:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "ap/ip"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "AP/IP vai ap/ip (kotoistettu)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "Päivä (01–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "Päivä (1–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "Päivä (pitkä nimi)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "Päivä (lyhyt nimi)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "Tunti (00–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "Tunti (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "Tunti (0–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "Tunti (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "Millisekunti (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "Millisekunti (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "Minuutti (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "Minuutti (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "Kuukausi (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "Kuukausi (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "Kuukausi (pitkä nimi)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "Kuukausi (lyhyt nimi)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "Sekunti (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "Sekunti (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Sekuntia Unix-ajan alusta"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "Juokseva numerointi (täytetty lisäämällä ”#”-merkkejä)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "Aikavyöhyke (pitkä nimi)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "Aikavyöhyke (lyhyt nimi)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "Aikavyöhykkeen korjaus (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "Aikavyöhykkeen korjaus (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "Ikkunan otsikko"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "Vuosi (kaksinumeroinen)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "Vuosi (nelinumeroinen)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "ap/ip"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Asenna Qt:n kuvatiedostomuodot saadaksesi Spectaclen animoidun "
+"ilmoitusaluekuvakkeen ja ilmoita tämä sitten jakelullesi paketointiongelmana."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "WebP-tuki puuttuu."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Kuvakaappaus"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Nauhoitus"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1 px"
+msgstr[1] "%1 px"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "Odota"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"Lopeta nauhoitus napsauttamalla sykkivää punaista ilmoitusaluekuvaketta tai "
+"painamalla <shortcut>%1</shortcut>."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"Lopeta nauhoitus napsauttamalla sykkivää punaista ilmoitusaluekuvaketta."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle viimeistelee nauhoitusta"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle nauhoittaa"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle nauhoittaa (myös äänen)"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "Näytä vähemmän"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Näytä enemmän"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Nauhoitukset"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Kuvakaappaukset"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 Boudhayan Gupta"

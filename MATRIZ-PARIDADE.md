@@ -20,12 +20,12 @@
 | UID | 24 | 3 |
 | UIV | 36 | 3 |
 | SET | 33 | 33 |
-| MNU | 26 | 0 |
-| SYS | 25 | 17 |
-| CFG | 45 | 44 |
-| I18N | 13 | 0 |
+| MNU | 26 | 11 |
+| SYS | 25 | 18 |
+| CFG | 45 | 45 |
+| I18N | 13 | 1 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **305** |
+| **Total** | **495** | **319** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
@@ -33,6 +33,7 @@
 > **Evidências F3.4:** `docs/F3-STATUS.md` — Geometry 33/0, Pages 42/0 (com OptionsHarness), i18n KF6 via KLocalizedQmlContext, atalhos/paleta/tamanhos do CaptureWindow.
 > **Evidências F3.5:** `fixtures/spikes/spectacle-qt-overlay.log` (49/0: multi-tela, `allExposed`→`reset`, títulos/visibilidade, `screenRemoved`), `spectacle-qt-pages.log` (63/0: Dialog fixo/reativo/paleta, Viewer mínimo/paleta/`[ViewerWindow]`), `spectacle-qt-models.log` (39/0: fiação plataforma→modelos), `spectacle-qt-selection.log` (32/0), `spectacle-qt-geometry.log` (33/0) e `spectacle-qt-settings.log` (golden F1); `kwindowconfig-viewerwindow.log` (chaves `[ViewerWindow]` lidas pelo `KWindowConfig` C++); `docs/F3-STATUS.md` (seção F3.5).
 > **Evidências F7.1:** `fixtures/spikes/spectacle-cli-crate.log` (**49 testes** do crate puro `spectacle-cli`: help/help-all/version/author/license,parser clap das 23 opções + alias `-t`, erros no formato do QCommandLineParser com código 1, precedência de modos, defaults Gui/DBus vs Background, captura/gravação, `-E` existente/ausente, `export_actions` e overrides `SPECTACLE_IMAGE_PLATFORM`/`SPECTACLE_VIDEO_PLATFORM`), `fixtures/spikes/spectacle-cli-probe.log` (**20/0** do `cli_probe`: `--help` e `--help-all` idênticos ao oráculo C++ 6.8.4 em inglês normalizado, removendo apenas o alias legado `-t` removido no snapshot 6.8.80; `--version` claro `spectacle 2.0.0 (base Spectacle 6.8.80)`; `--author`/`--license` idênticos ao oráculo; todas as opções curtas/longas/valores/combinadas; `-t` oculto na ajuda + aviso de depreciação; erros `Unknown option`/`Missing value`/`Unexpected value` com exit 1; precedência de modos e defaults por modo; `--scaled` sem `-f`, `-R` inválido, `-w`/delay/KWin vs XCB; `-E` existente/ausente; ações de exportação; overrides de plataforma), `fixtures/help/spectacle-cli-{help-en,help-all-en,version,author,license}.txt` (saídas golden geradas pelo probe) e `docs/F7-STATUS.md`; `docs/adr/0012-cli-compatibilidade.md`.
+> **Evidências F7.6:** `fixtures/spikes/spectacle-locales.log` (**58 `.po`** em `packaging/locales` exportados por `scripts/export_locales.sh`, todos `msgfmt --check` ok; pt_BR/en_GB com "Text Extracted"; ga/en com cabeçalho PO), `packaging/desktop/org.kde.spectacle.appdata.xml` + teste `appstream_metadata_matches_desktop_and_packaging_contract` no `spectacle-ipc` (**42 testes**), `fixtures/spikes/spectacle-config-crate.log` (**30 testes**: +`update_info_metadata_is_preserved_across_store_save`/CFG-45), auditoria MNU com evidências existentes de `export_probe` 134/0 (`export_menu_*`, `save_as_dialog_*`, `export_video_save_as_dialog_*`, `print_*`, `purpose_*`, `open_with_*`, `open_default_screenshots_folder_invoked`) e `annotation_probe` 71/0/F6 (`color_dialog_*`, `font_dialog_*` para MNU-22/23), `docs/F7-STATUS.md`.
 > **Evidências F7.5:** `fixtures/spikes/spectacle-qt-settings-dialog.log` (**26/0** do `settings_probe`: +`settings_dialog_size_limited_to_screen`, `settings_dialog_topmost_follows_parent` (SET-03), `general_wayland_hides_focus_window_option` (SET-08), botões Browse/FolderDialog de imagem/vídeo (SET-16/24), títulos `Kirigami.Heading` nível 2 (SET-31)), `fixtures/spikes/spectacle-cli-crate.log` (**51 testes**: `wayland_without_kwin_guard_matches_main_cpp`/SYS-20), `fixtures/spikes/spectacle-config-crate.log` (**29 testes**: 32 campos/defaults, XDG, 5 migrações `kconf_update`, preservação de desconhecidos, escrita atômica 0600, arquivo ausente/inválido, `update_info`/ordem de `spectacle.upd` — CFG-01..44; CFG-45 parcial), `docs/F7-STATUS.md`.
 > **Evidências F7.4:** `fixtures/spikes/spectacle-qt-settings-dialog.log` (**23/0** do `settings_probe` offscreen: 4 páginas General/Image Saving/Video Saving/Shortcuts com botões OK/Cancel/Apply/Defaults/Help; General com combos/checkboxes/OCR, Apply/Habilitado, Cancel restaura snapshot, Defaults/Apply; Image com formatos/qualidade condicional/preview/auto-extensão `.webp`/tabela de placeholders expandir e inserir `<yyyy>`/Cancel restaura; Video com VideoFormatModel/preview/auto-extensão `.mp4`/`.gif`/Cancel; Shortcuts com 10 ações internas, edição, Apply/Cancel/Defaults e input inválido rejeitado; Options → Configure Spectacle… abre o SettingsDialog; Help → About Spectacle abre diálogo; sem ReferenceError/TypeError), `fixtures/spikes/spectacle-ipc-crate.log` (**41 testes** do `spectacle-ipc`: `ShortcutEditor` edição/cancel/defaults/apply e roundtrip de listas de teclas), `fixtures/spikes/spectacle-qt-ocr.log` (**63/0**, regressão do probe OCR abrindo o novo SettingsDialog na página General), `fixtures/spikes/spectacle-qt-pages.log` (**78/0**, regressão), `docs/F7-STATUS.md`.
 > **Evidências F7.3:** `crates/spectacle-ipc/src/packaging.rs`/`unity.rs` (**38 testes** do crate `spectacle-ipc`: parser do `spectacle.notifyrc` copiado para `packaging/desktop/` com 5 eventos/nomes/comentários/Action=Popup e traduções pt_BR; helpers Unity Launcher reset/started/progress/stopped e emissão real do sinal `com.canonical.Unity.LauncherEntry.Update` verificada em `fixtures/spikes/spectacle-ipc-probe.log` **18/0**), `crates/spectacle-cli/src/help.rs` (**50 testes**: AboutData com nome/versão/descrição/autores/domínio/logo/licença), `fixtures/spikes/spectacle-qt-export.log` (**134/0** do `export_probe`: ações `Open`/`Annotate` da notificação `newScreenshotSaved`, `Annotate` → `--new-instance --edit-existing <arquivo>` via seam fake sem daemon, `Open` chama URL salva, recording só tem `Open`, CopyImage sem ações; notificação OCR `ocrTextExtracted` já coberta em `fixtures/spikes/spectacle-qt-ocr.log` 63/0), `docs/F7-STATUS.md`.
@@ -485,19 +486,19 @@
 | MNU-08 | Options: separador + Preferences… + submenu Help; checkboxes mantêm menu aberto ao clicar/Enter/Espaço | OptionsMenu.cpp | MenuModel + shim | [~] |
 | MNU-09 | Screenshot Modes: itens dinâmicos do CaptureModeModel com atalhos globais atuais; clique captura e salva captureMode | ScreenshotModeMenu.cpp | MenuModel + AppActor | [ ] |
 | MNU-10 | Recording Modes: itens dinâmicos do RecordingModeModel com atalhos globais; clique inicia gravação | RecordingModeMenu.cpp | MenuModel + AppActor | [ ] |
-| MNU-11 | Export: "Open Default Screenshots Folder" | ExportMenu.cpp | MenuModel + KIO shim | [ ] |
-| MNU-12 | Export: "Print" (diálogo; em overlay aceita seleção antes) | ExportMenu.cpp | MenuModel + PrintService | [ ] |
-| MNU-13 | Export: submenu "Extract Text by Language" (OCR) | ExportMenu.cpp | MenuModel + OCR | [ ] |
-| MNU-14 | Export: submenu "Share" (Purpose) quando compilado, com atualização/reload e tratamento de erro | ExportMenu.cpp | Purpose shim | [ ] |
-| MNU-15 | Export: aplicativos instalados para `image/png` (nome/ícone, salva antes se necessário) | ExportMenu.cpp | MenuModel + KService/KIO shim | [ ] |
-| MNU-16 | Export: "Other Application…" (KStandardShortcut::open) | ExportMenu.cpp | MenuModel + KIO shim | [ ] |
+| MNU-11 | Export: "Open Default Screenshots Folder" | ExportMenu.cpp | MenuModel + KIO shim | [x] |
+| MNU-12 | Export: "Print" (diálogo; em overlay aceita seleção antes) | ExportMenu.cpp | MenuModel + PrintService | [x] |
+| MNU-13 | Export: submenu "Extract Text by Language" (OCR) | ExportMenu.cpp | MenuModel + OCR | [x] |
+| MNU-14 | Export: submenu "Share" (Purpose) quando compilado, com atualização/reload e tratamento de erro | ExportMenu.cpp | Purpose shim | [x] |
+| MNU-15 | Export: aplicativos instalados para `image/png` (nome/ícone, salva antes se necessário) | ExportMenu.cpp | MenuModel + KService/KIO shim | [x] |
+| MNU-16 | Export: "Other Application…" (KStandardShortcut::open) | ExportMenu.cpp | MenuModel + KIO shim | [x] |
 | MNU-17 | Help: Handbook (docs), What's This?, Report Bug…, Switch Application Language…, About Spectacle…, About KDE… | HelpMenu.cpp; KHelpMenu | help_bridge shim | [~] |
 | MNU-18 | Help: diálogos com parent transiente correto e foco acima da janela fullscreen | HelpMenu.cpp | help_bridge shim | [ ] |
-| MNU-19 | Diálogo Salvar como (imagem): todos os filtros MIME suportados, diretório/nome/sufixo padrão e seleção do filtro | ExportManager.cpp | DialogHost shim | [ ] |
-| MNU-20 | Diálogo Salvar como (vídeo): filtro MIME/extensão, diretório, nome e sufixo | ExportManager.cpp | DialogHost shim | [ ] |
-| MNU-21 | Diálogo de impressão: alta resolução, cópia para impressora | ExportMenu.cpp; ExportManager.cpp | PrintService shim | [ ] |
-| MNU-22 | Diálogo de cor: QColorDialog com canal alpha; aplica a ferramenta ou item selecionado | SpectacleWindow.cpp | DialogHost shim | [ ] |
-| MNU-23 | Diálogo de fonte: QFontDialog não modal, topmost se necessário, normaliza estilo e aplica | SpectacleWindow.cpp | DialogHost shim | [ ] |
+| MNU-19 | Diálogo Salvar como (imagem): todos os filtros MIME suportados, diretório/nome/sufixo padrão e seleção do filtro | ExportManager.cpp | DialogHost shim | [x] |
+| MNU-20 | Diálogo Salvar como (vídeo): filtro MIME/extensão, diretório, nome e sufixo | ExportManager.cpp | DialogHost shim | [x] |
+| MNU-21 | Diálogo de impressão: alta resolução, cópia para impressora | ExportMenu.cpp; ExportManager.cpp | PrintService shim | [x] |
+| MNU-22 | Diálogo de cor: QColorDialog com canal alpha; aplica a ferramenta ou item selecionado | SpectacleWindow.cpp | DialogHost shim | [x] |
+| MNU-23 | Diálogo de fonte: QFontDialog não modal, topmost se necessário, normaliza estilo e aplica | SpectacleWindow.cpp | DialogHost shim | [x] |
 | MNU-24 | Mensagens de erro em GUI/DBus via KMessageBox; em background, aviso no stderr | SpectacleCore.cpp | DialogHost/Notifier | [ ] |
 | MNU-25 | Ajuda contextual/tooltips de cabeçalhos e botões conforme textos do QML | QML | QML | [ ] |
 | MNU-26 | Menu de contexto de texto (copiar, colar, selecionar tudo, etc.) nos campos de texto | TextContextMenu.cpp | TextContextMenu | [ ] |
@@ -528,7 +529,7 @@
 | SYS-21 | Logging: categoria `spectacle` (SPECTACLE_LOG) e avisos relevantes no stderr | CMakeLists; DebugUtils.h; código | tracing + debug category | [ ] |
 | SYS-22 | Keepalive do processo enquanto notificações/gravação/OCR estão ativos (equivalente a QEventLoopLocker) | SpectacleCore.cpp | AppActor keepalive counters | [~] |
 | SYS-23 | Janela sem ícone próprio via QIcon::setWindowIcon? (programLogo no AboutData; não criar pixmaps de ícone de janela extras) | Main.cpp; README | WindowHost | [ ] |
-| SYS-24 | Traduções de `.desktop` (Name/Comment/GenericName/Keywords/ações) e AppStream preservadas no pacote | desktop/ | packaging | [~] |
+| SYS-24 | Traduções de `.desktop` (Name/Comment/GenericName/Keywords/ações) e AppStream preservadas no pacote | desktop/ | packaging | [x] |
 | SYS-25 | Ligação de ações do app com DBus activation do desktop file (sem segunda instância) | .desktop; Main.cpp | IPC + packaging | [x] |
 
 ## CFG — Configuração, persistência e migrações
@@ -579,17 +580,17 @@
 | CFG-42 | Leitura de arquivo ausente → defaults; arquivo corrompido/parcial → comportamento seguro sem perda | KConfig | Config | [x] |
 | CFG-43 | `spectaclerc` em XDG_CONFIG_HOME (padrão ~/.config/spectaclerc) | KSharedConfig | Config | [x] |
 | CFG-44 | Defaults de diretório respeitam XDG (Pictures/Movies) | QStandardPaths; spectacle.kcfg | domain + Config | [x] |
-| CFG-45 | `update_info` do kconf_update tratado sem corromper metadados | kconf_update/spectacle.upd | Config migrations | [~] |
+| CFG-45 | `update_info` do kconf_update tratado sem corromper metadados | kconf_update/spectacle.upd | Config migrations | [x] |
 ## I18N — Idiomas, acessibilidade e apresentação
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| I18N-01 | 58 catálogos `.po` instalados e carregáveis (domínio `spectacle`) | po/ | packaging + KI18n | [ ] |
+| I18N-01 | 58 catálogos `.po` instalados e carregáveis (domínio `spectacle`) | po/ | packaging + KI18n | [~] |
 | I18N-02 | Textos da UI QML traduzidos via KI18n (`i18n/i18nc/i18np/i18ncp/xi18nc`) com os mesmos contextos | src/Gui/*.qml | QML + KI18n | [ ] |
 | I18N-03 | Textos de menus/diálogos/notificações/atalhos/erros traduzidos; nenhuma string nova hardcoded fora de catálogo | C++ + QML | i18n IDs + catálogos | [ ] |
 | I18N-04 | `pt_BR` e `en` completos para strings existentes e novas; revisão humana de tom/formatação | po/pt_BR; po/en_GB etc. | catálogos + revisão | [ ] |
 | I18N-05 | Layout RTL (árabe/hebraico) funcional em DialogPage, ViewerPage, overlay e barras | QML `LayoutMirroring` | QML + testes | [ ] |
-| I18N-06 | Textos do `.desktop` (Name, GenericName, Comment, Keywords, 9 ações) e AppStream traduzidos no pacote | desktop/ | packaging | [ ] |
+| I18N-06 | Textos do `.desktop` (Name, GenericName, Comment, Keywords, 9 ações) e AppStream traduzidos no pacote | desktop/ | packaging | [x] |
 | I18N-07 | Plurais e contextos (segundos, px, pontos, ações, formatos) idênticos | QML/C++ i18n* | KI18n | [ ] |
 | I18N-08 | Localização de números/datas (DelaySpinBox, zoom, templates de filename) respeita locale do sistema | DelaySpinBox.qml; ExportManager.cpp | domain + QML | [ ] |
 | I18N-09 | Acessibilidade: `Accessible.role`/`description`, foco forte, tab order, anúncio de mensagens/erros | QML | QML + AT-SPI tests | [ ] |

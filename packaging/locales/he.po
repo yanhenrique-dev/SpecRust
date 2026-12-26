@@ -1,0 +1,1622 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: spectacle\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-08-01 14:52+0300\n"
+"Last-Translator: Yaron Shahrabani <sh.yaron@gmail.com>\n"
+"Language-Team: צוות התרגום של KDE ישראל\n"
+"Language: he\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n == 1) ? 0 : ((n == 2) ? 1 : ((n > 10 && "
+"n % 10 == 0) ? 2 : 3));\n"
+"X-Generator: Lokalize 26.04.3\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "‏QImageWriter לא יכול לכתוב תמונה: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "הקלטה נשמרה בתור ‚%1’ לתיקיית הסרטונים (Videos) שלך."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "צילום המסך נשמר בשם ‚%1’ בתיקיית התמונות שלך."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"הקלטה נשמרה בתור ‚%1’ אל ‚%2’ והנתיב לקובץ ההקלטה נשמר ללוח הגזירים שלך."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "הקלטת המסך נשמרה בשם ‚%1’ אל ‚%2’."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"צילום המסך נשמר בשם ‚%1’ אל ‚%2’ ונתיב קובץ צילום המסך נשמר ללוח הגזירים שלך."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "צילום המסך נשמר בשם ‚%1’ אל ‚%2’."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 נקודה"
+msgstr[1] "%2 %1 נק׳"
+msgstr[2] "%2 %1 נק׳"
+msgstr[3] "%2 %1 נק׳"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 נקודה"
+msgstr[1] "%2 %3 %1 נק׳"
+msgstr[2] "%2 %3 %1 נק׳"
+msgstr[3] "%2 %3 %1 נק׳"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "ללא השהיה"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "העתקה"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "העתקת מקום"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "ייצוא"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "חילוץ טקסט"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "עזרה"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "אפשרויות"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "שמירה"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "שמירה בשם…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "קבלה"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "ביטול"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "עריכה…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "צילום החלון הפעיל"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "צילום המסך הנוכחי"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "צילום כל שולחן העבודה"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "צילום אזור מרובע"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "צילום החלון הפעיל"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "צילום החלון שמתחת לסמן העכבר"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "הפעלת Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "להפעיל את Spectacle מבלי לצלם"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "התחלת/עצירת הקלטת אזור"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "התחלת/עצירת הקלטת מסך"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "התחלת/עצירת הקלטת חלון"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "חלון פעיל"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "כל המסכים"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "כל המסכים (מותאמים לגודל זהה)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "מסך נוכחי"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "מסך מלא"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "אזור מרובע"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "חלון נבחר"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "החלון שמתחת לעכבר"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "הקלטה חדשה"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "צילום מסך חדש"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "הקלטה"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "העתקה ללוח הגזירים"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "פתיחת התיקייה המכילה"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "פתיחה בעורך טקסט"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "סגירה"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "יישום אחר…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "חץ"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "טשטוש"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "חיתוך"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "אליפסה"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "יד חופשית"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "מדגיש"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "בלי"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "מספר"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "טשטוש בפיקסלים"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "מרובע"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "בחירה"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "קו"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "טקסט"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "חילוץ טקסט לפי שפה"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "אירעה שגיאה בניסיון לצלם את המסך."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "אירעה שגיאה בצילום המסך."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"אי אפשר לשמור את צילום המסך כי יצירת התיקייה נכשלה:<nl/><filename>%1</"
+"filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"אי אפשר לשמור את צילום המסך כי יצירת התיקייה המרוחקת נכשלה:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "נמצא קוד: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr "לא ניתן לפתוח את מתאר הקובץ לקריאת צילום מסך של KWin."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "טקסט מחולץ מתמונה…"
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "נמצא קוד QR עם תוכן בינרי."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "הסרטת מסך של KWin לא זמינה."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "אין צילום מסך זמין."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "לא נמצא טקסט בתמונה"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "זיהוי תווים אופטי לא זמין."
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "נא לבחור אזור בטרם חילוץ טקסט"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"פרטים שכנראה עשויים לעזור:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "הקלטת מסך לא זמינה ב־X11."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "חילוץ טקסט הושלם"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "חילוץ טקסט נכשל"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "צילום המסך הועתק ללוח הגזירים."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"צילום המסך נשמר בשם <link url=\"%1\">%2</link> והמקום שלו הועתק ללוח הגזירים"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr "צילום המסך הועתק ללוח הגזירים ונשמר בשם <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "צילום המסך נשמר בשם <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The selected video format does not support audio."
+msgstr "תסדיר הווידאו הנבחר לא תומך בשמע."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr "התזרים נסגר כיוון שמסך שהכיל את אזור היעד השתנה באופן שקטע את ההקלטה."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr "התזרים נסגר כיוון שמסך היעד השתנה באופן שקטע את ההקלטה."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr "התזרים נסגר כיוון שחלון היעד השתנה באופן שקטע את ההקלטה."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"הסרטון נשמר בשם <link url=\"%1\">%2</link> והמקום שלו הועתק ללוח הגזירים"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "מקום הסרטון הועתק ללוח הגזירים."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "הסרטון נשמר בשם <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "נתוני־על של צילום מסך של KWin לא נתמכים: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 וגם %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "לחיצה וגרירה לבחירה."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"לחיצה וגרירה בוחרות.\n"
+"לחיצה כפולה על הבחירה מאשרת את החיתוך.\n"
+"לחיצה ימנית מבטלת את הבחירה."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "תסדיר שגוי לצילום מסך של KWin:‏ %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr "לא ניתן לשמור הקלטה. לא ניתן להעביר את הקובץ למקום: %1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "‏pipe2()‎ נכשל לצילום מסך של KWin‏: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"בקשת צילום המסך מ־KWin נכשלה:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "התרחשה תקלה בשיתוף התמונה: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "גובה שגוי לצילום מסך של KWin:‏ %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "רוחב שגוי לצילום מסך של KWin:‏ %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "הטקסט הועתק ללוח הגזירים.<nl/>השפות בשימוש: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "חולץ טקסט"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 אינו מצב תקף עבור ‎--record"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr "‏‎--scaled מותר לשימוש רק עם ‎-f/--fullscreen והוא לא יילקח בחשבון"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr "ייצוא הסרטון נכשל: כתובת קובץ הפלט חייבת להיות כתובת תקפה עם שם קובץ"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr "יייצוא הסרטון נכשל: כתובת הקובץ הזמני חייב להיות קובץ מקומי קיים"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "ההקלטה נכשלה: כתובת הקובץ אינה קובץ מקומי"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr "בחירת המסך נכשלה: לא נמצא מסך במקום של העכבר"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "בחירת החלון נכשלה: לא נמצא חלון"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "הקלטת המסך בוטלה"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "הקלטת החלון בוטלה"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "ההקלטה נכשלה: לא ניתן ליצור תיקייה (%1)"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "בחירת המסך נכשלה: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "בחירת החלון נכשלה: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr "ההקלטה נכשלה: כתובת פלט הקובץ אינה קובץ מקומי (%1)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr "ההקלטה נכשלה: כתובת קובץ זמנית אינה קובץ מקומי (%1)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"לצלם רק את החלון הקופץ הנוכחי (כמו תפריט, חלונית עצה וכו׳).\n"
+"אם האפשרות מושבתת, החלונית הקופצת מצולמת עם חלון ההורה"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording"
+msgstr "לכלול שמע ממיקרופון ברירת המחדל כחלק מההקלטה"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording."
+msgstr "לכלול שמע ממיקרופון ברירת המחדל כחלק מההקלטה."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording"
+msgstr "לכלול את השמע שמתנגן כרגע במערכת כחלק מההקלטה"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording."
+msgstr "לכלול את השמע שמתנגן כרגע במערכת כחלק מההקלטה."
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "לצאת מ־Spectacle אחרי שמירה או העתקה ידנית של התמונה"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Shift: הצמדה לתוספות של 45 מעלות"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Shift: הצמדה לתנועות אלכסוניות\n"
+"Ctrl: שינוי גודל מהמרכז"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Shift: הצמדה לקווים ישרים"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "להציג את סמן העכבר בהקלטת המסך"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "להציג את סמן העכבר בהקלטת המסך."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "להציג את סמן העכבר בצילום המסך"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "הצגת צללית החלון"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr "להציג את כותרת החלון, את כפתורי המזעור/הגדלה/סגירה ואת מסגרת החלון"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "עוצמת האפקט."
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "היכולת הזאת לא נתמכת בפלטפורמה הנוכחית"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"זמן הקלטה: %1\n"
+"לחיצה תסיים את ההקלטה"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"זמן הקלטה: %1\n"
+"לחיצה תסיים לעבד מוקדם (יגרום לאובדן נתונים)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "מתבצעת הקלטה עם Spectacle"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording with Sound"
+msgstr "מתבצעת הקלטה עם Spectacle עם שמע"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "מסתיימת הקלטה דרך Spectacle"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "ללא השהיה"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "מסך מלא"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "אזור מרובע"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "חלון"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "כיוון וזיהוי סוג כתב"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "WebP מונפש (עדיף על GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (נתמך, אבל לא יעיל)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "עוצמה:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "השהיה:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "צילום בלחיצה"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "לצלם את החלונית הקופצת הנוכחית בלבד"
+
+msgctxt "@option:check"
+msgid "Include mouse pointer"
+msgstr "לכלול את סמן העכבר"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "כולל הצללת החלון"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "כולל שורת הכותרת והגבולות"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "לצאת אחרי שמירה או העתקה ידניים"
+
+msgctxt "@option:check"
+msgid "Record microphone"
+msgstr "הקלטת מסך"
+
+msgctxt "@option:check"
+msgid "Record system audio"
+msgstr "הקלטת שמע מערכת"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "כולל סמן העכבר"
+
+msgctxt "@option:check for recordings"
+msgid "Record microphone"
+msgstr "הקלטת מיקרופון"
+
+msgctxt "@option:check for recordings"
+msgid "Record system audio"
+msgstr "הקלטת שמע המערכת"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "כולל סמן העכבר"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "ביצוע הקלטה:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "אפשרויות"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "הגדרות צילום מסך"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "צילום המסך:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "ייצוא"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "עזרה"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "מצבי הקלטה"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "הגדרות הקלטה"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "מצבי צילום מסך"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "הגדרות צילום מסך"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "הקלטה"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "צילום מסך"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "שנייה"
+msgstr[1] "%1 שניות"
+msgstr[2] "%1 שניות"
+msgstr[3] "%1 שניות"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "לא נשמר"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "צילום המסך נשמר ללוח הגזירים שלך."
+
+msgid "Accept on click-and-release"
+msgstr "לקבל בלחיצה ושחרור"
+
+msgid "Accept region selection on click-and-release"
+msgstr "לקבל בחירת אזור בלחיצה ושחרור"
+
+msgid "After taking a screenshot:"
+msgstr "לאחר צילום המסך:"
+
+msgid "Always"
+msgstr "תמיד"
+
+msgid "Annotate"
+msgstr "פירוש"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "ביטול (שנייה)"
+msgstr[1] "ביטול (שתי שניות)"
+msgstr[2] "ביטול (%1 שניות)"
+msgstr[3] "ביטול (%1 שניות)"
+
+msgid "Cancel:"
+msgstr "ביטול:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "לא ניתן לשמור תמונת צילום מסך ריקה."
+
+msgid "Cannot save screenshot. Error while opening file."
+msgstr "לא ניתן לשמור צילום מסך. שגיאה בפתיחת הקובץ."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "לא ניתן לשמור צילום מסך. שגיאה בכתיבה."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr "לא ניתן לשמור צילום מסך. שגיאה בכתיבת הקובץ המקומי הזמני."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "לא ניתן לשמור צילום מסך. שם הקובץ לשמירה שגויה."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "צילום אזור מרובע מהמסך"
+
+msgid "Capture on click"
+msgstr "ללכוד בלחיצה"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"לצלם רק את החלון הקופץ הנוכחי (כמו תפריט, חלונית עצה וכו׳) בעת צילום חלון. "
+"אם האפשרות מושבתת, החלונית הקופצת תצולם יחד עם חלון ההורה."
+
+msgid "Capture the active window"
+msgstr "צילום החלון הפעיל"
+
+msgid "Capture the current monitor"
+msgstr "צילום המסך הנוכחי"
+
+msgid "Capture the current pop-up only"
+msgstr "ללכוד את החלונית הקופצת הנוכחית בלבד"
+
+msgid "Capture the entire desktop (default)"
+msgstr "צילום כל המסך (ברירת־מחדל)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr "צילום החלון הנוכחי שמתחת לעכבר, ללא הורים של תפריטים קופצים"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr "צילום החלון הנוכחי שמתחת לעכבר, כולל הורים של תפריטים קופצים"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "פעולת לוח גזירים שתופעלת לאחר צילום המסך"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "לסגור לאחר החילוץ (דילוג על שמירה אוטומטית)"
+
+msgid "Compression Quality:"
+msgstr "איכות דחיסה:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "איכות הדחיסה לתסדירים ירודי איכות"
+
+msgid "Configure Spectacle…"
+msgstr "הגדרת Spectacle…"
+
+msgid "Copy file location to clipboard"
+msgstr "העתקת מקום הקובץ ללוח הגזירים"
+
+msgid "Copy image to clipboard"
+msgstr "להעתיק תמונה ללוח הגזירים"
+
+msgid "Create new selection rectangle:"
+msgstr "יצירת מרובע בחירה חדש:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " שניות"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 שניות"
+
+msgid "Default filename"
+msgstr "שם קובץ ברירת המחדל"
+
+msgid "Default languages for OCR text recognition"
+msgstr "שפות ברירת מחדל לזיהוי טקסט עם זיהוי תווים אופטי"
+
+msgid "Default save image format"
+msgstr "תסדיר התמונה לשמירה כברירת מחדל"
+
+msgid "Default video format"
+msgstr "תסדיר הווידאו כברירת מחדל"
+
+msgid "Delay"
+msgstr "השהיה"
+
+msgid "Delay:"
+msgstr "השהיה:"
+
+msgid "Do not copy anything"
+msgstr "לא להעתיק כלום"
+
+msgid "Do not take a screenshot automatically"
+msgstr "לא לצלם את המסך אוטומטית"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "ttv200@gmail.com,kde-l10n-he@kde.org"
+
+msgid "Filename:"
+msgstr "שם הקובץ:"
+
+msgid "Fill Color"
+msgstr "צבע מילוי"
+
+msgid "Fill:"
+msgstr "מילוי:"
+
+msgid "Finish recording"
+msgstr "סיום ההקלטה"
+
+msgid "Font Color"
+msgstr "צבע גופן"
+
+msgid "Font:"
+msgstr "גופן:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "לתסדירי תמונה ירודי איכות כגון JPEG"
+
+msgid "General:"
+msgstr "כללי:"
+
+msgid "Help"
+msgstr "עזרה"
+
+msgid "Image Zoom"
+msgstr "תקריב על תמונה"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "במצב רקע, להעתיק את נתיב קובץ צילום המסך ללוח הגזירים"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"במצב רקע, להעתיק את תמונת צילום המסך ללוח הגזירים, אלא אם כן נעשה שימוש גם "
+"ב־‎-o."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "במצב רקע, להשהות בטרם הצילום (במילישניות)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr "במצב רקע, לא להקפיץ התראה כשהמסך מצולם"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "במצב רקע, לא לכלול את העיטורים בצילום המסך"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "במצב רקע, לא לכלול את ההצללות בצילום המסך"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "במצב רקע, לכלול את סמן העכבר בצילום המסך"
+
+msgid "In background mode, save image to specified file"
+msgstr "במצב רקע, לשמור את התמונה לקובץ מסוים"
+
+msgid "Include mouse pointer"
+msgstr "כולל סמן העכבר"
+
+msgid "Include window shadow"
+msgstr "כולל הצללת החלון"
+
+msgid "Include window titlebar and borders"
+msgstr "כולל שורת הכותרת והגבולות"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " שנייה"
+msgstr[1] " שניות"
+msgstr[2] "שניות"
+msgstr[3] "שניות"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "שנייה"
+msgstr[1] "%2 שניות"
+msgstr[2] "%2 שניות"
+msgstr[3] "%2 שניות"
+
+msgid "KDE Screenshot Utility"
+msgstr "כלי צילום מסך של KDE"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift: זכוכית מגדלת"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift: הזזה בצעדים של פיקסל אחד"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift: שינוי גודל בצעדים של פיקסל אחד"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "מקשי חיצים"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "מקשי חיצים + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Languages for OCR:"
+msgstr "שפות לזיהוי תווים אופטי:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "נתיב אחרון ששימש לפעולת „שמירה בשם”"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "להפעיל את Spectacle מבלי לצלם"
+
+msgid "Math/Equation Detection"
+msgstr "זיהוי מתמטיקה/משוואה"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "לחיצה כפולה"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "גרירת הידיות"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "גרירה בתוך המרובע הנבחר"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "גרירה מחוץ למרובע הבחירה"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "שחרור לחצן שמאלי"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "לחיצה ימני"
+
+msgid "Move selection rectangle:"
+msgstr "העברת מרובע בחירה:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "אלקנה ברדוגו,צוות התרגום של KDE ישראל"
+
+msgid "Never"
+msgstr "אף פעם"
+
+msgid "New Screenshot"
+msgstr "צילום מסך חדש"
+
+msgid "No OCR language data available."
+msgstr "אין נתוני שפה זמינים לזיהוי תווים אופטי."
+
+msgid "Number for number annotations"
+msgstr "מספר מספרי פירושים"
+
+msgid "Number:"
+msgstr "מספר:"
+
+msgid "OCR engine is initializing…"
+msgstr "מנגנון זיהוי התווים האופטי…"
+
+msgid "OCR engine is not available."
+msgstr "מנוע זיהוי התווים האופטי לא זמין."
+
+msgid "OCR functionality is not available"
+msgstr "יכולת זיהוי התווים האופטי לא זמינה"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr "זיהוי תווים אופטי לא זמין. נא להתקין את Tesseract OCR."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"ב־Wayland,‏ Spectacle צריך את המנהל החלונאי KWin של פלזמה מבית KDE, שנראה "
+"שהוא לא זמין. יש להשתמש ב־Spectacle עם פלזמה מבית KDE או להשתמש בכלי אחר "
+"לצילום המסך."
+
+msgid "Only capture the current pop up menu"
+msgstr "לצלם רק את התפריט הקופץ הנוכחי"
+
+msgid "Open Default Screenshots Folder"
+msgstr "פתיחת תיקיית צילומי המסך כברירת מחדל"
+
+msgid "Open a new Spectacle window"
+msgstr "פתיחת חלון חדש של Spectacle"
+
+msgid "Open and edit existing screenshot file"
+msgstr "פתיחת קובץ צילום מסך קיים"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "פתיחה"
+
+msgid "Orientation and Script Detection"
+msgstr "כיוון וזיהוי סוג כתב"
+
+msgid "Pause"
+msgstr "השהיה"
+
+msgid "Play"
+msgstr "ניגון"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"נא להתקין את החבילות ההכרחיות:\n"
+"• tesseract\n"
+"• נתוני שפה של tesseract (למשל: tesseract-ocr-heb לעברית)"
+
+msgid "Press screenshot key to:"
+msgstr "לחיצה על כפתור צילום המסך:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "תצוגה מקדימה:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "ההדפסה נכשלה. הפעלת המדפסת נכשלה."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "לצאת מ־Spectacle אחרי שמירת או העתקת התמונה ידנית."
+
+msgid "Quit after manual Save or Copy"
+msgstr "לצאת אחרי שמירה או העתקה ידניים"
+
+msgid "Quit after saving or copying an image"
+msgstr "לצאת לאחר שמירת או העתקת תמונה"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"הקלטת המסך באמצעות המצב שסופק: מצבים:\n"
+"‎-r, אזור\n"
+"‎-s, מסך\n"
+"‎-w, חלון"
+
+msgid "Recording Settings"
+msgstr "הגדרות הקלטה"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"מתבצעת הקלטה:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "בחירת אזור מרובע במסך"
+
+msgid "Redo"
+msgstr "ביצוע מחדש"
+
+msgid "Remember selected area:"
+msgstr "לזכור את השטח הנבחר:"
+
+msgid "Remember the last rectangular region"
+msgstr "לשמור את האזור המרובע האחרון"
+
+msgid "Reset selection:"
+msgstr "איפוס בחירה:"
+
+msgid "Resize selection rectangle:"
+msgstr "שינוי גודל מרובע הבחירה:"
+
+msgid "Return focus to Spectacle"
+msgstr "תחזיר את המיקוד ל־Spectacle"
+
+msgid "Save &Location:"
+msgstr "מקום &שמירה:"
+
+msgid "Save Location:"
+msgstr "מקום שמירה:"
+
+msgid "Save file to default folder"
+msgstr "לשמור את הקובץ למקום ברירת המחדל"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "לשמור את צילום המסך אוטומטית לאחר הצילום"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "כללי"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "שמירת תמונה"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "קיצורי מקשים"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "שמירת סרטון"
+
+msgid "Shadow"
+msgstr "הצללה"
+
+msgid "Share"
+msgstr "שיתוף"
+
+msgid "Shortcuts"
+msgstr "קיצורי מקשים"
+
+msgid "Show magnifier:"
+msgstr "הצגת זכוכית מגדלת:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "הצגת סמן העכבר בתמונת צילום המסך."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "להציג את הצללת החלון בעת צילום החלון."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr "להציג את כותרת ומסגרת החלון בעת צילום החלון."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr "Spectacle ייסגר לאחר החילוץ הזה ושמירה אוטומטית תיפסח."
+
+msgid "Start in DBus-Activation mode"
+msgstr "הפעלה במצב תפעול דרך D-Bus"
+
+msgid "Start in GUI mode (default)"
+msgstr "הפעלה במצב ממשק חזותי (ברירת־מחדל)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr "להפעיל מופע גרפי חדש של Spectacle מבלי להירשם מול D-Bus"
+
+msgid "Stroke Color"
+msgstr "צבע מתאר"
+
+msgid "Stroke Width"
+msgstr "עובי מתאר"
+
+msgid "Stroke:"
+msgstr "מתאר:"
+
+msgid "Take Screenshot:"
+msgstr "צילום המסך:"
+
+msgid "Take a new Screenshot"
+msgstr "תצלם צילום מסך חדש"
+
+msgid "Take a new screenshot"
+msgstr "צילום מסך חדש"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "לצלם את המסך ולצאת מבלי להציג את החלון החזותי"
+
+msgid "Take full screen screenshot"
+msgstr "לצלם את כל המסך"
+
+msgid "Take rectangular screenshot"
+msgstr "צילום מסך מרובע"
+
+msgid "Take screenshot on click"
+msgstr "צילום המסך בלחיצה"
+
+msgid "Text Recognition (OCR)"
+msgstr "זיהוי טקסט (OCR)"
+
+msgid "Text extraction:"
+msgstr "חילוץ טקסט:"
+
+msgid "The filename template used when saving screencasts"
+msgstr "תבנית שם הקובץ שתשמש לשמירת הסרטות מסך"
+
+msgid "The filename template used when saving screenshots"
+msgstr "תבנית שם הקובץ שתשמש לשמירת צילומי מסך"
+
+msgid "The last used region the user selected"
+msgstr "השטח האחרון שבחר המשתמש"
+
+msgid "The path of the file saved last"
+msgstr "נתיב הקובץ האחרון שנשמר"
+
+msgid "To save to a sub-folder"
+msgstr "כדי לשמור לתת־תיקייה"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr "לא ניתן לשמור תמונה. לא ניתן להעלות למקום המרוחק."
+
+msgid "Undo"
+msgstr "ביטול"
+
+msgid "Until Spectacle is closed"
+msgstr "עד לסגירת Spectacle"
+
+msgid "Use last-used capture mode"
+msgstr "להשתמש במצב הצילום האחרון שהיה בשימוש"
+
+msgid "Use light background"
+msgstr "להשתמש ברקע בהיר"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "להמתין ללחיצה לפני הצילום. מחליף השהיה"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "להמתין ללחיצת העכבר בטרם צילום המסך."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr "מה אמור לקרות אם מקש ההדפסה נלחץ כש־Spectacle כבר פעיל"
+
+msgid "What to do when Spectacle is launched"
+msgstr "מה לעשות עם הפעלת Spectacle"
+
+msgid "When launching Spectacle:"
+msgstr "עם הפעלת Spectacle:"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"בעת שימוש עם ‎-f/--fullscreen, ללכוד את כל המסכים בתיאום קנה מידה לאותו הגודל"
+
+msgid "Whether microphone audio is included in the recording"
+msgstr "האם לכלול את המיקרופון בהקלטה"
+
+msgid "Whether system audio is included in the recording"
+msgstr "האם לכלול את שמע המערכת בסרטון"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "האם לכלול את סמן העכבר בצילום המסך"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "האם לכלול את סמן העכבר בסרטון"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr "האם לצלם את המסך לאחר בחירת השטח ושחרור לחצן העכבר"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "האם עיטורי החלונות ייכללו בצילום המסך"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "האם הצללת החלון תיכלל בצילום המסך"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "האם להשתמש במסכת צבע בהיר בחלונית בחירת השטח"
+
+msgid "While Spectacle is running"
+msgstr "בזמן פעילות של Spectacle"
+
+msgid "While holding Shift"
+msgstr "תוך כדי החזקת Shift"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"אפשר להשתמש בממלאי המקום הבאים בשם הקובץ, הם יוחלפו בטקסט הממשי בעת שמירת "
+"הקובץ:"
+
+msgid "Zoom:"
+msgstr "תקריב:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "AM/PM"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "AM/PM או am/pm (בהתאם למקום)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "יום (01–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "יום (1–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "יום (שם ארוך)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "יום (שם מקוצר)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "שעה (00–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "שעה (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "שעה (0–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "שעה (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "מילישנייה (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "מילישנייה (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "דקה (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "דקה (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "חודש (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "חודש (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "חודש (שם ארוך)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "חודש (שם קצר)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "שנייה (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "שנייה (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "שניות מאז ה־Epoch (שעת האפס) של יוניקס"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "מספור רציף, מרופד בהוספת תווי ‚#’ נוספים"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "אזור זמן (שם ארוך)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "אזור זמן (שם קצר)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "הפרש אזור זמן (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "הפרש אזור זמן (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "כותרת חלון"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "שנה (2 ספרות)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "שנה (4 ספרות)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "am/pm"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"נא להתקין את תסדירי התמונות של Qt כדי שסמלי שורת המערכת של Spectacle יונפשו, "
+"ולאחר מכן לדווח על תקלת אריזה מול ההפצה שלך."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "התמיכה ב־WebP חסרה."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "צילום מסך"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "הסרטת מסך"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "פיקסל"
+msgstr[1] "שני פיקסלים"
+msgstr[2] "%1 פיקסלים"
+msgstr[3] "%1 פיקסלים"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "נא להמתין"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"כדי לסיים את ההקלטה, יש ללחוץ על הסמל האדום המהבהב בשורת המשימות אוללחוץ על "
+"<shortcut>%1</shortcut>."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr "כדי לסיים את ההקלטה, יש ללחוץ על הסמל האדום המהבהב בשורת המשימות."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "מסתיימת הקלטה דרך Spectacle"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "מתבצעת הקלטה עם Spectacle"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording with Sound"
+msgstr "מתבצעת הקלטה עם Spectacle עם שמע"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "להציג פחות"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "להציג יותר"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "הסרטות מסך"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "צילומי מסך"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 בודהיאן גופטה"

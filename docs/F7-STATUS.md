@@ -7,6 +7,7 @@
 - **Situação (F7.3):** integrações de sistema restantes em `spectacle-ipc`/`spectacle-qt`/`spectacle-cli`: `spectacle.notifyrc` empacotado e validado por parser/testes (5 eventos, nomes/comentários, `Action=Popup`, traduções pt_BR); `newScreenshotSaved` ganhou as ações `Open` e `Annotate` (somente screenshot com arquivo; `Annotate` monta `--new-instance --edit-existing <arquivo>` com seam fake de processo e `Open` invoca a URL salva; `recordingSaved` só tem `Open`; CopyImage sem ações); `AboutData` completo (componente/display/versão/descrição/autores/domínio `kde.org`/logo `spectacle`/licença GPL v2); helpers Unity Launcher (`progress-visible`/`progress`) e emissão real do sinal `com.canonical.Unity.LauncherEntry.Update`; notificação `ocrTextExtracted`/`Open in Text Editor` já coberta na F6. `SYS-07`, `SYS-11`..`SYS-14`, `SYS-18` verdes; `SYS-15` parcial (helper/sinal testados, animação de atraso no AppActor fica para F8). Restam na F7: Preferências completas (SET), menus/Help restantes (MNU), i18n/AppStream/acessibilidade e títulos/tema/janelas.
 - **Situação (F7.4):** `SettingsDialog.qml` completo com 4 páginas (General, Image Saving, Video Saving, Shortcuts), botões OK/Cancel/Apply/Reset/Help e fiação real em `CaptureWindow::showPreferencesDialog()`/Options → Configure Spectacle…/Help → About. `Settings` singleton ganhou `launchAction`, `printKeyRunningAction`, local/qualidade/formato/template de imagem e vídeo, previews com extensão, detecção automática de extensão no template, lista de placeholders e suporte a formatos/qualidade. Shortcuts usa o modelo puro `spectacle_ipc::ShortcutEditor` + singleton QML `ShortcutsEditor` (10 ações, edição, Defaults, Apply/Cancel — SET-29/30). OCR continua na página General com os mesmos objectNames (probe OCR 63/0). **SET 28/33** verdes; parciais: `SET-08` (combo de 3 opções, falta ocultar Return focus em Wayland), `SET-16`/`SET-24` (TextField em vez de KUrlRequester com navegador), `SET-31` (títulos em negrito, sem níveis KTitleWidget); `SET-03` (topmost/limite de tela) pendente; `MNU-08`/`MNU-17` parciais. Restam na F7: completar SET-03/08/16/24/31 e MNU restantes, i18n/AppStream/acessibilidade e títulos/tema/janelas.
 - **Situação (F7.5):** fechamento da **SET 33/33** e auditoria da configuração **CFG 44/45**: `SettingsDialog` ganhou topmost herdado da janela ativa + altura limitada à tela (`SET-03`), remoção de “Return focus to Spectacle” em sessão Wayland (`SET-08`), botões Browse com `FolderDialog` nos campos de localização (`SET-16`/`SET-24`) e títulos `Kirigami.Heading` nível 2 (`SET-31`). `spectacle-cli::platform::wayland_kwin_guard` implementa a mensagem/comportamento exatos do `Main.cpp` para Wayland sem KWin (`SYS-20`). Itens CFG-01..44 marcados com evidência dos 29 testes de `spectacle-config` (32 campos/defaults, XDG, 5 migrações, preservação de chaves desconhecidas, escrita atômica 0600, arquivo ausente/inválido); `CFG-45` fica `[~]` (ordem/IDs de `spectacle.upd` cobertos; metadados `update_info` não parseados). Restam na F7: menus restantes (MNU), i18n/AppStream/acessibilidade e títulos/tema/janelas.
+- **Situação (F7.6):** **CFG 45/45** (teste de preservação de `update_info` no `SettingsStore`), **58 catálogos `.po`** em `packaging/locales` gerados por `scripts/export_locales.sh` (57 locales do sistema 6.8.4 + `en.po`; fallback de cabeçalho para `ga`; todos `msgfmt --check` ok) e `packaging/desktop/org.kde.spectacle.appdata.xml` (AppStream com resumo/descrição pt_BR inline, licença, launchable, categorias, releases) + teste no `spectacle-ipc` (`SYS-24`/`I18N-06` verdes, `I18N-01` parcial: novos textos F6/F7 ainda não traduzidos/revisados). Auditoria **MNU** com evidências já existentes de `export_probe`/`annotation_probe`: `MNU-11`..`MNU-16` e `MNU-19`..`MNU-23` verdes (folder/print/OCR/share/apps/Other Application, Save As imagem/vídeo, print, QColorDialog/QFontDialog). Restam MNU-01..10/17/18/24/25/26, i18n-02..05/07..13 e acessibilidade/tema/títulos; F8 ainda não iniciada.
 
 ## Arquivos (F7.1)
 
@@ -182,7 +183,26 @@
 - **CFG (44):** `CFG-01`..`CFG-44` auditados com testes existentes; `CFG-45` `[~]`.
 - **SYS (1):** `SYS-20` (guarda Wayland sem KWin com mensagem/comportamento exatos).
 
+## F7.6 — CFG-45, catálogos `.po`, AppStream e auditoria MNU
+
+### Arquivos / mudanças (F7.6)
+
+- `crates/spectacle-config/src/settings.rs` — teste `update_info_metadata_is_preserved_across_store_save` (30 testes no crate; fecha `CFG-45`).
+- `scripts/export_locales.sh` + `packaging/locales/*.po` — 58 catálogos: 57 locales a partir de `/usr/share/locale/*/LC_MESSAGES/spectacle.mo` (6.8.4) via `msgunfmt` e `en.po` (cabeçalho); `ga.po` recebe cabeçalho válido; todos passam `msgfmt --check`.
+- `packaging/desktop/org.kde.spectacle.appdata.xml` — AppStream (`id`, `name`, `summary`/`description` em inglês e pt_BR inline, licença GPL-2.0-or-later, `launchable`, `binary`, categorias, keywords, URLs, developer, content_rating oars-1.1, releases 6.8.80/6.8.4).
+- `crates/spectacle-ipc/src/packaging.rs` — `APPSTREAM_FILE` + teste `appstream_metadata_matches_desktop_and_packaging_contract` (42 testes no crate).
+- `fixtures/spikes/spectacle-locales.log` — saída da exportação/validação dos locales.
+- Auditoria MNU (sem mudança de código; evidências existentes de F4/F6 em `export_probe` e `annotation_probe`): `MNU-11`..`MNU-16`, `MNU-19`..`MNU-23` marcados com evidência.
+
+### Evidências F7.6
+
+- `fixtures/spikes/spectacle-locales.log`: `exported_locales=58`, `msgfmt --check` **58 ok / 0 bad**, `pt_BR.po` com `Text Extracted` → `Texto extraído`.
+- `fixtures/spikes/spectacle-ipc-crate.log`: **42 passed**.
+- `fixtures/spikes/spectacle-config-crate.log`: **30 passed**.
+- Workspace **431 testes**; `cargo fmt --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
+- `MATRIZ-PARIDADE.md`: **319/495 verdes** (CFG **45/45**, MNU 11/26, SYS 18/25, I18N 1/13, SET **33/33**, DB 21/21, CLI 32/32, ANN 40/40, OCR 28/28).
+
 ## Próximos passos F7
 
-1. F7.6 — menus restantes (Options delay/Help completo/MNU), i18n (catálogos `.po`, pt_BR/en, AppStream), acessibilidade e títulos/tema/janelas.
-2. F8 — main/AppActor (`ActivationPlan`/`EventQueue`/guarda Wayland → captura/gravação/exportação reais, `allDone`, desktop actions, Unity launcher, atalhos KGlobalAccel), dual-run, empacotamento e cutover.
+1. F7.7 — completar menus restantes (`MNU-01`..`10`, `17`, `18`, `24`..`26`), i18n/accessibilidade/tema/títulos (`I18N-02`..`05`, `07`..`13`) e SYS parciais.
+2. F8 — binário/main e AppActor (`ActivationPlan`/`EventQueue`/guarda Wayland → captura/gravação/exportação reais, `allDone`, desktop actions, Unity launcher, atalhos KGlobalAccel), dual-run, empacotamento e cutover.

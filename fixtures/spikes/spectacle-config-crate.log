@@ -1,38 +1,40 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+   Compiling spectacle-config v0.1.0 (/home/BaianoUser/Projetos/Open/spectacle-rust/crates/spectacle-config)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.65s
      Running unittests src/lib.rs (target/debug/build/spectacle-config/5cbc44ada2ccdfcb/out/spectacle_config-5cbc44ada2ccdfcb)
 
-running 29 tests
-test kconfig::tests::lenient_parse_ignores_comments_and_malformed_lines ... ok
-test kconfig::tests::round_trips_rects_like_kconfig_probe ... ok
+running 30 tests
 test kconfig::tests::round_trips_lists_including_commas_and_spaces ... ok
-test migrations::tests::keep_old_filename_templates_only_for_old_files_and_empty_entries ... ok
-test kconfig::tests::round_trips_strings_like_kconfig_probe ... ok
-test migrations::tests::migration_ids_match_spectacle_upd ... ok
-test kconfig::tests::parses_and_renders_kconfig_probe_fixture_exactly ... ok
 test kconfig::tests::preserves_unknown_groups_and_keys_and_sorts_canonically ... ok
+test kconfig::tests::round_trips_rects_like_kconfig_probe ... ok
+test kconfig::tests::round_trips_strings_like_kconfig_probe ... ok
+test kconfig::tests::parses_and_renders_kconfig_probe_fixture_exactly ... ok
+test kconfig::tests::lenient_parse_ignores_comments_and_malformed_lines ... ok
+test migrations::tests::keep_old_filename_templates_only_for_old_files_and_empty_entries ... ok
 test kconfig::tests::remove_deletes_empty_group ... ok
 test migrations::tests::keep_old_save_location_only_for_old_files_and_missing_or_empty_entries ... ok
+test migrations::tests::migration_ids_match_spectacle_upd ... ok
 test migrations::tests::rename_settings_migration_matches_kconf_update ... ok
-test settings::tests::default_locations_use_persisted_translated_folders_when_location_absent ... ok
 test migrations::tests::video_format_migration_moves_save_group_and_deletes_old_video_keys ... ok
+test settings::tests::default_locations_use_persisted_translated_folders_when_location_absent ... ok
 test settings::tests::defaults_match_spectacle_kcfg ... ok
 test settings::tests::apply_to_kconfig_writes_canonical_values_and_preserves_unknown_entries ... ok
-test settings::tests::missing_or_invalid_values_fall_back_to_defaults ... ok
 test settings::tests::legacy_enum_aliases_and_numeric_formats_are_accepted ... ok
 test settings::tests::parses_full_sample_file ... ok
+test settings::tests::missing_or_invalid_values_fall_back_to_defaults ... ok
+test migrations::tests::new_or_missing_birth_time_skips_keep_old_migrations ... ok
 test settings::tests::settings_serialization_omits_no_unknown_keys_and_writes_template_escapes ... ok
 test settings::tests::store_from_text_without_path_cannot_save ... ok
 test settings::tests::save_preserves_annotations_written_externally_by_kconfig ... ok
-test migrations::tests::new_or_missing_birth_time_skips_keep_old_migrations ... ok
+test settings::tests::file_mut_roundtrips_viewer_window_keys ... ok
+test migrations::tests::run_all_order_and_idempotence ... ok
+test settings::tests::update_info_metadata_is_preserved_across_store_save ... ok
 test settings::tests::url_conversion_helpers ... ok
 test settings::tests::xdg_user_dirs_parse_localized_paths_and_fallbacks ... ok
-test settings::tests::file_mut_roundtrips_viewer_window_keys ... ok
 test settings::tests::open_applies_kconf_update_migrations_and_save_persists_them ... ok
-test migrations::tests::run_all_order_and_idempotence ... ok
 test settings::tests::store_open_missing_file_gives_defaults_and_save_creates_file ... ok
 test migrations::tests::change_placeholder_format_converts_tokens_and_sequence_padding ... ok
 
-test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
    Doc-tests spectacle_config
 

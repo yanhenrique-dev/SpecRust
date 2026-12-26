@@ -1,0 +1,275 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: spectacle\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2021-11-20 19:24+0100\n"
+"Last-Translator: Edward Wornar <edi.werner@gmx.de>\n"
+"Language-Team: Upper Sorbian <kde-i18n-doc@kde.org>\n"
+"Language: hsb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || "
+"n%100==4 ? 2 : 3;\n"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Njemóžu foto zawěsćić, dokelž něšto ze zapiskom njetrjechi:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 sekunda"
+msgstr[1] "%1 sekundźe"
+msgstr[2] "%1 sekundy"
+msgstr[3] "%1 sekundow"
+
+msgid "After taking a screenshot:"
+msgstr "Po fotografowanju:"
+
+msgid "Always"
+msgstr "Přeco"
+
+msgid "Annotate"
+msgstr "Přispomnjenje dodać"
+
+msgid "Cancel:"
+msgstr "Přetorhnyć:"
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "Njemóžu foto zawěsćić. Zmylk při pisanju dataje."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Praworóžkaty region wobrazowki fotografować"
+
+msgid "Capture the active window"
+msgstr "Aktiwne wokno fotografować"
+
+msgid "Capture the current monitor"
+msgstr "Aktualnu wobrazowku fotografować"
+
+msgid "Capture the current pop-up only"
+msgstr "Jenož aktualnu wuskakowatu powěsć fotografować"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Cyły dźěłowy powjerch fotografować (standard)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Wokno pod myšku fotografować, ale bjez wokna, wot kotrehož meni wotwisuje"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Wokno pod myšku fotografować, inkl. woknow, wot kotrehož meni wotwisuje"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "Zapisnikowa akcija, kiž ma so wuwjesć po fotografowanju"
+
+msgid "Compression Quality:"
+msgstr "Kwalita komprimowanja:"
+
+msgid "Copy file location to clipboard"
+msgstr "Městnosć wobraza do zapisnika kopěrować"
+
+msgid "Copy image to clipboard"
+msgstr "Wobraz do zapisnika kopěrować"
+
+msgid "Create new selection rectangle:"
+msgstr "Nowy praworóžk za wuzwolenje wutworić:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " sekundy"
+
+msgid "Delay"
+msgstr "Přestawka"
+
+msgid "Delay:"
+msgstr "Čakać:"
+
+msgid "Do not copy anything"
+msgstr "Ničo njekopěrować"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Nic awtomatisce fotografować"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "ewerner@uni-leipzig.de"
+
+msgid "Filename:"
+msgstr "Mjeno dataje"
+
+msgid "For lossy image formats like JPEG"
+msgstr "Za zhubjace wobrazowe formaty kaž JPEG"
+
+msgid "General:"
+msgstr "Powšitkownje:"
+
+msgid "Include mouse pointer"
+msgstr "Z myšacym kłokom"
+
+msgid "Include window titlebar and borders"
+msgstr "Z woknowym titlom a kromami"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " sekundu"
+msgstr[1] " sekundźe"
+msgstr[2] " sekundy"
+msgstr[3] " sekundow"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+Wulkopisanje: Wo 1 piksel přesunyć"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+Wulkopisanje: Wo 1 piksel powjetšić/pomjeńšić"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Kłokowe tasty"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Kłokowe tasty + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Spectacle startować bjez toho, zo so fotografuje"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Dwójny klik"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Ćahnyć we wuzwolenym praworóžku"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Pušćenje lěweho myšaceho knefla"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Klik z prawej myšacej tastu"
+
+msgid "Move selection rectangle:"
+msgstr "Wuzwoleny praworóžk přesuwać:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Edward Wornar"
+
+msgid "Never"
+msgstr "Ženje"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Standardny zapisk za fota wočinić"
+
+msgid "Open a new Spectacle window"
+msgstr "wočini nowe Spectacle-wokno"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Wočinić"
+
+msgid "Press screenshot key to:"
+msgstr "Knefl za fotografowanje:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Přehladka:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Njemóžach ćišćeć. Ćišćak so njeje startował."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Po manuelnym zawěsćenju abo kopěrowanju zakónčić"
+
+msgid "Remember selected area:"
+msgstr "Wubrany region spomjatkować:"
+
+msgid "Reset selection:"
+msgstr "Wuzwolenje zběhnyć:"
+
+msgid "Return focus to Spectacle"
+msgstr "wróći fokus Spectaclej"
+
+msgid "Save Location:"
+msgstr "Zawěsćić do:"
+
+msgid "Save file to default folder"
+msgstr "Do standardneho zapiska zawěsćić"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Foto po fotografowanju awtomatisce zawěsćić"
+
+msgid "Share"
+msgstr "Dźělić"
+
+msgid "Shortcuts"
+msgstr "Skrótšenki"
+
+msgid "Start in GUI mode (default)"
+msgstr "Z grafiskim interfejsom startować (standard)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr "Startuje nowu grafisku instancu Spectacle'a bjez registrowanja na DBUS"
+
+msgid "Take Screenshot:"
+msgstr "Foto wobrazowki sčinić:"
+
+msgid "Take a new Screenshot"
+msgstr "sčini nowe foto"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Fotografować a hnydom zakónčić bjez grafiskeho interfejsa"
+
+msgid "Take full screen screenshot"
+msgstr "Połne foto wobrazowki sčinić"
+
+msgid "To save to a sub-folder"
+msgstr "Za zawěsćenje do podzapiska"
+
+msgid "Until Spectacle is closed"
+msgstr "Doniž so Spectacle njewopušći"
+
+msgid "Use last-used capture mode"
+msgstr "Posledni raz wužiwane nastajenja wužić"
+
+msgid "Use light background"
+msgstr "Swětły pozadk wužiwać"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "Na klik čakać z fotografowanjom. Njewobkedźbuje nastajeny čas čakanja"
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr "Što ma so činić, hdyž so ćišćenje stłóči, hdyž Spectacle hižo běži"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Što ma so činić, hdyž so Spectacle startuje"
+
+msgid "When launching Spectacle:"
+msgstr "Hdyž so Spectacle startuje:"
+
+msgid "While Spectacle is running"
+msgstr "Hdyž Spectacle běži"

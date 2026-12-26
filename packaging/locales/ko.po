@@ -1,0 +1,1608 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-09-24 13:40+0200\n"
+"Last-Translator: Shinjo Park <peremen@gmail.com>\n"
+"Language-Team: Korean <kde-kr@kde.org>\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Lokalize 25.12.3\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "QImageWriter에서 그림을 작성할 수 없음: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "녹화본을 내 동영상 폴더에 '%1'(으)로 저장했습니다."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "스크린샷을 내 그림 폴더에 '%1'(으)로 저장했습니다."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"녹화본을 '%2'에 '%1'(으)로 저장했고 녹화본 파일 위치를 클립보드에 복사했습니"
+"다."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "녹화본을 '%2'에 '%1'(으)로 저장했습니다."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"스크린샷을 '%2'에 '%1'(으)로 저장했고 스크린샷 파일 위치를 클립보드에 복사했"
+"습니다."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "스크린샷을 '%2'에 '%1'(으)로 저장했습니다."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1포인트"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1포인트"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "지연 없음"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "복사"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "위치 복사"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "내보내기"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "텍스트 추출"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "도움말"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "옵션"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "저장"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "다른 이름으로 저장…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "수락"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "취소"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "편집…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "활성 창 찍기"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "현재 모니터 찍기"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "전체 바탕 화면 찍기"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "직사각형 영역 찍기"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "선택한 창 찍기"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "커서 아래 창 캡처"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Spectacle 실행"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "캡처하지 않고 Spectacle 실행"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "영역 녹화 시작/중지"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "화면 녹화 시작/중지"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "창 녹화 시작/중지"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "활성 창"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "모든 화면"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "모든 화면(같은 크기로 조정됨)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "현재 화면"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "전체 화면"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "직사각형 영역"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "선택한 창"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "커서 아래 창"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "새 녹화"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "새 스크린샷"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "녹화"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "클립보드에 복사"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "포함하는 폴더 열기"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "텍스트 편집기에서 열기"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "닫기"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "다른 앱…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "화살표"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "흐리게"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "자르기"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "타원"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "자유형"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "강조 도구"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "없음"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "숫자"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "픽셀화"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "직사각형"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "선택"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "선"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "텍스트"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "언어별 텍스트 추출"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "화면 녹화를 시도하는 중 오류가 발생했습니다."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "스크린샷을 찍는 중 오류가 발생했습니다."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"디렉터리를 만들 수 없어서 스크린샷을 저장할 수 없음:<nl/><filename>%1</"
+"filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"원격 디렉터리를 만들 수 없어서 스크린샷을 저장할 수 없음:<nl/><filename>%1</"
+"filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "코드 발견됨: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr "KWin 스크린샷을 읽을 수 있는 파일 설명자를 열 수 없습니다."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "그림에서 텍스트 추출 중..."
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "바이너리 내용이 있는 QR 코드를 발견했습니다."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "KWin 스크린캐스팅을 사용할 수 없습니다."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "스크린샷을 사용할 수 없습니다."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "그림에서 텍스트를 찾을 수 없음"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "OCR을 사용할 수 없습니다."
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "텍스트를 추출하기 전에 영역을 선택하십시오"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"중요할 수도 있는 정보:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "X11에서는 화면 녹화를 사용할 수 없습니다.."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "텍스트 추출 완료됨"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "텍스트 추출 실패"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "스크린샷을 클립보드에 복사했습니다."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"스크린샷을 <link url=\"%1\">%2</link>에 저장했고 위치를 클립보드에 복사했습니"
+"다"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr ""
+"스크린샷을 클립보드에 복사했고 <link url=\"%1\">%2</link>(으)로 저장했습니다."
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "스크린샷을 <link url=\"%1\">%2</link>(으)로 저장했습니다"
+
+msgctxt "@info"
+msgid "The selected video format does not support audio."
+msgstr "선택한 동영상 형식에서 오디오를 지원하지 않습니다."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr "녹화를 할 수 없도록 대상 영역이 변경되어 스트림이 닫혔습니다."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr "녹화를 할 수 없도록 대상 화면이 변경되어 스트림이 닫혔습니다."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr "녹화를 할 수 없도록 대상 창이 변경되어 스트림이 닫혔습니다."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"동영상을 <link url=\"%1\">%2</link>에 저장했고 위치를 클립보드에 복사했습니다"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "동영상 위치를 클립보드에 복사했습니다."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "동영상을 <link url=\"%1\">%2</link>(으)로 저장했습니다"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "지원하지 않는 KWin 스크린샷 형식 메타데이터: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 그리고 %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "클릭한 후 드래그로 선택 영역을 지정하십시오."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"선택하려면 클릭한 후 드래그하십시오.\n"
+"선택을 두 번 클릭하면 수락하고 잘라냅니다.\n"
+"오른쪽 클릭하면 선택을 지웁니다."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "KWin 스크린샷의 잘못된 형식: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr "녹화를 저장할 수 없습니다. 파일을 위치로 이동할 수 없음: %1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "KWin 스크린샷의 pipe2() 실패: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"KWin 스크린샷 요청 실패:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "그림 공유 중 문제 발생: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "KWin 스크린샷의 잘못된 높이: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "KWin 스크린샷의 잘못된 너비: %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "클립보드에 텍스트를 복사했습니다.<nl/>사용한 언어: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "텍스트 추출됨"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1은(는) --record에 지정할 수 있는 올바른 모드가 아님"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr "--scaled 옵션은 -f/--fullscreen 옵션과만 사용할 수 있으므로 무시됨"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"동영상을 내보낼 수 없음: 출력 파일 URL은 파일 이름을 포함하는 올바른 URL이어"
+"야 함"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr "동영상을 내보낼 수 없음: 임시 파일 URL은 존재하는 로컬 파일이어야 함"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "녹화할 수 없음: 파일 URL이 로컬 파일이 아님"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr "화면을 선택할 수 없음: 마우스 커서 위치가 포함된 화면 없음"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "창을 선택할 수 없음: 창을 찾을 수 없음"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "화면 녹화 취소됨"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "창 녹화 취소됨"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "녹화할 수 없음: 폴더를 만들 수 없음(%1)"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "화면을 선택할 수 없음: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "창을 선택할 수 없음: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr "녹화할 수 없음: 출력 파일 URL이 로컬 파일이 아님(%1)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr "녹화할 수 없음: 임시 파일 URL이 로컬 파일이 아님(%1)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"현재 팝업 창(메뉴, 풍선 도움말 등)만 캡처합니다.\n"
+"이 옵션을 사용하지 않으면 팝업 창과 부모 창을 같이 캡처합니다"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording"
+msgstr "화면 녹화에 기본 마이크에서 입력받은 오디오 녹음 포함"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording."
+msgstr "화면 녹화에 기본 마이크에서 입력받은 오디오 녹음을 포함합니다."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording"
+msgstr "화면 녹화에 현재 시스템에서 재생 중인 오디오 녹음 포함"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording."
+msgstr "화면 녹화에 현재 시스템에서 재생 중인 오디오의 녹음을 포함합니다."
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "그림을 수동으로 저장하거나 복사한 후 Spectacle 끝내기"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Shift: 45도 단위로 고정"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Shift: 대각선 이동으로 고정\n"
+"Ctrl: 중심점 기준으로 크기 조정"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Shift: 직선으로 고정"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "화면 녹화에 마우스 커서 표시"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "화면 녹화에 마우스 커서를 표시합니다."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "스크린샷 그림에 마우스 커서 표시"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "창 그림자 표시"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr "창 제목 표시줄, 조절 단추와 창 테두리 표시"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "효과의 강도입니다."
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "이 기능은 현재 플랫폼에서 지원하지 않음"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"녹화 시간: %1\n"
+"클릭하면 녹화를 중단합니다"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"녹화 시간: %1\n"
+"클릭하면 렌더링을 조기에 중단합니다(데이터가 손실될 수 있음"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle이 녹화 중"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle이 소리를 포함하여 녹화 중"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle에서 녹화 완료 중"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "지연 없음"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "전체 화면"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "직사각형 영역"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "창"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "방향과 문자 감지"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "애니메이션 WebP(GIF보다 더 좋음)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF(높은 호환성, 비효율적)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "강도:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "지연:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "클릭할 때 캡처"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "현재 팝업 창만 캡처"
+
+msgctxt "@option:check"
+msgid "Include mouse pointer"
+msgstr "마우스 포인터 포함"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "창 그림자 포함"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "창 제목 표시줄과 테두리 포함"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "수동으로 저장하거나 복사한 후 끝내기"
+
+msgctxt "@option:check"
+msgid "Record microphone"
+msgstr "마이크 녹음"
+
+msgctxt "@option:check"
+msgid "Record system audio"
+msgstr "시스템 오디오 녹음"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "마우스 포인터 포함"
+
+msgctxt "@option:check for recordings"
+msgid "Record microphone"
+msgstr "마이크 녹음"
+
+msgctxt "@option:check for recordings"
+msgid "Record system audio"
+msgstr "시스템 오디오 녹음"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "마우스 포인터 포함"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "녹화 진행:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "옵션"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "스크린샷 설정"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "스크린샷 찍기:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "내보내기"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "도움말"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "녹화 모드"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "녹화 설정"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "스크린샷 모드"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "스크린샷 설정"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "녹화"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "스크린샷"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1초"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "저장되지 않음"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "스크린샷을 클립보드에 저장했습니다."
+
+msgid "Accept on click-and-release"
+msgstr "클릭했다 놓을 때 수락"
+
+msgid "Accept region selection on click-and-release"
+msgstr "클릭했다 놓을 때 영역 선택 수락"
+
+msgid "After taking a screenshot:"
+msgstr "스크린샷을 찍은 후:"
+
+msgid "Always"
+msgstr "항상"
+
+msgid "Annotate"
+msgstr "주석 달기"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "취소(%1초)"
+
+msgid "Cancel:"
+msgstr "취소:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "빈 스크린샷 그림을 저장할 수 없습니다."
+
+msgid "Cannot save screenshot. Error while opening file."
+msgstr "스크린샷을 저장할 수 없습니다. 파일을 여는 중 오류가 발생했습니다."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "스크린샷을 저장할 수 없습니다. 파일에 기록할 수 없습니다."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr "스크린샷을 저장할 수 없습니다. 임시 파일에 기록할 수 없습니다."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "스크린샷을 저장할 수 없습니다. 파일 이름이 잘못되었습니다."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "화면의 사각형 영역 찍기"
+
+msgid "Capture on click"
+msgstr "클릭할 때 캡처"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"창의 스크린샷을 찍을 때 현재 팝업 창(메뉴, 풍선 도움말 등)만 캡처합니다. 이 "
+"옵션을 사용하지 않으면 팝업 창과 부모 창을 같이 캡처합니다."
+
+msgid "Capture the active window"
+msgstr "활성 창 찍기"
+
+msgid "Capture the current monitor"
+msgstr "현재 모니터 찍기"
+
+msgid "Capture the current pop-up only"
+msgstr "현재 팝업 창만 캡처"
+
+msgid "Capture the entire desktop (default)"
+msgstr "전체 바탕 화면 찍기(기본값)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr "팝업 메뉴 부모를 제외한 현재 커서 아래 창 찍기"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr "팝업 메뉴 부모와 같이 현재 커서 아래 창 찍기"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "스크린샷을 찍고 실행할 클립보드 동작"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "추출 후 닫기(자동 저장 건너뜀)"
+
+msgid "Compression Quality:"
+msgstr "압축 품질:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "손실 압축 형식의 압축 품질"
+
+msgid "Configure Spectacle…"
+msgstr "Spectacle 설정…"
+
+msgid "Copy file location to clipboard"
+msgstr "파일 위치를 클립보드에 복사"
+
+msgid "Copy image to clipboard"
+msgstr "클립보드로 그림 복사"
+
+msgid "Create new selection rectangle:"
+msgstr "새 선택 사각형 만들기:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " 초"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1초"
+
+msgid "Default filename"
+msgstr "기본 파일 이름"
+
+msgid "Default languages for OCR text recognition"
+msgstr "OCR 텍스트 인식에 사용할 기본 언어"
+
+msgid "Default save image format"
+msgstr "기본 그림 저장 형식"
+
+msgid "Default video format"
+msgstr "기본 동영상 형식"
+
+msgid "Delay"
+msgstr "지연"
+
+msgid "Delay:"
+msgstr "지연:"
+
+msgid "Do not copy anything"
+msgstr "아무것도 복사하지 않음"
+
+msgid "Do not take a screenshot automatically"
+msgstr "자동으로 스크린샷 찍지 않기"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "kde@peremen.name"
+
+msgid "Filename:"
+msgstr "파일 이름:"
+
+msgid "Fill Color"
+msgstr "채우기 색상"
+
+msgid "Fill:"
+msgstr "채우기:"
+
+msgid "Finish recording"
+msgstr "녹화 종료"
+
+msgid "Font Color"
+msgstr "글꼴 색상"
+
+msgid "Font:"
+msgstr "글꼴:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "JPEG 등 손실 압축 형식"
+
+msgid "General:"
+msgstr "일반:"
+
+msgid "Help"
+msgstr "도움말"
+
+msgid "Image Zoom"
+msgstr "그림 확대/축소"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "배경 모드에서 스크린샷 파일 경로를 클립보드에 복사"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"-o 옵션을 지정하지 않았다면 배경 모드에서 스크린샷 그림을 클립보드에 복사합니"
+"다."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "배경 모드에서 사진 찍기 전 지연 시간(밀리초 단위)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr "배경 모드에서 스크린샷을 찍었을 때 알림 표시하지 않음"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "배경 모드에서 스크린샷에 창 장식 포함 안 함"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "배경 모드에서 스크린샷에 그림자 포함 안 함"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "배경 모드에서 스크린샷에 포인터 포함"
+
+msgid "In background mode, save image to specified file"
+msgstr "배경 모드에서 지정한 파일로 그림 저장"
+
+msgid "Include mouse pointer"
+msgstr "마우스 포인터 포함하기"
+
+msgid "Include window shadow"
+msgstr "창 그림자 포함"
+
+msgid "Include window titlebar and borders"
+msgstr "창 제목 표시줄과 테두리 포함"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " 초"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2초"
+
+msgid "KDE Screenshot Utility"
+msgstr "KDE 스크린샷 프로그램"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift: 돋보기 표시"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift: 1픽셀 단위로 이동"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift: 1픽셀 단위로 크기 조정"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "화살표 키"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "화살표 키 + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Languages for OCR:"
+msgstr "OCR에 사용할 언어:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "마지막으로 사용한 \"다른 이름으로 저장\" 경로"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "스크린샷을 찍지 않고 Spectacle 실행"
+
+msgid "Math/Equation Detection"
+msgstr "수식 감지"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "두 번 클릭"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "핸들 드래그"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "선택 사각형 안쪽에서 드래그"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "선택 사각형 바깥쪽에서 드래그"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "왼쪽 단추 놓기"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "오른쪽 클릭"
+
+msgid "Move selection rectangle:"
+msgstr "선택 사각형 이동:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "박신조"
+
+msgid "Never"
+msgstr "하지 않음"
+
+msgid "New Screenshot"
+msgstr "새 스크린샷"
+
+msgid "No OCR language data available."
+msgstr "OCR 언어 데이터를 사용할 수 없습니다."
+
+msgid "Number for number annotations"
+msgstr "번호 표기에 사용할 번호"
+
+msgid "Number:"
+msgstr "번호:"
+
+msgid "OCR engine is initializing…"
+msgstr "OCR 엔진 초기화 중…"
+
+msgid "OCR engine is not available."
+msgstr "OCR 엔진을 사용할 수 없습니다."
+
+msgid "OCR functionality is not available"
+msgstr "OCR을 사용할 수 없음"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr "OCR을 사용할 수 없습니다. Tesseract OCR을 설치하십시오."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"Wayland 환경에서 Spectacle은 KDE Plasma의 KWin 컴포지터를 사용해야 하지만 시"
+"스템에 설치되어 있지 않은 것 같습니다. KDE Plasma에서 Spectacle을 사용하거나 "
+"다른 캡처 도구를 사용하십시오."
+
+msgid "Only capture the current pop up menu"
+msgstr "현재 팝업 메뉴만 캡처"
+
+msgid "Open Default Screenshots Folder"
+msgstr "기본 스크린샷 폴더 열기"
+
+msgid "Open a new Spectacle window"
+msgstr "새 Spectacle 창 열기"
+
+msgid "Open and edit existing screenshot file"
+msgstr "기존 스크린샷 파일 열고 편집"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "열기"
+
+msgid "Orientation and Script Detection"
+msgstr "방향과 문자 감지"
+
+msgid "Pause"
+msgstr "일시 정지"
+
+msgid "Play"
+msgstr "재생"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"다음 필요한 패키지를 설치하십시오.\n"
+"• tesseract\n"
+"• tesseract 언어 데이터(예: 한국어의 경우 tesseract-ocr-kor)"
+
+msgid "Press screenshot key to:"
+msgstr "스크린샷 키 동작:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "미리 보기:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "인쇄가 실패했습니다. 프린터를 초기화할 수 없습니다."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "그림을 수동으로 저장하거나 복사한 후 Spectacle 끝냅니다."
+
+msgid "Quit after manual Save or Copy"
+msgstr "수동으로 저장하거나 복사한 후 끝내기"
+
+msgid "Quit after saving or copying an image"
+msgstr "그림을 저장하거나 복사한 후 끝내기"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"지정한 모드른 사용하여 화면을 녹화합니다. 사용 가능한 모드:\n"
+"- r, 영역\n"
+"- s, 화면\n"
+"- w, 창"
+
+msgid "Recording Settings"
+msgstr "녹화 설정"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"녹화 중:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "직사각형 영역 선택"
+
+msgid "Redo"
+msgstr "다시 실행"
+
+msgid "Remember selected area:"
+msgstr "선택 영역 기억:"
+
+msgid "Remember the last rectangular region"
+msgstr "마지막으로 사용한 직사각형 영역 기억"
+
+msgid "Reset selection:"
+msgstr "선택 영역 초기화:"
+
+msgid "Resize selection rectangle:"
+msgstr "선택 사각형 크기 조정:"
+
+msgid "Return focus to Spectacle"
+msgstr "Spectacle로 포커스 복원"
+
+msgid "Save &Location:"
+msgstr "저장 위치(&L):"
+
+msgid "Save Location:"
+msgstr "저장 위치:"
+
+msgid "Save file to default folder"
+msgstr "기본 폴더에 파일 저장"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "스크린샷을 찍은 후 자동으로 저장하기"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "일반"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "그림 저장"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "단축키"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "동영상 저장"
+
+msgid "Shadow"
+msgstr "그림자"
+
+msgid "Share"
+msgstr "공유"
+
+msgid "Shortcuts"
+msgstr "단축키"
+
+msgid "Show magnifier:"
+msgstr "돋보기 표시:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "스크린샷 그림에 마우스 커서를 표시합니다."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "창의 스크린샷을 찍을 때 창 그림자를 포함합니다."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr "창의 스크린샷을 찍을 때 제목 표시줄과 테두리를 포함합니다."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr "Spectacle에서 텍스트 추출을 끝낸 후 종료하며, 자동 저장을 건너뜁니다."
+
+msgid "Start in DBus-Activation mode"
+msgstr "DBus 활성화 모드로 시작"
+
+msgid "Start in GUI mode (default)"
+msgstr "GUI 모드로 시작(기본값)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr "DBus에 등록하지 않고 Spectacle의 새 GUI 인스턴스 시작"
+
+msgid "Stroke Color"
+msgstr "획 색상"
+
+msgid "Stroke Width"
+msgstr "획 너비"
+
+msgid "Stroke:"
+msgstr "획 그리기:"
+
+msgid "Take Screenshot:"
+msgstr "스크린샷 찍기:"
+
+msgid "Take a new Screenshot"
+msgstr "새 스크린샷 찍기"
+
+msgid "Take a new screenshot"
+msgstr "새 스크린샷 찍기"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "GUI를 표시하지 않고 스크린샷을 찍고 끝내기"
+
+msgid "Take full screen screenshot"
+msgstr "전체 화면 스크린샷 찍기"
+
+msgid "Take rectangular screenshot"
+msgstr "사각형 스크린샷 찍기"
+
+msgid "Take screenshot on click"
+msgstr "클릭할 때 스크린샷 찍기"
+
+msgid "Text Recognition (OCR)"
+msgstr "텍스트 인식(OCR)"
+
+msgid "Text extraction:"
+msgstr "텍스트 추출:"
+
+msgid "The filename template used when saving screencasts"
+msgstr "스크린캐스트를 저장할 때 사용할 파일 이름 서식"
+
+msgid "The filename template used when saving screenshots"
+msgstr "스크린샷을 저장할 때 사용할 파일 이름 서식"
+
+msgid "The last used region the user selected"
+msgstr "사용자가 마지막으로 선택한 영역"
+
+msgid "The path of the file saved last"
+msgstr "마지막으로 저장한 파일 경로"
+
+msgid "To save to a sub-folder"
+msgstr "하위 폴더에 저장할 때"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr "그림을 저장할 수 없습니다. 원격 위치로 파일을 업로드할 수 없습니다."
+
+msgid "Undo"
+msgstr "실행 취소"
+
+msgid "Until Spectacle is closed"
+msgstr "Spectacle을 닫기 전까지"
+
+msgid "Use last-used capture mode"
+msgstr "마지막으로 사용한 캡처 모드 사용"
+
+msgid "Use light background"
+msgstr "밝은 배경색 사용"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "스크린샷을 찍기 전 마우스 클릭 대기. 지연 시간 무시"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "스크린샷을 찍기 전에 마우스 클릭을 기다립니다."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr "Spectacle이 실행 중일 때 Print Screen 키를 눌렀을 때 할 행동"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Spectacle을 실행했을 때 할 일"
+
+msgid "When launching Spectacle:"
+msgstr "Spectacle을 실행할 때:"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"-f/--fullscreen 옵션과 함께 사용하면 모든 화면의 크기를 같은 비율로 조정하여 "
+"캡처함"
+
+msgid "Whether microphone audio is included in the recording"
+msgstr "화면 녹화에 마이크 오디오를 포함할지 여부"
+
+msgid "Whether system audio is included in the recording"
+msgstr "화면 녹화에 시스템 오디오를 포함할지 여부"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "스크린샷 그림에 마우스 커서를 표시할지 여부"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "동영상에 마우스 커서를 포함할지 여부"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr "영역을 선택하고 마우스 단추를 놓을 때 스크린샷을 찍을지 여부"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "스크린샷 그림에 창 장식을 표시할지 여부"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "스크린샷 그림에 창 그림자를 포함할지 여부"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "영역 선택 대화 상자에서 밝은 색 마스크를 사용할지 여부"
+
+msgid "While Spectacle is running"
+msgstr "Spectacle이 실행 중일 때"
+
+msgid "While holding Shift"
+msgstr "Shift 키를 누를 때"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"파일 이름에 다음 자리 비움자를 사용할 수 있으며 실제 파일을 저장할 때 대체됩"
+"니다:"
+
+msgid "Zoom:"
+msgstr "확대/축소:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "AM/PM"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "오전/오후(지역화됨)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "일(01-31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "일(1-31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "요일(긴 이름)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "요일(짧은 이름)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "시(00-23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "시(01-12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "시(0-23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "시(1-12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "밀리초(0-999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "밀리초(0-999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "분(00-59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "분(0-59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "월(01-12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "월(1-12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "월(긴 이름)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "월(짧은 이름)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "초(00-59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "초(0-59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Unix 기원으로부터의 초 단위 시간"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "순차적 번호, '#' 문자를 추가하면 자릿수를 덧붙임"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "시간대(긴 이름)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "시간대(짧은 이름)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "시간대 오프셋(±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "시간대 오프셋(±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "창 제목"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "연도(2자리)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "연도(4자리)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "am/pm"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Spectacle의 움직이는 시스템 트레이 아이콘을 보려면 Qt Image Formats 패키지를 "
+"설치하십시오. 그리고 배포판 관리자에게 패키징 문제를 보고하십시오."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "WebP 지원이 빠졌습니다."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "스크린샷"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "스크린캐스트"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1픽셀"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "기다려 주십시오"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"녹화를 완료하려면 빨간색으로 반짝이는 시스템 트레이 아이콘을 클릭하거나 "
+"<shortcut>%1</shortcut> 키를 누르십시오."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"녹화를 완료하려면 빨간색으로 반짝이는 시스템 트레이 아이콘을 클릭하십시오."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle에서 녹화 완료 중"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle이 녹화 중"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle이 소리를 포함하여 녹화 중"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "적게 표시"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "더 보기"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "스크린캐스트"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "스크린샷"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 Boudhayan Gupta"

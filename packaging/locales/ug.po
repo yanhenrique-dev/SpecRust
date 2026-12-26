@@ -1,0 +1,310 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: spectacle\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-06-01 18:49-0400\n"
+"Last-Translator: Abduqadir Abliz <sahranbay@gmail.com>\n"
+"Language-Team: Uyghur <kde-i18n-doc@kde.org>\n"
+"Language: ug\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Poedit 3.9\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "كۆچۈر"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "ئورنىنى كۆچۈر"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "چىقار"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "ياردەم"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "تاللانما"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "ساقلا"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "قوشۇل"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "ۋاز كەچ"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "تەھرىر…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "ئاكتىپ كۆزنەكتىن كۆرۈنۈش تۇتىدۇ"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "نۆۋەتتىكى كۆزەتكۈچتىن كۆرۈنۈش تۇتىدۇ"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "پۈتكۈل ئۈستەلئۈستىدىن كۆرۈنۈش تۇتىدۇ"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "نۆۋەتتىكى ئېكران"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "تولۇق ئېكران"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "يېڭى ئېكران كۆرۈنۈشى"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "خاتىرە"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "چاپلاش تاختىسىغا كۆچۈر"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "ئىچىدىكى قىسقۇچنى ئاچ"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "ياپ"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "يا ئوق"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "غۇۋا"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "كەس"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "ئېللىپىس"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "يورۇتقۇچ"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "يوق"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "نومۇرى"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "تىك تۆت بۇلۇڭ"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "تاللا"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "قۇر"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "تېكىست"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 ۋە %2"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "تولۇق ئېكران"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "كۆزنەك"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "كۈچى:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "كېچىكىش:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "تاللانما"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "چىقار"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "ياردەم"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "ئېكران كۆرۈنۈشى"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 سېكۇنت"
+
+msgid "Always"
+msgstr "ھەمىشە"
+
+msgid "Annotate"
+msgstr "ئىزاھ"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " سېكۇنت"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 سېكۇنت"
+
+msgid "Delay"
+msgstr "كېچىكتۈر"
+
+msgid "Delay:"
+msgstr "كېچىكىش:"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "sahranbay@gmail.com, gheyret@gmail.com"
+
+msgid "Filename:"
+msgstr "ھۆججەت ئاتى:"
+
+msgid "Fill Color"
+msgstr "تولدۇرغان رەڭ"
+
+msgid "Fill:"
+msgstr "تولدۇرۇش:"
+
+msgid "Font Color"
+msgstr "خەت رەڭگى"
+
+msgid "Font:"
+msgstr "خەت نۇسخا:"
+
+msgid "General:"
+msgstr "ئادەتتىكى:"
+
+msgid "Help"
+msgstr "ياردەم"
+
+msgid "Image Zoom"
+msgstr "سۈرەت كېڭەيت تارايت"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " سېكۇنت"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "كىرىش"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "ئابدۇقادىر ئابلىز، غەيرەت كەنجى"
+
+msgid "Never"
+msgstr "ھەرگىز"
+
+msgid "New Screenshot"
+msgstr "يېڭى ئېكران كۆرۈنۈشى"
+
+msgid "Number:"
+msgstr "نومۇر:"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "ئاچ"
+
+msgid "Pause"
+msgstr "ۋاقىتلىق توختا"
+
+msgid "Play"
+msgstr "ياڭرات"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "ئالدىن كۆزەت:"
+
+msgid "Redo"
+msgstr "قايتىلا"
+
+msgid "Save Location:"
+msgstr "ساقلاش ئورنى:"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "ئادەتتىكى"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "تېزلەتمە"
+
+msgid "Shadow"
+msgstr "سايە"
+
+msgid "Share"
+msgstr "ھەمبەھىر"
+
+msgid "Shortcuts"
+msgstr "تېزلەتمە"
+
+msgid "Undo"
+msgstr "يېنىۋال"
+
+msgid "Zoom:"
+msgstr "نىسبەت:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "چ ب/چ ك"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "كۆزنەك ماۋزۇسى"
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "ئېكران كۆرۈنۈشى"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "ئازراق كۆرسەت"

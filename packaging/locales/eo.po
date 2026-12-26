@@ -1,0 +1,1241 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: spectacle\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2025-03-22 22:36+0100\n"
+"Last-Translator: Oliver Kellogg <olivermkellogg@gmail.com>\n"
+"Language-Team: Esperanto <kde-i18n-eo@kde.org>\n"
+"Language: eo\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: translate-po (https://github.com/zcribe/translate-po)\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1pt"
+msgstr[1] "%2 %1pts"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1pt"
+msgstr[1] "%2 %3 %1pts"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Neniu Prokrasto"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "Kopii"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "Kopiejo"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "Eksporto"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "Helpo"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "Elektebloj"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "Konservi"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "Konservi Kiel…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "Akcepti"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "Redakti…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Kapti Aktivan Fenestron"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Kapti Aktualan Ekranon"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Kapti Tutan Labortablon"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Kapti Rektangulan Regionon"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "Kapti Elektitan Fenestron"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Kapti Fenestron Sub Kursoro"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Lanĉi Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "Lanĉi Spectacle sen kapti"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "Aktiva Fenestro"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "Ĉiuj Ekranoj"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "Ĉiuj Ekranoj (Skalitaj al sama grandeco)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "Nuna Ekrano"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Plenekrane"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Rektangula Regiono"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "Elekti Fenestron"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "Fenestro Sub Kursoro"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "Nova Registrado"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "Nova Ekrankopio"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "Registri"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "Sago"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "Malklarigi"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "Stuci"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "Elipso"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "Libermane"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "Markilo"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "Neniu"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "Numero"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "Pixelate"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "Rektangulo"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "Elekti"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "Linio"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "Teksto"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "Eraro okazis provante registri la ekranon."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "Eraro okazis prenante ekrankopion."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Ne povas konservi ekrankopion ĉar kreado de la dosierujo malsukcesis:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Ne povas konservi ekrankopion ĉar kreado de la fora dosierujo malsukcesis:"
+"<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr "Ne eblis malfermi dosierpriaĵon por legi KWin-ekrankopion."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "KWin Screencasting ne haveblas."
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Eble koncerna informo\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "Ekranregistrado ne disponeblas en X11."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"La fluo fermiĝis ĉar la ekrano enhavanta la celregionon ŝanĝiĝis en maniero "
+"kiu disrompis la registradon."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"La fluo fermiĝis ĉar la celekrano ŝanĝiĝis en maniero kiu disrompis la "
+"registradon."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"La fluo fermiĝis ĉar la celfenestro ŝanĝiĝis en maniero kiu disrompis la "
+"registradon."
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "La filmejo estis kopiita al la tondujo."
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Nesubtenata KWin-ekrankopia tip-metadateno: %1"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "Alklaki kaj treni por fari elekton."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Alklaku kaj trenu por fari elekton.\n"
+"Duoble alklaku la elekton por akcepti kaj stuci.\n"
+"Dekstre alklaku por forigi la elekton."
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 ne stas valida reĝimo por --record"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Malsukcesis elporti filmeton: Eligdosiera URL devas esti valida URL kun "
+"dosiernomo"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Malsukcesis elporti filmeton: Provizora dosier-URL devas esti ekzistanta "
+"loka dosiero"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "Malsukcesis registri: Dosier-URL ne estas loka dosiero"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr ""
+"Malsukcesis elekti ekranon: Neniu ekrano enhavis la muskorsoran pozicion"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "Malsukcesis elekti fenestron"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Ekranregistrado nuligita"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Fenestroregistrado nuligita"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"Kapti nur la nunan ŝprucfenestron (kiel menuo, konsileto ktp).\n"
+"Se malŝaltita, la ŝprucfenestro estas kaptita kune kun la gepatra fenestro"
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "Forlasi Spectacle post permana konservo aŭ kopio de la bildo"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Shift: Kapti per 45-gradaj pliiĝoj"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Shift: Kapti per diagonalaj movoj\n"
+"Control: Kapti de centro"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Shift: Kapti per rektaj linioj"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "Montri la muskursoron en la registraĵo"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "Montri la muskursoron en la ekrankopio"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "Montri la fenestran ombron"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr ""
+"Montri la fenestran titolbreton, la minimumigi/maksimumigi/fermi butonojn "
+"kaj la fenestran randon"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "La forteco de la efekto."
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Tempdaŭro registrita: %1\n"
+"Klaku por fini registradon"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle estas Registranta"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "Neniu Prokrasto"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Plenekrana"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Ortangula Regiono"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Fenestro"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "Animaciita WebP (pli bona ol GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (kongrua, sed neefika)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Forto:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "Prokrasto:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "Kapti Sur Klako"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "Kapti nur la nunan ŝprucfenestron"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "Inkluzivi fenestran ombron"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "Inkluzivi fenestra titolbreto kaj limoj"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "Forlasi post permana Konservado aŭ Kopiado"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "Inkluzivi musmontrilon"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "Inkluzivi musmontrilon"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Fari Registradon:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Elektebloj"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Agordoj de Ekrankopio"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Preni Ekrankopion:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "Eksporto"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Helpo"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "Reĝimoj de Registrado"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "Registradaj Agordoj"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "Reĝimoj de Ekrankopio"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "Agordoj de Ekrankopio"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Registrado"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Ekrankopio"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 sekundo"
+msgstr[1] "%1 sekundoj"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Nekonservite"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Ekrankopio estis konservita en via tondujo."
+
+msgid "Accept on click-and-release"
+msgstr "Akcepti je klako-kaj-malteno"
+
+msgid "After taking a screenshot:"
+msgstr "Post preno de ekrankopio:"
+
+msgid "Always"
+msgstr "Ĉiam"
+
+msgid "Annotate"
+msgstr "Komenti"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Nuligi (%1 sekundo)"
+msgstr[1] "Nuligi (%1 sekundoj)"
+
+msgid "Cancel:"
+msgstr "Nuligi:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Ne povas konservi malplenan ekrankopion."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "Ne povas konservi ekrankopion. Eraro dum skribado de dosiero."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"Ne povas konservi ekrankopion. Eraro dum skribado de provizora loka dosiero."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "Ne povas konservi ekrankopion. La konserva dosiernomo estas nevalida."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Kapti rektangulan regionon de la ekrano"
+
+msgid "Capture on click"
+msgstr "Kapti alklakante"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"Kapti nur la nunan ŝprucfenestron (kiel menuo, konsileto ktp) dum ekrankopio "
+"de fenestro. Se malebligita, la ŝprucfenestro estas kaptita kune kun la "
+"gepatra fenestro."
+
+msgid "Capture the active window"
+msgstr "Kapti la aktivan fenestron"
+
+msgid "Capture the current monitor"
+msgstr "Kapti la nunan ekranon"
+
+msgid "Capture the current pop-up only"
+msgstr "Kapti nur la nunan ŝprucfenestron"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Kapti la tutan labortablon (defaŭlte)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Kapti la fenestron nuntempe sub la kursoro, krom gepatroj de ŝprucmenuoj"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Kapti la fenestron nuntempe sub la kursoro, inkluzive de gepatroj de "
+"ŝprucmenuoj"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr ""
+"Ago de tondujo, kiu devus esti efektivigita post kiam la ekrankopio estas "
+"prenita"
+
+msgid "Compression Quality:"
+msgstr "Kunprema Kvalito:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Kunprema kvalito por perdaj dosierformatoj"
+
+msgid "Configure Spectacle…"
+msgstr "Agordi Spectacle…"
+
+msgid "Copy file location to clipboard"
+msgstr "Kopii dosierlokon al tondujo"
+
+msgid "Copy image to clipboard"
+msgstr "Kopii bildon al tondujo"
+
+msgid "Create new selection rectangle:"
+msgstr "Krei novan elektan rektangulon:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " sekundoj"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 sekundoj"
+
+msgid "Default filename"
+msgstr "Defaŭlta dosiernomo"
+
+msgid "Default save image format"
+msgstr "Defaŭlta konserva bildoformato"
+
+msgid "Default video format"
+msgstr "Defaŭlta filmetformato"
+
+msgid "Delay"
+msgstr "Prokrasto"
+
+msgid "Delay:"
+msgstr "Prokrasto:"
+
+msgid "Do not copy anything"
+msgstr "Ne kopii ion ajn"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Ne preni ekrankopion aŭtomate"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "olivermkellogg@gmail.com"
+
+msgid "Filename:"
+msgstr "Dosiernomo:"
+
+msgid "Fill Color"
+msgstr "Pleniga Koloro"
+
+msgid "Fill:"
+msgstr "Plenigi:"
+
+msgid "Finish recording"
+msgstr "Fini registradon"
+
+msgid "Font Color"
+msgstr "Tiparo Koloro"
+
+msgid "Font:"
+msgstr "Tiparo:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "Por perdformatoj kiel JPEG"
+
+msgid "General:"
+msgstr "Ĝenerala:"
+
+msgid "Help"
+msgstr "Helpo"
+
+msgid "Image Zoom"
+msgstr "Bildo Zoom"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "En fona reĝimo, kopii ekrankopan dosiervojon al tondujo"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"En fona reĝimo, kopii ekrankopion al tondujo, krom se ankaŭ -o estas uzata."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "En fona reĝimo, prokrasti antaŭ preni la pafon (en milisekundoj)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr "En fona reĝimo, ne aperigi sciigon kiam la ekrankopio estas prenita"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "En fona reĝimo, ekskludi ornamadojn en la ekrankopio"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "En fona reĝimo, ekskludi ombrojn en la ekrankopio"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "En fona reĝimo, inkludi montrilon en la ekrankopio"
+
+msgid "In background mode, save image to specified file"
+msgstr "En fona reĝimo, konservi bildon al specifita dosiero"
+
+msgid "Include mouse pointer"
+msgstr "Inkluzivi musmontrilon"
+
+msgid "Include window shadow"
+msgstr "Inkluzivi fenestran ombron"
+
+msgid "Include window titlebar and borders"
+msgstr "Inkluzivi fenestra titolbreto kaj limoj"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " sekundo"
+msgstr[1] " sekundoj"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 sekundo"
+msgstr[1] "%2 sekundoj"
+
+msgid "KDE Screenshot Utility"
+msgstr "KDE-Ekrankapta Utilo"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift: Lupeo"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift: Movi en 1-rastrumeraj paŝoj"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift: Regrandigi en 1-rastrumeraj paŝoj"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Sagoklavoj"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Sagoklavoj + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Eniga klavo"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Eskapi"
+
+msgid "Last path used for \"save as\" action"
+msgstr "Lasta vojo uzata por ago \"konservi kiel\"."
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Lanĉi Spectacle sen preni ekrankopion"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Duobla klako"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Trenaj teniloj"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Treni en elektan rektangulon"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Treni eksteren de elekta rektangulo"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Malteni maldekstran klakon"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Dekstra alklako"
+
+msgid "Move selection rectangle:"
+msgstr "Movi elektan rektangulon:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Oliver Kellogg"
+
+msgid "Never"
+msgstr "Neniam"
+
+msgid "New Screenshot"
+msgstr "Nova Ekrankopio"
+
+msgid "Number for number annotations"
+msgstr "Nombro por numeraj komentarioj"
+
+msgid "Number:"
+msgstr "Nombro:"
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"Sur Wayland, Spectacle postulas la KWin-komponiston de KDE Plasma, kiu "
+"ŝajnas ne esti disponebla. Uzu Spectacle sur KDE-Plasmo aŭ uzu alian "
+"ekrankopiilon."
+
+msgid "Only capture the current pop up menu"
+msgstr "Kapti nur la nunan ŝprucmenuon"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Malfermi Defaŭltan Ekrankopiojn Dosierujon"
+
+msgid "Open a new Spectacle window"
+msgstr "Malfermi novan Spectacle-fenestron"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Malfermi kaj redakti ekzistantan ekrankopian dosieron"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Malfermi"
+
+msgid "Pause"
+msgstr "Paŭzo"
+
+msgid "Play"
+msgstr "Ludi"
+
+msgid "Press screenshot key to:"
+msgstr "Premu ekrankopian klavon por:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Antaŭrigardo:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Presado malsukcesis. La presilo malsukcesis pravalorigi."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Forlasi Spectacle post permana konservado aŭ kopiado de bildo."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Forlasi post permana Konservado aŭ Kopiado"
+
+msgid "Quit after saving or copying an image"
+msgstr "Forlasi post konservi aŭ kopii bildon"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"Registri la ekranon uzante la donitan reĝimon. Reĝimoj:\n"
+"- r, regiono\n"
+"- s, screen (ekrano)\n"
+"- w, window (fenestro)"
+
+msgid "Recording Settings"
+msgstr "Registradaj Agordoj"
+
+msgid "Rectangular Region Selection"
+msgstr "Rektangula Regiona Elekto"
+
+msgid "Redo"
+msgstr "Refari"
+
+msgid "Remember selected area:"
+msgstr "Memori elektitan areon:"
+
+msgid "Remember the last rectangular region"
+msgstr "Memori la lastan rektangulan regionon"
+
+msgid "Reset selection:"
+msgstr "Restarigi elekton:"
+
+msgid "Resize selection rectangle:"
+msgstr "Regrandigi elektan rektangulon:"
+
+msgid "Return focus to Spectacle"
+msgstr "Redoni fokuson al Spectacle"
+
+msgid "Save &Location:"
+msgstr "&Loko de Konservado:"
+
+msgid "Save Location:"
+msgstr "Konservejo:"
+
+msgid "Save file to default folder"
+msgstr "Konservi dosieron al defaŭlta dosierujo"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Konservi ekrankopion aŭtomate post kiam ĝi estas prenita"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Ĝenerala"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Konservado de Bildo"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Ŝparvojoj"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Konservado de Filmeto"
+
+msgid "Shadow"
+msgstr "Ombro"
+
+msgid "Share"
+msgstr "Kunhavigi"
+
+msgid "Shortcuts"
+msgstr "Ŝparvojoj"
+
+msgid "Show magnifier:"
+msgstr "Montri lupeon:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Montri la muskursoron en la ekrankopio."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "Montri la fenestran ombron kiam vi prenas ekrankopion de fenestro."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr ""
+"Montri la fenestran titolbreton kaj randon kiam vi prenas ekrankopion de "
+"fenestro."
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid "Start in DBus-Activation mode"
+msgstr "Komenci en DBus-Aktiviga reĝimo"
+
+msgid "Start in GUI mode (default)"
+msgstr "Komenci en GUI-reĝimo (defaŭlte)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr "Lanĉas novan GUI-okazaĵon de Spectacle sen registriĝi al DBus"
+
+msgid "Stroke Color"
+msgstr "Strekokoloro"
+
+msgid "Stroke Width"
+msgstr "Larĝo de streko"
+
+msgid "Stroke:"
+msgstr "Bato:"
+
+msgid "Take Screenshot:"
+msgstr "Preni Ekrankopion:"
+
+msgid "Take a new Screenshot"
+msgstr "Preni novan Ekrankopion"
+
+msgid "Take a new screenshot"
+msgstr "Preni novan ekrankopion"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Preni ekrankopion kaj eliri sen montri la GUI"
+
+msgid "Take full screen screenshot"
+msgstr "Preni plenekranan ekrankopion"
+
+msgid "Take rectangular screenshot"
+msgstr "Preni rektangulan ekrankopion"
+
+msgid "Take screenshot on click"
+msgstr "Preni ekrankopion alklakante"
+
+msgid "The filename template used when saving screencasts"
+msgstr "La dosiernoma ŝablono uzata dum konservado de ekranregistraĵoj"
+
+msgid "The filename template used when saving screenshots"
+msgstr "La dosiernoma ŝablono uzata dum konservado de ekrankopioj"
+
+msgid "The last used region the user selected"
+msgstr "La lasta uzata regiono kiun la uzanto elektis"
+
+msgid "The path of the file saved last"
+msgstr "La vojo de la dosiero konservita lasta"
+
+msgid "To save to a sub-folder"
+msgstr "Por konservi en subdosierujo"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr "Ne eblas konservi bildon. Ne eblis alŝuti dosieron al fora loko."
+
+msgid "Undo"
+msgstr "Malfari"
+
+msgid "Until Spectacle is closed"
+msgstr "Ĝis Spectacle estas fermita"
+
+msgid "Use last-used capture mode"
+msgstr "Uzi la laste uzatan kaptoreĝimon"
+
+msgid "Use light background"
+msgstr "Uzi helan fonon"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "Atendi klakon antaŭ fari ekrankopion. Nuligas prokraston"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Atendu musklakon antaŭ ol kapti la ekrankopion."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr ""
+"Kio devus okazi se presa klavo estas premita kiam Spectacle jam funkcias"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Kion fari kiam Spectacle estas lanĉita"
+
+msgid "When launching Spectacle:"
+msgstr "Dum lanĉo de Spectacle:"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Ĉu la muskursoro estas inkluzivita en la ekrankopio"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Ĉu la muskursoro estas inkluzivita en la filmeto"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"Ĉu la ekrankopio devas esti kaptita post elekto de la regiono kaj liberigado "
+"de la muso"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Ĉu la fenestraj dekoracioj estas inkluzivitaj en la ekrankopio"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Ĉu la fenestra ombro estas inkluzivita en la ekrankopio"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "Ĉu uzi lumkoloran maskon en la dialoga elekto de regiono"
+
+msgid "While Spectacle is running"
+msgstr "Dum Spectacle funkcias"
+
+msgid "While holding Shift"
+msgstr "Tenante Shift"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"Vi povas uzi la sekvajn anstataŭaĵojn en la dosiernomo, kiu estos "
+"anstataŭigita per reala teksto kiam la dosiero estas konservita:"
+
+msgid "Zoom:"
+msgstr "Zomi:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "ATM/PTM"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "ATM/PTM aŭ atm/ptm (lokalizita)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "Tago (01–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "Tago (1–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "Tago (longa nomo)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "Tago (mallonga nomo)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "Horo (00–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "Horo (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "Horo (0–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "Horo (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "Milisekundo (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "Milisekundo (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "Minuto (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "Minuto (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "Monato (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "Monato (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "Monato (longa nomo)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "Monato (mallonga nomo)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "Sekundo (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "Sekundo (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Sekundoj ekde la Uniksa epoko"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "Sinsekva nombrado, remburita enmetante aldonajn signojn '#'"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "Horzono (longa nomo)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "Horzono (mallonga nomo)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "Horzona deŝovo (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "Horzona deŝovo (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "Fenestra Titolo"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "Jaro (2-cifera)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "Jaro (4-cifera)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "atm/ptm"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Bonvolu instali Qt Image Formats por ekhavi animaciitajn sustempletajn "
+"piktogramojn por Spectacle, kaj tiam raportu tiun pakproblemon al via "
+"distribuanto."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "Subteno por WebP mankas."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Ekrankopio"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Ekranregistraĵoj"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1px"
+msgstr[1] "%1px"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle estas Registranta"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "Montri Malpliajn"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Montri Pliajn"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Ekranregistraĵoj"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Ekrankopioj"

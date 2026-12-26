@@ -1,0 +1,1604 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: spectacle\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-06-15 13:22+0100\n"
+"Last-Translator: Sergiu Bivol <sergiu@cip.md>\n"
+"Language-Team: Romanian <kde-i18n-ro@kde.org>\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
+"20)) ? 1 : 2;\n"
+"X-Generator: Lokalize 25.12.3\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "QImageWriter nu poate scrie imaginea: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "O înregistrare a fost salvată ca „%1” în dosarul Video."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "O captură a fost salvată ca „%1” în dosarul Poze."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"O înregistrare a fost salvată ca „%1” în „%2” și amplasarea acesteia a fost "
+"copiată în clipboard."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "O înregistrare a fost salvată ca „%1” în „%2”."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"Captura de ecran a fost salvată ca „%1” în „%2” și amplasarea acesteia a "
+"fost copiată în clipboard."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "O captură a fost salvată ca „%1” în „%2”."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1pt"
+msgstr[1] "%2 %1pt"
+msgstr[2] "%2 %1pt"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1pt"
+msgstr[1] "%2 %3 %1pt"
+msgstr[2] "%2 %3 %1pt"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Fără întârziere"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "Copiază"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "Copiază amplasarea"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "Exportă"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "Extrage text"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "Ajutor"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "Opțiuni"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "Salvează"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "Salvează ca…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "Acceptă"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "Renunță"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "Modifică…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Capturează fereastra activă"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Capturează monitorul actual"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Capturează întregul birou"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Capturează o regiune dreptunghiulară"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "Capturează fereastra aleasă"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Capturează fereastra de sub cursor"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Lansează Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "Lansează Spectacle fără a captura"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "Pornește/oprește înregistrarea regiunii"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "Pornește/oprește înregistrarea ecranului"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "Pornește/oprește înregistrarea ferestrei"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "Fereastra activă"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "Toate ecranele"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "Toate ecranele (scalate la aceeași mărime)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "Ecranul actual"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Ecran complet"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Regiune dreptunghiulară"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "Alege fereastra"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "Fereastra de sub cursor"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "Înregistrare nouă"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "Captură nouă"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "Înregistrează"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "Copiază în clipboard"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "Deschide dosarul conținător"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "Deschide în redactorul de text"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "Închide"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "Altă aplicație…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "Săgeată"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "Încețoșează"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "Decupează"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "Elipsă"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "Linie liberă"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "Evidențiator"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "Niciuna"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "Număr"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "Pixelează"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "Dreptunghi"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "Alege"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "Linie"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "Text"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "Extrage text după limbă"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "A intervenit o eroare la încercarea de a înregistra ecranul."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "A intervenit o eroare la preluarea capturii."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Captura de ecran nu poate fi salvată deoarece crearea dosarului a eșuat:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Captura de ecran nu poate fi salvată deoarece crearea dosarului distant a "
+"eșuat:<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "Cod găsit: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr ""
+"Nu s-a putut deschide descriptorul de fișier pentru citirea capturii KWin."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "Se extrage textul din imagine…"
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "A fost găsit cod QR cu conținut binar."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "Difuzarea ecranului KWin nu e disponibilă."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "Nicio captură de ecran disponibilă."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "Nu a fost găsit text în imagine"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "Recunoașterea optică a textului nu e disponibilă."
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "Alegeți o regiune înainte de a extrage textul"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Informații potențial utile:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "Înregistrarea ecranului nu e disponibilă pe X11."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "Extragerea textului s-a încheiat"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "Extragerea textului a eșuat"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "Captura de ecran a fost copiată în clipboard."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"Captura de ecran a fost salvată ca <link url=\"%1\">%2</link> și amplasarea "
+"acesteia a fost copiată în clipboard"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr ""
+"Captura de ecran a fost copiată în clipboard și salvată ca <link "
+"url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "Captura de ecran a fost salvată ca <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"Fluxul s-a închis deoarece un ecran ce conținea regiunea-țintă s-a modificat "
+"într-un mod ce a deranjat înregistrarea."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Fluxul s-a închis deoarece ecranul-țintă s-a modificat într-un mod ce a "
+"deranjat înregistrarea."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Fluxul s-a închis deoarece fereastra-țintă s-a modificat într-un mod ce a "
+"deranjat înregistrarea."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"Videoclipul a fost salvat ca <link url=\"%1\">%2</link> și amplasarea "
+"acestuia a fost copiată în clipboard"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "Amplasarea fișierului video a fost copiată în clipboard."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "Videoclipul a fost salvat ca <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Tip nesusținut de metadate pentru captura KWin: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 și %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "Apăsați și trageți pentru a evidenția o regiune."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Apăsați și trageți pentru a efectua selecția.\n"
+"Dublu clic pe selecție pentru a accepta și decupa.\n"
+"Clic drept pentru a anula selecția."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "Format eronat pentru captura KWin: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr ""
+"Nu se poate salva înregistrarea. Fișierul nu a putut fi mutat la amplasare: "
+"%1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "pipe2() a eșuat pentru captura KWin: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"Cererea de captură de la KWin a eșuat:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "A intervenit o problemă cu partajarea imaginii: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "Înălțime eronată pentru captura KWin: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "Lățime eronată pentru captura KWin: %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "Text copiat în clipboard.<nl/>Limbi folosite: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "Text extras"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 nu e un regim valid pentru --record"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr "--scaled e permis doar împreună cu -f/--fullscreen și va fi ignorat"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Exportul filmului a eșuat: URL-ul fișierului de ieșire trebuie să fie URL "
+"valid cu denumire de fișier"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Exportul filmului a eșuat: URL-ul fișierului temporar trebuie să fie un "
+"fișier local existent"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr ""
+"Înregistrarea a eșuat: URL-ul pentru fișier nu indică spre fișier local"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr ""
+"Alegerea ecranului a eșuat: Niciun ecran nu conținea poziția cursorului"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "Alegerea ferestrei a eșuat: Nicio fereastră găsită"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Înregistrare ecran anulată"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Înregistrare fereastră anulată"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "Înregistrarea a eșuat: Dosarul nu poate fi creat (%1)"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "Alegerea ecranului a eșuat: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "Alegerea ferestrei a eșuat: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr ""
+"Înregistrarea a eșuat: URL-ul pentru fișier de ieșire nu e fișier local (%1)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr ""
+"Înregistrarea a eșuat: URL-ul pentru fișier temporar nu e fișier local (%1)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"Capturează numai fereastra contextuală actuală (cum ar fi un meniu, indiciu, "
+"etc.).\n"
+"Dacă e dezactivată, contextul e capturat împreună cu fereastra-părinte"
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "Termină Spectacle după salvarea sau copierea manuală a imaginii"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Shift: Limitează la pas de 45 de grade"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Shift: Limitează la mișcări diagonale\n"
+"Control: Redimensionează de la centru"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Shift: Limitează la linii drepte"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "Arată cursorul mausului pe înregistrare"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "Arată cursorul mausului în imaginea capturată"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "Arată umbra ferestrei"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr ""
+"Arată bara de titlu, butoanele de minimizare/maximizare/închidere și "
+"conturul ferestrei"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "Intensitatea efectului."
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "Această caracteristică nu e permisă pe platforma actuală"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Durata înregistrată: %1\n"
+"Apăsați pentru a încheia înregistrarea"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"Durata înregistrată: %1\n"
+"Apăsați pentru a opri randarea prematur (se vor pierde date)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle înregistrează"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle finalizează înregistrarea"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "Fără întârziere"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Ecran complet"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Regiune dreptunghiulară"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Fereastră"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "Detecția orientării și scrierii"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "WebP animat (mai bun decât GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (compatibil dar ineficient)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Intensitate:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "Întârziere:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "Capturează la clic"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "Capturează numai contextul actual"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "Include umbra ferestrei"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "Include bara de titlu și muchiile ferestrei"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "Termină după salvare sau copiere manuală"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "Include indicatorul mausului"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "Include indicatorul mausului"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Face o înregistrare:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Opțiuni"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Configurări captură de ecran"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Face o captură:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "Exportă"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Ajutor"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "Regimuri de înregistrare"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "Configurări înregistrare"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "Regimuri de captură"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "Configurări captură de ecran"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Înregistrare"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Captură de ecran"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 secundă"
+msgstr[1] "%1 secunde"
+msgstr[2] "%1 de secunde"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Nesalvat"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "O captură a fost salvată în clipboard."
+
+msgid "Accept on click-and-release"
+msgstr "Acceptă la apăsare-și-eliberare"
+
+msgid "Accept region selection on click-and-release"
+msgstr "Acceptă regiunea aleasă la apăsare-și-eliberare"
+
+msgid "After taking a screenshot:"
+msgstr "După preluarea capturii:"
+
+msgid "Always"
+msgstr "Întotdeauna"
+
+msgid "Annotate"
+msgstr "Adnotează"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Renunță (%1 secundă)"
+msgstr[1] "Renunță (%1 secunde)"
+msgstr[2] "Renunță (%1 de secunde)"
+
+msgid "Cancel:"
+msgstr "Renunță:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Nu se poate salva o imagine de captură goală."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "Nu se poate salva captura. Eroare la scrierea fișierului."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"Nu se poate salva captura. Eroare la scrierea fișierului local temporar."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "Nu se poate salva captura. Denumirea fișierului de salvat nu e validă."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Capturează o regiune dreptunghiulară a ecranului"
+
+msgid "Capture on click"
+msgstr "Capturează la clic"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"Capturează numai fereastra contextuală actuală (cum ar fi un meniu, indiciu, "
+"etc.) la capturarea unei ferestre.Dacă e dezactivată, fereastra contextuală "
+"e capturată împreună cu fereastra părinte."
+
+msgid "Capture the active window"
+msgstr "Capturează fereastra activă"
+
+msgid "Capture the current monitor"
+msgstr "Capturează monitorul actual"
+
+msgid "Capture the current pop-up only"
+msgstr "Capturează numai contextul actual"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Capturează întregul birou (implicit)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Capturează fereastra de sub cursor, exclusiv părinții meniurilor contextuale"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Capturează fereastra de sub cursor, inclusiv părinții meniurilor contextuale"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "Acțiunea de clipboard ce trebuie executată după captură"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "Închide după extragere (sare peste salvarea automată)"
+
+msgid "Compression Quality:"
+msgstr "Calitate compresie:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Calitatea compresiei pentru formate de fișier cu pierderi"
+
+msgid "Configure Spectacle…"
+msgstr "Configurează Spectacle…"
+
+msgid "Copy file location to clipboard"
+msgstr "Copiază amplasarea fișierului în clipboard"
+
+msgid "Copy image to clipboard"
+msgstr "Copiază imaginea în clipboard"
+
+msgid "Create new selection rectangle:"
+msgstr "Creează dreptunghi nou de selecție:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " secunde"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 secunde"
+
+msgid "Default filename"
+msgstr "Denumire fișier implicită"
+
+msgid "Default languages for OCR text recognition"
+msgstr "Limbi implicite pentru recunoașterea optică a textului"
+
+msgid "Default save image format"
+msgstr "Format implicit de salvare a imaginii"
+
+msgid "Default video format"
+msgstr "Format video implicit"
+
+msgid "Delay"
+msgstr "Întârziere"
+
+msgid "Delay:"
+msgstr "Întârziere:"
+
+msgid "Do not copy anything"
+msgstr "Nu copia nimic"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Nu fă captura automat"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "sergiu@cip.md"
+
+msgid "Filename:"
+msgstr "Denumire fișier:"
+
+msgid "Fill Color"
+msgstr "Culoare umplere"
+
+msgid "Fill:"
+msgstr "Umplere:"
+
+msgid "Finish recording"
+msgstr "Încheie înregistrarea"
+
+msgid "Font Color"
+msgstr "Culoare font"
+
+msgid "Font:"
+msgstr "Font:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "Pentru formate cu pierderi, ca JPEG"
+
+msgid "General:"
+msgstr "Generale:"
+
+msgid "Help"
+msgstr "Ajutor"
+
+msgid "Image Zoom"
+msgstr "Apropiere imagine"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "În regim de fundal, copiază calea spre fișierul capturii în clipboard"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"În regim de fundal, copiază imaginea capturii în clipboard, decât dacă -o "
+"tot e folosit."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr ""
+"În regim de fundal, întârzierea înainte de a prelua captura (în milisecunde)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr "În regim de fundal, nu arăta o notificare când se preia o captură"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "În regim de fundal, exclude decorațiile din captura de ecran"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "În regim de fundal, exclude umbrele  din captura de ecran"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "În regim de fundal, include indicatorul în captura de ecran"
+
+msgid "In background mode, save image to specified file"
+msgstr "În regim de fundal, salvează imaginea în fișierul specificat"
+
+msgid "Include mouse pointer"
+msgstr "Include indicatorul mausului"
+
+msgid "Include window shadow"
+msgstr "Include umbra ferestrei"
+
+msgid "Include window titlebar and borders"
+msgstr "Include bara de titlu și muchiile ferestrei"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " secundă"
+msgstr[1] " secunde"
+msgstr[2] " de secunde"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 secundă"
+msgstr[1] "%2 secunde"
+msgstr[2] "%2 de secunde"
+
+msgid "KDE Screenshot Utility"
+msgstr "Utilitar KDE de captură a ecranului"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift: Lupă"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift: Mută cu pas de 1 pixel"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift: Redimensionează cu pas de 1 pixel"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Tastele săgeți"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Tastele săgeți + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Languages for OCR:"
+msgstr "Limbi pentru OCR:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "Ultima cale folosită pentru acțiunea „salvează ca”"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Lansează Spectacle fără a face o captură de ecran"
+
+msgid "Math/Equation Detection"
+msgstr "Detecția matematicii/ecuațiilor"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Dublu-clic"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Trage mânerele"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Trage în interiorul dreptunghiului de selecție"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Trage în afara dreptunghiului de selecție"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Eliberează clicul stâng"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Clic-dreapta"
+
+msgid "Move selection rectangle:"
+msgstr "Mută dreptunghiul de selecție:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Sergiu Bivol"
+
+msgid "Never"
+msgstr "Niciodată"
+
+msgid "New Screenshot"
+msgstr "Captură nouă"
+
+msgid "No OCR language data available."
+msgstr "Nu sunt disponibile date lingvistice pentru recunoaștere optică."
+
+msgid "Number for number annotations"
+msgstr "Numărul pentru adnotări cu număr"
+
+msgid "Number:"
+msgstr "Număr:"
+
+msgid "OCR engine is initializing…"
+msgstr "Motorul de recunoaștere optică se inițializează…"
+
+msgid "OCR engine is not available."
+msgstr "Motorul de recunoaștere optică nu e disponibil."
+
+msgid "OCR functionality is not available"
+msgstr "Funcționalitatea de recunoaștere optică a textului nu e disponibilă"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr ""
+"OCR nu e disponibil. Instalați motorul de recunoaștere optică a caracterelor "
+"Tesseract."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"Pe Wayland, Spectacle necesită compozitorul KWin din KDE Plasma, ce nu pare "
+"să fie disponibil. Folosiți Spectacle pe KDE Plasma, sau folosiți altă "
+"unealtă de capturare a ecranului."
+
+msgid "Only capture the current pop up menu"
+msgstr "Capturează doar meniul contextual actual"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Deschide dosarul implicit pentru capturi"
+
+msgid "Open a new Spectacle window"
+msgstr "Deschide o fereastră Spectacle nouă"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Deschide și redactează un fișier existent cu captură"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Deschide"
+
+msgid "Orientation and Script Detection"
+msgstr "Detecția orientării și scrierii"
+
+msgid "Pause"
+msgstr "Întrerupe"
+
+msgid "Play"
+msgstr "Redă"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"Instalați pachetele necesare:\n"
+"• tesseract\n"
+"• pachetele lingvistice tesseract (de exemplu, tesseract-ocr-ron pentru "
+"română)"
+
+msgid "Press screenshot key to:"
+msgstr "Apasă tasta de capturare pentru a:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Previzualizare:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Imprimarea a eșuat. Inițializarea imprimantei a eșuat."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Termină Spectacle după salvarea sau copierea manuală a imaginii."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Termină după salvare sau copiere manuală"
+
+msgid "Quit after saving or copying an image"
+msgstr "Termină după salvarea sau copierea unei imagini"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"Înregistrează ecranul folosind regimul dat. Regimuri:\n"
+"- r, regiune\n"
+"- s, ecran\n"
+"- w, fereastră"
+
+msgid "Recording Settings"
+msgstr "Configurări înregistrare"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"Înregistrare:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "Selecție cu regiune dreptunghiulară"
+
+msgid "Redo"
+msgstr "Refă"
+
+msgid "Remember selected area:"
+msgstr "Ține minte zona aleasă:"
+
+msgid "Remember the last rectangular region"
+msgstr "Ține minte ultima regiune dreptunghiulară"
+
+msgid "Reset selection:"
+msgstr "Reinițializează selecția:"
+
+msgid "Resize selection rectangle:"
+msgstr "Redimensionează dreptunghiul de selecție:"
+
+msgid "Return focus to Spectacle"
+msgstr "Întoarce focalizarea către Spectacle"
+
+msgid "Save &Location:"
+msgstr "&Locul salvării:"
+
+msgid "Save Location:"
+msgstr "Locul salvării:"
+
+msgid "Save file to default folder"
+msgstr "Salvează fișierul în dosarul implicit"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Salvează automat captura după ce e făcută"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Generale"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Salvare imagine"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Scurtături"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Salvare video"
+
+msgid "Shadow"
+msgstr "Umbră"
+
+msgid "Share"
+msgstr "Partajează"
+
+msgid "Shortcuts"
+msgstr "Scurtături"
+
+msgid "Show magnifier:"
+msgstr "Arată lupa:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Arată cursorul mausului în imaginea capturată."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "Arată umbra ferestrei la capturarea unei ferestre."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr "Arată bara de titlu și conturul la capturarea unei ferestre."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr ""
+"Spectacle se va închide după extragerea textului și se va sări peste "
+"salvarea automată."
+
+msgid "Start in DBus-Activation mode"
+msgstr "Pornește în regim de activare DBus"
+
+msgid "Start in GUI mode (default)"
+msgstr "Pornește în regim de interfață grafică (implicit)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr ""
+"Pornește o instanță Spectacle cu interfață grafică fără a se înregistra în "
+"DBus"
+
+msgid "Stroke Color"
+msgstr "Culoarea cursei"
+
+msgid "Stroke Width"
+msgstr "Lățimea cursei"
+
+msgid "Stroke:"
+msgstr "Cursă:"
+
+msgid "Take Screenshot:"
+msgstr "Fă o captură nouă:"
+
+msgid "Take a new Screenshot"
+msgstr "Face o captură nouă"
+
+msgid "Take a new screenshot"
+msgstr "Fă o captură nouă"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Fă o captură și termină fără a arăta interfața grafică"
+
+msgid "Take full screen screenshot"
+msgstr "Fă o captură a întregului ecran"
+
+msgid "Take rectangular screenshot"
+msgstr "Fă o captură dreptunghiulară"
+
+msgid "Take screenshot on click"
+msgstr "Fă o captură la clic"
+
+msgid "Text Recognition (OCR)"
+msgstr "Recunoașterea textului (OCR)"
+
+msgid "Text extraction:"
+msgstr "Extragerea textului:"
+
+msgid "The filename template used when saving screencasts"
+msgstr "Șablon pentru denumirea de fișier folosită la salvarea înregistrărilor"
+
+msgid "The filename template used when saving screenshots"
+msgstr "Șablon pentru denumirea de fișier folosită la salvarea capturilor"
+
+msgid "The last used region the user selected"
+msgstr "Ultima regiune aleasă de utilizator"
+
+msgid "The path of the file saved last"
+msgstr "Calea ultimului fișier salvat"
+
+msgid "To save to a sub-folder"
+msgstr "Pentru a salva în subdosar"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr ""
+"Nu se poate salva imaginea. Fișierul nu a putut fi încărcat în amplasarea "
+"distantă."
+
+msgid "Undo"
+msgstr "Desfă"
+
+msgid "Until Spectacle is closed"
+msgstr "Până la închiderea Spectacle"
+
+msgid "Use last-used capture mode"
+msgstr "Folosește ultimul regim de captură folosit"
+
+msgid "Use light background"
+msgstr "Folosește fundal deschis"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "Așteaptă un clic înainte de a prelua captura. Invalidează întârzierea"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Așteaptă un clic de maus înainte de a captura imaginea."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr ""
+"Ce să se întâmple dacă e apăsată tasta de imprimare când Spectacle rulează "
+"deja"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Ce să se întâmple la lansarea Spectacle"
+
+msgid "When launching Spectacle:"
+msgstr "La lansarea Spectacle:"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"Când e folosit cu -f/--fullscreen, capturează toate ecranele scalate la "
+"aceeași mărime"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Dacă cursorul mausului să fie inclus în instantaneu"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Dacă cursorul mausului să fie inclus în video"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"Dacă instantaneul să fie capturat după alegerea regiunii și eliberarea "
+"mausului"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Dacă decorațiile ferestrei să fie incluse în instantaneu"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Dacă umbra ferestrei să fie incluse în instantaneu"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr ""
+"Dacă să fie folosită o mască deschisă la culoare în dialogul de alegere a "
+"regiunii"
+
+msgid "While Spectacle is running"
+msgstr "În timp ce Spectacle rulează"
+
+msgid "While holding Shift"
+msgstr "Cât e ținută Shift"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"Puteți folosi următorii substituenți în denumirea fișierului, ce vor fi "
+"înlocuiți cu textul real la salvarea fișierului:"
+
+msgid "Zoom:"
+msgstr "Apropiere:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "AM/PM"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "AM/PM sau am/pm (localizat)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "Zi (01–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "Zi (1–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "Zi (pe lung)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "Zi (prescurtat)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "Oră (00–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "Oră (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "Oră (0–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "Oră (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "Milisecundă (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "Milisecundă (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "Minut (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "Minut (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "Lună (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "Lună (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "Lună (pe lung)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "Lună (prescurtat)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "Secundă (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "Secundă (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Secunde de la epoca Unix"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr ""
+"Numerotare secvențială, umplută prin introducerea de caractere „#” "
+"suplimentare"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "Fus orar (pe lung)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "Fus orar (prescurtat)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "Decalaj de fus orar (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "Decalaj de fus orar (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "Titlul ferestrei"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "An (2 cifre)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "An (4 cifre)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "am/pm"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Instalați Qt Image Formats pentru a obține pictograme animate în tava de "
+"sistem pentru Spectacle, apoi raportați acest defect de împachetare "
+"distribuitorului dumneavoastră."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "Lipsește suportul pentru WebP."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Captură de ecran"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Înregistrare de ecran"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1px"
+msgstr[1] "%1px"
+msgstr[2] "%1px"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "Așteptați"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"Pentru a finaliza înregistrarea, apăsați pictograma roșie ce pulsează în "
+"tava de sistem sau apăsați <shortcut>%1</shortcut>."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"Pentru a finaliza înregistrarea, apăsați pictograma roșie ce pulsează în "
+"tava de sistem."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle finalizează înregistrarea"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle înregistrează"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "Arată mai puține"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Arată mai mult"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Înregistrări de ecran"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Capturi de ecran"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 Boudhayan Gupta"

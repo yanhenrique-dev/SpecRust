@@ -13,6 +13,8 @@ use crate::service::IpcError;
 pub const DESKTOP_ENTRY_CMAKE: &str =
     include_str!("../../../packaging/desktop/org.kde.spectacle.desktop.cmake");
 pub const NOTIFYRC_FILE: &str = include_str!("../../../packaging/desktop/spectacle.notifyrc");
+pub const APPSTREAM_FILE: &str =
+    include_str!("../../../packaging/desktop/org.kde.spectacle.appdata.xml");
 pub const DBUS_SERVICE_FILE: &str =
     include_str!("../../../packaging/dbus/org.kde.spectacle.service");
 pub const SYSTEMD_SERVICE_TEMPLATE: &str =
@@ -497,6 +499,25 @@ mod tests {
         ] {
             assert!(NOTIFYRC_FILE.contains(expected), "missing {expected}");
         }
+    }
+
+    #[test]
+    fn appstream_metadata_matches_desktop_and_packaging_contract() {
+        for expected in [
+            "<id>org.kde.spectacle</id>",
+            "<name>Spectacle</name>",
+            "<summary>Screenshot Capture Utility</summary>",
+            "<summary xml:lang=\"pt_BR\">Utilitário de captura de tela</summary>",
+            "<launchable type=\"desktop-id\">org.kde.spectacle.desktop</launchable>",
+            "<project_license>GPL-2.0-or-later</project_license>",
+            "<content_rating type=\"oars-1.1\"/>",
+            "<release version=\"6.8.80\"",
+            "<binary>spectacle</binary>",
+        ] {
+            assert!(APPSTREAM_FILE.contains(expected), "missing {expected}");
+        }
+        assert!(APPSTREAM_FILE.contains("Faça capturas de tela e gravações"));
+        assert!(APPSTREAM_FILE.contains("https://apps.kde.org/spectacle/"));
     }
 
     #[test]

@@ -1,0 +1,479 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: spectacle\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2024-09-19 16:16+0300\n"
+"Last-Translator: Antonis Geralis <capoiosct@gmail.com>\n"
+"Language-Team: Greek <kde-i18n-el@kde.org>\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Lokalize 24.08.1\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Χωρίς καθυστέρηση"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Σύλληψη ενεργού παραθύρου"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Σύλληψη τρέχουσας οθόνης"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Σύλληψη όλης της επιφάνειας εργασίας"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Σύλληψη ορθογώνιας περιοχής"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Λήψη παραθύρου υπό τον δρομέα"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Εκτέλεση του Spectacle"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "Ενεργό παράθυρο"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "Τρέχουσα οθόνη"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Πλήρης οθόνη"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Ορθογώνια περιοχή"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "Παράθυρο κάτω από το δρομέα"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Αδυναμία αποθήκευσης του στιγμιότυπων οθόνης εξαιτίας αποτυχίας δημιουργίας "
+"του καταλόγου:<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Αδυναμία αποθήκευσης στιγμιότυπου οθόνης εξαιτίας της αποτυχίας δημιουργίας "
+"απομακρυσμένου καταλόγου:<nl/><filename>%1</filename>"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Πλήρης οθόνη"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Ορθογώνια περιοχή"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 δευτερόλεπτο"
+msgstr[1] "%1 δευτερόλεπτα"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Μη αποθηκευμεύνη"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Ένα στιγμιότυπο οθόνης αποθηκεύτηκε στο πρόχειρο."
+
+msgid "Accept on click-and-release"
+msgstr "Αποδοχή με κλικ-κι-ελευθέρωση"
+
+msgid "After taking a screenshot:"
+msgstr "Μετά τη λήψη στιγμιότυπου:"
+
+msgid "Always"
+msgstr "Πάντα"
+
+msgid "Annotate"
+msgstr "Σχολιασμός"
+
+msgid "Cancel:"
+msgstr "Ακύρωση:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Αδυναμία αποθήκευσης κενής εικόνας στιγμιότυπου οθόνης."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr ""
+"Αδυναμία αποθήκευσης στιγμιότυπου οθόνης. Σφάλμα κατά την εγγραφή του "
+"αρχείου."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"Αδυναμία αποθήκευσης στιγμιότυπου οθόνης. Σφάλμα κατά την εγγραφή του "
+"προσωρινού τοπικού αρχείου."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr ""
+"Αδυναμία αποθήκευσης στιγμιότυπου οθόνης. Το όνομα αρχείου δεν είναι έγκυρο."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Σύλληψη μιας ορθογώνιας περιοχής της οθόνης"
+
+msgid "Capture the active window"
+msgstr "Σύλληψη του ενεργού παραθύρου"
+
+msgid "Capture the current monitor"
+msgstr "Σύλληψη της τρέχουσας οθόνης"
+
+msgid "Capture the current pop-up only"
+msgstr "Σύλληψη του τρέχοντος αιωρούμενου πλαισίου μόνο"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Σύλληψη όλου του γραφικού περιβάλλοντος (προκαθορισμένο)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Σύλληψη του παραθύρου που βρίσκεται τώρα κάτω από τον δρομέα, χωρίς τους "
+"γονείς των αιωρουμένων μενού"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Σύλληψη του παραθύρου που βρίσκεται τώρα κάτω από τον δρομέα, μαζί με τους "
+"γονείς των αιωρουμένων μενού"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "Ενέργεια του προχείρου που θα εκτελεστεί μετά τη λήψη του στιγμιότυπου"
+
+msgid "Compression Quality:"
+msgstr "Ποιότητα συμπίεσης:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Ποιότητα συμπίεσης για τύπους αποθήκευσης αρχείων με απώλειες"
+
+msgid "Copy file location to clipboard"
+msgstr "Αντιγραφή θέσης αρχείου στο πρόχειρο"
+
+msgid "Copy image to clipboard"
+msgstr "Αντιγραφή εικόνας στο πρόχειρο"
+
+msgid "Create new selection rectangle:"
+msgstr "Δημιουργία νέου ορθογωνίου επιλογής:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " δευτερόλεπτα"
+
+msgid "Default filename"
+msgstr "Προκαθορισμένο όνομα αρχείου"
+
+msgid "Default save image format"
+msgstr "Προκαθορισμένος τύπος αποθήκευσης εικόνας"
+
+msgid "Delay"
+msgstr "Καθυστέρηση"
+
+msgid "Delay:"
+msgstr "Καθυστέρηση:"
+
+msgid "Do not copy anything"
+msgstr "Να μη αντιγραφεί τίποτα"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "sstavra@gmail.com"
+
+msgid "Filename:"
+msgstr "Όνομα αρχείου:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "Για τύπους αποθήκευσης αρχείων με απώλειες όπως ο JPEG"
+
+msgid "General:"
+msgstr "Γενικά:"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr ""
+"Σε λειτουργία παρασκηνίου, να αντιγράφεται η διαδρομή του αρχείου "
+"στιγμιότυπου στο πρόχειρο"
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr ""
+"Σε λειτουργία παρασκηνίου, να υπάρχει καθυστέρηση πριν τη λήψη (σε χιλιοστά "
+"δευτερολέπτου)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr ""
+"Σε λειτουργία παρασκηνίου, να μην αιωρείται ειδοποίηση κατά τη λήψη του "
+"στιγμιοτύπων"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr ""
+"Σε λειτουργία παρασκηνίου, να αποκλείονται οι διακοσμήσεις παραθύρου στο "
+"στιγμιότυπο"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "Σε λειτουργία παρασκηνίου, να περιλαμβάνεται δείκτης στο στιγμιότυπο"
+
+msgid "In background mode, save image to specified file"
+msgstr ""
+"Σε λειτουργία παρασκηνίου, να αποθηκεύεται η εικόνα στο επιλεγμένο αρχείο"
+
+msgid "Include mouse pointer"
+msgstr "Να συμπεριληφθεί ο δείκτης του ποντικιού"
+
+msgid "Include window titlebar and borders"
+msgstr "Να συμπεριληφθούν η γραμμή τίτλου του παραθύρου και τα περιθώρια"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " δευτερόλεπτο"
+msgstr[1] " δευτερόλεπτα"
+
+msgid "KDE Screenshot Utility"
+msgstr "Εργαλείο του KDE για λήψη στιγμιοτύπων οθόνης"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift: μεγεθυντικός φακός"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift: μετακίνηση με βήμα 1 εικονοστοιχείο"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift: αλλαγή μεγέθους με βήμα 1 εικονοστοιχείο"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Πλήκτρα βέλους"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Πλήκτρα βέλους + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Last path used for \"save as\" action"
+msgstr "Η τελευταία διαδρομή που χρησιμοποιήθηκε στην ενέργεια «αποθήκευση ως»"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Διπλό-κλικ"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Χειριστήρια έλκυσης"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Έλκυση εντός ορθογωνίου επιλογής"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Έλκυση εκτός ορθογωνίου επιλογής"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Ελευθερώστε το αριστερό-κλικ"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Δεξί-κλικ"
+
+msgid "Move selection rectangle:"
+msgstr "Μετακίνηση ορθογωνίου επιλογής:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Stelios"
+
+msgid "Never"
+msgstr "Ποτέ"
+
+msgid "Only capture the current pop up menu"
+msgstr "Σύλληψη μόνο του τρέχοντος αιωρούμενου πλαισίου"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Άνοιγμα προκαθορισμένου φακέλου στιγμιοτύπων οθόνης"
+
+msgid "Open a new Spectacle window"
+msgstr "Άνοιγμα νέου παραθύρου Spectacle"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Άνοιγμα"
+
+msgid "Press screenshot key to:"
+msgstr "Πίεση πλήκτρου στιγμιότυπου σε:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Προεπισκόπηση:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Αποτυχία εκτύπωσης. Αποτυχία αρχικοποίησης του εκτυπωτή."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr ""
+"Έξοδος από το Spectacle μετά από χειροκίνητη αποθήκευση ή αντιγραφή της "
+"εικόνας."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Έξοδος μετά από χειροκίνητη αποθήκευση ή αντιγραφή"
+
+msgid "Quit after saving or copying an image"
+msgstr "Έξοδος μετά από αποθήκευση ή αντιγραφή μιας εικόνας"
+
+msgid "Remember selected area:"
+msgstr "Απομνημόνευση επιλεγμένης περιοχής:"
+
+msgid "Remember the last rectangular region"
+msgstr "Να γίνει απομνημόνευση της τελευταίας ορθογώνιας περιοχής"
+
+msgid "Reset selection:"
+msgstr "Επαναφορά επιλογής:"
+
+msgid "Resize selection rectangle:"
+msgstr "Αλλαγή μεγέθους ορθογωνίου επιλογής:"
+
+msgid "Return focus to Spectacle"
+msgstr "Επιστροφή εστίασης στο Spectacle"
+
+msgid "Save &Location:"
+msgstr "Απο&θήκευση Θέσης:"
+
+msgid "Save Location:"
+msgstr "Αποθήκευση Θέσης:"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Αυτόματη αποθήκευση στιγμιότυπου οθόνης μετά τη λήψη"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Γενικά"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Συντομεύσεις"
+
+msgid "Share"
+msgstr "Διαμοιρασμός"
+
+msgid "Shortcuts"
+msgstr "Συντομεύσεις"
+
+msgid "Show magnifier:"
+msgstr "Εμφάνιση μεγεθυντικού φακού:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Να εμφανιστεί ο δρομέας του ποντικιού στην εικόνα του στιγμιότυπου."
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid "Start in DBus-Activation mode"
+msgstr "Εκκίνηση σε λειτουργία DBus-Activation"
+
+msgid "Start in GUI mode (default)"
+msgstr "Εκκίνηση σε λειτουργία GUI (προκαθορισμένο)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr ""
+"Εκκινεί μια νέα διεργασία γραφικού περιβάλλοντος του spectacle χωρίς "
+"καταχώρηση στο DBus"
+
+msgid "Take Screenshot:"
+msgstr "Λήψη στιγμιότυπου οθόνης:"
+
+msgid "Take a new Screenshot"
+msgstr "Λήψη νέου στιγμιότυπου οθόνης"
+
+msgid "Take a new screenshot"
+msgstr "Λήψη νέου στιγμιότυπου οθόνης"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Λήψη στιγμιότυπου οθόνης και έξοδος χωρίς εμφάνιση του GUI"
+
+msgid "Take screenshot on click"
+msgstr "Λήψη στιγμιότυπου οθόνης με κλικ"
+
+msgid "The last used region the user selected"
+msgstr "Η τελευταία περιοχή που επιλέχθηκε από τον χρήστη"
+
+msgid "The path of the file saved last"
+msgstr "Η διαδρομή του αρχείου που αποθηκεύθηκε τελευταίο"
+
+msgid "To save to a sub-folder"
+msgstr "Να αποθηκευθεί σε υποφάκελο"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr ""
+"Αδυναμία αποθήκευσης εικόνας. Αδυναμία φόρτωσης αρχείου στην απομακρυσμένη "
+"θέση."
+
+msgid "Until Spectacle is closed"
+msgstr "Μέχρι να κλείσει το Spectacle"
+
+msgid "Use light background"
+msgstr "Χρήση απαλού φόντου"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "Αναμονή για κλικ πριν τη λήψη στιγμιότυπου. Ακυρώνει την καθυστέρηση."
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Αναμονή για κλικ ποντικιού πριν από τη σύλληψη του στιγμιότυπο οθόνης."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr ""
+"Τι πρέπει να συμβεί αν το πλήκτρο εκτύπωσης πατηθεί όταν το Spectacle "
+"εκτελείται"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Αν ο δρομέας του ποντικιού θα συμπεριλαμβάνεται στο στιγμιότυπο"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"Αν το στιγμιότυπο οθόνης πρέπει να συλληφθεί μετά την επιλογή της περιοχής "
+"και την ελευθέρωση του ποντικιού"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Αν η διακόσμηση του παραθύρου θα συμπεριλαμβάνεται στο στιγμιότυπο"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr ""
+"Αν θα χρησιμοποιηθεί μάσκα απαλού χρώματος στο διάλογο επιλογής περιοχής"
+
+msgid "While Spectacle is running"
+msgstr "Όταν εκτελείται το Spectacle"

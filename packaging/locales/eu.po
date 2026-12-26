@@ -1,0 +1,1660 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: spectacle\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-08-19 22:13+0200\n"
+"Last-Translator: Iñigo Salvador Azurmendi <xalba@ni.eus>\n"
+"Language-Team: Basque <kde-i18n-eu@kde.org>\n"
+"Language: eu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Lokalize 26.04.3\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "QImageWriter-rek ezin du irudia idatzi: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "Grabaketa bat gorde da '%1' gisa zure bideoen karpetan."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "Pantaila-argazki bat gorde da '%1' gisa zure irudien karpetan."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"Grabaketa bat '%1' gisa gorde da '%2'(e)(a)n eta grabaketaren bide-izena "
+"zure arbelean gorde da."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "Grabaketa bat gorde da '%1' gisa '%2'(e)(a)n."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"Pantaila-argazki bat gorde da '%1' gisa '%2'(e)(a)n eta pantaila-argazkiaren "
+"bide-izena zure arbelean gorde da."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "Pantaila-argazki bat gorde da '%1' gisa '%2'(e)(a)n."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1pt"
+msgstr[1] "%2 %1pt"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1pt"
+msgstr[1] "%2 %3 %1pt"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Atzerapenik ez"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "Kopiatu"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "Kopiatu kokalekua"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "Esportatu"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "Erauzi testua"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "Laguntza"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "Aukerak"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "Gorde"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "Gorde honela..."
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "Onartu"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "Utzi"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "Editatu…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Atzeman leiho aktiboa"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Atzeman uneko monitorea"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Atzeman mahaigain osoa"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Atzeman eskualde laukizuzena"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "Atzeman leiho aktiboa"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Atzeman kurtsorearen azpiko leihoa"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Abiarazi «Spectacle»"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "Abiarazi Spectacle atzeman gabe"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "Eskualdearen grabazioa Hasi/Gelditu"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "Pantailaren grabazioa Hasi/Gelditu"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "Leihoaren grabazioa Hasi/Gelditu"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "Leiho aktiboa"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "Pantaila guztiak"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "Pantaila guztiak (neurri berdinera eskalatuta)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "Uneko pantaila"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Pantaila-betea"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Eskualde laukizuzena"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "Hautatu leihoa"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "Kurtsorearen azpiko leihoa"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "Grabazio berria"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "Pantaila-argazki berria"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "Grabatzea"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "Kopiatu arbelean"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "Ireki hau barnean duen karpeta"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "Ireki testu-editorean"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "Itxi"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "Beste aplikazio bat..."
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "Gezia"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "Lausotu"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "Moztu"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "Elipsea"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "Esku hutsez"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "Nabarmentzailea"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "Bat ere ez"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "Zenbakia"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "Pixelatu"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "Laukizuzena"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "Hautatu"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "Lerroa"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "Testua"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "Erauzi testua hizkuntzaren arabera"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "Errore bat gertatu da pantaila grabatzen saiatzean."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "Errore bat gertatu da pantaila-argazki bat hartu bitartean."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Ezin da gorde pantaila-argazkia direktorioa sortzea huts egin duelako:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Ezin da gorde pantaila-argazkia urruneko direktorioa sortzea huts egin "
+"duelako:<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "Kodea aurkitu da: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr ""
+"Ezin izan du KWin pantaila-argazkia irakurtzeko fitxategi-deskriptorea ireki."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "Iruditik testua erauzten..."
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "Eduki bitarra duen QR kode bat aurkitu da."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "KWin pantaila-grabatzea ez dago erabilgarri."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "Ez dago pantaila-argazkirik erabilgarri."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "Irudian ez da testurik aurkitu"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "OCR ez dago erabilgarri."
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "Mesedez hautatu eremu bat testua erauzi aurretik"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Garrantzitsua izan daitekeen informazioa:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "Pantaila grabatzea ez dago erabilgarri «X11»n."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "Testu erauzketa osatu da"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "Testua erauztea huts egin du"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "Pantaila-argazkia arbelean kopiatu da."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"Pantaila-argazkia <link url=\"%1\">%2</link> gisa gorde da eta bere "
+"kokalekua arbelean kopiatu da"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr ""
+"Pantaila-argazkia arbelean kopiatu da eta <link url=\"%1\">%2</link> gisa "
+"gorde da"
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "Pantaila-argazkia <link url=\"%1\">%2</link> gisa gorde da"
+
+msgctxt "@info"
+msgid "The selected video format does not support audio."
+msgstr "Hautatutako bideo-formatuak ez du audiorik onartzen."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"Korrontea itxi egin da jomukako eskualdea duen pantaila, grabazioa moztu "
+"duen era batean aldatu delako."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Korrontea itxi egin da jomukako pantaila, grabazioa moztu duen era batean "
+"aldatu delako."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Korrontea itxi egin da jomukako leihoa, grabazioa moztu duen era batean "
+"aldatu delako."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"Bideoa <link url=\"%1\">%2</link> gisa gorde da eta bere kokalekua arbelean "
+"kopiatu da"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "Bideoaren kokalekua arbelera kopiatu da."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "Bideoa <link url=\"%1\">%2</link> gisa gorde da"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Onartu gabeko KWin pantaila-argazki motaren metadatuak: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 eta %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "Egin klik eta arrastatu hautapen bat egiteko."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Egin klik eta arrastatu hautapen bat egiteko.\n"
+"Hautapenean klik bikoitza, onartu eta mozteko.\n"
+"Eskuineko klik hautapena garbitzeko."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "KWin pantaila-argazkirako formatu okerra: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr "Ezin da grabaketa gorde. Ezin izan da fitxategia kokalekura mugitu: %1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "«pipe2()»k KWin pantaila-argazkirako huts egin du: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"KWin pantaila-argazki eskaerak huts egin du:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "Irudia partekatzeko arazo bat sortu da: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "KWin pantaila-argazkirako altuera okerra: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "KWin pantaila-argazkirako zabalera okerra: %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "Testua arbelera kopiatu da.<nl/>Erabilitako hizkuntzak: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "Testua erauzi da"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 ez da «--record» aukerarako modu balioduna"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr ""
+"--scaled aukera -f/--fullscreen aukerarekin bakarrik onartzen da; bestelaez "
+"da kontuan hartuko"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Bideoa esportatzea huts egin du: Irteerako fitxategiaren URL balioduna izan "
+"behar da eta fitxategi-izen bat izan behar du"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Bideoa esportatzea huts egin du: Aldi baterako fitxategiaren URL existitzen "
+"den fitxategi lokal bat izan behar da"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "Grabatzea huts egin du: Fitxategiaren URL ez da fitxategi lokal bat"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr ""
+"Leihoa hautatzea huts egin du: Ez dago sagu kurtsorearen kokalekua duen "
+"pantailarik"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "Leihoa hautatzea huts egin du: Ez da leihorik aurkitu"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Pantaila grabatzea bertan behera utzi da"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Leihoa grabatzea bertan behera utzi da"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "Grabatzea huts egin du: Ezin da karpeta sortu (%1)"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "Pantaila hautatzea huts egin du: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "Leihoa hautatzea huts egin du: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr ""
+"Grabatzea huts egin du: Irteerako fitxategiaren URLa ez da fitxategi lokal "
+"bat (%1)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr ""
+"Grabatzea huts egin du: Aldi baterako fitxategiaren URLa ez da fitxategi "
+"lokal bat (%1)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"Atzeman soilik uneko leiho gainerakorra (menu bat, tresna-argibidea bat "
+"etab. bezala).\n"
+"Ezgaituta badago, gainerakorra guraso leihoarekin batera atzematen da"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording"
+msgstr "Sisteman une honetan jotzen ari den audioa grabazioan jaso"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording."
+msgstr "Lehenetsitako mikrofonoaren audioa grabazioan jaso."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording"
+msgstr "Grabazioan sisteman une honetan jotzen ari den audioa jaso"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording."
+msgstr "Sisteman une honetan jotzen ari den audioa grabazioan jaso."
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "Irten Spectacle-tik irudia eskuz gorde edo kopiatu ondoren"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Maius: 45 graduko gehikuntzetara atxiki"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Maius: Mugimendu diagonaletara atxiki\n"
+"Kontrola: Erdigunetik neurria aldatu"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Maius: Lerro zuzenetara atxiki"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "Erakutsi saguaren kurtsorea grabazioan"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "Pantaila-grabazioan saguaren erakuslea erakutsi."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "Erakutsi saguaren kurtsorea pantaila-argazkiaren irudian"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "Erakutsi leihoaren itzala"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr ""
+"Erakutsi leihoaren titulu-barra, ikonotu/maximizatu/itxi botoiak, eta leiho-"
+"ertza"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "Efektuaren sendotasuna."
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "Uneko plataformak ez du ezaugarri hau onartzen"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Grabatutako denbora: %1\n"
+"Egin klik grabazioa bukatzeko"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"Grabatutako denbora: %1\n"
+"Egin klik errendatzea azkar gelditzeko (datuak galduko dira)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle grabatzen ari da"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle soinuarekin grabatzen ari da"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle grabazioa bukatzen ari da"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "Atzerapenik ez"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Pantaila-betea"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Eskualde laukizuzena"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Leihoa"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "Orientazioa eta idazkera hautematea"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "WebP animatua (GIF baino hobea)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (bateragarria, baina ez eraginkorra)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Sendotasuna:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "Atzerapena:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "Atzeman klik egitean"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "Atzeman uneko gainerakorra soilik"
+
+msgctxt "@option:check"
+msgid "Include mouse pointer"
+msgstr "Saguaren erakuslea jaso"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "Jaso leihoaren itzala"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "Jaso leihoaren titulu-barra eta ertzak"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "Irten eskuz gorde edo kopiatu ondoren"
+
+msgctxt "@option:check"
+msgid "Record microphone"
+msgstr "Mikrofonoaren audioa grabatu"
+
+msgctxt "@option:check"
+msgid "Record system audio"
+msgstr "Sistemaren audioa grabatu"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "Jaso saguaren erakuslea"
+
+msgctxt "@option:check for recordings"
+msgid "Record microphone"
+msgstr "Mikrofonoaren audioa grabatu"
+
+msgctxt "@option:check for recordings"
+msgid "Record system audio"
+msgstr "Sistemaren audioa grabatu"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "Jaso saguaren erakuslea"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Egin grabazio bat:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Aukerak"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Pantaila-argazki ezarpenak"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Hartu pantaila-argazki bat:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "Esportatu"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Laguntza"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "Grabatzeko moduak"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "Grabatzeko ezarpenak"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "Pantaila-argazki moduak"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "Pantaila-argazki ezarpenak"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Grabatzea"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Pantaila-argazkia"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "segundo %1"
+msgstr[1] "%1 segundo"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Gordetzeke"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Pantaila-argazki bat gorde da zure arbelean."
+
+msgid "Accept on click-and-release"
+msgstr "Onartu klik egin eta askatzean"
+
+msgid "Accept region selection on click-and-release"
+msgstr "Onartu eremu-hautapena klik egin eta askatzean"
+
+msgid "After taking a screenshot:"
+msgstr "Pantaila-argazki bat hartu ondoren:"
+
+msgid "Always"
+msgstr "Beti"
+
+msgid "Annotate"
+msgstr "Oharra idaztea"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Utzi (segundo %1)"
+msgstr[1] "Utzi (%1 segundo)"
+
+msgid "Cancel:"
+msgstr "Utzi:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Ezin da gorde pantaila-argazki irudi huts bat."
+
+msgid "Cannot save screenshot. Error while opening file."
+msgstr "Ezin da pantaila-argazkia gorde. Errorea fitxategia irekitzean."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "Ezin da gorde pantaila-argazkia. Errorea fitxategia idaztean."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"Ezin da gorde pantaila-argazkia. Errorea aldi baterako fitxategi lokala "
+"idaztean."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr ""
+"Ezin da gorde pantaila-argazkia. Gordetzeko fitxategi-izena baliogabea da."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Atzeman pantailaren eremu laukizuzen bat"
+
+msgid "Capture on click"
+msgstr "Atzeman klik egitean"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"Atzeman soilik uneko leiho gainerakorra (menu bat, tresna-iradokizun bat, "
+"etab.) leiho baten pantaila-argazkia hartzean. Ezgaituta badago, "
+"gainerakorra haren guraso leihoarekin batera atzematen da."
+
+msgid "Capture the active window"
+msgstr "Atzeman leiho aktiboa"
+
+msgid "Capture the current monitor"
+msgstr "Atzeman uneko monitorea"
+
+msgid "Capture the current pop-up only"
+msgstr "Atzeman uneko gainerakorra soilik"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Atzeman mahaigain osoa (lehenetsia)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Atzeman kurtsoaren azpiko leihoa, menu-gainerakorren guraso leihoak kanpo "
+"utzita"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Atzeman kurtsorearen azpiko leihoa, menu-gainerakorren guraso leihoak barne"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "Pantaila-argazkia atzeman ondoren exekutatu beharreko arbeleko ekintza"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "Itxi erauzi ondoren (ez du automatikoki gordeko)"
+
+msgid "Compression Quality:"
+msgstr "Konpresioaren kalitatea:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Galeradun fitxategi formatuen konpresio kalitatea"
+
+msgid "Configure Spectacle…"
+msgstr "Konfiguratu Spectacle..."
+
+msgid "Copy file location to clipboard"
+msgstr "Kopiatu fitxategiaren kokalekua arbelera"
+
+msgid "Copy image to clipboard"
+msgstr "Kopiatu irudia arbelera"
+
+msgid "Create new selection rectangle:"
+msgstr "Sortu hautapenaren laukizuzen berria:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " segundo"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 segundo"
+
+msgid "Default filename"
+msgstr "Lehenetsitako fitxategi-izena"
+
+msgid "Default languages for OCR text recognition"
+msgstr "OCR testua ezagutzeko hizkuntza lehenetsiak"
+
+msgid "Default save image format"
+msgstr "Irudia gordetzeko formatu lehenetsia"
+
+msgid "Default video format"
+msgstr "Bideo formatu lehenetsia"
+
+msgid "Delay"
+msgstr "Atzerapena"
+
+msgid "Delay:"
+msgstr "Atzerapena:"
+
+msgid "Do not copy anything"
+msgstr "Ez kopiatu ezer"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Ez atera pantaila-argazki bat automatikoki"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "Xalba@euskalnet.net"
+
+msgid "Filename:"
+msgstr "Fitxategi-izena:"
+
+msgid "Fill Color"
+msgstr "Betegarriaren kolorea"
+
+msgid "Fill:"
+msgstr "Betegarria:"
+
+msgid "Finish recording"
+msgstr "Bukatu grabazioa"
+
+msgid "Font Color"
+msgstr "Letra-tipoaren kolorea"
+
+msgid "Font:"
+msgstr "Letra-tipoa:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "JPEG gisako galera duten irudi formatuetarako"
+
+msgid "General:"
+msgstr "Orokorra:"
+
+msgid "Help"
+msgstr "Laguntza"
+
+msgid "Image Zoom"
+msgstr "Irudiaren zoom"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr ""
+"Atzealdeko moduan, kopiatu pantaila-argazki fitxategiaren bide-izena arbelera"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"Atzealdeko moduan, kopiatu pantaila-argazkiko irudia arbelera, -o ere "
+"erabiltzen ez bada."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "Atzealdeko moduan, itxaron argazkia hartu aurretik (milisegundotan)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr ""
+"Atzealdeko moduan, ez gaineratu jakinarazpen bat pantaila-argazkia hartzean"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "Atzeko plano moduan, kanporatu apaingarriak pantaila-argazkitik"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "Hondoko-plano moduan, kanporatu itzalak pantaila-argazkitik"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "Atzeko plano moduan, barneratu erakuslea pantaila-argazkian"
+
+msgid "In background mode, save image to specified file"
+msgstr "Atzealdeko moduan, gorde irudia adierazitako fitxategian"
+
+msgid "Include mouse pointer"
+msgstr "Jaso saguaren erakuslea"
+
+msgid "Include window shadow"
+msgstr "Jaso leihoaren itzala"
+
+msgid "Include window titlebar and borders"
+msgstr "Jaso leihoaren titulu-barra eta ertzak"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " segundo"
+msgstr[1] " segundo"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "segundo %2"
+msgstr[1] "%2 segundo"
+
+msgid "KDE Screenshot Utility"
+msgstr "KDE pantaila-argazki baliagarritasuna"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Maius: Lupa"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Maius: Mugitu pixel 1eko urratsekin"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Maius: Aldatu neurria pixel 1eko urratsekin"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Gezi teklak"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Gezi teklak + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Sartu"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Ihes"
+
+msgid "Languages for OCR:"
+msgstr "OCRrako hizkuntzak:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "\"Gorde honela\" ekintzarekin erabilitako azken bide-izena"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Abiatu Spectacle pantaila-argazki bat hartu gabe"
+
+msgid "Math/Equation Detection"
+msgstr "Matematika/Ekuazioak hautematea"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Klik-bikoitza"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Arrastatu heldulekuak"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Arrastatu hautapenaren laukizuzen barrura"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Arrastatu hautapenaren laukizuzenetik kanpora"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Askatu ezkerreko-klik"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Eskuineko-klik"
+
+msgid "Move selection rectangle:"
+msgstr "Mugitu hautapenaren laukizuzena:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Iñigo Salvador Azurmendi"
+
+msgid "Never"
+msgstr "Inoiz ez"
+
+msgid "New Screenshot"
+msgstr "Pantaila-argazki berria"
+
+msgid "No OCR language data available."
+msgstr "Ez dago OCR hizkuntzen daturik erabilgarririk."
+
+msgid "Number for number annotations"
+msgstr "Zenbakizko idatzoharretarako zenbakia"
+
+msgid "Number:"
+msgstr "Zenbakia:"
+
+msgid "OCR engine is initializing…"
+msgstr "OCR motorra hasieratzen ari da…"
+
+msgid "OCR engine is not available."
+msgstr "OCR motorra ez dago erabilgarri."
+
+msgid "OCR functionality is not available"
+msgstr "OCR funtzionaltasuna ez dago erabilgarri"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr "OCR ez dago erabilgarri. Mesedez instalatu Tesseract OCR."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"«Wayland»en, «Spectacle»k KDE Plasmaren KWin konposatzailea behar du, eta ez "
+"dirudi instalatuta dagoenik. Erabili «Spectacle» KDE Plasman, edo erabili "
+"pantaila-argazkietarako beste tresna bat."
+
+msgid "Only capture the current pop up menu"
+msgstr "Atzeman soilik uneko menu-gainerakorra"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Ireki pantaila-argazkien karpeta lehenetsia"
+
+msgid "Open a new Spectacle window"
+msgstr "Ireki Spectacle-ren leiho berri bat"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Ireki eta editatu dagoen pantaila-argazki fitxategia"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Ireki"
+
+msgid "Orientation and Script Detection"
+msgstr "Orientazioa eta idazkera hautematea"
+
+msgid "Pause"
+msgstr "Eten"
+
+msgid "Play"
+msgstr "Jo"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"Mesedez, instalatu beharrezko paketeak:\n"
+"• tesseract\n"
+"• tesseract hizkuntza datuak (adib., tesseract-ocr-eng ingeleserako)"
+
+msgid "Press screenshot key to:"
+msgstr "Sakatu pantaila-argazki tekla honetarako:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Aurreikuspegi:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Inprimatzea huts egin du. Inprimagailua hasieratzea huts egin du."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Irten Spectacle-tik irudia eskuz gorde edo kopiatu ondoren."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Irten eskuz gorde edo kopiatu ondoren"
+
+msgid "Quit after saving or copying an image"
+msgstr "Irten irudi bat gorde edo kopiatu ondoren"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"Grabatu pantaila adierazitako modua erabiliz. Moduak:\n"
+"- r, eskualdea\n"
+"- s, pantaila\n"
+"- w, leihoa"
+
+msgid "Recording Settings"
+msgstr "Grabatzeko ezarpenak"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"Grabatzen:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "Eskualde laukizuzeneko hautapena"
+
+msgid "Redo"
+msgstr "Berregin"
+
+msgid "Remember selected area:"
+msgstr "Gogoratu hautatutako azalera:"
+
+msgid "Remember the last rectangular region"
+msgstr "Oroitu azken eskualde laukizuzena"
+
+msgid "Reset selection:"
+msgstr "Berrezarri hautapena:"
+
+msgid "Resize selection rectangle:"
+msgstr "Aldatu hautapen laukizuzenaren neurria:"
+
+msgid "Return focus to Spectacle"
+msgstr "Itzuli fokua Spectacle-ri"
+
+msgid "Save &Location:"
+msgstr "Gorde koka&lekua:"
+
+msgid "Save Location:"
+msgstr "Gorde kokalekua:"
+
+msgid "Save file to default folder"
+msgstr "Gorde fitxategia karpeta lehenetsian"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Gorde pantaila-argazkia automatikoki hura hartu ondoren"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Orokorra"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Irudia gordetzea"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Lasterbideak"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Bideoa gordetzea"
+
+msgid "Shadow"
+msgstr "Itzala"
+
+msgid "Share"
+msgstr "Partekatu"
+
+msgid "Shortcuts"
+msgstr "Lasterbideak"
+
+msgid "Show magnifier:"
+msgstr "Erakutsi lupa:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Erakutsi saguaren kurtsorea pantaila-argazkiaren irudian."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "Erakutsi leihoaren itzala leiho baten pantaila-argazki bat hartzean."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr ""
+"Erakutsi leihoaren titulu-barra eta ertza leiho baten ertzaren pantaila-"
+"argazki bat hartzean."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr ""
+"Testua erauzi ondoren Spectacle itxi egingo da, automatikoki gorde gabe."
+
+msgid "Start in DBus-Activation mode"
+msgstr "Abiarazi «DBus-aktibazio» moduan"
+
+msgid "Start in GUI mode (default)"
+msgstr "Hasi «interfaze grafiko» moduan (lehenetsia)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr ""
+"Spectacle-ren instantzia grafiko berri bat abiarazten du DBus-en "
+"erregistratu gabe"
+
+msgid "Stroke Color"
+msgstr "Trazuaren kolorea"
+
+msgid "Stroke Width"
+msgstr "Trazuaren zabalera"
+
+msgid "Stroke:"
+msgstr "Trazua:"
+
+msgid "Take Screenshot:"
+msgstr "Hartu pantaila-argazkia:"
+
+msgid "Take a new Screenshot"
+msgstr "Hartu pantaila-argazki berri bat"
+
+msgid "Take a new screenshot"
+msgstr "Hartu pantaila-argazki berri bat"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Hartu pantaila-argazki bat eta irten interfaze grafikoa erakusteke"
+
+msgid "Take full screen screenshot"
+msgstr "Hartu pantaila osoko pantaila-argazkia"
+
+msgid "Take rectangular screenshot"
+msgstr "Hartu pantaila-argazki laukizuzena"
+
+msgid "Take screenshot on click"
+msgstr "Hartu pantaila-argazkia klik egitean"
+
+msgid "Text Recognition (OCR)"
+msgstr "Testu-ezagutza (OCR)"
+
+msgid "Text extraction:"
+msgstr "Testua erauztea:"
+
+msgid "The filename template used when saving screencasts"
+msgstr "Pantaila-grabazioak gordetzeko erabilitako fitxategi-izen txantiloia"
+
+msgid "The filename template used when saving screenshots"
+msgstr "Pantaila-argazkiak gordetzeko erabilitako fitxategi-izen txantiloia"
+
+msgid "The last used region the user selected"
+msgstr "Erabiltzaileak hautatu zuen erabilitako azken eskualdea"
+
+msgid "The path of the file saved last"
+msgstr "Gordetako azken fitxategiaren bide-izena"
+
+msgid "To save to a sub-folder"
+msgstr "Gorde azpi-karpeta batean"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr "Irudia ezin da gorde. Ezin izan da fitxategia urruneko kokalekura igo."
+
+msgid "Undo"
+msgstr "Desegin"
+
+msgid "Until Spectacle is closed"
+msgstr "Spectacle itxi den arte"
+
+msgid "Use last-used capture mode"
+msgstr "Erabili azken aldian erabilitako atzemate modua"
+
+msgid "Use light background"
+msgstr "Erabili atzealde argia"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr ""
+"Itxaron klik bati pantaila-argazkia hartzeko. Itxaron-denbora baliogabetzen "
+"du"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Itxaron saguaren klik bati pantaila-argazkia atzemateko."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr ""
+"Zer gertatu behar da inprimatze tekla sakatzean Spectacle dagoeneko martxan "
+"dagoenean"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Zer egin Spectacle abiatu denean"
+
+msgid "When launching Spectacle:"
+msgstr "Spectacle abiatzean:"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"-f/--fullscreen aukerarekin erabiltzean, pantaila guztiak neurri berera "
+"eskalatuta atzeman"
+
+msgid "Whether microphone audio is included in the recording"
+msgstr "Mikrofonoaren audioa grabazioan jasoko den edo ez"
+
+msgid "Whether system audio is included in the recording"
+msgstr "Sistemaren audioa grabazioan jasoko den edo ez"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Saguaren kurtsorea pantaila-argazkian jasoko den edo ez"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Saguaren kurtsorea bideoan jasoko den edo ez"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"Pantaila-argazkia, eskualdea hautatu eta sagua askatu ondoren atzeman behar "
+"den"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Leihoaren apaingarriak pantaila-argazkian sartuko diren"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Leihoaren itzala pantaila-argazkian jasoko den edo ez"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr ""
+"Eskualde-hautapen elkarrizketa-koadroan kolore argiko maskara bat erabili "
+"behar den"
+
+msgid "While Spectacle is running"
+msgstr "Spectacle martxan dagoen bitartean"
+
+msgid "While holding Shift"
+msgstr "Maius. eutsi bitartean"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"Ondoko leku-markak erabil ditzakezu fitxategi-izenean, fitxategia gordetzen "
+"denean testuarekin ordeztuko direlarik:"
+
+msgid "Zoom:"
+msgstr "Zoom:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "AM/PM"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "AM/PM edo am/pm (lekukotua)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "Eguna (01-31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "Eguna (1-31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "Eguna (izen luzea)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "Eguna (izen laburra)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "Ordua (00–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "Ordua (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "Ordua (0–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "Ordua (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "Milisegundoa (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "Milisegundoa (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "Minutua (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "Minutua (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "Hilabetea (01-12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "Hilabetea (1-12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "Hilabetea (izen luzea)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "Hilabetea (izen laburra)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "Segundoa (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "Segundoa (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Unix garaitik igarotako segundoak"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "Zenbakitze sekuentziala, '#' karaktere gehigarriak tartekatuz egokitua"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "Ordu-eremua (izen laburra)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "Ordu-eremua (izen laburra)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "Ordu-eremuaren desplazamendua (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "Ordu-eremuaren desplazamendua (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "Leihoaren titulua"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "Urtea (2 digitu)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "Urtea (4 digitu)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "am/pm"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Mesedez, instalatu «Qt Image Formats» Spectacle-rentzako sistemaren "
+"erretiluko ikono animatuak lortzeko, eta ondoren, eman paketatze arazo "
+"horren berri zure banatzaileari."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "«WebP»ren euskarria falta da."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Pantaila-argazkia"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Pantaila-grabazioa"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1px"
+msgstr[1] "%1px"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "Itxaron mesedez"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"Grabazioa bukatzeko, egin klik sistemaren erretiluko ikono gorri keinukarian "
+"edo sakatu <shortcut>%1</shortcut>."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"Grabazioa bukatzeko, egin klik sistemaren erretiluko ikono gorri keinukarian."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle grabazioa bukatzen ari da"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle grabatzen ari da"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle soinuarekin grabatzen ari da"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "gutxiago erakutsi"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Erakutsi gehiago"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Pantaila-grabazioak"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Pantaila-argazkiak"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 Boudhayan Gupta"

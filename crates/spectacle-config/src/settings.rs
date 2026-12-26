@@ -1538,6 +1538,23 @@ translatedScreenshotsFolder=Ignored
     }
 
     #[test]
+    fn update_info_metadata_is_preserved_across_store_save() {
+        let mut store =
+            SettingsStore::from_text("[General]\nupdate_info=spectacle-6.8.80\nfoo=bar\n", locs());
+        assert_eq!(
+            store.file().get_raw("General", "update_info"),
+            Some("spectacle-6.8.80")
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("spectaclerc");
+        store.save_to(&path).unwrap();
+        let text = fs::read_to_string(&path).unwrap();
+        assert!(text.contains("update_info=spectacle-6.8.80"), "{text}");
+        assert!(text.contains("foo=bar"), "{text}");
+        assert!(text.contains("[General]"), "{text}");
+    }
+
+    #[test]
     fn store_from_text_without_path_cannot_save() {
         let mut store = SettingsStore::from_text("", locs());
         assert!(matches!(store.save(), Err(ConfigError::NoPath)));

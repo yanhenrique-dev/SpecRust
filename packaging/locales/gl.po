@@ -1,0 +1,1480 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2025-06-22 12:22+0200\n"
+"Last-Translator: Adrián Chaves (Gallaecio) <adrian@chaves.gal>\n"
+"Language-Team: Proxecto Trasno (proxecto@trasno.gal)\n"
+"Language: gl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Lokalize 25.04.2\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "QImageWriter non pode gardar a imaxe: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "Gardouse a gravación co nome «%1» no cartafol persoal de vídeos."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "Gardouse a captura co nome «%1» no cartafol persoal de imaxes."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"Gardouse unha gravación como «%1» en «%2» e a ruta de ficheiro da gravación "
+"gardouse no portapapeis."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "Gardouse a gravación co nome «%1» en «%2»."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"Gardouse unha captura de pantalla como «%1» en «%2» e a ruta de ficheiro da "
+"captura de pantalla gardouse no portapapeis."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "Gardouse a captura co nome «%1» en «%2»."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1 pt"
+msgstr[1] "%2 %1 pt"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1 pt"
+msgstr[1] "%2 %3 %1 pt"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Sen retardo"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "Copiar"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "Copiar a localización"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "Exportar"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "Axuda"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "Opcións"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "Gardar"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "Gardar como…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "Aceptar"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "Editar…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Capturar a xanela activa"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Capturar o monitor actual"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Capturar o escritorio completo"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Capturar unha zona rectangular"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "Capturar a xanela seleccionada"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Capturar a xanela baixo o cursor"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Iniciar Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "Iniciar Spectacle sen capturar"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "Conmutar a gravación de rexión"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "Conmutar a gravación de pantalla"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "Conmutar a gravación de xanela"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "A xanela activa"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "Todas as pantallas"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "Todas as pantallas (axustadas ao mesmo tamaño)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "A pantalla actual"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Pantalla completa"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Zona rectangular"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "Seleccionar unha xanela"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "A xanela baixo o cursor"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "Nova gravación"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "Nova captura de pantalla"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "Gravar"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "Copiar no portapapeis"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "Abrir o cartafol contedor"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "Pechar"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "Outra aplicación…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "Frecha"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "Desenfocar"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "Recortar"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "Elipse"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "A man alzada"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "Realzador"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "Ningunha"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "Número"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "Pixelar"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "Rectángulo"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "Seleccionar"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "Liña"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "Texto"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "Produciuse un erro ao intentar gravar a pantalla."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "Produciuse un erro ao facer unha captura de pantalla."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Non é posíbel gardar a captura de pantalla porque a creación do cartafol "
+"fallou:<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Non é posíbel gardar a captura de pantalla porque a creación do cartafol "
+"remoto fallou:<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr ""
+"Non foi posíbel abrir o descriptor do ficheiro para ler a captura de "
+"pantalla de KWin."
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "Atopouse un código QR con código binario."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "A gravación de pantalla de KWin non está dispoñíbel."
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Información potencialmente relevante:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "Non se pode gravar a pantalla en X11."
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "A captura copiouse no portapapeis."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"A captura de pantalla gardouse como <link url=\"%1\">%2</link> e a súa "
+"localización copiouse no portapapeis"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr ""
+"A captura copiouse no portapapeis e gardouse como <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "A captura gardouse como <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"Pechouse a fluxo porque a pantalla que contén a rexión correspondente "
+"cambiou dun xeito que interrompeu a gravación."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Pechouse a fluxo porque a pantalla correspondente cambiou dun xeito que "
+"interrompeu a gravación."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Pechouse a fluxo porque a xanela correspondente cambiou dun xeito que "
+"interrompeu a gravación."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"O vídeo gardouse como <link url=\"%1\">%2</link> e a súa localización "
+"copiouse no portapapeis."
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "A localización do vídeo copiouse no portapapeis."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "O vídeo gardouse como <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Metadatos de tipo de captura de pantalla de KWin incompatíbeis: %1"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "Prema e arrastre para seleccionar."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Prema e arrastre para seleccionar.\n"
+"Faga un clic duplo na selección para aceptar e recortar.\n"
+"Faga un clic dereito para anular a selección."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "O formato da captura de pantalla de KWin é incorrecto: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr ""
+"Non é posíbel gardar a gravación. Non se puido mover o ficheiro á "
+"localización: %1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "pipe2() fallou para a captura de pantalla de KWin: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"A solicitude de captura de pantalla de KWin fallou:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "Produciuse un problema ao compartir a imaxe: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "A altura da captura de pantalla de KWin é incorrecta: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "A anchura da captura de pantalla de KWin é incorrecta: %1"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 non é un modo válido para «--record»."
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Non foi posíbel exportar o vídeo: o URL do ficheiro de saída debe ser un URL "
+"válido cun nome de ficheiro."
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Non foi posíbel exportar o vídeo: o URL do ficheiro temporal debe ser un "
+"ficheiro local existente."
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "Non foi posíbel gravar: o URL non corresponde a un ficheiro local."
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr ""
+"Non foi posíbel seleccionar a pantalla: ningunha pantalla contiña a posición "
+"do cursor do rato."
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "Non foi posíbel seleccionar a xanela: non se atopou ningunha xanela."
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Cancelouse a gravación de pantalla"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Cancelouse a gravación de xanela"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "Non foi posíbel gravar: non é posíbel crear o cartafol (%1)."
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "Non foi posíbel seleccionar a pantalla: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "Non foi posíbel seleccionar a xanela: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr ""
+"Non foi posíbel gravar: o URL de ficheiro de saída non corresponde a un "
+"ficheiro local (%1)."
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr ""
+"Non foi posíbel gravar: o URL de ficheiro temporal non corresponde a un "
+"ficheiro local (%1)."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"Capturar só a xanela emerxente actual (como un menú, unha indicación "
+"emerxente, etc.).\n"
+"Se desactiva esta opción, a xanela emerxente captúrase xunto coa xanela da "
+"que depende."
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "Saír de Spectacle tras gardar ou copiar a imaxe manualmente"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Maiús: Axustar a incrementos de 45 graos"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Maiús: Axustar a movementos diagonais\n"
+"Control: Cambiar de tamaño desde o centro"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Maiús: Axustar a liñas rectas"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "Amosar o cursor do rato na gravación."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "Amosar o cursor do rato na gravación de pantalla."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "Amosar o cursor do rato na captura de pantalla."
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "Amosar a sombra da xanela."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr ""
+"Amosar a barra do título da xanela, os botóns de minimizar, maximizar e "
+"pechar, e o bordo da xanela."
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "A intensidade do efecto."
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Duración da gravación: %1\n"
+"Prema para rematar a gravación."
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"Duración da gravación: %1\n"
+"Prema para deter a renderización antes de tempo (perderá datos)."
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle está gravando."
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle está rematando a gravación"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "Sen retardo"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Pantalla completa"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Zona rectangular"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Xanela"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "WebP animado (mellor que GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (compatíbel, pero ineficiente)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Intensidade:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "Atraso:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "Capturar ao premer"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "Só capturar o diálogo emerxente actual."
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "Incluír a sombra da xanela."
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "Incluír a decoración da xanela."
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "Saír tras gardar ou copiar manualmente"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "Incluír o punteiro do rato"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "Incluír o punteiro do rato."
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Facer unha gravación:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Opcións"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Configuración de capturas de pantalla"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Facer unha captura:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "Exportar"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Axuda"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "Modos de gravación"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "Configuración de gravación"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "Modos de captura de pantalla"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "Configuración de capturas de pantalla"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Gravación"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Captura de pantalla"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 segundo"
+msgstr[1] "%1 segundos"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Sen gardar"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Gardouse unha captura no portapapeis."
+
+msgid "Accept on click-and-release"
+msgstr "Aceptar ao facer clic e soltar."
+
+msgid "After taking a screenshot:"
+msgstr "Tras facer unha captura de pantalla:"
+
+msgid "Always"
+msgstr "Sempre"
+
+msgid "Annotate"
+msgstr "Anotar"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Cancelar (%1 segundo("
+msgstr[1] "Cancelar (%1 segundos)"
+
+msgid "Cancel:"
+msgstr "Cancelar:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Non é posíbel gardar unha captura de pantalla baleira."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr ""
+"Non é posíbel gardar a captura de pantalla. Produciuse un erro ao gardar o "
+"ficheiro."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"Non é posíbel gardar a captura de pantalla. Produciuse un erro ao gardar o "
+"ficheiro temporal local."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr ""
+"Non é posíbel gardar a captura de pantalla. O nome do ficheiro no que "
+"gardala é incorrecto."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Capturar unha zona rectangular da pantalla"
+
+msgid "Capture on click"
+msgstr "Capturar ao premer"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"Capturar só a xanela emerxente actual (como un menú, unha indicación "
+"emerxente, etc.) ao facer unha captura de pantalla dunha xanela. Se "
+"desactiva esta opción, a xanela emerxente captúrase xunto coa xanela da que "
+"depende."
+
+msgid "Capture the active window"
+msgstr "Capturar a xanela activa"
+
+msgid "Capture the current monitor"
+msgstr "Capturar o monitor actual"
+
+msgid "Capture the current pop-up only"
+msgstr "Só capturar o diálogo emerxente actual."
+
+msgid "Capture the entire desktop (default)"
+msgstr "Capturar o escritorio completo (predeterminado)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Capturar a xanela que está baixo o cursor, excluíndo as xanelas das que "
+"dependen os menús emerxentes"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Capturar a xanela que está baixo o cursor, incluíndo as xanelas das que "
+"dependen os menús emerxentes"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr ""
+"Acción do portapapeis para executar despois de facer unha captura de pantalla"
+
+msgid "Compression Quality:"
+msgstr "Calidade da compresión:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Calidade de compresión para os formatos de ficheiro con perdas"
+
+msgid "Configure Spectacle…"
+msgstr "Configurar Spectacle…"
+
+msgid "Copy file location to clipboard"
+msgstr "Copiar a localización do ficheiro no portapapeis"
+
+msgid "Copy image to clipboard"
+msgstr "Copiar a imaxe no portapapeis"
+
+msgid "Create new selection rectangle:"
+msgstr "Crear un novo rectángulo de selección"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " segundos"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 segundos"
+
+msgid "Default filename"
+msgstr "Nome de ficheiro predeterminado"
+
+msgid "Default save image format"
+msgstr "Formato de imaxe predeterminado para gardar"
+
+msgid "Default video format"
+msgstr "Formato de vídeo predeterminado"
+
+msgid "Delay"
+msgstr "Atraso"
+
+msgid "Delay:"
+msgstr "Atraso:"
+
+msgid "Do not copy anything"
+msgstr "Non copiar nada"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Non facer unha captura de pantalla automaticamente"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "adrian@chaves.gal"
+
+msgid "Filename:"
+msgstr "Nome do ficheiro:"
+
+msgid "Fill Color"
+msgstr "Cor de recheo"
+
+msgid "Fill:"
+msgstr "Recheo:"
+
+msgid "Finish recording"
+msgstr "Rematar a gravación"
+
+msgid "Font Color"
+msgstr "Cor do texto"
+
+msgid "Font:"
+msgstr "Tipo de letra:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "Para os formatos de imaxe con perda como JPEG"
+
+msgid "General:"
+msgstr "Xeral:"
+
+msgid "Help"
+msgstr "Axuda"
+
+msgid "Image Zoom"
+msgstr "Ampliación da imaxe"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr ""
+"No modo en segundo plano, copiar a ruta de ficheiro da captura de pantalla "
+"no portapapeis"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"No modo en segundo plano, copiar a imaxe de captura de pantalla no "
+"portapapeis, a non ser que tamén se use -o."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr ""
+"No modo en segundo plano, demora antes de facer a captura de pantalla (en "
+"milisegundos)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr ""
+"No modo en segundo plano, non amosar unha notificación tras facer unha "
+"captura de pantalla"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr ""
+"No modo en segundo plano, excluír as decoracións da captura de pantalla"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "No modo en segundo plano, excluír as sombras da captura de pantalla"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "No modo en segundo plano, incluír o cursor na captura de pantalla"
+
+msgid "In background mode, save image to specified file"
+msgstr "No modo en segundo plano, gardar a imaxe no ficheiro indicado"
+
+msgid "Include mouse pointer"
+msgstr "Incluír o punteiro do rato"
+
+msgid "Include window shadow"
+msgstr "Incluír a sombra da xanela"
+
+msgid "Include window titlebar and borders"
+msgstr "Incluír a decoración da xanela"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " segundo"
+msgstr[1] " segundos"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 segundo"
+msgstr[1] "%2 segundos"
+
+msgid "KDE Screenshot Utility"
+msgstr "Utilidade de KDE para facer capturas de pantalla"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Maiús: Lupa"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Maiús: Mover de píxel en píxel"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Maiús: Cambiar de tamaño de píxel en píxel"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Teclas de frecha"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Teclas de frecha + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Intro"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Last path used for \"save as\" action"
+msgstr "A última ruta usada coa acción «Gardar como»"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Iniciar Spectacle sen facer unha captura de pantalla"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Clic duplo"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Asas para arrastrar"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Arrastrar dentro do rectángulo de selección"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Arrastrar fóra do rectángulo de selección"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Soltar o clic esquerdo"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Clic dereito"
+
+msgid "Move selection rectangle:"
+msgstr "Mover o rectángulo de selección:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Adrián Chaves"
+
+msgid "Never"
+msgstr "Nunca"
+
+msgid "New Screenshot"
+msgstr "Nova captura de pantalla"
+
+msgid "Number for number annotations"
+msgstr "Número para as anotacións numéricas"
+
+msgid "Number:"
+msgstr "Número:"
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"En Wayland, Spectacle necesita o compositor KWin de KDE Plasma, que non "
+"parece estar dispoñíbel. Use Spectacle en KDE Plasma, ou use unha ferramenta "
+"distinta de captura de pantalla."
+
+msgid "Only capture the current pop up menu"
+msgstr "Só capturar o menú despregábel actual"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Abrir o cartafol predeterminado de capturas de pantalla"
+
+msgid "Open a new Spectacle window"
+msgstr "Abrir unha nova xanela de Spectacle"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Abrir e editar o ficheiro de captura de pantalla existente"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Pause"
+msgstr "Deter"
+
+msgid "Play"
+msgstr "Reproducir"
+
+msgid "Press screenshot key to:"
+msgstr "Premer a tecla de captura de pantalla para:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Vista previa:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr ""
+"Produciuse un erro ao imprimir. Produciuse un erro ao inicializar a "
+"impresora."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Saír de Spectacle tras gardar ou copiar a imaxe manualmente."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Saír tras gardar ou copiar manualmente"
+
+msgid "Quit after saving or copying an image"
+msgstr "Saír tras gardar ou copiar unha imaxe"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"Gravar a pantalla usando o modo indicado. Modos:\n"
+"- r, zona\n"
+"- s, pantalla\n"
+"- w, xanela"
+
+msgid "Recording Settings"
+msgstr "Configuración de gravación"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"Gravación:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "Selección de zona rectangular"
+
+msgid "Redo"
+msgstr "Refacer"
+
+msgid "Remember selected area:"
+msgstr "Lembrar a zona seleccionada:"
+
+msgid "Remember the last rectangular region"
+msgstr "Lembrar a última zona rectangular"
+
+msgid "Reset selection:"
+msgstr "Restabelecer a selección:"
+
+msgid "Resize selection rectangle:"
+msgstr "Cambiar o tamaño do rectángulo de selección"
+
+msgid "Return focus to Spectacle"
+msgstr "Devolver o foco a Spectacle"
+
+msgid "Save &Location:"
+msgstr "&Localización de garda:"
+
+msgid "Save Location:"
+msgstr "Lugar no que gardar:"
+
+msgid "Save file to default folder"
+msgstr "Gardar o ficheiro no cartafol predeterminado."
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Gardar a captura de pantalla automaticamente tras facela"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Xeral"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Garda da imaxe"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Atallos"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Garda de vídeo"
+
+msgid "Shadow"
+msgstr "Sombra"
+
+msgid "Share"
+msgstr "Compartir"
+
+msgid "Shortcuts"
+msgstr "Atallos"
+
+msgid "Show magnifier:"
+msgstr "Amosar a lupa:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Amosar o cursor do rato na captura de pantalla."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "Amosar a sombra ao facer unha captura de pantalla dunha xanela."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr ""
+"Amosar a barra de título ao facer unha captura de pantalla dunha xanela."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid "Start in DBus-Activation mode"
+msgstr "Iniciar en modo de activación por DBus"
+
+msgid "Start in GUI mode (default)"
+msgstr "Iniciar en modo GUI (predeterminado)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr "Inicia unha nova instancia da GUI de Spectacle sen rexistrala en D-Bus"
+
+msgid "Stroke Color"
+msgstr "Cor do trazo"
+
+msgid "Stroke Width"
+msgstr "Anchura do trazo"
+
+msgid "Stroke:"
+msgstr "Trazo:"
+
+msgid "Take Screenshot:"
+msgstr "Facer unha captura:"
+
+msgid "Take a new Screenshot"
+msgstr "Facer unha captura nova"
+
+msgid "Take a new screenshot"
+msgstr "Facer unha captura nova"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Facer unha captura de pantalla e saír sen amosar a GUI"
+
+msgid "Take full screen screenshot"
+msgstr "Facer unha captura de toda a pantalla"
+
+msgid "Take rectangular screenshot"
+msgstr "Facer unha captura de pantalla rectangular"
+
+msgid "Take screenshot on click"
+msgstr "Facer a captura ao facer clic"
+
+msgid "The filename template used when saving screencasts"
+msgstr "O modelo de nome de ficheiro para gardar gravacións de pantalla"
+
+msgid "The filename template used when saving screenshots"
+msgstr "O modelo de nome de ficheiro para gardar capturas de pantalla"
+
+msgid "The last used region the user selected"
+msgstr "A última zona que a persoa usuaria seleccionou"
+
+msgid "The path of the file saved last"
+msgstr "A ruta do último ficheiro gardado"
+
+msgid "To save to a sub-folder"
+msgstr "Para gardar nun cartafol subordinado"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr ""
+"Non é posíbel gardar a imaxe. Non se puido subir o ficheiro ao lugar remoto."
+
+msgid "Undo"
+msgstr "Desfacer"
+
+msgid "Until Spectacle is closed"
+msgstr "Ata pecharse Spectacle"
+
+msgid "Use last-used capture mode"
+msgstr "Volver usar o último modo de captura"
+
+msgid "Use light background"
+msgstr "Usar un fondo claro."
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr ""
+"Agardar por un clic antes de facer a captura de pantalla. Se definiu un "
+"atraso, usar esta opción provocará que se ignore o atraso"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Agardar por un clic do rato antes de capturar a pantalla."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr ""
+"Comportamento ao premer a tecla de imprimir cando Spectacle xa se está "
+"executando"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Que facer ao iniciar Spectacle"
+
+msgid "When launching Spectacle:"
+msgstr "Ao iniciar Spectacle:"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Se incluír o cursor do rato na captura de pantalla"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Se incluír o cursor do rato no vídeo"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr "Se capturar a pantalla tras seleccionar a zona e soltar o rato"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Se incluír as decoracións de xanela na captura de pantalla"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Se incluír a sombra de xanela na captura de pantalla."
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "Se usar unha máscara de cor clara no diálogo de selección de zona"
+
+msgid "While Spectacle is running"
+msgstr "Mentres Spectacle está en execución"
+
+msgid "While holding Shift"
+msgstr "Mentres preme Maiús"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"Pode usar as seguintes marcas de posición no nome de ficheiro, que se "
+"substituirán por texto real cando se garda o ficheiro:"
+
+msgid "Zoom:"
+msgstr "Ampliación:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "A.M./P.M."
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "A.M./P.M. ou a.m./p.m. (localizado)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "Día (01–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "Día (1–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "Día (nome longo)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "Día (nome curto)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "Hora (00–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "Hora (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "Hora (0–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "Hora (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "Milisegundo (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "Milisegundo (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "Minuto (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "Minuto (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "Mes (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "Mes (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "Mes (nome longo)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "Mes (nome curto)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "Segundo (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "Segundo (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Segundos desde a época de Unix"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "Numeración secuencial, enchido con cancelos (#) adicionais"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "Fuso horario (nome longo)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "Fuso horario (nome curto)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "Desviación de fuso horario (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "Desviación de fuso horario (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "Título da xanela"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "Ano (2 díxitos)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "Ano (4 díxitos)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "a.m./p.m."
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Instale «Qt Image Formats» (formatos de imaxe de Qt) para dispoñer de iconas "
+"animadas na área de notificación para Spectacle, e a continuación notifique "
+"este problema de empaquetado a quen lle subministrou Spectacle."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "Non hai compatibilidade con WebP."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Captura de pantalla"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Gravación de pantalla"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1 px"
+msgstr[1] "%1 px"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "Agarde"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"Para finalizar a gravación, prema o punto vermello da área de notificación "
+"ou prema <shortcut>%1</shortcut>."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"Para finalizar a gravación, prema o punto vermello da área de notificación."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle está rematando a gravación"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle está gravando"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "Amosar menos"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Amosar máis"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Gravacións de pantalla"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Capturas de pantalla"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 Boudhayan Gupta"

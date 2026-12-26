@@ -1,0 +1,1599 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: kdeorg\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2024-04-22 15:58\n"
+"Last-Translator: \n"
+"Language-Team: Chinese Simplified\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Crowdin-Project: kdeorg\n"
+"X-Crowdin-Project-ID: 269464\n"
+"X-Crowdin-Language: zh-CN\n"
+"X-Crowdin-File: /kf6-stable/messages/spectacle/spectacle.pot\n"
+"X-Crowdin-File-ID: 51636\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "QImageWriter 无法写入图像：%1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "屏幕录像已保存到你的视频文件夹，文件名为“%1”。"
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "屏幕截图已保存到你的图片文件夹，文件名为“%1”。"
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr "屏幕录像已经使用名称“%1”保存到了“%2”，该录像的文件路径已保存到剪贴板。"
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "屏幕录像已保存到文件夹“%2”，文件名为“%1”。"
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr "屏幕截图已经使用名称“%1”保存到了“%2”，该截图的文件路径已保存到剪贴板。"
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "屏幕截图已保存到文件夹“%2”，文件名为“%1”。"
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1 点"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1 点"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "无延迟"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "复制"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "复制位置"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "导出"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "提取文本"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "帮助"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "选项"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "保存"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "另存为…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "接受"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "编辑…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "截取活动窗口"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "截取当前显示器"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "截取整个桌面"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "截取矩形区域"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "截取选中的窗口"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "截取光标所在窗口"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "启动 Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "启动 Spectacle，但不截图"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "开始/停止区域录制"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "开始/停止屏幕录制"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "开始/停止窗口录制"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "活动窗口"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "所有屏幕"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "所有屏幕 (缩放到相同大小)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "当前屏幕"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "全屏"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "绘制矩形区域"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "选择窗口"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "光标所在窗口"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "新建录屏"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "新建截图..."
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "录制"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "复制到剪贴板"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "打开所在文件夹"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "用文本编辑器打开"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "关闭"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "其他应用程序…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "箭头"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "模糊"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "裁剪"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "椭圆形"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "手绘"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "高亮笔"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "无"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "数字"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "马赛克"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "矩形"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "选择"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "直线"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "文本"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "按语言提取文本"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "尝试进行屏幕录像时发生错误。"
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "尝试进行屏幕截图时发生错误。"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"无法保存截图，因为无法创建目录：\n"
+"<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"无法保存截图，因为无法创建远程目录：\n"
+"<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "识别到二维码：%1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr "无法为读取 KWin 屏幕截图打开文件描述符。"
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "正在从图像中提取文本..."
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "识别到包含二进制内容的二维码。"
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "KWin 屏幕录像不可用。"
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "没有可用的屏幕截图。"
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "图像中没有识别到文本"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "OCR 不可用。"
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "请先选择要提取文本的区域"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"可能相关的信息：\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "屏幕录像在 X11 环境下不可用。"
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "文本提取完成"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "文本提取失败"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "截图已复制到剪贴板。"
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr "屏幕截图已保存为 <link url=\"%1\">%2</link>，且该位置已复制到剪贴板"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr "屏幕截图已复制到剪贴板并保存为 <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "屏幕截图已保存为 <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The selected video format does not support audio."
+msgstr "所选视频格式不支持音频。"
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr "视频流已关闭，因为目标区域所在屏幕发生的更改中断了屏幕录像。"
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr "视频流已关闭，因为目标屏幕发生的更改干扰了屏幕录像。"
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr "视频流已关闭，因为目标窗口发生的更改干扰了屏幕录像。"
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr "视频已保存为 <link url=\"%1\">%2</link>，且该位置已被复制到剪贴板"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "视频的位置已复制到剪贴板。"
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "视频已保存为 <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "不支持的 KWin 屏幕截图类型元数据：%1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 和 %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "点击并拖拽以建立选区。"
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"单击并拖动以建立选区。\n"
+"双击接受选区并进行剪切。\n"
+"右键单击以清除选区。"
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "KWin 屏幕截图格式错误：%1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr "无法保存录像。无法移动文件到位置：%1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "KWin 屏幕截图的 pipe2() 执行失败：%1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"KWin 屏幕截图请求失败：\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "分享图像时出错：%1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "KWin 屏幕截图高度错误：%1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "KWin 屏幕截图宽度错误：%1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "文本已复制到剪贴板。<nl/>使用的语言：%1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "文本已提取"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 不是 --record 参数的有效模式"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr "--scaled 只允许与 -f/--fullscreen 参数一起使用，它将被忽略"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr "导出视频失败：输出文件 URL 必须是一个具有文件名的有效 URL"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr "导出视频失败：临时文件 URL 必须是现有的本地文件"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "录制失败：文件 URL 不是本地文件"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr "选择屏幕失败：没有包含鼠标光标位置的屏幕"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "选择窗口失败：找不到窗口"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "屏幕录像已取消"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "窗口录像已取消"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "录制失败：无法创建文件夹 (%1)"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "选择屏幕失败：%1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "选择窗口失败：%1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr "录制失败：输出文件 URL 不是本地文件 (%1)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr "录制失败：临时文件 URL 不是本地文件 (%1)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"只截取当前弹出窗口 (如菜单，工具提示等)。\n"
+"如果禁用，弹出窗口将与父窗口一起截取。"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording"
+msgstr "录制内容包括默认麦克风的音频"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording."
+msgstr "录制内容包括默认麦克风的音频。"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording"
+msgstr "录制内容包括系统当前播放的音频"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording."
+msgstr "录制内容包括系统当前播放的音频。"
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "在手动保存或复制图像之后退出 Spectacle"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Shift：吸附到 45 度增量"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"按住 Shift 键：吸附到对角线方向\n"
+"按住 Ctrl 键：以中心为参照点调整大小"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Shift：吸附到直线"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "屏幕录像显示鼠标光标。"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "屏幕录像包含鼠标光标。"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "屏幕截图包含鼠标光标"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "显示窗口阴影"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr "显示窗口标题栏、最小化/最大化/关闭按钮、窗口边框等"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "效果的强度。"
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "当前平台不支持此功能。"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"已录制时间：%1\n"
+"点击以结束录像"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"已录制时间：%1\n"
+"点击提前停止导出 (这将丢失数据)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle 正在录像"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle 正在录像 (包含声音)"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle 正在完成录制"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "无延迟"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "全屏"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "绘制矩形区域"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "窗口"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "方向和书写检测"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "动态 WebP (优于 GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (兼容性好但低效)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "强度："
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "延迟："
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "点击时截图"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "仅截取当前弹出窗口"
+
+msgctxt "@option:check"
+msgid "Include mouse pointer"
+msgstr "包含鼠标光指针"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "包含窗口阴影"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "包含窗口标题栏和边框"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "手动保存或复制后退出"
+
+msgctxt "@option:check"
+msgid "Record microphone"
+msgstr "录制麦克风音频"
+
+msgctxt "@option:check"
+msgid "Record system audio"
+msgstr "录制系统音频"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "包含鼠标指针"
+
+msgctxt "@option:check for recordings"
+msgid "Record microphone"
+msgstr "录制麦克风音频"
+
+msgctxt "@option:check for recordings"
+msgid "Record system audio"
+msgstr "录制系统音频"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "包含鼠标指针"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "录屏："
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "选项"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "截图设置"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "截图："
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "导出"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "帮助"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "录制模式"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "屏幕录像设置"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "截图模式"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "截图设置"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "屏幕录像"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "屏幕截图"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 秒"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "未保存"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "屏幕截图已保存到剪贴板。"
+
+msgid "Accept on click-and-release"
+msgstr "拖动并松开后立即截图"
+
+msgid "Accept region selection on click-and-release"
+msgstr "点击后松开时接受选区"
+
+msgid "After taking a screenshot:"
+msgstr "截图之后："
+
+msgid "Always"
+msgstr "总是"
+
+msgid "Annotate"
+msgstr "标注"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "取消 (%1 秒)"
+
+msgid "Cancel:"
+msgstr "取消："
+
+msgid "Cannot save an empty screenshot image."
+msgstr "无法保存空白截屏图像。"
+
+msgid "Cannot save screenshot. Error while opening file."
+msgstr "无法保存屏幕截图。打开文件时出错。"
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "无法保存屏幕截图。写入文件时出错。"
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr "无法保存屏幕截图。写入本地临时文件时出错。"
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "无法保存屏幕截图。该文件名无效。"
+
+msgid "Capture a rectangular region of the screen"
+msgstr "截取屏幕中的一个矩形区域"
+
+msgid "Capture on click"
+msgstr "点击时截图"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"窗口模式截图只截取当前弹出窗口 (如菜单，工具提示等)。如果禁用，将同时截取弹出"
+"窗口与它的父窗口。"
+
+msgid "Capture the active window"
+msgstr "截取活动窗口"
+
+msgid "Capture the current monitor"
+msgstr "截取当前屏幕"
+
+msgid "Capture the current pop-up only"
+msgstr "仅截取当前弹出窗口"
+
+msgid "Capture the entire desktop (default)"
+msgstr "截取整个桌面 (默认)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr "截取鼠标光标所在的窗口，不包括父窗口的弹出菜单"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr "截取鼠标光标所在的窗口，包括弹出菜单的父窗口元素"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "屏幕截图后应执行的剪贴板操作"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "提取后关闭 (跳过自动保存)"
+
+msgid "Compression Quality:"
+msgstr "图像画质："
+
+msgid "Compression quality for lossy file formats"
+msgstr "有损压缩文件格式的画质"
+
+msgid "Configure Spectacle…"
+msgstr "配置 Spectacle…"
+
+msgid "Copy file location to clipboard"
+msgstr "复制截图文件位置到剪贴板"
+
+msgid "Copy image to clipboard"
+msgstr "复制截图到剪贴板"
+
+msgid "Create new selection rectangle:"
+msgstr "新建矩形选区："
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " 秒"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 秒"
+
+msgid "Default filename"
+msgstr "默认文件名"
+
+msgid "Default languages for OCR text recognition"
+msgstr "OCR 文本识别的默认语言"
+
+msgid "Default save image format"
+msgstr "默认图像保存格式"
+
+msgid "Default video format"
+msgstr "默认视频格式"
+
+msgid "Delay"
+msgstr "延迟"
+
+msgid "Delay:"
+msgstr "延迟："
+
+msgid "Do not copy anything"
+msgstr "不复制截图"
+
+msgid "Do not take a screenshot automatically"
+msgstr "不自动截图"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr ""
+"kde-china@kde.org, cjacker@gmail.com, chaofeng111@gmail.com, i@guoyunhe.me, "
+"henry.hu.sh@gmail.com, hh.li99@outlook.com, tangtianbei06@gmail.com, "
+"tysontanx@gmail.com, wengxt@gmail.com"
+
+msgid "Filename:"
+msgstr "文件名："
+
+msgid "Fill Color"
+msgstr "填充颜色"
+
+msgid "Fill:"
+msgstr "填充："
+
+msgid "Finish recording"
+msgstr "结束录像"
+
+msgid "Font Color"
+msgstr "字体颜色"
+
+msgid "Font:"
+msgstr "字体："
+
+msgid "For lossy image formats like JPEG"
+msgstr "针对 JPEG 等有损图像格式"
+
+msgid "General:"
+msgstr "常规设置："
+
+msgid "Help"
+msgstr "帮助"
+
+msgid "Image Zoom"
+msgstr "图像缩放"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "在后台模式下，将截图文件路径复制到剪贴板"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"在后台模式下，在后台模式下，将截图复制到剪贴板，除非同时使用了 -o 参数。"
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "在后台模式下，截图前的延迟时间 (毫秒)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr "在后台模式下，截图时不弹出通知"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "在后台模式下，屏幕截图中不包含窗口装饰"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "在后台模式下，屏幕截图中不包含窗口阴影"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "在后台模式下，屏幕截图中包含指针"
+
+msgid "In background mode, save image to specified file"
+msgstr "在后台模式下，将图像保存到指定的文件"
+
+msgid "Include mouse pointer"
+msgstr "包含鼠标指针"
+
+msgid "Include window shadow"
+msgstr "包含窗口阴影"
+
+msgid "Include window titlebar and borders"
+msgstr "包含窗口标题栏和边框"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " 秒"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 秒"
+
+msgid "KDE Screenshot Utility"
+msgstr "KDE 屏幕截图工具"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift：放大镜"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift：以 1 像素/每步移动选区"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift：以 1 像素/每步调整选区大小"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "方向键"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "方向键 + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "输入"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "ESC 键"
+
+msgid "Languages for OCR:"
+msgstr "OCR 语言："
+
+msgid "Last path used for \"save as\" action"
+msgstr "最近一次“另存为”操作所用的路径"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "启动 Spectacle，但不截图"
+
+msgid "Math/Equation Detection"
+msgstr "数学/方程检测"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "双击"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "拖拽手柄"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "在矩形选区内部拖拽"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "在矩形选区外面拖拽"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "松开鼠标左键"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "右键单击"
+
+msgid "Move selection rectangle:"
+msgstr "移动矩形选区："
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr ""
+"KDE China, cjacker, Feng Chao, Guo Yunhe, Henry Hu, Honghao Li, Luna X, "
+"Tyson Tan, Weng Xuetian"
+
+msgid "Never"
+msgstr "从不"
+
+msgid "New Screenshot"
+msgstr "新建截图..."
+
+msgid "No OCR language data available."
+msgstr "没有可用的 OCR 语言数据。"
+
+msgid "Number for number annotations"
+msgstr "数字标注的数字"
+
+msgid "Number:"
+msgstr "数字："
+
+msgid "OCR engine is initializing…"
+msgstr "OCR 引擎正在初始化…"
+
+msgid "OCR engine is not available."
+msgstr "OCR 引擎不可用。"
+
+msgid "OCR functionality is not available"
+msgstr "OCR 功能不可用"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr "OCR 不可用。请安装 Tesseract OCR 。"
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"在 Wayland 环境下，Spectacle 需要调用 KDE Plasma 的 KWin 显示特效混合器，但它"
+"并不可用。请在 KDE Plasma 中使用 Spectacle，或者换用另一个截图工具。"
+
+msgid "Only capture the current pop up menu"
+msgstr "仅截取当前弹出菜单"
+
+msgid "Open Default Screenshots Folder"
+msgstr "打开默认截图文件夹"
+
+msgid "Open a new Spectacle window"
+msgstr "打开新的 Spectacle 窗口"
+
+msgid "Open and edit existing screenshot file"
+msgstr "打开并编辑已有截图文件"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "打开"
+
+msgid "Orientation and Script Detection"
+msgstr "方向和书写检测"
+
+msgid "Pause"
+msgstr "暂停"
+
+msgid "Play"
+msgstr "播放"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"请安装所需的软件包：\n"
+"• tesseract\n"
+"• tesseract 语言数据 (例如英语数据是 tesseract-ocr-eng)"
+
+msgid "Press screenshot key to:"
+msgstr "PrintScreen 键功能："
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "预览："
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "无法打印。打印机初始化失败。"
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "在手动保存或复制截图之后退出 Spectacle。"
+
+msgid "Quit after manual Save or Copy"
+msgstr "手动保存或复制后退出"
+
+msgid "Quit after saving or copying an image"
+msgstr "保存或复制图像后退出"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"录制屏幕显示内容。可以选择以下录制模式：\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+
+msgid "Recording Settings"
+msgstr "屏幕录像设置"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"正在录制：\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "绘制矩形区域"
+
+msgid "Redo"
+msgstr "重做"
+
+msgid "Remember selected area:"
+msgstr "记住所选区域："
+
+msgid "Remember the last rectangular region"
+msgstr "记住最后一个矩形截图区域"
+
+msgid "Reset selection:"
+msgstr "重置选区："
+
+msgid "Resize selection rectangle:"
+msgstr "调整矩形选区大小："
+
+msgid "Return focus to Spectacle"
+msgstr "切换到 Spectacle 窗口"
+
+msgid "Save &Location:"
+msgstr "保存位置(&L)："
+
+msgid "Save Location:"
+msgstr "保存位置："
+
+msgid "Save file to default folder"
+msgstr "保存文件到默认文件夹"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "截图后自动保存图像"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "常规"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "图像保存"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "快捷键"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "视频保存"
+
+msgid "Shadow"
+msgstr "投影"
+
+msgid "Share"
+msgstr "分享"
+
+msgid "Shortcuts"
+msgstr "快捷键"
+
+msgid "Show magnifier:"
+msgstr "显示放大镜："
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "屏幕截图包含鼠标光标。"
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "窗口模式截图包含窗口阴影。"
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr "窗口模式截图包含标题栏和边框。"
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle 截图工具"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr "Spectacle 将在文本提取后关闭且跳过自动保存。"
+
+msgid "Start in DBus-Activation mode"
+msgstr "启动到 DBus 激活模式"
+
+msgid "Start in GUI mode (default)"
+msgstr "启动到图形界面模式 (默认)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr "启动一个新的 Spectacle 图形界面实例，但不在 DBus 中注册。"
+
+msgid "Stroke Color"
+msgstr "线条颜色"
+
+msgid "Stroke Width"
+msgstr "线条宽度"
+
+msgid "Stroke:"
+msgstr "线条："
+
+msgid "Take Screenshot:"
+msgstr "截取屏幕："
+
+msgid "Take a new Screenshot"
+msgstr "进行截图"
+
+msgid "Take a new screenshot"
+msgstr "进行截图"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "截图后自动退出，不显示图形界面"
+
+msgid "Take full screen screenshot"
+msgstr "全屏截图"
+
+msgid "Take rectangular screenshot"
+msgstr "对矩形区域截图"
+
+msgid "Take screenshot on click"
+msgstr "点击时截图"
+
+msgid "Text Recognition (OCR)"
+msgstr "文本识别 (OCR)"
+
+msgid "Text extraction:"
+msgstr "文本提取："
+
+msgid "The filename template used when saving screencasts"
+msgstr "保存屏幕录像时使用的文件名模板"
+
+msgid "The filename template used when saving screenshots"
+msgstr "保存屏幕截图时使用的文件名模板"
+
+msgid "The last used region the user selected"
+msgstr "用户选中的最后一个截图区域"
+
+msgid "The path of the file saved last"
+msgstr "最近一次保存文件的路径"
+
+msgid "To save to a sub-folder"
+msgstr "用于保存到子文件夹"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr "无法保存图像。无法上传至远程地址。"
+
+msgid "Undo"
+msgstr "撤销"
+
+msgid "Until Spectacle is closed"
+msgstr "直到 Spectacle 关闭"
+
+msgid "Use last-used capture mode"
+msgstr "使用上次使用的模式截图"
+
+msgid "Use light background"
+msgstr "使用浅色背景"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "截图前等待鼠标点击。延迟设置将被忽略"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "在鼠标点击时截取屏幕。"
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr "在 Spectable 已在运行时，按下 print 键的作用"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Spectacle 启动时的操作"
+
+msgid "When launching Spectacle:"
+msgstr "Spectacle 启动时："
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr "当与 -f/--fullscreen 参数一起使用时，对所有屏幕截图并缩放到相同大小"
+
+msgid "Whether microphone audio is included in the recording"
+msgstr "是否在录制内容中包含麦克风音频"
+
+msgid "Whether system audio is included in the recording"
+msgstr "是否在录制内容中包含系统音频"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "是否在截图中包含鼠标光标"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "是否在视频中包含鼠标光标"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr "是否在鼠标点击选定区域并松开按钮时截图"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "是否在截图中包含窗口装饰"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "是否在截图中包含窗口阴影"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "是否在截图选区对话框使用浅色蒙版"
+
+msgid "While Spectacle is running"
+msgstr "Spectacle 运行时"
+
+msgid "While holding Shift"
+msgstr "按住 Shift 时"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr "文件名中可以使用下列占位符，它们会在保存文件时被替换为实际的文本："
+
+msgid "Zoom:"
+msgstr "缩放："
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "AM/PM"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "AM/PM 或 am/pm (本地化)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "日 (01–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "日 (1–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "日 (全称)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "日 (简称)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "时 (00–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "时 (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "时 (0–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "时 (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "毫秒 (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "毫秒 (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "分 (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "分 (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "月 (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "月 (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "月 (全称)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "月 (简称)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "秒 (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "秒 (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Unix 时间戳起计的秒数"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "序列式编号，插入额外的“#”字符可增加位数。"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "时区 (全称)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "时区 (简称)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "时区偏移 (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "时区偏移 (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "窗口标题"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "年 (两位数)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "年 (四位数)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "am/pm"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"请安装 Qt Image Formats 软件包以启用 Spectacle 的动画系统托盘图标，然后将此打"
+"包问题报告给本机系统的发行机构。"
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "缺少 WebP 支持。"
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "屏幕截图"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "屏幕录像"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1 像素"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "请稍候"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"要结束录制，请点击正在闪烁的红色系统托盘图标或按 <shortcut>%1</shortcut>。"
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr "要结束录制，请点击正在闪烁的红色系统托盘图标。"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle 正在完成录制"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle 正在录像"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle 正在录像 (包含声音)"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "显示更少"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "显示更多"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "屏幕录像"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "屏幕截图"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 Boudhayan Gupta"

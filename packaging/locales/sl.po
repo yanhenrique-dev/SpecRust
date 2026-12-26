@@ -1,0 +1,1671 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: spectacle\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-08-01 08:12+0200\n"
+"Last-Translator: Matjaž Jeran <matjaz.jeran@amis.net>\n"
+"Language-Team: Slovenian <lugos-slo@lugos.si>\n"
+"Language: sl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%100==1 ? 1 : n%100==2 ? 2 : n%100==3 || "
+"n%100==4 ? 3 : 0);\n"
+"X-Generator: Poedit 3.9\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "QImageWriter ne more pisati slike: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "Video posnetek je bil kot '%1' shranjen v vašo mapo z videi."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "Zaslonska slika je bila kot '%1' shranjena v vašo mapo Slike."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"Video posnetek je bil shranjen kot '%1' na '%2' in pot te datoteke je bila "
+"shranjena na vaše odložišče."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "Video posnetek je bil shranjen kot '%1' na '%2'."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"Zaslonska slika je bila shranjena kot '%1' na '%2' in pot te datoteke je "
+"bila shranjena na vaše odložišče."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "Zaslonska slika je bila shranjena kot '%1' na '%2'."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1 pik"
+msgstr[1] "%2 %1 pika"
+msgstr[2] "%2 %1 piki"
+msgstr[3] "%2 %1 pike"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1 pik"
+msgstr[1] "%2 %3 %1 pika"
+msgstr[2] "%2 %3 %1 piki"
+msgstr[3] "%2 %3 %1 pike"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Brez zakasnitve"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "Kopiraj"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "Kopiraj mesto"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "Izvoz"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "Izvleci besedilo"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "Pomoč"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "Možnosti"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "Shrani"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "Shrani kot…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "Sprejmi"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "Prekliči"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "Uredi…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Zajemi dejavno okno"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Zajemi trenutni zaslon"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Zajemi celotno namizje"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Zajemi pravokotno območje"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "Zajemi izbrano okno"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Zajemi okno pod kazalko"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Zaženi Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "Zaženi Spectacle brez zajemanja"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "Zaženi/Ustavi snemanje območja Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "Zaženi/Ustavi snemanje zaslona Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "Zaženi/Ustavi snemanje okna Spectacle"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "Dejavno okno"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "Vsi zasloni"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "Vsi zasloni (umerjeni na isto velikost)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "Trenutni zaslon"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Celotni zaslon"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Pravokotno območje"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "Izberi okno"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "Okno pod kazalko"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "Novo snemanje"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "Nova zaslonska slika"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "SnemaJ"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "Kopiraj na odložišče"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "Odpri vsebovano mapo"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "Odpri v urejevalniku besedila"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "Zapri"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "Druga aplikacija…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "Puščica"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "Zamegli"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "Obreži"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "Elipsa"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "Prostoročno"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "Poudarjalnik"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "Noben"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "Število"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "Spremeni v kvadratke"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "Pravokotnik"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "Izberi"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "Črta"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "Besedilo"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "Izvlečeno besedilo po jeziku"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "Med poskusom snemanja zaslona je prišlo do napake."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "Pri snemanju posnetka zaslona je prišlo do napake."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Zaslonske slike ni bilo mogoče shraniti, ker ustvarjanje mape ni uspelo: <nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Zaslonske slike ni bilo mogoče shraniti, ker ustvarjanje oddaljene mape ni "
+"uspelo:<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "Najdena koda: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr ""
+"Ni bilo mogoče odpreti deskriptorja datoteke za branje posnetka zaslona KWin."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "Izvleka besedila iz slike..."
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "Najdena koda QR z binarno vsebino."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "KWin Screencasting ni na voljo."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "Posnetka zaslona ni na voljo."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "Ni najdenega besedila na sliki"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "Optično prepoznavanje besedila (OCR) ni na voljo."
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "Izberite področje pred izvlečenjem besedila"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Potencialno pomembne informacije:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "Snemanje zaslona ni na voljo na X11."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "Izvlečenje besedila končano"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "Izvlečenje besedila ni uspelo"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "Zaslonska slika je bila skopirana na odložišče."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"Zaslonska slika je bila shranjena kot <link url=\"%1\">%2</link> in njeno "
+"mesto je bilo skopirano na odložišče"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr ""
+"Zaslonska slika je bila skopirana na odložišče in shranjena kot <link "
+"url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "Zaslonska slika je bila shranjena kot <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "The selected video format does not support audio."
+msgstr "Izbrani video format ne podpira zvoka."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"Tok se je zaprl, ker se je zaslon s ciljno regijo spremenil na način, ki je "
+"motil snemanje."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Tok se je zaprl, ker se je ciljni zaslon spremenil na način, ki je motil "
+"snemanje."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Tok se je zaprl, ker se je ciljno okno spremenilo na način, ki je motil "
+"snemanje."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"Video je bil shranjen kot <link url=\"%1\">%2</link> in njegovo mesto je "
+"bilo skopirano na odložišče"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "Mesto videa je bilo prekopirano na odložišče."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "Video je bil shranjen kot <link url=\"%1\">%2</link>"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Nepodprti metapodatki vrste posnetka zaslona KWin: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 in %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "Kliknite in povlecite, da izberete."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Kliknite in povlecite, da naredite izbor.\n"
+"Dvokliknite izbor, da ga sprejmete in obrežete.\n"
+"Desni klik, da počistite izbiro."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "Slab format za posnetek zaslona KWin: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr ""
+"Ni mogoče shraniti posnetka. Datoteke ni bilo mogoče premakniti na mesto: %1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "pipe2() ni uspela za posnetek zaslona KWin: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"Zahtevek za posnetek zaslona KWin ni uspel:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "Med deljenjem slike je prišlo do težave: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "Slaba višina za posnetek zaslona KWin: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "Slaba širina za posnetek zaslona KWin: %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "Besedilo prekopirano na odložišče.<nl/>Uporabljeni jeziki: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "Besedilo izvlečeno"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 ni veljaven način za --record"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr "--scaled je dovoljen samo skupaj z -f/--fullscreen in bo prezrt"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Izvoz videa ni uspel: URL izhodne datoteke mora biti veljaven URL z imenom "
+"datoteke"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Izvoz videa ni uspel: URL začasne datoteke mora biti obstoječa lokalna "
+"datoteka"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "Snemanje ni uspelo: URL datoteke ni krajevna datoteka"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr ""
+"Zaslona ni bilo mogoče izbrati: noben zaslon ni vseboval položaja kazalke "
+"miške"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr ""
+"Okna ni bilo mogoče izbrati: nobenega okna bilo najdenega\n"
+"​"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Snemanje zaslona preklicano"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Snemanje okna preklicano"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "Snemanje ni uspelo: ni mogoče ustvariti mape (%1)"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "Neuspela izbira zaslona: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "Neuspela izbira okna: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr "Snemanje ni uspelo: URL izhodne datoteke ni lokalna datoteka (%1)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr "Snemanje ni uspelo: URL začasne datoteke ni lokalna datoteka (%1)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"Zajemi le trenutno pojavno okno (meni, orodni namig, itd.).\n"
+"Če to ni omogočeno, bo pojavno okno zajeto skupaj z nadrejenim oknom"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording"
+msgstr "Vključi zvok iz privzetega mikrofona v posnetek"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording."
+msgstr "Vključi zvok iz privzetega mikrofona v posnetek."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording"
+msgstr "Vključi zvok, ki se trenutno predvaja v sistemu v posnetek"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording."
+msgstr "V posnetek vključi zvok, ki se trenutno predvaja v sistemu."
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "Zapusti Spectacle po ročnem shranjevanju ali kopiranju slike"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Dvigalka: Zaskoči v korakih po 45 stopinj"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Dvigalka: Zaskoči na diagonalne premike\n"
+"Kontrolka: Spremeni velikost od sredine"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Dvigalka: Zaskoči na ravne črte"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "Pokaži miškino kazalko v posnetku zaslona"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "Pokaži miškino kazalko v posnetku zaslona."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "Pokaži miškino kazalko na zaslonski sliki"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "Prikaži senco okna"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr "Pokaži naslovno vrstico okna, gumbe skrči/razpni/zapri ter obrobo okna"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "Moč učinka."
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "Ta zmožnost ni podprta na trenutni platformi"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Čas snemanja: %1\n"
+"Kliknite za zaključek snemanja"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"Čas snemanja: %1\n"
+"Kliknite, za predčasno zaustavitvijo upodabljanja (s tem boste izgubili "
+"podatke)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle snema"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle snema z zvokom"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle končuje snemanje"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "Brez zakasnitve"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Celoten zaslon"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Pravokotno območje"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Okno"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "Orientacija in zaznavanje pisave"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "Animiran WebP (bolje kot GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (združljivo a neučinkovito)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Moč:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "Zakasnitev:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "Zajemi ob kliku"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "Zajemi samo trenutno pojavno okno"
+
+msgctxt "@option:check"
+msgid "Include mouse pointer"
+msgstr "Vključi miškino kazalko"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "Vključi senco okna"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "Vključi naslovno vrstico okna in obrobe"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "Zapusti po ročnem shranjevanju ali kopiranju"
+
+msgctxt "@option:check"
+msgid "Record microphone"
+msgstr "Snemaj mikrofon"
+
+msgctxt "@option:check"
+msgid "Record system audio"
+msgstr "Snemaj sistemski zvok"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "Vključi miškino kazalko"
+
+msgctxt "@option:check for recordings"
+msgid "Record microphone"
+msgstr "Posnemi mikrofon"
+
+msgctxt "@option:check for recordings"
+msgid "Record system audio"
+msgstr "Snemaj sistemski zvok"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "Vključi miškino kazalko"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Posnemi video zaslona:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Možnosti"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Nastavitve zaslonske slike"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Zajemi zaslonsko sliko:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "Izvoz"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Pomoč"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "Načini snemanja"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "Nastavitve snemanja"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "Načini zaslonske slike"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "Nastavitve zaslonske slike"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Snemanje videa"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Zaslonska slika"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 sekund"
+msgstr[1] "%1 sekunda"
+msgstr[2] "%1 sekundi"
+msgstr[3] "%1 sekunde"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Neshranjeno"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Zaslonska slika je bila shranjena na vaše odložišče."
+
+msgid "Accept on click-and-release"
+msgstr "Sprejmi pri kliku in sprostitvi"
+
+msgid "Accept region selection on click-and-release"
+msgstr "Sprejmi izbiro regije ob kliku in spuščanju"
+
+msgid "After taking a screenshot:"
+msgstr "Po zajemu zaslonske slike:"
+
+msgid "Always"
+msgstr "Vedno"
+
+msgid "Annotate"
+msgstr "Pripiši"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Prekliči (%1 sekund)"
+msgstr[1] "Prekliči (%1 sekunda)"
+msgstr[2] "Prekliči (%1 sekundi)"
+msgstr[3] "Prekliči (%1 sekunde)"
+
+msgid "Cancel:"
+msgstr "Prekliči:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Ni mogoče shraniti prazne zaslonske slike."
+
+msgid "Cannot save screenshot. Error while opening file."
+msgstr "Zaslonske slike ni mogoče shraniti. Napaka med odpiranjem datoteke."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "Zaslonske slike ni mogoče shraniti. Napaka med pisanjem v datoteko."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"Zaslonske slike ni mogoče shraniti. Napaka med pisanjem v krajevno začasno "
+"datoteko."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr ""
+"Zaslonske slike ni mogoče shraniti. Ime datoteke za shranjevanje ni veljavno."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Zajemi pravokotno območje zaslona"
+
+msgid "Capture on click"
+msgstr "Zajemi ob kliku"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"Zajemi le trenutno pojavno okno (kot npr. meni, orodni namig, itd.), ko se "
+"zajema zaslonsko sliko okna. Če to ni omogočeno, bo pojavno okno zajeto "
+"skupaj z nadrejenim oknom."
+
+msgid "Capture the active window"
+msgstr "Zajemi dejavno okno"
+
+msgid "Capture the current monitor"
+msgstr "Zajemi trenutni zaslon"
+
+msgid "Capture the current pop-up only"
+msgstr "Zajemi samo trenutno pojavno okno"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Zajemi celotno namizje (privzeto)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Zajemi okno, ki je trenutno pod kazalko, brez nadrejenih oken pojavnih "
+"menijev"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Zajemi okno, ki je trenutno pod kazalko, vključno z nadrejenimi okni "
+"pojavnih menijev"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "Dejanje odložišča, ki naj se izvede po zajemu zaslonske slike"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "Zapri po izvlečenju (preskoči samodejno shranjevanje)"
+
+msgid "Compression Quality:"
+msgstr "Kakovost stiskanja:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Kakovost stiskanja za formate z aproksimativnim stiskanjem"
+
+msgid "Configure Spectacle…"
+msgstr "Nastavi Spectacle …"
+
+msgid "Copy file location to clipboard"
+msgstr "Kopiraj mesto datoteke na odložišče"
+
+msgid "Copy image to clipboard"
+msgstr "Kopiraj sliko v odložišče"
+
+msgid "Create new selection rectangle:"
+msgstr "Ustvari nov zajemalni pravokotnik:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " sekund"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 sekund"
+
+msgid "Default filename"
+msgstr "Privzeto ime datoteke"
+
+msgid "Default languages for OCR text recognition"
+msgstr "Privzeti jeziki za razpoznavanje znakov OCR"
+
+msgid "Default save image format"
+msgstr "Privzeti format shranjenih slik"
+
+msgid "Default video format"
+msgstr "Privzeti format video posnetkov"
+
+msgid "Delay"
+msgstr "Zamuda"
+
+msgid "Delay:"
+msgstr "Zakasnitev:"
+
+msgid "Do not copy anything"
+msgstr "Ne kopiraj ničesar"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Ne zajemi zaslonske slike samodejno"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "jlp@holodeck1.com,andrejm@ubuntu.si,matjaz.jeran@amis.net"
+
+msgid "Filename:"
+msgstr "Ime datoteke:"
+
+msgid "Fill Color"
+msgstr "Barva polnila"
+
+msgid "Fill:"
+msgstr "Polnilo:"
+
+msgid "Finish recording"
+msgstr "Zaključi snemanje"
+
+msgid "Font Color"
+msgstr "Barva pisave"
+
+msgid "Font:"
+msgstr "Pisava:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "Za nenatančne slikovne formate kot npr. JPEG"
+
+msgid "General:"
+msgstr "Splošno:"
+
+msgid "Help"
+msgstr "Pomoč"
+
+msgid "Image Zoom"
+msgstr "Približanje slike"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr ""
+"Ob delovanju v ozadju skopiraj pot datoteke zaslonske slike na odložišče"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"Ob delovanju v ozadju skopiraj zaslonsko sliko na odložišče, razen če ni "
+"uporabljena tudi možnost -o."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr ""
+"Ob delovanju v ozadju zakasni pred zajemom zaslonske slike (v milisekundah)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr ""
+"Ob delovanju programa v ozadju ne prikazuj obvestil ob zajemu zaslonske slike"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "Ob delovanju v ozadju izključi okraske oken z zaslonske slike"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "Ob delovanju v ozadju izključi sence oken z zaslonske slike"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "Ob delovanju v ozadju vključi kazalko na zaslonsko sliko"
+
+msgid "In background mode, save image to specified file"
+msgstr "Ob delovanju v ozadju shrani sliko v navedeno datoteko"
+
+msgid "Include mouse pointer"
+msgstr "Vključi miškino kazalko"
+
+msgid "Include window shadow"
+msgstr "Vključi senco okna"
+
+msgid "Include window titlebar and borders"
+msgstr "Vključi nazivno vrstico in obrobe okna"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " sekund"
+msgstr[1] " sekunda"
+msgstr[2] " sekundi"
+msgstr[3] " sekunde"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 sekund"
+msgstr[1] "%2 sekunda"
+msgstr[2] "%2 sekundi"
+msgstr[3] "%2 sekunde"
+
+msgid "KDE Screenshot Utility"
+msgstr "KDE-jev pripomoček za zajem zaslona"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift: Povečevalnik"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift: Premakni v korakih 1 piksla"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift: Spremeni velikost v korakih 1 piksla"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Tipke puščice"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Tipke puščice + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Languages for OCR:"
+msgstr "Jeziki za OCR:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "Zadnja uporabljena pot pri akciji Shrani kot"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Zaženi Spectacle ne da bi zajel zaslonsko sliko"
+
+msgid "Math/Equation Detection"
+msgstr "Zaznavanje enačb matematike"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Dvojni klik"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Povleci ročke"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Povleci znotraj zajemalnega pravokotnika"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Povleci izven zajemalnega pravokotnika"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Sprosti levi klik"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Desni klik"
+
+msgid "Move selection rectangle:"
+msgstr "Preseli zajemalni pravokotnik:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Jure Repinc,Andrej Mernik,Matjaž Jeran"
+
+msgid "Never"
+msgstr "Nikoli"
+
+msgid "New Screenshot"
+msgstr "Nova zaslonska slika"
+
+msgid "No OCR language data available."
+msgstr "Podatki o jeziku za OCR niso na voljo."
+
+msgid "Number for number annotations"
+msgstr "Število za številske opombe"
+
+msgid "Number:"
+msgstr "Število:"
+
+msgid "OCR engine is initializing…"
+msgstr "Inicializacija stroja za optičnega prepoznavanja znakov (OCR)…"
+
+msgid "OCR engine is not available."
+msgstr "Stroj za optično prepoznavanje znakov ni na voljo."
+
+msgid "OCR functionality is not available"
+msgstr "Funkcionalnost OCR ni na voljo"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr ""
+"Optično prepoznavanje znakov ni na voljo. Namestite program Tesseract OCR."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"Na Waylandu Spectacle potrebuje KDE-jev upravljalnik skladnje KWin, ki kot "
+"kaže ni na voljo. Uporabljajte Spectacle s KWin ali uporabljajte drugo "
+"orodje za zajem zaslonov."
+
+msgid "Only capture the current pop up menu"
+msgstr "Zajemi samo trenutni pojavni meni"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Odpri privzeto mapo zaslonskih slik"
+
+msgid "Open a new Spectacle window"
+msgstr "Odpri novo okno s programom Spectacle"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Odpri in uredi obstoječo datoteko zaslonske slike"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Odpri"
+
+msgid "Orientation and Script Detection"
+msgstr "Orientacija in zaznavanje pisave"
+
+msgid "Pause"
+msgstr "Premor"
+
+msgid "Play"
+msgstr "Predvajaj"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"Namestite zahtevane pakete:\n"
+"• tesseract\n"
+"• jezikovne podatke za tesseract (npr. tesseract-ocr-slv za slovenščino)"
+
+msgid "Press screenshot key to:"
+msgstr "Ob pritisku tipke za zajem zaslonske slike:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Predogled:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Tiskanje ni uspelo. Tiskalnika ni bilo mogoče zagnati."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Zapusti Spectacle po ročnem shranjevanju ali kopiranju slike."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Zapusti po ročnem shranjevanju ali kopiranju"
+
+msgid "Quit after saving or copying an image"
+msgstr "Zapusti program po shranjevanju ali kopiranju slike"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"Posnemi video zaslona v danem načinu. Načini:\n"
+"- r, region (območje)\n"
+"- s, screen (zaslon)\n"
+"- w, window (okno)"
+
+msgid "Recording Settings"
+msgstr "Nastavitve snemanja"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"Snemanje:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "Izbira pravokotnega območja"
+
+msgid "Redo"
+msgstr "Uveljavi"
+
+msgid "Remember selected area:"
+msgstr "Zapomni si izbrano območje:"
+
+msgid "Remember the last rectangular region"
+msgstr "Zapomni si zadnjo pravokotno območje"
+
+msgid "Reset selection:"
+msgstr "Ponovno nastavi izbor pravokotnika:"
+
+msgid "Resize selection rectangle:"
+msgstr "Spremeni velikost zajemalnega pravokotnika:"
+
+msgid "Return focus to Spectacle"
+msgstr "Vrni fokus nazaj na Spectacle"
+
+msgid "Save &Location:"
+msgstr "&Mesto shranjevanja:"
+
+msgid "Save Location:"
+msgstr "Mesto shranjevanja:"
+
+msgid "Save file to default folder"
+msgstr "Shrani datoteko v privzeto mapo"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Samodejno shrani zaslonsko sliko, ko je zajeta"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Splošno"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Shranjevanje slike"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Bližnjice"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Shranjevanje videa"
+
+msgid "Shadow"
+msgstr "Senca"
+
+msgid "Share"
+msgstr "Deli"
+
+msgid "Shortcuts"
+msgstr "Bližnjice"
+
+msgid "Show magnifier:"
+msgstr "Prikaži povečevalnik:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Pokaži miškino kazalko na zaslonski sliki."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "Pokaži senco okna, ko se zajema zaslonsko sliko."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr "Pokaži naslovno vrstico okna in obrobo, ko se zajema zaslonsko sliko."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr ""
+"Spectacle se bo zaprl po izvlečenju besedila in samodejno shranjevanje bo "
+"preskočeno."
+
+msgid "Start in DBus-Activation mode"
+msgstr "Zaženi v načinu omogočitve DBus"
+
+msgid "Start in GUI mode (default)"
+msgstr "Zaženi v načinu z grafičnim vmesnikom (privzeto)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr ""
+"Zažene nov pojavek uporabniškega vmesnika spectacle brez registracije v DBusu"
+
+msgid "Stroke Color"
+msgstr "Barva zapisa"
+
+msgid "Stroke Width"
+msgstr "Širina zapisa"
+
+msgid "Stroke:"
+msgstr "Zapis:"
+
+msgid "Take Screenshot:"
+msgstr "Zajemi zaslonsko sliko:"
+
+msgid "Take a new Screenshot"
+msgstr "Zajemi novo zaslonsko sliko"
+
+msgid "Take a new screenshot"
+msgstr "Zajemi novo zaslonsko sliko"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Zajemi zaslonsko sliko in končaj brez prikaza grafičnega vmesnika"
+
+msgid "Take full screen screenshot"
+msgstr "Zajemi sliko celotnega zaslona"
+
+msgid "Take rectangular screenshot"
+msgstr "Zajemi novo zaslonsko sliko"
+
+msgid "Take screenshot on click"
+msgstr "Zajemi zaslonsko sliko ob kliku"
+
+msgid "Text Recognition (OCR)"
+msgstr "Razpoznavanje besedila (OCR)"
+
+msgid "Text extraction:"
+msgstr "Izvlečenje besedila:"
+
+msgid "The filename template used when saving screencasts"
+msgstr ""
+"Predloga imena datoteke, uporabljena pri shranjevanju posnetkov zaslona"
+
+msgid "The filename template used when saving screenshots"
+msgstr ""
+"Predloga imena datoteke, ki se uporablja pri shranjevanju zaslonskih slik"
+
+msgid "The last used region the user selected"
+msgstr "Zadnje uporabljeno območje, ki ga je izbral uporabnik"
+
+msgid "The path of the file saved last"
+msgstr "Pot zadnje shranjene datoteke"
+
+msgid "To save to a sub-folder"
+msgstr "Shrani v podmapo"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr ""
+"Zaslonske slike ni mogoče shraniti. Ni bilo mogoče poslati datoteke na "
+"oddaljeno mesto."
+
+msgid "Undo"
+msgstr "Razveljavi"
+
+msgid "Until Spectacle is closed"
+msgstr "Dokler Spectacle ni zaprt"
+
+msgid "Use last-used capture mode"
+msgstr "Uporabi zadnji način zajema"
+
+msgid "Use light background"
+msgstr "Uporabi svetlo ozadje"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "Počakaj na klik pred zajemom zaslonske slike. Pozabi na zakasnitev"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Počakaj na klik miške pred zajemom zaslonske slike."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr ""
+"Kaj naj bi se zgodilo, če pritisnete tipko za tiskanje, ko je Spectacle že v "
+"teku"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Kaj narediti, ko je Spectacle pognan"
+
+msgid "When launching Spectacle:"
+msgstr "Ob zagonu Spectacle:"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"Pri uporabi z -f/--fullscreen zajame vse zaslone, umerjene na enako velikost"
+
+msgid "Whether microphone audio is included in the recording"
+msgstr "Ali je zvok mikrofona vključen v posnetek"
+
+msgid "Whether system audio is included in the recording"
+msgstr "Ali je v posnetku vključen sistemski zvok"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Ali je miškina kazalka vključena na zaslonsko sliko"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Ali je miškina kazalka vključena v posnetek zaslona"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"Ali naj se zaslonska slika zajame po izbiri območja in po sprostitvi gumba "
+"miške"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Ali okraski oken vključeni na zaslonsko sliko"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Ali je senca okna vključena na zaslonsko sliko"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr ""
+"Ali naj se uporablja svetlo barvno masko v pogovornem oknu izbire območja"
+
+msgid "While Spectacle is running"
+msgstr "Medtem ko teče Spectacle"
+
+msgid "While holding Shift"
+msgstr "Medtem ko držite dvigalko"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"V imenu datoteke, lahko uporabite naslednja polja, ki bodo nadomeščena z "
+"dejanskim besedilom, ko bo datoteka shranjena:"
+
+msgid "Zoom:"
+msgstr "Približanje:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "dop/pop"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "dop/pop"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "Dan (01–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "Dan (1–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "Dan (dolgo ime)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "Dan (kratko ime)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "Ura (00-23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "Ura (01-12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "Ura (0-23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "Ura (1-12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "Millisekunda (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "Millisekunda (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "Minuta (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "Minuta (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "Mesec (01-12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "Mesec (1-12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "Mesec (dolgo ime)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "Mesec (kratko ime)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "Sekunda (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "Sekunda (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Sekunde obdobja Unixa"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "Zaporedno številčenje zapolnjeno z vstavljanjem znakov '#'"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "Časovni pas (dolgo ime)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "Časovni pas (kratko ime)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "Odmik časovnega pasu (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "Odmik časovnega pasu (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "Naslov okna"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "Leto (2 cifri)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "Leto (4 cifre)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "dop/pop"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Prosimo, namestite Qt Image Formats, da dobite animirane ikone v sistemski "
+"vrstici za Spectacle, nato pa to težavo s pakiranjem programja prijavite "
+"svojemu distributerju."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "Podpora za WebP manjka."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Zaslonska slika"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Video posnetek zaslona"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1 sl. pik"
+msgstr[1] "%1 sl. pika"
+msgstr[2] "%1 sl. piki"
+msgstr[3] "%1 sl. pike"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "Prosim, počakajte"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"Za dokončanje snemanja kliknite utripajočo rdečo ikono na sistemskem pladnju "
+"ali pritisnite <shortcut>%1</shortcut>."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"Za dokončanje snemanja kliknite utripajočo rdečo ikono na sistemskem pladnju."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle končuje snemanje"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle snema"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle snema z zvokom"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "Prikaži manj"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Prikaži več"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Video posnetki zaslona"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Zaslonske slike"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 Boudhayan Gupta"

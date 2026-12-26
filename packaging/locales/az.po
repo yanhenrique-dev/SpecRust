@@ -1,0 +1,832 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: spectacle\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2024-08-13 16:04+0400\n"
+"Last-Translator: Khayyam <xxmn77@gmail.com>\n"
+"Language-Team: Azerbaijani <kde-i18n-doc@kde.org>\n"
+"Language: az\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Lokalize 24.05.2\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1pt"
+msgstr[1] "%2 %1pt"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1pt"
+msgstr[1] "%2 %3 %1pt"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Gecikməsiz"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "Ekranı yazmağa cəhd edərkən xəta baş verdi."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "Ekran şəkli çəkilən zaman xəta baş verdi."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Ekran şəklini saxlamaq mümkün olmadı, çünki qovluq yaradıla bilmədi:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Ekran şəklini saxlamaq mümkün olmadı, çünki, uzaq qovluq yaradıla bilmədi:"
+"<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr "KWin ekran şəkli çəkmə üçün fayl deskriptorunu açmaq mümkün olmadı."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "KWin ekranı paylaşma əlçatan deyil."
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Potensial uyğun məlumat:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "Ekran yazma X11-də əlçatan deyil."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"Yayın bağlanıb, yayınlanacaq ekran sahəsi hansı yollasa dəyişdirilb, bu da "
+"yazmanı qeyri-mümkün edir."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Yayın bağlanıb, yayınlanacaq ekran hansı yollasa dəyişdirilb, bu da yazmanı "
+"qeyri-mümkün edir."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Yayın bağlanıb, yayınlanacaq  hansı yollasa dəyişdirilb, bu da yazmanı qeyri-"
+"mümkün edir."
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "Ekran videosu mübadilə buferinə kopyalandı."
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Dəstəklənməyən KWin ekran şəkli çəkmə meta məlumatları növü: %1"
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Seçim etmək üçün tutub sürüşdürün.\n"
+"Qəbul etmək və kəsmək üçün iki dəfə vurun.\n"
+"Seçimi təmizləmək üçün sağ düyməyə vurun."
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "--record üçün %1 düzgün rejim deyil"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Videonu ixrac etmək mümkün olmadı:. Çıxışdakı fayl fayl adı ilə doğru bir "
+"URL olmalıdır"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Faylı ixrac etmək mümkün olmadı. Müvəqqəti fayl URL-u mövcud yerli bir fayl "
+"omalıdır"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "Yazmaq mümkün deyil: Fayl URL-u yerli fayl deyil"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr "Ekranı seçmək mümkün olmadı: Ekranda siçan kursoru göstəricisi yoxdur"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "Pəncərəni seçmək mümkün olmadı: Pəncərə tapılmadı"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Ekranın yazılması ləğv edildi"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Pəncərənin yazılması ləğv edildi"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "Effektin gücü."
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Vaxt qeydə alınıb: %1\n"
+"Yazmanı bitirmək üçün vurun"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle yazır"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Tam ekran"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Dördbucaqlı sahə"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Pəncərə"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Güclülük:"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Ekranı videoya yazmaq:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Seçimlər"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Ekran şəkli ayarları"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Ekran şəkli çəkmək:"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Yazılır"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Ekran şəkli"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 saniyə"
+msgstr[1] "%1 saniyə"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Saxlanılmamış"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Ekran şəkli mübadilə yaddaşınıza saxlanıldı."
+
+msgid "Accept on click-and-release"
+msgstr "Basıb buraxaraq qəbul etmək"
+
+msgid "After taking a screenshot:"
+msgstr "Ekran şəklini saxladıqdan sonra"
+
+msgid "Always"
+msgstr "Həmişə"
+
+msgid "Annotate"
+msgstr "Şərh etmək"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Ləğv etmək (%1 saniyə)"
+msgstr[1] "Ləğv etmək (%1 saniyə)"
+
+msgid "Cancel:"
+msgstr "İmtina:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Boş ekran-şəkli faylını saxlamaq mükün deyil."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "Ekran şəklini saxlamaq mümkün olmadı. Fayl yazılan zaman xəta oldu."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"Ekran şəklini saxlamaq mümkün olmadı. Müvəqqəti yerli fayl yazılarkən xəta "
+"baş verdi."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "Şəkil saxlanıla bilmədi. SAxlanılacaq fayl adı səhvdir."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Ekranın düzbucaqlı sahəsinin şəklini çəkmək"
+
+msgid "Capture on click"
+msgstr "Klik ilə çəkmək"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"Pəncərənin şəkli çəkilən zaman yalnız sürüşüb açılan pəncərəni (menyu, "
+"ipucları və s. kimi) çəkmək. Əgər söndürülərsə sürüşüb açıılan pəncərə əsas "
+"pəncərə ilə birlikdə çəkiləcəkdir."
+
+msgid "Capture the active window"
+msgstr "Aktiv pəncərənin şəklini çəkmək"
+
+msgid "Capture the current monitor"
+msgstr "Cari monitorun şəklini çəkmək"
+
+msgid "Capture the current pop-up only"
+msgstr "Yalnız cari açılan pəncərəni çəkmək"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Bütün ekranların şəklini çəkmək (varsayılan)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Əsas açılan menyular da daxil olmaqla hal-hazırda kursor altındakı "
+"pəncərənin şəklini çəkmək"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Əsas açılan menyu da daxil olmaqla hal-hazırda kursor altındakı pəncərənin "
+"şəklini çəkmək"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr ""
+"Ekran görüntüsü çəkildikdən sonra yerinə yetirilməli olan mübadilə yaddaşı "
+"əməli"
+
+msgid "Compression Quality:"
+msgstr "Sıxılma faizi:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Keyfiyyətin itirilməsi halında faylın sıxılması"
+
+msgid "Configure Spectacle…"
+msgstr "Spectacle-ni tənzimləyin"
+
+msgid "Copy file location to clipboard"
+msgstr "Faylın yerini mübadilə yaddaşına kopyalamaq"
+
+msgid "Copy image to clipboard"
+msgstr "Şəkili mübadilə buferinə kopyalamaq"
+
+msgid "Create new selection rectangle:"
+msgstr "Yeni düzbucaqlı sahə seçimi yaradın:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " saniyələr"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 saniyə"
+
+msgid "Default filename"
+msgstr "Varsayılan fayl adı"
+
+msgid "Default save image format"
+msgstr "Şəkil standart saxlanılma forması"
+
+msgid "Default video format"
+msgstr "Standart video formatı"
+
+msgid "Delay"
+msgstr "Gecikmə"
+
+msgid "Delay:"
+msgstr "Müddət:"
+
+msgid "Do not copy anything"
+msgstr "Heç nə kopyalamamaq"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Ekran şəkli avtomatik çəkilməsin"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "xxmn77@gmail.com"
+
+msgid "Filename:"
+msgstr "Fayl-adı:"
+
+msgid "Fill Color"
+msgstr "Doldurma rəngi"
+
+msgid "Fill:"
+msgstr "Doldurmaq:"
+
+msgid "Finish recording"
+msgstr "Yazmanı sona çatdırmaq"
+
+msgid "Font Color"
+msgstr "Şrift rəngi"
+
+msgid "Font:"
+msgstr "Şrift:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "JPEG kimi aşağı keyfiyyətli şəkil üçün"
+
+msgid "General:"
+msgstr "Əsas:"
+
+msgid "Help"
+msgstr "Kömək"
+
+msgid "Image Zoom"
+msgstr "Şəkilin miqyası"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr ""
+"Arxa plan rejimində ekran şəklinin yolunu mübadilə yaddaşına kopyalamaq"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"Arxa fon rejimində, həmçinin -o istifadə edilmədikdə, ekran şəklini mübadilə "
+"yaddaşına kopyalayın."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr ""
+"Arxa plan rejimində şəkil çəkilmədən əvvəl gecikmə (millisaniyələr ilə)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr ""
+"Arxa plan rejimində ekran şəkli çəkildikdən sonra bildiriş pəncərsi "
+"göstərilməsin"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr ""
+"Arxa plan rejimində ekran şəklində pəncərə başlığı və çərçivəsi göstərilməsin"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "Arxa plan rejimində ekran şəklində kölgələri istisna etmək"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "Arxa plan rejimində kursoru ekran şəklində göstərmək"
+
+msgid "In background mode, save image to specified file"
+msgstr "Arxa plan rejimində şəkli göstərilən faylda saxlamaq"
+
+msgid "Include mouse pointer"
+msgstr "Kusrsor daxil olmaqla"
+
+msgid "Include window shadow"
+msgstr "Pəncərə kölgəsini daxil etmək"
+
+msgid "Include window titlebar and borders"
+msgstr "Pəncərə başlığı və çərçivələrini daxil etmək"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " saniyə"
+msgstr[1] " saniyələr"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 saniyə"
+msgstr[1] "%2 saniyə"
+
+msgid "KDE Screenshot Utility"
+msgstr "KDE ekran şəkli çəkmə aləti"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+Shift: Ekran lupası"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+Shift: 1 piksel addımlarla hərəkət etdirmək"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+Shift: 1 piksel addımlarla ölçüsünü dəyişmək"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Ox düymələri`"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Ox düymələri + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Daxil etmək"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Last path used for \"save as\" action"
+msgstr "\"Belə saxlamaq\" əməli üçün ən son istifadə olunan yol"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Spectacle-i ekran şəklini çəkmədən başlatmaq"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "İkili klik"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Hərəkət etdirmə sahələri"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Sol düyməni basmaqla siçanı seçim daxilində hərəkət etdirmək"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Siçanın sol düyməsini vurmaqla seçimin kənarına çıxmaq"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Sol düyməni buraxmaq"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Sağ klik"
+
+msgid "Move selection rectangle:"
+msgstr "Seçilmiş düzbucaqlı sahəni hərəkət etdirmək:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Xəyyam Qocayev"
+
+msgid "Never"
+msgstr "Heç vaxt"
+
+msgid "New Screenshot"
+msgstr "Yeni ekran şəkli"
+
+msgid "Number for number annotations"
+msgstr "Saylı şərh üçün say"
+
+msgid "Number:"
+msgstr "Say:"
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"Waylan-da Spectacle KDE Plasma-nın KWin bəstələyicisini tələb edir və belə "
+"görünür ki, o, əlçatan deyil. Spectacle-ni KDE Plasma-da istifadə edin və ya "
+"başqa bir ekran şəkli çəkmə alətindən istifadə edin."
+
+msgid "Only capture the current pop up menu"
+msgstr "Yalnız cari açılan menyunun şəklini çəkmək"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Standart ekran şəkli qovluğunu açmaq"
+
+msgid "Open a new Spectacle window"
+msgstr "Yeni Spectacle pəncərəsi açmaq"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Mövcud ekran şəkli faylını açın və ona düzəliş edin"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Açmaq"
+
+msgid "Pause"
+msgstr "Fasilə"
+
+msgid "Play"
+msgstr "Oynatmaq"
+
+msgid "Press screenshot key to:"
+msgstr "Ekran şəklini çək düyməsini basaraq:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Öncədən baxış:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Çap etmək alınmadı. Printer başladıla bilmədi."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Şəkili əl ilə saxladıqdan və kopyaladıqdan sonra Spectacle-dan çıxmaq."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Əl ilə Saxladıqdan və Kopyaladıqdan sonra çıxmaq"
+
+msgid "Quit after saving or copying an image"
+msgstr "Şəkil saxlanıldıqdan və ya kopyalandıqdan sonra, çıxmaq"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"Verilmiş rejimdən istifadə edərək ekranı yazın. Rejimlər:\n"
+"- r, sahə\n"
+"- s, ekran\n"
+"- w, pəncərə"
+
+msgid "Recording Settings"
+msgstr "Yazma ayarları"
+
+msgid "Rectangular Region Selection"
+msgstr "Dördbucaqlı sahənin seçilməsi"
+
+msgid "Redo"
+msgstr "Təkrar etmək"
+
+msgid "Remember selected area:"
+msgstr "Seçilmiş sahəni yadda saxlamaq"
+
+msgid "Remember the last rectangular region"
+msgstr "Sonuncu dördbucaqlı sahəni yadda saxlamaq"
+
+msgid "Reset selection:"
+msgstr "Seçimi sıfırlamaq:"
+
+msgid "Resize selection rectangle:"
+msgstr "Seçilmiş düzbucaqlının ölçüsünü dəyişmək:"
+
+msgid "Return focus to Spectacle"
+msgstr "Diqqəti Spectacla yönəltmək"
+
+msgid "Save &Location:"
+msgstr "Saxlama &yeri:"
+
+msgid "Save Location:"
+msgstr "Saxlama yeri:"
+
+msgid "Save file to default folder"
+msgstr "Faylı ilkin qovluqda saxlayın"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Ekran şəkli çəkildikdən sonra onu avtomatik saxlamaq"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Əsas"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Şəkilin saxlanılması"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Qısayollar"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Videonun saxlanılması"
+
+msgid "Shadow"
+msgstr "Kölgə"
+
+msgid "Share"
+msgstr "Paylaşmaq"
+
+msgid "Shortcuts"
+msgstr "Qısayollar"
+
+msgid "Show magnifier:"
+msgstr "Böyüdücünü göstərmək:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Ekran şəklində siçan kursorunu göstərmək."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "Pəncərənin şəkli çəkilən zaman pəncərənin kölgəsini göstərmək."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr ""
+"Pəncərənin şəkli çəkilən zaman pəncərə zolağı və çərçivəsini göstərmək."
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid "Start in DBus-Activation mode"
+msgstr "DBus aktivləşdirmə rejimində başlatmaq"
+
+msgid "Start in GUI mode (default)"
+msgstr "Qrafik rejimdə başlatmaq (varsayılan)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr ""
+"DBus-da qeydiyyatdan keçmədən tətbiqin yeni nümunəsini qrafik rejimdə "
+"başlatmaq"
+
+msgid "Stroke Color"
+msgstr "Ştrix rəngi"
+
+msgid "Stroke Width"
+msgstr "Ştrixin eni"
+
+msgid "Stroke:"
+msgstr "Vurğu:"
+
+msgid "Take Screenshot:"
+msgstr "Ekran şəklini çəkmək"
+
+msgid "Take a new Screenshot"
+msgstr "Yeni ekran şəkli çəkmək"
+
+msgid "Take a new screenshot"
+msgstr "Yeni ekran şəkli çəkmək"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Qrafik rejimi göstərmədən ekran şəklini çəkmək və çıxmaq"
+
+msgid "Take full screen screenshot"
+msgstr "Tam ekran şəkli çəkin"
+
+msgid "Take screenshot on click"
+msgstr "Ekran şəkli bir kliklə saxlanılsın"
+
+msgid "The filename template used when saving screencasts"
+msgstr "Ekran görüntüsünün saxlanılmasında istifadə olunan şablonun fayl adı"
+
+msgid "The filename template used when saving screenshots"
+msgstr "Ekran şəklinin saxlanılmasında istifadə olunan şablonun fayl adı"
+
+msgid "The last used region the user selected"
+msgstr "İstifadəçinin seçdiyi ən son istifadə olunan dördbucaqlı sahə"
+
+msgid "The path of the file saved last"
+msgstr "Ən son saxlanılan fayl yolu"
+
+msgid "To save to a sub-folder"
+msgstr "Alt-qovluqda saxlamaq"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr ""
+"Şəkli saxlamaq mümkün olmadı. Şəkili uzaq saxlama yerinə yükləmək alınmadı."
+
+msgid "Undo"
+msgstr "Geri qaytarmaq"
+
+msgid "Until Spectacle is closed"
+msgstr "Spectacle bağlanana qədər"
+
+msgid "Use last-used capture mode"
+msgstr "Ən son istifadə olunan rejimi istifadə edin"
+
+msgid "Use light background"
+msgstr "İşıqlı arxa fon istifadə etmək"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr ""
+"Ekran şəklini çəkmədən öncə siçan klikini gözləmək. Gecikməni ləğv edir"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Ekran şəkli çəkmədən öncə siçan kursoru klikini gösləyin."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr ""
+"Spectacle artıq işlək vəziyyətdə olduqda, klaviaturada print (çap) düyməsi "
+"basılarsa hansı əməlin yerinə yetirəcəyi"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Spectacle başladığı zaman nə etməli"
+
+msgid "When launching Spectacle:"
+msgstr "Spectacle başladılan zaman:"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Siçan kursoru, ekran şəklində görünsün ya yox"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Videoda siçan kursorunun gprünüb-görünməməsi"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"Düzbucaqlı sahənin seçilməsindən sonra siçan düyməsi buraxıldıqda həmin "
+"sahənin şəklinin çəkilib, çəkilməməsi"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Pəncərə başlığı və çərçivəsi, ekran şəklində görünsün ya yox"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Ekran şəklində pəncərə kölgəsinin görünüb-görünməməsi"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "Sahə seçimi dialoqunda açıq rəngli fondan istifadə edilib edilməməsi"
+
+msgid "While Spectacle is running"
+msgstr "Spectacle başladığı zaman"
+
+msgid "While holding Shift"
+msgstr "Shift basılı tutulduqda"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"Faylın saxlanılması zaman həqiqi mətn ilə əvəz ediləcək aşağıdakı yer "
+"tutcularından istifadə edə bilərsiniz:"
+
+msgid "Zoom:"
+msgstr "Miqyas:"
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Ekran şəkli"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Ekran görüntüsünün yayımı"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1piksel"
+msgstr[1] "%1 piksel"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle yazır"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "Daha az göstərmək"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Daha çıxunu göstərmək"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Ekran görüntüsünün yayımları"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Ekran şəkilləri"

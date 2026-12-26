@@ -1,0 +1,694 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: spectacle\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2024-07-21 21:34-0500\n"
+"Last-Translator: aalam <aalam@punlinux.org>\n"
+"Language-Team: Punjabi <kde-i18n-doc@kde.org>\n"
+"Language: pa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Lokalize 24.05.2\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1pt"
+msgstr[1] "%2 %1pts"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1pt"
+msgstr[1] "%2 %3 %1pts"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "ਕੋਈ ਦੇਰੀ ਨਹੀਂ"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "ਸਕਰੀਨ ਰਿਕਾਰਡ ਕਰਨ ਦੀ ਕੋਸ਼ਿਸ਼ ਦੌਰਾਨ ਗਲਤੀ ਆਈ ਹੈ।"
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਲੈਣ ਲਈ ਗਲਤੀ ਆਈ ਹੈ।"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"ਡਾਇਰੈਕਟਰੀ ਬਣਾਉਣ ਲਈ ਅਸਫ਼ਲ ਰਹਿਣ ਕਰਕੇ ਸਕਰੀਨਸ਼ਾਟ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"ਰਿਮੋਟ ਡਾਇਰੈਕਟਰੀ ਬਣਾਉਣ ਲਈ ਅਸਫ਼ਲ ਰਹਿਣ ਕਰਕੇ ਸਕਰੀਨਸ਼ਾਟ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"ਸੰਭਾਵਿਤ ਢੁੱਕਵੀਂ ਜਾਣਕਾਰੀ:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "X11 ਉੱਤੇ ਸਕਰੀਨ ਰਿਕਾਰਡਿੰਗ ਕਰਨਾ ਸੰਭਵ ਨਹੀਂ ਹੈ।"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "ਵੀਡੀਓ ਟਿਕਾਣੇ ਨੂੰ ਕਲਿੱਪਬੋਰਡ ਵਿੱਚ ਕਾਪੀ ਕੀਤਾ ਜਾ ਚੁੱਕਾ ਹੈ।"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 --record ਲਈ ਵਾਜਬ ਮੋਡ ਨਹੀਂ ਹੈ"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"ਵੀਡੀਓ ਐਕਸਪੋਰਟ ਕਰਨ ਲਈ ਫੇਲ੍ਹ: ਆਉਟਪੁੱਟ ਫਾਇਲ ਦਾ URL ਫਾਇਲ ਨਾਂ ਨਾਲ ਵਾਜਬ URL ਚਾਹੀਦਾ ਹੈ"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr "ਵੀਡੀਓ ਐਕਸਪੋਰਟ ਕਰਨ ਲਈ ਫੇਲ੍ਹ: ਆਰਜ਼ੀ ਫਾਇਲ ਦਾ URL ਮੌਜੂਦ ਲੋਕਲ ਫਾਇਲ ਨਹੀਂ ਹੈ "
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "ਰਿਕਾਰਡ ਕਰਨ ਲਈ ਫੇਲ੍ਹ: ਫਾਇਲ ਦਾ URL ਲੋਕਲ ਫਾਇਲ ਨਹੀਂ ਹੈ "
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr "ਸਕਰੀਨ ਚੁਣਨ ਲਈ ਫੇਲ੍ਹ ਹੈ: ਕੋਈ ਵੀ ਸਕਰੀਨ ਮਾਊਸ ਕਰਸਰ ਸਥਿਤੀ ਨੂੰ ਨਹੀਂ ਰੱਖਦਾ ਹੈ"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "ਵਿੰਡੋ ਚੁਣਨ ਲਈ ਫੇਲ੍ਹ ਹੈ: ਕੋਈ ਵਿੰਡੋ ਨਹੀਂ ਲੱਭੀ"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "ਸਕਰੀਨ ਰਿਕਾਰਡਿੰਗ ਨੂੰ ਰੱਦ ਕੀਤਾ"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "ਵਿੰਡੋ ਰਿਕਾਰਡਿੰਗ ਨੂੰ ਰੱਦ ਕੀਤਾ"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "ਪ੍ਰਭਾਵ ਦੀ ਮਜ਼ਬੂਤ ਹੈ।"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"ਸਮਾਂ ਰਿਕਾਰਡ ਕੀਤਾ: %1\n"
+"ਰਿਕਾਰਡਿੰਗ ਪੂਰੀ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "ਸਪੈਕਟਾਕਲ ਰਿਕਾਰਡ ਕਰ ਰਿਹਾ ਹੈ"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "ਪੂਰੀ ਸਕਰੀਨ"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "ਆਇਤਾਕਾਰ ਖੇਤਰ"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "ਵਿੰਡੋ"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "ਮਜ਼ਬੂਤ:"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "ਰਿਕਾਰਡ ਕਰੋ:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "ਚੋਣਾਂ"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਦੀਆਂ ਸੈਟਿੰਗਾਂ"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਲਵੋ:"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "ਰਿਕਾਰਡ ਕਰੋ"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "ਸਕਰੀਨਸ਼ਾਟ"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 ਸਕਿੰਟ"
+msgstr[1] "%1 ਸਕਿੰਟ"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "ਨਾ-ਸੰਭਾਲੇ"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਨੂੰ ਤੁਹਾਡੇ ਕਲਿੱਪਬੋਰਡ ਵਿੱਚ ਸੰਭਾਲਿਆ ਗਿਆ ਸੀ।"
+
+msgid "Accept on click-and-release"
+msgstr "ਕਲਿੱਕ-ਤੇ-ਰੀਲਿਜ਼ ਉੱਤੇ ਮਨਜ਼ੂਰ"
+
+msgid "After taking a screenshot:"
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਲੈਣ ਦੇ ਬਾਅਦ:"
+
+msgid "Always"
+msgstr "ਹਮੇਸ਼ਾ"
+
+msgid "Annotate"
+msgstr "ਟਿੱਪਣੀ"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "ਰੱਦ ਕਰੋ (%1 ਸਕਿੰਟ)"
+msgstr[1] "ਰੱਦ ਕਰੋ (%1 ਸਕਿੰਟ)"
+
+msgid "Cancel:"
+msgstr "ਰੱਦ ਕਰੋ:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "ਖ਼ਾਲੀ ਸਕਰੀਨਸ਼ਾਟ ਚਿੱਤਰ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ ਹੈ।"
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ। ਫ਼ਾਇਲ ਲਿਖਣ ਵਾਲੇ ਗ਼ਲਤੀ ਹੈ।"
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ। ਆਰਜ਼ੀ ਲੋਕਲ ਫ਼ਾਇਲ ਲਿਖਣ ਵਾਲੇ ਗ਼ਲਤੀ ਹੈ।"
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ। ਸੰਭਾਲਣ ਲਈ ਫ਼ਾਇਲ ਦਾ ਨਾਂ ਗ਼ੈਰ-ਵਾਜਬ ਹੈ।"
+
+msgid "Capture a rectangular region of the screen"
+msgstr "ਸਕਰੀਨ ਦੀ ਆਇਤਾਕਾਰ ਖੇਤਰ ਦੀ ਤਸਵੀਰ ਖਿੱਚੋ"
+
+msgid "Capture on click"
+msgstr "ਕਲਿੱਕ ਕਰਨ ਉੱਤੇ ਕੈਪਚਰ ਕਰੋ"
+
+msgid "Capture the active window"
+msgstr "ਸਰਗਰਮ ਵਿੰਡੋ ਦੀ ਤਸਵੀਰ ਲਵੋ"
+
+msgid "Capture the current monitor"
+msgstr "ਮੌਜੂਦਾ ਮਾਨੀਟਰ ਦੀ ਤਸਵੀਰ ਲਵੋ"
+
+msgid "Capture the current pop-up only"
+msgstr "ਸਿਰਫ਼ ਮੌਜੂਦਾ ਪੌਪ-ਅੱਪ ਲਈ ਹੀ ਤਸਵੀਰ ਲਵੋ"
+
+msgid "Capture the entire desktop (default)"
+msgstr "ਪੂਰੇ ਡੈਸਕਟਾਪ ਦੀ ਤਸਵੀਰ ਲਵੋ (ਮੂਲ)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr "ਮੌਜੂਦਾ ਕਰਸਰ ਹੇਠਲੀ ਵਿੰਡੋ ਦੀ ਤਸਵੀਰ ਲਵੋ, ਜਿਸ ਵਿੱਚ ਪੋਪ-ਅੱਪ ਮੇਨੂ ਦੇ ਮੂਲ ਹਿੱਸੇ ਸ਼ਾਮਲ ਨਾ ਹੋਣ।"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr "ਮੌਜੂਦਾ ਕਰਸਰ ਹੇਠਲੀ ਵਿੰਡੋ ਦੀ ਤਸਵੀਰ ਖਿੱਚੋ, ਜਿਸ ਵਿੱਚ ਪੋਪ-ਅੱਪ ਮੇਨੂ ਦੇ ਮੂਲ ਹਿੱਸੇ ਸ਼ਾਮਲ ਹੋਣ।"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "ਕਲਿੱਪਬੋਰਡ ਕਾਰਵਾਈ, ਜੋ ਕਿ ਸਕਰੀਨਸ਼ਾਟ ਲੈਣ ਦੌਰਾਨ ਕੀਤੀ ਜਾਣੀ ਚਾਹੀਦੀ ਹੈ"
+
+msgid "Compression Quality:"
+msgstr "ਨਪੀੜਨ ਕੁਆਲਟੀ:"
+
+msgid "Configure Spectacle…"
+msgstr "ਸਪੈਕਟਾਕਲ ਸੰਰਚਨਾ…"
+
+msgid "Copy file location to clipboard"
+msgstr "ਫ਼ਾਇਲ ਟਿਕਾਣੇ ਨੂੰ ਕਲਿੱਪਬੋਰਡ ਵਿੱਚ ਕਾਪੀ ਕਰੋ"
+
+msgid "Copy image to clipboard"
+msgstr "ਚਿੱਤਰ ਨੂੰ ਕਲਿੱਪਬੋਰਡ ਵਿੱਚ ਕਾਪੀ ਕਰੋ"
+
+msgid "Create new selection rectangle:"
+msgstr "ਨਵੀਂ ਚੋਣ ਆਇਤ ਬਣਾਓ:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " ਸਕਿੰਟ"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 ਸਕਿੰਟ"
+
+msgid "Default filename"
+msgstr "ਮੂਲ ਫ਼ਾਇਲ ਦਾ ਨਾਂ"
+
+msgid "Default save image format"
+msgstr "ਸੰਭਾਲਣ ਲਈ ਮੂਲ ਚਿੱਤਰ ਫਾਰਮੈਟ"
+
+msgid "Default video format"
+msgstr "ਮੂਲ ਵੀਡੀਓ ਫਾਰਮੈਟ"
+
+msgid "Delay"
+msgstr "ਦੇਰੀ"
+
+msgid "Delay:"
+msgstr "ਦੇਰੀ:"
+
+msgid "Do not copy anything"
+msgstr "ਕੁਝ ਵੀ ਕਾਪੀ ਨਾ ਕਰੋ"
+
+msgid "Do not take a screenshot automatically"
+msgstr "ਆਪਣੇ-ਆਪ ਸਕਰੀਨਸ਼ਾਟ ਨਾ ਲਵੋ"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "aalam@punlinux.org"
+
+msgid "Filename:"
+msgstr "ਫ਼ਾਇਲ ਦਾ ਨਾਂ:"
+
+msgid "Fill Color"
+msgstr "ਭਰਨ ਵਾਲੇ ਰੰਗ"
+
+msgid "Fill:"
+msgstr "ਭਰੋ:"
+
+msgid "Finish recording"
+msgstr "ਰਿਕਾਰਡਿੰਗ ਪੂਰੀ"
+
+msgid "Font Color"
+msgstr "ਫੋਂਟ ਰੰਗ: "
+
+msgid "Font:"
+msgstr "ਫੋਂਟ:"
+
+msgid "General:"
+msgstr "ਆਮ:"
+
+msgid "Help"
+msgstr "ਮਦਦ"
+
+msgid "Image Zoom"
+msgstr "ਚਿੱਤਰ ਜ਼ੂਮ"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "ਬੈਕਗਰਾਊਂਡ ਮੋਡ ਵਿੱਚ ਸਕਰੀਨਸ਼ਾਟ ਫ਼ਾਈਲ ਮਾਰਗ ਨੂੰ ਕਲਿੱਪਬੋਰਡ ਵਿੱਚ ਕਾਪੀ ਕਰੋ"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"ਬੈਕਗਰਾਊਂਡ ਮੋਡ ਵਿੱਚ ਸਕਰੀਨਸ਼ਾਟ ਲਏ ਚਿੱਤਰ ਨੂੰ ਕਲਿੱਪਬੋਰਡ ਵਿੱਚ ਕਾਪੀ ਕੋ, ਜਦ ਤੱਕ ਕਿ -o ਨਾ ਵਰਤਿਆ "
+"ਗਿਆ ਹੋਵੇ।"
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "ਬੈਕਗਰਾਊਂਡ ਮੋਡ ਵਿੱਚ ਸ਼ਾਟ ਲੈਣ ਤੋਂ ਪਹਿਲਾਂ ਦੇਰੀ (ਮਿਲੀਸਕਿੰਟਾਂ ਵਿੱਚ)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr "ਬੈਕਗਰਾਊਂਡ ਮੋਡ ਵਿੱਚ, ਸਕਰੀਨਸ਼ਾਟ ਲੈਣ ਦੇ ਦੌਰਾਨ ਨੋਟੀਫ਼ਿਕੇਸ਼ਨ ਪੌਪ-ਅੱਪ ਨਾ ਦਿਖਾਓ"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "ਬੈਕਗਰਾਊਂਡ ਮੋਡ ਵਿੱਚ, ਸਕਰੀਨਸ਼ਾਟ ਵਿੱਚ ਸਜਾਵਟਾਂ ਨੂੰ ਓਹਲੇ ਕਰੋ"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "ਬੈਕਗਰਾਊਂਡ ਮੋਡ ਵਿੱਚ, ਸਕਰੀਨਸ਼ਾਟ ਲੈਣ ਦੇ ਦੌਰਾਨ ਸ਼ੈਡੋ ਨੂੰ ਅਲਹਿਦਾ ਰੱਖੋ"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "ਬੈਕਗਰਾਊਂਡ ਮੋਡ ਵਿੱਚ, ਸਕਰੀਨਸ਼ਾਟ ਵਿੱਚ ਪੁਆਇੰਟਰ ਸ਼ਾਮਲ ਕਰੋ"
+
+msgid "In background mode, save image to specified file"
+msgstr "ਬੈਕਗਰਾਊਂਡ ਮੋਡ ਵਿੱਚ ਚਿੱਤਰਾਂ ਨੂੰ ਖਾਸ ਫਾਇਲ ਵਿੱਚ ਸੰਭਾਲੋ"
+
+msgid "Include mouse pointer"
+msgstr "ਮਾਊਸ ਪੁਆਇੰਟਰ ਸਮੇਤ"
+
+msgid "Include window shadow"
+msgstr "ਵਿੰਡੋ ਸ਼ੈਡੋ ਸਮੇਤ"
+
+msgid "Include window titlebar and borders"
+msgstr "ਵਿੰਡੋ ਟਾਈਟਲ-ਪੱਟੀ ਤੇ ਹਾਸ਼ੀਏ ਸਮੇਤ"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " ਸਕਿੰਟ"
+msgstr[1] " ਸਕਿੰਟ"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 ਸਕਿੰਟ"
+msgstr[1] "%2 ਸਕਿੰਟ"
+
+msgid "KDE Screenshot Utility"
+msgstr "ਕੇਡੀਈ ਸਕਰੀਨਸ਼ਾਟ ਲੈਣ ਵਾਲੀ ਸਹੂਲਤ"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "ਤੀਰ ਵਾਲੀਆਂ ਸਵਿੱਚਾਂ"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Esc"
+
+msgid "Last path used for \"save as\" action"
+msgstr "\"ਇੰਜ ਸੰਭਾਲੋ\" ਕਾਰਵਾਈ ਲਈ ਪਿਛਲੀ ਵਾਰ ਚੁਣਿਆ ਮਾਰਗ"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਲੈਣ ਤੋਂ ਬਿਨਾਂ ਸਪੈਕਟਾਕਲ ਚਲਾਓ"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "ਦੂਹਰਾ ਕਲਿੱਕ"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "ਹੈਂਡਲ ਖਿੱਚੋ"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "ਚੁਣੇ ਆਇਤ ਖੇਤਰ ਵਿੱਚ ਖਿੱਚੋ"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "ਚੁਣੀ ਆਇਤ ਤੋਂ ਬਾਹਰ ਖਿੱਚੋ"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "ਖੱਬਾ-ਕਲਿੱਕ ਛੱਡੋ"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "ਸੱਜਾ-ਕਲਿੱਕ"
+
+msgid "Move selection rectangle:"
+msgstr "ਚੁਣੀ ਆਇਤ ਨੂੰ ਹਿਲਾਓ:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "ਅਮਨਪਰੀਤ ਸਿੰਘ ਆਲਮ ੨੦੨੧-੨੦੨੩"
+
+msgid "Never"
+msgstr "ਕਦੇ ਨਹੀਂ"
+
+msgid "New Screenshot"
+msgstr "ਨਵਾਂ ਸਕਰੀਨਸ਼ਾਟ"
+
+msgid "Number for number annotations"
+msgstr "ਨੰਬਰ ਟਿਪੱਣੀਆਂ ਲਈ ਨੰਬਰ"
+
+msgid "Number:"
+msgstr "ਨੰਬਰ:"
+
+msgid "Only capture the current pop up menu"
+msgstr "ਸਿਰਫ਼ ਮੌਜੂਦਾ ਪੌਪ-ਅੱਪ ਮੇਨੂ ਦੀ ਹੀ ਤਸਵੀਰ ਲਵੋ"
+
+msgid "Open Default Screenshots Folder"
+msgstr "ਮੂਲ ਸਕਰੀਨਸ਼ਾਟ ਫੋਲਡਰ ਨੂੰ ਖੋਲ੍ਹੋ"
+
+msgid "Open a new Spectacle window"
+msgstr "ਨਵੀਂ ਸਪੈਕਟਾਕਲ ਵਿੰਡੋ ਖੋਲ੍ਹੋ"
+
+msgid "Open and edit existing screenshot file"
+msgstr "ਮੌਜੂਦਾ ਸਕਰੀਨਸ਼ਾਟ ਫ਼ਾਇਲ ਖੋਲ੍ਹੋ ਅਤੇ ਸੋਧੋ"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "ਖੋਲ੍ਹੋ"
+
+msgid "Pause"
+msgstr "ਵਿਰਾਮ"
+
+msgid "Play"
+msgstr "ਚਲਾਓ"
+
+msgid "Press screenshot key to:"
+msgstr "ਇਸ ਲਈ ਸਕਰੀਨਸ਼ਾਟ ਸਵਿੱਚ ਦੱਬੋ:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "ਝਲਕ:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "ਪਰਿੰਟ ਕਰਨਾ ਅਸਫ਼ਲ ਹੈ। ਪਰਿੰਟਰ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਅਸਫ਼ਲ ਹੈ।"
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "ਚਿੱਤਰ ਨੂੰ ਖੁਦ ਸੰਭਾਲਣ ਜਾਂ ਕਾਪੀ ਕਰਨ ਦੇ ਬਾਅਦ ਸਪੈਕਟਾਕਲ ਨੂੰ ਬੰਦ ਕਰੋ।"
+
+msgid "Quit after manual Save or Copy"
+msgstr "ਖੁਦ ਸੰਭਾਲਣ ਜਾਂ ਕਾਪੀ ਕਰਨ ਦੇ ਬਾਅਦ ਬਾਹਰ ਜਾਓ"
+
+msgid "Quit after saving or copying an image"
+msgstr "ਚਿੱਤਰ ਸੰਭਾਲਣ ਜਾਂ ਕਾਪੀ ਕਰਨ ਦੇ ਬਾਅਦ ਬੰਦ ਕਰੋ"
+
+msgid "Recording Settings"
+msgstr "ਰਿਕਾਰਡ ਕਰਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ"
+
+msgid "Rectangular Region Selection"
+msgstr "ਆਇਤਾਕਾਰ ਖੇਤਰ ਦੀ ਚੋਣ"
+
+msgid "Redo"
+msgstr "ਪਰਤਾਓ"
+
+msgid "Remember selected area:"
+msgstr "ਚੁਣੇ ਗਏ ਖੇਤਰ ਨੂੰ ਯਾਦ ਰੱਖੋ:"
+
+msgid "Remember the last rectangular region"
+msgstr "ਪਿਛਲੀ ਵਾਰ ਵਾਲੇ ਆਇਤਾਕਾਰ ਖੇਤਰ ਨੂੰ ਯਾਦ ਰੱਖੋ"
+
+msgid "Reset selection:"
+msgstr "ਚੋਣ ਨੂੰ ਮੁੜ-ਸੈੱਟ ਕਰੋ:"
+
+msgid "Resize selection rectangle:"
+msgstr "ਚੋਣ ਆਇਤ ਦਾ ਆਕਾਰ ਬਦਲੋ:"
+
+msgid "Return focus to Spectacle"
+msgstr "ਸਪੈਕਟਾਕਲ ਉੱਤੇ ਮੁੜ ਫੋਕਸ ਕਰੋ"
+
+msgid "Save &Location:"
+msgstr "ਟਿਕਾਣਾ ਸੰਭਾਲੋ(&L):"
+
+msgid "Save Location:"
+msgstr "ਸੰਭਾਲਣ ਲਈ ਟਿਕਾਣਾ:"
+
+msgid "Save file to default folder"
+msgstr "ਫ਼ਾਇਲ ਨੂੰ ਮੂਲ ਫੋਲਡਰ ਵਿੱਚ ਸੰਭਾਲੋ"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਲੈਣ ਦੇ ਬਾਅਦ ਇਸ ਨੂੰ ਆਪਣੇ-ਆਪ ਸੰਭਾਲੋ"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "ਆਮ"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "ਚਿੱਤਰ ਸੰਭਾਲਣਾ"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "ਸ਼ਾਰਟਕੱਟ"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "ਵੀਡੀਓ ਸੰਭਾਲਣਾ"
+
+msgid "Shadow"
+msgstr "ਸ਼ੈਡੋ"
+
+msgid "Share"
+msgstr "ਸਾਂਝਾ ਕਰੋ"
+
+msgid "Shortcuts"
+msgstr "ਸ਼ਾਰਟਕੱਟ"
+
+msgid "Show magnifier:"
+msgstr "ਵੱਡਦਰਸ਼ੀ ਵੇਖਾਓ:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਚਿੱਤਰ ਵਿੱਚ ਮਾਊਸ ਕਰਸਰ ਵੇਖਾਉ।"
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "ਵਿੰਡੋ ਦਾ ਸਕਰੀਨਸ਼ਾਟ ਲੈਣ ਦੌਰਾਨ ਵਿੰਡੋ ਦੀ ਸ਼ੈਡੋ ਨੂੰ ਵੇਖਾਓ।"
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr "ਵਿੰਡੋ ਦਾ ਸਕਰੀਨਸ਼ਾਟ ਲੈਣ ਦੌਰਾਨ ਵਿੰਡੋ ਦੀ ਟਾਈਟਲ-ਪੱਟੀ ਅਤੇ ਹਾਸ਼ੀਏ ਨੂੰ ਵੇਖਾਓ।"
+
+msgid "Spectacle"
+msgstr "ਸਪੈਕਟਾਕਲ"
+
+msgid "Start in GUI mode (default)"
+msgstr "GUI ਮੋਡ ਵਿੱਚ ਸ਼ੁਰੂ ਕਰੋ (ਮੂਲ)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr "ਡੀ-ਬੱਸ ਨਾਲ ਰਜਿਸਟਰ ਕੀਤੇ ਬਿਨਾਂ ਸਪੈਕਟਾਕਲ ਦਾ ਨਵਾਂ GUI ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ"
+
+msgid "Stroke Color"
+msgstr "ਸਟਰੋਕ ਦਾ ਰੰਗ"
+
+msgid "Stroke Width"
+msgstr "ਸਟਰੋਕ ਦੀ ਚੌੜਾਈ"
+
+msgid "Stroke:"
+msgstr "ਸਟਰੋਕ:"
+
+msgid "Take Screenshot:"
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਲਵੋ:"
+
+msgid "Take a new Screenshot"
+msgstr "ਨਵਾਂ ਸਕਰੀਨਸ਼ਾਟ ਲਵੋ"
+
+msgid "Take a new screenshot"
+msgstr "ਨਵਾਂ ਸਕਰੀਨਸ਼ਾਟ ਲਵੋ"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "GUI ਦਿਖਾਏ ਬਿਨਾਂ ਸਕਰੀਨਸ਼ਾਟ ਲਵੋ ਤੇ ਬੰਦ ਕਰੋ"
+
+msgid "Take full screen screenshot"
+msgstr "ਪੂਰੀ ਸਕਰੀਨ ਦਾ ਸਕਰੀਨਸ਼ਾਟ ਲਵੋ"
+
+msgid "Take screenshot on click"
+msgstr "ਕਲਿੱਕ ਕਰਨ ਉੱਤੇ ਸਕਰੀਨਸ਼ਾਟ ਲਵੋ"
+
+msgid "The filename template used when saving screencasts"
+msgstr "ਸਕਰੀਨ-ਕਾਸਟ ਸੰਭਾਲਣ ਦੌਰਾਨ ਫਾਇਲ-ਨਾਂ ਦਾ ਟੈਂਪਲੇਟ"
+
+msgid "The filename template used when saving screenshots"
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਸੰਭਾਲਣ ਦੌਰਾਨ ਫਾਇਲ-ਨਾਂ ਦਾ ਟੈਂਪਲੇਟ"
+
+msgid "The last used region the user selected"
+msgstr "ਵਰਤੋਂਕਾਰ ਵਲੋਂ ਪਿਛਲੇ ਚੁਣੇ ਖੇਤਰ ਨੂੰ ਚੁਣਿਆ"
+
+msgid "The path of the file saved last"
+msgstr "ਪਿਛਲੀ ਵਾਰ ਸੰਭਾਲੀ ਫਾਇਲ ਦਾ ਮਾਰਗ"
+
+msgid "To save to a sub-folder"
+msgstr "ਅਧੀਨ-ਫੋਲਡਰ ਵਿੱਚ ਸੰਭਾਲਣ ਲਈ"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr "ਚਿੱਤਰ ਸੰਭਾਲਣ ਲਈ ਅਸਮਰੱਥ ਹੈ। ਰਿਮੋਟ ਟਿਕਾਣੇ ਉੱਤੇ ਫ਼ਾਇਲ ਅੱਪਲੋਡ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕੀ।"
+
+msgid "Undo"
+msgstr "ਵਾਪਸ ਲਵੋ"
+
+msgid "Until Spectacle is closed"
+msgstr "ਸਪੈਕਟਾਕਲ ਬੰਦ ਹੋਣ ਤੱਕ"
+
+msgid "Use last-used capture mode"
+msgstr "ਪਿਛਲੀ ਵਾਰ ਵਰਤੇ ਕੈਪਚਰ ਕਰਨ ਦਾ ਢੰਗ ਵਰਤੋਂ"
+
+msgid "Use light background"
+msgstr "ਹਲਕੀ ਬੈਕਗਰਾਊਂਡ ਵਰਤੋਂ"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਲੈਣ ਤੋਂ ਪਹਿਲਾਂ ਕਲਿੱਕ ਕਰਨ ਦੀ ਉਡੀਕ ਕਰੋ। ਦੇਰੀ ਨੂੰ ਅਣਡਿੱਠਾ ਕਰੋ"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "ਸਕਰੀਨਸ਼ਾਟ ਚਿੱਤਰ ਖਿੱਚਣ ਤੋਂ ਪਹਿਲਾਂ ਮਾਊਸ ਕਲਿੱਕ ਕਰਨ ਦੀ ਉਡੀਕ ਕਰੋ।"
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr "ਜੇ ਸਪੈਕਟਾਕਲ ਚੱਲ ਰਿਹਾ ਹੋਵੇ ਤਾਂ ਪਰਿੰਟ ਕੁੰਜੀ ਦਬਾਉਣ ਨਾਲ ਕੀ ਵਾਪਰਨਾ ਚਾਹੀਦਾ ਹੈ"
+
+msgid "What to do when Spectacle is launched"
+msgstr "ਜਦੋਂ ਸਪੈਕਟਾਕਲ ਚੱਲੇ ਤਾਂ ਕੀ ਕਰਨਾ ਹੈ"
+
+msgid "When launching Spectacle:"
+msgstr "ਜਦੋਂ ਸਪੈਕਟਾਕਲ ਚਲਾਇਆ ਜਾਵੇ:"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "ਕੀ ਸਕਰੀਨਸ਼ਾਟ ਵਿੱਚ ਮਾਊਸ ਕਰਸਰ ਨੂੰ ਸ਼ਾਮਲ ਕਰਨਾ ਹੈ"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "ਕੀ ਵੀਡੀਓ ਵਿੱਚ ਮਾਊਸ ਕਰਸਰ ਨੂੰ ਸ਼ਾਮਲ ਕਰਨਾ ਹੈ"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr "ਕੀ ਖੇਤਰ ਚੁਣਨ ਅਤੇ ਮਾਊਸ ਨੂੰ ਛੱਡਣ ਦੇ ਬਾਅਦ ਸਕਰੀਨਸ਼eਟ ਲੈਣਾ ਚਾਹੀਦਾ ਹੈ"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "ਕੀ ਸਕਰੀਨਸ਼ਾਟ ਵਿੱਚ ਵਿੰਡੋ ਸਜਾਵਟਾਂ ਨੂੰ ਸ਼ਾਮਲ ਕਰਨਾ ਹੈ"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "ਕੀ ਸਕਰੀਨਸ਼ਾਟ ਵਿੱਚ ਵਿੰਡੋ ਦੇ ਸ਼ੈਡੋ ਨੂੰ ਸ਼ਾਮਲ ਕਰਨਾ ਹੈ"
+
+msgid "While Spectacle is running"
+msgstr "ਜਦੋਂ ਸਪੈਕਟਾਕਲ ਚੱਲ ਰਿਹਾ ਹੈ"
+
+msgid "Zoom:"
+msgstr "ਜ਼ੂਮ:"
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "ਸਕਰੀਨਸ਼ਾਟ"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "ਸਕਰੀਨ-ਕਾਸਟ"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1px"
+msgstr[1] "%1px"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "ਸਪੈਕਟਾਕਲ ਰਿਕਾਰਡ ਕਰ ਰਿਹਾ ਹੈ"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "ਘੱਟ ਵੇਖਾਓ"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "ਹੋਰ ਵੇਖਾਓ"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "ਸਕਰੀਨ-ਕਾਸਟ"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "ਸਕਰੀਨਸ਼ਾਟ"

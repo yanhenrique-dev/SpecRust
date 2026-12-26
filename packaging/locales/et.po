@@ -1,0 +1,354 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2020-10-25 22:13+0100\n"
+"Last-Translator: Mihkel Tõnnov <mihhkel@gmail.com>\n"
+"Language-Team: Estonian <>\n"
+"Language: et\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Lokalize 20.08.2\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Ekraanipilti ei õnnestunud salvestada, sest kataloogi loomine nurjus:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Ekraanipilti ei õnnestunud salvestada, sest võrgukataloogi loomine nurjus:"
+"<nl/><filename>%1</filename>"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 sekund"
+msgstr[1] "%1 sekundit"
+
+msgid "Accept on click-and-release"
+msgstr "Pannakse paika klõpsu vabastamisel"
+
+msgid "After taking a screenshot:"
+msgstr "Pärast ekraanipildi tegemist:"
+
+msgid "Always"
+msgstr "Alati"
+
+msgid "Annotate"
+msgstr "Annoteeri"
+
+msgid "Cancel:"
+msgstr "Loobumine:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Tühja ekraanipilti ei saa salvestada."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "Ekraanipildi salvestamine nurjus. Tõrge faili kirjutamisel."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"Ekraanipildi salvestamine nurjus. Tõrge ajutise kohaliku faili kirjutamisel."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "Ekraanipildi salvestamine nurjus. Salvestatav failinimi on vigane."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Ekraani ristkülikukujulise ala pildistamine"
+
+msgid "Capture the active window"
+msgstr "Aktiivse akna pildistamine"
+
+msgid "Capture the current monitor"
+msgstr "Aktiivse monitori pildistamine"
+
+msgid "Capture the current pop-up only"
+msgstr "Ainult aktiivse hüpiku pildistamine"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Kogu ekraani pildistamine (vaikimisi)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Parajasti kursori all asuva akna pildistamine, välja arvatud eellase "
+"hüpikmenüüd"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Parajasti kursori all asuva akna pildistamine, kaasa arvatud eellase "
+"hüpikmenüüd"
+
+msgid "Compression Quality:"
+msgstr "Tihenduse kvaliteet:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Kadudega failivormingute tihenduse kvaliteet"
+
+msgid "Copy image to clipboard"
+msgstr "Kopeeritakse pilt lõikepuhvrisse"
+
+msgid "Create new selection rectangle:"
+msgstr "Uue valikuristküliku loomine:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " sekundit"
+
+msgid "Default filename"
+msgstr "Vaikimisi failinimi"
+
+msgid "Default save image format"
+msgstr "Piltide salvestamise vaikevorming"
+
+msgid "Delay"
+msgstr "Viivitus"
+
+msgid "Delay:"
+msgstr "Viivitus:"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "qiilaq69@gmail.com"
+
+msgid "Filename:"
+msgstr "Failinimi:"
+
+msgid "General:"
+msgstr "Üldine:"
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "Taustarežiimis viivitus enne pildi tegemist (millisekundites)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr ""
+"Taustarežiimis ei näidata ühtegi märguannet ekraanipildi tegemise kohta"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "Taustarežiimis jäetakse akna dekoratsioonid ekraanipildilt välja"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "Taustarežiimis kaasatakse ekraanipildile hiirekursor"
+
+msgid "In background mode, save image to specified file"
+msgstr "Taustarežiimis salvestatakse pilt määratud faili"
+
+msgid "Include mouse pointer"
+msgstr "Kaasa arvatud hiirekursor"
+
+msgid "Include window titlebar and borders"
+msgstr "Kaasa arvatud akna tiitliribad ja piirded"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " sekund"
+msgstr[1] " sekundit"
+
+msgid "KDE Screenshot Utility"
+msgstr "KDE ekraani pildistamise tööriist"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift: suurendusklaas"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift: liikumine 1 piksli kaupa"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift: suuruse muutmine 1 piksli kaupa"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Nooleklahvidega"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Nooleklahvid + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enteriga"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Last path used for \"save as\" action"
+msgstr "Viimati kasutatud \"salvesta kui\" asukoht"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Topeltklõps"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Pidemeid lohistades"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Lohistades valikuristküliku sees"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Lohistades väljaspool valikuristkülikut"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Vasakklõpsu vabastamisel"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Paremklõpsuga"
+
+msgid "Move selection rectangle:"
+msgstr "Valikuristküliku liigutamine:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Marek Laane"
+
+msgid "Never"
+msgstr "Mitte kunagi"
+
+msgid "Only capture the current pop up menu"
+msgstr "Ainult aktiivse hüpiku pildistamine"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Ava ekraanipiltide vaikekataloog"
+
+msgid "Open a new Spectacle window"
+msgstr "Avatakse uus Spectacle'i aken"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Ava"
+
+msgid "Press screenshot key to:"
+msgstr "Ekraani pildistamise klahvi vajutamise tulemus:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Eelvaatlus:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Trükkimine nurjus. Printerit ei õnnestunud initsialiseerida."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Väljumine pärast käsitsi salvestamist või kopeerimist"
+
+msgid "Quit after saving or copying an image"
+msgstr "Väljumine pärast pildi salvestamist või kopeerimist"
+
+msgid "Remember selected area:"
+msgstr "Valitud ala jäetakse meelde:"
+
+msgid "Remember the last rectangular region"
+msgstr "Viimase ristkülikukujulise ala meeldejätmine"
+
+msgid "Reset selection:"
+msgstr "Valiku lähtestamine:"
+
+msgid "Resize selection rectangle:"
+msgstr "Valikuristküliku suuruse muutmine:"
+
+msgid "Return focus to Spectacle"
+msgstr "Spectacle tõstetakse taas fookusesse"
+
+msgid "Save Location:"
+msgstr "Salvestamise asukoht:"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Ekraanipilt salvestatakse tegemise järel automaatselt"
+
+msgid "Share"
+msgstr "Jaga"
+
+msgid "Shortcuts"
+msgstr "Kiirklahvid"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid "Start in DBus-Activation mode"
+msgstr "Käivitamine DBus-Activation režiimis"
+
+msgid "Start in GUI mode (default)"
+msgstr "Käivitamine graafilises režiimis (vaikimisi)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr ""
+"Spectacle'i uue graafilise isendi käivitamine ilma DBUS-is registreerimata"
+
+msgid "Take Screenshot:"
+msgstr "Ekraanipildi tegemine:"
+
+msgid "Take a new Screenshot"
+msgstr "Tehakse uus ekraanipilt"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr ""
+"Ekraanipildi tegemine ja väljumine graafilist kasutajaliidest näitamata"
+
+msgid "Take screenshot on click"
+msgstr "Ekraanipildi tegemine klõpsamisel"
+
+msgid "The last used region the user selected"
+msgstr "Viimati kasutatud kasutaja valitud ala"
+
+msgid "The path of the file saved last"
+msgstr "Viimati salvestatud faili asukoht"
+
+msgid "To save to a sub-folder"
+msgstr "Salvestamiseks alamkataloogi"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr "Pildi salvestamine nurjus. Faili ei saanud kaugasukohta üles laadida."
+
+msgid "Until Spectacle is closed"
+msgstr "Kuni Spectacle pole suletud"
+
+msgid "Use light background"
+msgstr "Heleda tausta kasutamine"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "Klõpsu ootamine enne pilti tegemist. Tühistab viivituse"
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr "Mida teha, kui Spectacle juba töötab ja vajutatakse trükkimise klahvi"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Kas näidata ekraanipildil hiirekursorit"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr "Kas teha ekraanipilt pärast ala valimist ja hiirenupu vabastamist"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Kas näidata ekraanipildil akna dekoratsioone"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "Kas kasutada ala valimise dialoogis heledat värvimaski"
+
+msgid "While Spectacle is running"
+msgstr "Spectacle'i töötamise ajal"

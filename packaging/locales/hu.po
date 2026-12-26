@@ -1,0 +1,1574 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-06-18 21:39+0200\n"
+"Last-Translator: Kristof Kiszel <ulysses@fsf.hu>\n"
+"Language-Team: Hungarian <kde-l10n-hu@kde.org>\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Lokalize 26.04.2\n"
+
+msgid "%"
+msgstr "%"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "A QImageWriter nem tudta írni a képet: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "Felvétel mentve mint „%1” a Videók mappába."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "Képernyőkép mentve mint „%1” a Képek mappába."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"A felvétel mentve lett, mint „%1” ide: „%2”, a helye pedig a vágólapra "
+"került."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "Felvétel mentve mint „%1” ide: „%2”."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"A képernyőkép mentve lett, mint „%1” ide: „%2”, a helye pedig a vágólapra "
+"került."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "Képernyőkép mentve mint „%1” ide: „%2”."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1 pt"
+msgstr[1] "%2 %1 pt"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1 pt"
+msgstr[1] "%2 %3 %1 pt"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Nincs késleltetés"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "Másolás"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "Hely másolása"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "Exportálás"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "Szöveg kinyerése"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "Súgó"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "Beállítások"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "Mentés"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "Mentés másként…"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "Elfogadás"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "Mégse"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "Szerkesztés…"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Aktív ablak rögzítése"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Jelenlegi monitor rögzítése"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Teljes asztal rögzítése"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Téglalap alakú terület rögzítése"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "Aktív ablak rögzítése"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Kurzor alatti ablak rögzítése"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "A Spectacle indítása"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "A Spectacle indítása rögzítés nélkül"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "Terület rögzítésének indítása/leállítása"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "Képernyő rögzítésének indítása/leállítása"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "Ablak rögzítésének indítása/leállítása"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "Aktív ablak"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "Összes képernyő"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "Összes képernyő (azonos méretűre méretezve)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "Jelenlegi képernyő"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Teljes képernyő"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Téglalap alakú terület"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "Ablak kiválasztása"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "Kurzor alatti ablak"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "Új felvétel"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "Új képernyőkép"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "Felvétel"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "Másolás a vágólapra"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "Tartalmazó mappa megnyitása"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "Megnyitás szövegszerkesztőben"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "Bezárás"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "Egyéb alkalmazás…"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "Nyíl"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "Elmosás"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "Levágás"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "Ellipszis"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "Szabadkézi"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "Kiemelő"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "Nincs"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "Szám"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "Pixelesítés"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "Téglalap"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "Kiválasztás"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "Vonal"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "Szöveg"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "Szöveg kinyerése nyelv szerint"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "Hiba történt a képernyő rögzítésére tett kísérlet során."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "Hiba történt a képernyőkép készítésekor."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"A képernyőkép nem menthető, mert a mappa létrehozása sikertelen:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"A képernyőkép nem menthető, mert a távoli mappa létrehozása sikertelen:<nl/"
+"><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "Kód található: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr "Nem sikerült megnyitni a fájlleírót a KWin képernyőkép olvasásához."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "Szöveg kinyerése képből…"
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "Bináris tartalmú QR-kód találva."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "A KWin képernyőátjátszás nem érhető el."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "Nem érhető el képernyőkép."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "Nem található szöveg a képen"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "Az OCR nem érhető el."
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "Válasszon egy területet szöveg kinyerése előtt"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Potenciálisan releváns információk:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "A képernyőfelvétel nem érhető el X11-en."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "Szövegkinyerés befejezve"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "A szövegkinyerés meghiúsult"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "A képernyőkép a vágólapra került."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"A képernyőkép <link url=\"%1\">%2</link> néven mentve lett, a helye pedig a "
+"vágólapra került"
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr ""
+"A képernyőkép a vágólapra került, és <link url=\"%1\">%2</link> néven mentve "
+"lett"
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "A képernyőkép <link url=\"%1\">%2</link> néven mentve lett"
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"A közvetítés azért zárult le, mert a célterületet tartalmazó képernyő olyan "
+"módon változott, hogy megzavarta a felvétel."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"A közvetítés azért zárult le, mert a célképernyő olyan módon változott, hogy "
+"megzavarta a a felvételt."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"A közvetítés azért zárult le, mert a célablak olyan módon változott, hogy "
+"megzavarta a a felvételt."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"A videó <link url=\"%1\">%2</link> néven mentve lett, a helye pedig a "
+"vágólapra került"
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "A videó helye a vágólapra került."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "A videó <link url=\"%1\">%2</link> néven mentve lett"
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Nem támogatott KWin képernyőképtípus metaadat: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 és %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "Kattintson és húzza az egeret kijelöléséhez."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Kattintson és húzza a kijelöléshez.\n"
+"Dupla kattintással a kijelölést befejezi és levágja.\n"
+"Jobb gombbal kattintva törli a kijelölést."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "Rossz formátum a KWin képernyőképhez: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr ""
+"A felvétel nem menthető. Nem sikerült áthelyezni a fájlt a következő helyre: "
+"%1."
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "Sikertelen pipe2() a KWin képernyőképhez: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"KWin képernyőkép kérés nem sikerült:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "Hiba történt a kép megosztásakor: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "Rossz magasság a KWin képernyőképhez: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "Rossz szélesség a KWin képernyőképhez: %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "Szöveg a vágólapra másolva.<nl/>Használt nyelvek: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "Szöveg kinyerve"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "A(z) %1 nem érvényes mód a --record kapcsolóhoz"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr ""
+"A --scaled opció csak a -f/--fullscreen opcióval együtt használható, "
+"egyébként mellőzésre kerül"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Nem sikerült exportálni a videót: az átmeneti fájl URL-jének érvényes URL-"
+"nek kell lennie egy fájlnévvel"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Nem sikerült exportálni a videót: az átmeneti fájlnak meglévő helyi fájlnak "
+"kell lennie"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "Nem sikerült felvenni: a fájl URL-je nem helyi fájl"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr ""
+"Nem sikerült kiválasztani a képernyőt: egy képernyő sem tartalmazta az "
+"egérkurzor pozícióját"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "Nem sikerült kiválasztani az ablakot: nem található ablak"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Képernyőfelvétel megszakítva"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Ablakfelvétel megszakítva"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "Nem lehet felvenni: nem lehet létrehozni a mappát (%1)"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "Nem lehet kiválasztani a képernyőt: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "Nem lehet kiválasztani az ablakot: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr "Nem lehet felvenni: a kimeneti fájl URL-je nem helyi fájl (%1)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr "Nem lehet felvenni: az átmeneti fájl URL-je nem helyi fájl (%1)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"Csak a jelenlegi felugró ablak (menü, buboréksúgó, stb.) mentése.\n"
+"Ha nincs engedélyezve, a felugró ablak a szülő ablakkal együtt kerül mentésre"
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr "Kilépés a Spectacle-ből a kép kézi mentése vagy másolása után"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Shift: 45 fokos növekményekhez rögzítés"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Shift: Átlós mozgáshoz rögzítés\n"
+"Control: Átméretezés a középpontból"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Shift: egyenes vonalakhoz rögzítés"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "Az egérmutató megjelenítése a képernyőfelvételen."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "Az egérmutató megjelenítése a képernyőképen"
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "Az ablak árnyékának megjelenítése"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr ""
+"Az ablak címsorának, a minimalizáló/maximalizáló/bezáró gomboknak és az "
+"ablakkeretnek megjelenítése"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "A hatás erőssége."
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Felvett idő: %1\n"
+"Kattintson a felvétel befejezéséhez"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"Felvett idő: %1\n"
+"Kattintson a renderelés korai befejezéséhez (el adatvesztést okoz)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "A Spectacle felvesz"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "A Spectacle befejezi a felvételt"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "Nincs késleltetés"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Teljes képernyő"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Téglalap alakú terület"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Ablak"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "Tájolás és írásrendszer-felismerés"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "Animált WebP (jobb mint a GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (kompatibilis, de nem hatékony)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Erősség:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "Késleltetés:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "Rögzítés kattintásra"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "Csak a jelenlegi felugró ablak mentése"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "Ablak árnyékának belefoglalása"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "Címsor és keret belefoglalása"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "Kilépés kézi mentés vagy másolás után"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "Egérmutató belefoglalása"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "Egérmutató belefoglalása"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Felvétel készítése:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Opciók"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Képernyőkép-beállítások"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Képernyőkép készítése:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "Exportálás"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Súgó"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "Felvételi módok"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "Felvételi beállítások"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "Képernyőképmódok"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "Képernyőkép-beállítások"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Felvétel"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Képernyőkép"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 másodperc"
+msgstr[1] "%1 másodperc"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Nem mentett"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Képernyőkép mentve a vágólapra."
+
+msgid "Accept on click-and-release"
+msgstr "„Kattintás és felengedés” elfogadása"
+
+msgid "Accept region selection on click-and-release"
+msgstr "Területkijelölés elfogadása kattintás és felengedéssel"
+
+msgid "After taking a screenshot:"
+msgstr "Képernyőkép készítése után:"
+
+msgid "Always"
+msgstr "Mindig"
+
+msgid "Annotate"
+msgstr "Feliratozás"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Mégse (%1 másodperc)"
+msgstr[1] "Mégse (%1 másodperc)"
+
+msgid "Cancel:"
+msgstr "Mégse:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Üres képernyőkép nem menthető."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "A képernyőkép nem menthető. Hiba a fájl írásakor."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr "A képernyőkép nem menthető. Hiba az átmeneti helyi fájl írásakor."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "A képernyőkép nem menthető. A fájlnév érvénytelen."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Téglalap alakú terület rögzítése a képernyőn"
+
+msgid "Capture on click"
+msgstr "Rögzítés kattintásra"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"Csak az aktuális felugró ablak (menü, buboréksúgó, stb) mentése ablak "
+"képernyőképének készítésekor. Ha nincs engedélyezve, a felugró ablak a szülő "
+"ablakkal együtt kerül mentésre."
+
+msgid "Capture the active window"
+msgstr "Aktív ablak rögzítése"
+
+msgid "Capture the current monitor"
+msgstr "Aktuális monitor rögzítése"
+
+msgid "Capture the current pop-up only"
+msgstr "Csak az aktuális felugró ablak mentése"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Teljes asztal rögzítése (alapértelmezés)"
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr "Kurzor alatti ablak rögzítése, kihagyva a felugró menük szüleit"
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr "Kurzor alatti ablak rögzítése, beleértve a felugró menük szüleit"
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "Vágólapművelet, amit a képernyőkép elkészülte után kell végrehajtani"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "Bezárás kinyerés után (automatikus mentés kihagyása)"
+
+msgid "Compression Quality:"
+msgstr "Tömörítés minősége:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Tömörítés minősége veszteséges képformátumoknál"
+
+msgid "Configure Spectacle…"
+msgstr "A Spectacle beállítása…"
+
+msgid "Copy file location to clipboard"
+msgstr "Fájl helyének másolása a vágólapra"
+
+msgid "Copy image to clipboard"
+msgstr "Kép másolása a vágólapra"
+
+msgid "Create new selection rectangle:"
+msgstr "Új téglalap kijelölése:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " másodperc"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 másodperc"
+
+msgid "Default filename"
+msgstr "Alapértelmezett fájlnév"
+
+msgid "Default languages for OCR text recognition"
+msgstr "OCR szövegfelismerés alapértelmezett nyelvei"
+
+msgid "Default save image format"
+msgstr "Alapértelmezett képformátum"
+
+msgid "Default video format"
+msgstr "Alapértelmezett videóformátum"
+
+msgid "Delay"
+msgstr "Késleltetés"
+
+msgid "Delay:"
+msgstr "Késleltetés:"
+
+msgid "Do not copy anything"
+msgstr "Ne másoljon semmit"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Ne készüljön képernyőkép automatikusan"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "ulysses@fsf.hu"
+
+msgid "Filename:"
+msgstr "Fájlnév:"
+
+msgid "Fill Color"
+msgstr "Kitöltőszín"
+
+msgid "Fill:"
+msgstr "Kitöltés:"
+
+msgid "Finish recording"
+msgstr "Felvétel befejezése"
+
+msgid "Font Color"
+msgstr "Betűszín:"
+
+msgid "Font:"
+msgstr "Betűtípus:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "Veszteséges képformátumokhoz, például JPEG"
+
+msgid "General:"
+msgstr "Általános:"
+
+msgid "Help"
+msgstr "Súgó"
+
+msgid "Image Zoom"
+msgstr "Képnagyítás"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr "Képfájl elérési útjának másolása a vágólapra"
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr "Képernyőkép másolása a vágólapra, hacsak az -o opció nincs megadva."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "Késleltetés képernyőkép készítése előtt (ezredmásodpercekben)"
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr "Ne jelenjen meg értesítés képernyőkép készítésekor"
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "Dekorációk lehagyása a képernyőképről"
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "Árnyékok lehagyása a képernyőképről"
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "Egérmutató belefoglalása a képernyőképbe"
+
+msgid "In background mode, save image to specified file"
+msgstr "Kép mentése a megadott fájlba"
+
+msgid "Include mouse pointer"
+msgstr "Egérmutató belefoglalása"
+
+msgid "Include window shadow"
+msgstr "Ablak árnyékának belefoglalása"
+
+msgid "Include window titlebar and borders"
+msgstr "Címsor és keret belefoglalása"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " másodperc"
+msgstr[1] " másodperc"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 másodperc"
+msgstr[1] "%2 másodperc"
+
+msgid "KDE Screenshot Utility"
+msgstr "A KDE képernyőkép-készítő eszköze"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift: Nagyító"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift: Mozgatás egy pixeles lépésekben"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift: Átméretezés egy pixeles lépésekben"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Nyíl billentyűk"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Nyíl billentyűk + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Languages for OCR:"
+msgstr "OCR nyelvei:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "A „Mentés másként” művelethez legutóbb használt elérési út"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "A Spectacle indítása képernyőkép készítése nélkül"
+
+msgid "Math/Equation Detection"
+msgstr "Matematika/egyenletfelismerés"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Dupla kattintásra"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Fogók húzása"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "A kijelölt területen belül húzva"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "A kijelölt területen kívül húzva"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Bal egérgombbal kattintásra"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Jobb gombbal kattintásra"
+
+msgid "Move selection rectangle:"
+msgstr "Kijelölt terület mozgatása:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Kiszel Kristóf"
+
+msgid "Never"
+msgstr "Soha"
+
+msgid "New Screenshot"
+msgstr "Új képernyőkép"
+
+msgid "No OCR language data available."
+msgstr "Nincsenek elérhető OCR nyelvi adatok."
+
+msgid "Number for number annotations"
+msgstr "Szám a számjegyzetekhez"
+
+msgid "Number:"
+msgstr "Szám:"
+
+msgid "OCR engine is initializing…"
+msgstr "Az OCR alrendszer előkészít…"
+
+msgid "OCR engine is not available."
+msgstr "Az OCR alrendszer nem érhető el."
+
+msgid "OCR functionality is not available"
+msgstr "Az OCR funkció nem érhető el."
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr "Az OCR nem érhető el. Telepítse a Tesseract OCR-t."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"Waylanden a Spectacle a KDE Plasma KWin kompozitorát igényli, amely nem "
+"tűnik elérhetőnek. Használja a Spectacle-t a KDE Plasma alatt, vagy "
+"használjon egy másik képernyőkép-készítő eszközt."
+
+msgid "Only capture the current pop up menu"
+msgstr "Csak a jelenlegi felugró menü rögzítése"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Alapértelmezett képernyőképmappa megnyitása"
+
+msgid "Open a new Spectacle window"
+msgstr "Új Spectacle ablak megnyitásához"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Meglévő képernyőképfájl megnyitása és szerkesztése"
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Megnyitás"
+
+msgid "Orientation and Script Detection"
+msgstr "Tájolás és írásrendszer-felismerés"
+
+msgid "Pause"
+msgstr "Szünet"
+
+msgid "Play"
+msgstr "Lejátszás"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"Telepítse a szükséges csomagokat:\n"
+"• tesseract\n"
+"• tesseract nyelvi adatok (például tesseract-langpack-hun a magyarhoz)"
+
+msgid "Press screenshot key to:"
+msgstr "Képernyőkép gomb megnyomása:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Előnézet:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "A nyomtatás meghiúsult. Nem sikerült inicializálni a nyomtatót."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr "Kilépés a Spectacle-ből a kép kézi mentése vagy másolása után."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Kilépés kézi mentés vagy másolás után"
+
+msgid "Quit after saving or copying an image"
+msgstr "Kilépés a kép mentése és másolása után"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"A képernyő rögzítése a megadott módban. Módok:\n"
+"-r, terület\n"
+"-s, képernyő\n"
+"-w, ablak"
+
+msgid "Recording Settings"
+msgstr "Felvételi beállítások"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"Felvétel:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "Téglalap alakú terület kijelölése"
+
+msgid "Redo"
+msgstr "Újra"
+
+msgid "Remember selected area:"
+msgstr "Kijelölt terület megjegyzése:"
+
+msgid "Remember the last rectangular region"
+msgstr "Legutóbbi téglalap alakú terület megjegyzése"
+
+msgid "Reset selection:"
+msgstr "Kijelölés törlése:"
+
+msgid "Resize selection rectangle:"
+msgstr "Kijelölt terület átméretezése:"
+
+msgid "Return focus to Spectacle"
+msgstr "Fókusz visszaadásához a Spectacle-nek"
+
+msgid "Save &Location:"
+msgstr "Mentés he&lye:"
+
+msgid "Save Location:"
+msgstr "Mentés helye:"
+
+msgid "Save file to default folder"
+msgstr "Mentés az alapértelmezett mappába"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Képernyőkép automatikus mentése az elkészülte után"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Általános"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Képmentés"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Gyorsbillentyűk"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Videómentés"
+
+msgid "Shadow"
+msgstr "Árnyék"
+
+msgid "Share"
+msgstr "Megosztás"
+
+msgid "Shortcuts"
+msgstr "Gyorsbillentyűk"
+
+msgid "Show magnifier:"
+msgstr "Nagyító megjelenítése:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Az egérmutató jelenjen meg a képernyőképen."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "Az ablak árnyékának megjelenítése ablak képernyőképének készítésekor."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr ""
+"Az ablak címsorának és szegélyének megjelenítése ablak képernyőképének "
+"készítésekor."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1×%2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr ""
+"A Spectacle bezárul a szövegkinyerés után, és kihagyja az automatikus "
+"mentést."
+
+msgid "Start in DBus-Activation mode"
+msgstr "Indítás DBus-Activation módban"
+
+msgid "Start in GUI mode (default)"
+msgstr "Grafikus felület indítása (alapértelmezés)"
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr "Új grafikus felület indítása a DBusra regisztrálás nélkül"
+
+msgid "Stroke Color"
+msgstr "Vonalszín"
+
+msgid "Stroke Width"
+msgstr "Vonalvastagság"
+
+msgid "Stroke:"
+msgstr "Vonal:"
+
+msgid "Take Screenshot:"
+msgstr "Képernyőkép készítése:"
+
+msgid "Take a new Screenshot"
+msgstr "Új kép készítéséhez"
+
+msgid "Take a new screenshot"
+msgstr "Új kép készítése"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr ""
+"Képernyőkép készítése és kilépés a grafikus felület megjelenítése nélkül"
+
+msgid "Take full screen screenshot"
+msgstr "Képernyőkép készítése a teljes képernyőről"
+
+msgid "Take rectangular screenshot"
+msgstr "Új téglalap alakú képernyőkép készítése"
+
+msgid "Take screenshot on click"
+msgstr "Képernyőkép készítése kattintásra"
+
+msgid "Text Recognition (OCR)"
+msgstr "Szövegfelismerés (OCR)"
+
+msgid "Text extraction:"
+msgstr "Szövegkinyerés:"
+
+msgid "The filename template used when saving screencasts"
+msgstr "A képernyővideók mentésekor használt fájlnévsablon"
+
+msgid "The filename template used when saving screenshots"
+msgstr "A képernyőképek mentésekor használt fájlnévsablon"
+
+msgid "The last used region the user selected"
+msgstr "A felhasználó által legutóbb kijelölt terület használata"
+
+msgid "The path of the file saved last"
+msgstr "A legutóbb mentett fájl elérési útja"
+
+msgid "To save to a sub-folder"
+msgstr "Almappába mentéshez"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr ""
+"A képernyőkép nem menthető. Nem sikerült feltölteni a fájlt a távoli helyre."
+
+msgid "Undo"
+msgstr "Visszavonás"
+
+msgid "Until Spectacle is closed"
+msgstr "A Spectacle bezárásáig"
+
+msgid "Use last-used capture mode"
+msgstr "A legutóbbi rögzítési mód használata"
+
+msgid "Use light background"
+msgstr "Világos háttér használata"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr ""
+"Várakozás kattintásra képernyőkép készítése előtt. Érvényteleníti a "
+"késleltetést"
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Várjon egérkattintásra a képernyőkép készítése előtt."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr "Mi történjen a képernyőkép megnyomásakor, ha a Spectacle már fut"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Mi történjen a Spectacle indításakor"
+
+msgid "When launching Spectacle:"
+msgstr "A Spectacle indításakor:"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"A -f/--fullscreen opcióval együtt használva az összes képernyőt azonos "
+"méretre skálázza"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Az egérmutatót tartalmazza-e a képernyőkép"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Az egérmutatót tartalmazza-e a videó"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"A képernyőkép a terület kijelölése és az egér elengedése után készüljön-e"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Az ablakdekorációkat tartalmazza-e a képernyőkép"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Az ablak árnyékát tartalmazza-e a képernyőkép"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "Világos színmaszk legyen-e a területkijelölő ablakban használva"
+
+msgid "While Spectacle is running"
+msgstr "A Spectacle futásakor"
+
+msgid "While holding Shift"
+msgstr "A Shift lenyomásakor"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"A következő helykitöltőket használhatja a fájlnévben, amelyek helyettesítve "
+"lesznek a tényleges szöveggel a fájl mentésekor:"
+
+msgid "Zoom:"
+msgstr "Nagyítás:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "DE/DU"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "DE/DU vagy de/du (honosított)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "Nap (01-31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "Nap (1-31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "Nap (hosszú név)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "Nap (rövid név)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "Óra (00-23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "Óra (01-12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "Óra (0-23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "Óra (1-12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "Ezredmásodperc (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "Ezredmásodperc (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "Perc (00-59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "Perc (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "Hónap (01-12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "Hónap (1-12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "Hónap (hosszú név)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "Hónap (rövid név)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "Másodperc (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "Másodperc (0-59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Unix epocha óta eltelt másodpercek"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "Sorszám, további „#” karakterekkel kitöltve"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "Időzóna (hosszú név)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "Időzóna (rövid név)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "Időzóna eltolása (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "Időzóna eltolása (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "Ablakcím"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "Évszám (két jegy)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "Évszám (négy jegy)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "de/du"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Kérjük, telepítse a Qt Image Formats bővítményt a Spectacle animált "
+"tálcaikonjaihoz, és jelentse ezt a csomagolási hibát a disztribúciójának."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "A WebP támogatás hiányzik."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Képernyőkép"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Képernyőátjátszás"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1 képpont"
+msgstr[1] "%1 képpont"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "Kis türelmet"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"A felvétel befejezéséhez kattints a villogó piros ikonra a rendszertálcán "
+"vagy nyomja meg a(z) <shortcut>%1</shortcut> gyorsbillentyűt."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"A felvétel befejezéséhez kattints a villogó piros ikonra a rendszertálcán."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "A Spectacle befejezi a felvételt"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "A Spectacle felvesz"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "Kevesebb megjelenítése"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Több"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Képernyőátjátszások"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Képernyőképek"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© Boudhayan Gupta, 2015."

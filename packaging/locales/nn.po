@@ -1,0 +1,1657 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"PO-Revision-Date: 2026-08-02 11:01+0200\n"
+"Last-Translator: Karl Ove Hufthammer <karl@huftis.org>\n"
+"Language-Team: Norwegian Nynorsk <l10n-no@nuug.no>\n"
+"Language: nn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Lokalize 26.11.70\n"
+"X-Environment: kde\n"
+"X-Accelerator-Marker: &\n"
+"X-Text-Markup: kde4\n"
+
+msgid "%"
+msgstr " %"
+
+msgctxt "%1 is an error message"
+msgid "QImageWriter cannot write image: %1"
+msgstr "QImageWriter klarte ikkje lagra bilete: %1"
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your Videos folder."
+msgstr "Eit skjermopptak er no lagra som «%1» i videomappa."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your Pictures folder."
+msgstr "Eit skjermbilete er no lagra som «%1» i biletmappa."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A recording was saved as '%1' to '%2' and the file path of the recording has "
+"been saved to your clipboard."
+msgstr ""
+"Eit skjermopptak er no lagra som «%1» i «%2», og adressa til opptaket er "
+"kopiert til utklippstavla."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '%2'."
+msgstr "Eit skjermopptak vart lagra som «%1» i «%2»."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid ""
+"A screenshot was saved as '%1' to '%2' and the file path of the screenshot "
+"has been saved to your clipboard."
+msgstr ""
+"Eit skjermbilete er no lagra som «%1» i «%2», og adressa til skjermbiletet "
+"er kopiert til utklippstavla."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '%2'."
+msgstr "Eit skjermbilete er no lagra som «%1» i «%2»."
+
+msgctxt "%2 font family %1 font point size"
+msgid "%2 %1pt"
+msgid_plural "%2 %1pts"
+msgstr[0] "%2 %1 punkt"
+msgstr[1] "%2 %1 punkt"
+
+msgctxt "%2 font family, %3 font style name, %1 font point size"
+msgid "%2 %3 %1pt"
+msgid_plural "%2 %3 %1pts"
+msgstr[0] "%2 %3 %1 punkt"
+msgstr[1] "%2 %3 %1 punkt"
+
+msgctxt "0 second delay"
+msgid "No Delay"
+msgstr "Inga forseinking"
+
+msgctxt "@action"
+msgid "Copy"
+msgstr "Kopier"
+
+msgctxt "@action"
+msgid "Copy Location"
+msgstr "Kopier adresse"
+
+msgctxt "@action"
+msgid "Export"
+msgstr "Eksporter"
+
+msgctxt "@action"
+msgid "Extract Text"
+msgstr "Hent ut tekst"
+
+msgctxt "@action"
+msgid "Help"
+msgstr "Hjelp"
+
+msgctxt "@action"
+msgid "Options"
+msgstr "Val"
+
+msgctxt "@action"
+msgid "Save"
+msgstr "Lagra"
+
+msgctxt "@action"
+msgid "Save As…"
+msgstr "Lagra som …"
+
+msgctxt "@action accept selection"
+msgid "Accept"
+msgstr "Godta"
+
+msgctxt "@action cancel selection"
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgctxt "@action edit screenshot"
+msgid "Edit…"
+msgstr "Rediger …"
+
+msgctxt "@action global shortcut"
+msgid "Capture Active Window"
+msgstr "Ta bilete av gjeldande vindauge"
+
+msgctxt "@action global shortcut"
+msgid "Capture Current Monitor"
+msgstr "Ta bilete av gjeldande skjerm"
+
+msgctxt "@action global shortcut"
+msgid "Capture Entire Desktop"
+msgstr "Ta bilete av heile skrivebordet"
+
+msgctxt "@action global shortcut"
+msgid "Capture Rectangular Region"
+msgstr "Ta bilete av skjermutsnitt"
+
+msgctxt "@action global shortcut"
+msgid "Capture Selected Window"
+msgstr "Ta bilete av gjeldande vindauge"
+
+msgctxt "@action global shortcut"
+msgid "Capture Window Under Cursor"
+msgstr "Ta bilete av vindauget under peikaren"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle"
+msgstr "Start Spectacle"
+
+msgctxt "@action global shortcut"
+msgid "Launch Spectacle without capturing"
+msgstr "Start Spectacle utan å ta skjermbilete/-opptak"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Region Recording"
+msgstr "Start/Stopp utsnittsopptak"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Screen Recording"
+msgstr "Start/Stopp skjermopptak"
+
+msgctxt "@action global shortcut"
+msgid "Start/Stop Window Recording"
+msgstr "Start/Stopp vindaugsopptak"
+
+msgctxt "@action in capture mode section"
+msgid "Active Window"
+msgstr "Gjeldande vindauge"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens"
+msgstr "Alle skjermane"
+
+msgctxt "@action in capture mode section"
+msgid "All Screens (Scaled to same size)"
+msgstr "Alle skjermane (skalert til same storleik)"
+
+msgctxt "@action in capture mode section"
+msgid "Current Screen"
+msgstr "Gjeldande skjerm"
+
+msgctxt "@action in capture mode section"
+msgid "Full Screen"
+msgstr "Heile skjermen"
+
+msgctxt "@action in capture mode section"
+msgid "Rectangular Region"
+msgstr "Skjermutsnitt"
+
+msgctxt "@action in capture mode section"
+msgid "Select Window"
+msgstr "Vel vindauge"
+
+msgctxt "@action in capture mode section"
+msgid "Window Under Cursor"
+msgstr "Vindauget under peikaren"
+
+msgctxt "@action select new recording mode"
+msgid "New Recording"
+msgstr "Nytt opptak"
+
+msgctxt "@action select new screenshot mode"
+msgid "New Screenshot"
+msgstr "Nytt skjermbilete"
+
+msgctxt "@action start recording"
+msgid "Record"
+msgstr "Ta opp"
+
+msgctxt "@action:button"
+msgid "Copy to Clipboard"
+msgstr "Kopier til utklippstavla"
+
+msgctxt "@action:button"
+msgid "Open Containing Folder"
+msgstr "Opna foreldermappa"
+
+msgctxt "@action:button"
+msgid "Open in Text Editor"
+msgstr "Opna i skriveprogram"
+
+msgctxt "@action:button close inline notification"
+msgid "Close"
+msgstr "Lukk"
+
+msgctxt "@action:button open screenshot in other application"
+msgid "Other Application…"
+msgstr "Anna program …"
+
+msgctxt "@action:intoolbar arrow line tool"
+msgid "Arrow"
+msgstr "Pil"
+
+msgctxt "@action:intoolbar blur tool"
+msgid "Blur"
+msgstr "Gjer uklar"
+
+msgctxt "@action:intoolbar crop image tool"
+msgid "Crop"
+msgstr "Skjer av"
+
+msgctxt "@action:intoolbar ellipse tool"
+msgid "Ellipse"
+msgstr "Ellipse"
+
+msgctxt "@action:intoolbar freehand line tool"
+msgid "Freehand"
+msgstr "Frihandslinje"
+
+msgctxt "@action:intoolbar highlighter line tool"
+msgid "Highlighter"
+msgstr "Merkjepenn"
+
+msgctxt "@action:intoolbar no tool, to allow dragging"
+msgid "None"
+msgstr "Ingen"
+
+msgctxt "@action:intoolbar number stamp tool"
+msgid "Number"
+msgstr "Tal"
+
+msgctxt "@action:intoolbar pixelate tool"
+msgid "Pixelate"
+msgstr "Pikselering"
+
+msgctxt "@action:intoolbar rectangle tool"
+msgid "Rectangle"
+msgstr "Rektangel"
+
+msgctxt "@action:intoolbar select annotation tool"
+msgid "Select"
+msgstr "Merk"
+
+msgctxt "@action:intoolbar straight line tool"
+msgid "Line"
+msgstr "Linje"
+
+msgctxt "@action:intoolbar text tool"
+msgid "Text"
+msgstr "Tekst"
+
+msgctxt "@action:menu"
+msgid "Extract Text by Language"
+msgstr "Hent ut tekst basert på språk"
+
+msgctxt "@info"
+msgid "<filename>%1</filename>"
+msgstr "<filename>%1</filename>"
+
+msgctxt "@info"
+msgid "An error occurred while attempting to record the screen."
+msgstr "Det oppstod ein feil ved forsøk på skjermopptak."
+
+msgctxt "@info"
+msgid "An error occurred while taking a screenshot."
+msgstr "Det oppstod ein feil ved forsøk på å ta skjermbilete."
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Klarte ikkje lagra skjermbilete, på grunn av feil ved oppretting av mappe:"
+"<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid ""
+"Cannot save screenshot because creating the remote directory failed:<nl/"
+"><filename>%1</filename>"
+msgstr ""
+"Klarte ikkje lagra skjermbilete, på grunn av feil ved oppretting av mappe på "
+"nettverket:<nl/><filename>%1</filename>"
+
+msgctxt "@info"
+msgid "Code found: %1"
+msgstr "Fann kode: %1"
+
+msgctxt "@info"
+msgid "Could not open file descriptor for reading KWin screenshot."
+msgstr "Klarte ikkje filskildrar for lesing av KWin-skjermbilete."
+
+msgctxt "@info"
+msgid "Extracting text from image..."
+msgstr "Hentar ut tekst frå bilete …"
+
+msgctxt "@info"
+msgid "Found QR code with binary content."
+msgstr "Fann QR-kode med binærinnhald."
+
+msgctxt "@info"
+msgid "KWin Screencasting is not available."
+msgstr "Skjermopptak med KWin er ikkje tilgjengeleg."
+
+msgctxt "@info"
+msgid "No screenshot available."
+msgstr "Inkje skjermbilete er tilgjengeleg."
+
+msgctxt "@info"
+msgid "No text found in the image"
+msgstr "Fann ikkje noko tekst i biletet"
+
+msgctxt "@info"
+msgid "OCR is not available."
+msgstr "Tekstattkjenning er ikkje tilgjengeleg."
+
+msgctxt "@info"
+msgid "Please select a region before extracting text"
+msgstr "Vel område før uthenting av tekst"
+
+msgctxt "@info"
+msgid ""
+"Potentially relevant information:\n"
+"%1"
+msgstr ""
+"Potensielt relevant informasjon:\n"
+"%1"
+
+msgctxt "@info"
+msgid "Screen recording is not available on X11."
+msgstr "Skjermopptak er ikkje tilgjengeleg på X11."
+
+msgctxt "@info"
+msgid "Text extraction completed"
+msgstr "Tekstuthenting fullført"
+
+msgctxt "@info"
+msgid "Text extraction failed"
+msgstr "Feil ved tekstuthenting"
+
+msgctxt "@info"
+msgid "The screenshot has been copied to the clipboard."
+msgstr "Skjermbiletet er no kopiert til utklippstavla."
+
+msgctxt "@info"
+msgid ""
+"The screenshot has been saved as <link url=\"%1\">%2</link> and its location "
+"has been copied to clipboard"
+msgstr ""
+"Skjermbiletet er no lagra som <link url=\"%1\">%2</link>, og denne "
+"filadressa er kopiert til utklippstavla."
+
+msgctxt "@info"
+msgid ""
+"The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</"
+"link>"
+msgstr ""
+"Skjermbiletet er no kopiert til utklippstavla og lagra som <link "
+"url=\"%1\">%2</link>."
+
+msgctxt "@info"
+msgid "The screenshot was saved as <link url=\"%1\">%2</link>"
+msgstr "Skjermbiletet er no lagra som <link url=\"%1\">%2</link>."
+
+msgctxt "@info"
+msgid "The selected video format does not support audio."
+msgstr "Det valde videoformatet støttar ikkje lyd."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because a screen containing the target region changed in a "
+"way that disrupted the recording."
+msgstr ""
+"Straumen vart lukka, då ein skjerm som hadde målområdet vart endra på ein "
+"måte som forstyrra opptaket."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target screen changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Straumen vart lukka, då målskjermen vart endra på ein måte som forstyrra "
+"opptaket."
+
+msgctxt "@info"
+msgid ""
+"The stream closed because the target window changed in a way that disrupted "
+"the recording."
+msgstr ""
+"Straumen vart lukka, då målvindauget vart endra på ein måte som forstyrra "
+"opptaket."
+
+msgctxt "@info"
+msgid ""
+"The video has been saved as <link url=\"%1\">%2</link> and its location has "
+"been copied to clipboard"
+msgstr ""
+"Skjermbiletet er no lagra som <link url=\"%1\">%2</link>, og denne "
+"filadressa er kopiert til utklippstavla."
+
+msgctxt "@info"
+msgid "The video location has been copied to the clipboard."
+msgstr "Adressa til videofila er kopiert til utklippstavla."
+
+msgctxt "@info"
+msgid "The video was saved as <link url=\"%1\">%2</link>"
+msgstr "Vidoen er no lagra som <link url=\"%1\">%2</link>."
+
+msgctxt "@info"
+msgid "Unsupported KWin screenshot type metadata: %1"
+msgstr "Ikkje-støtta metadata for KWin-skjermbilete: %1"
+
+msgctxt "@info The variables are language names, e.g. 'English and German'"
+msgid "%1 and %2"
+msgstr "%1 og %2"
+
+msgctxt "@info basic crop tool explanation"
+msgid "Click and drag to make a selection."
+msgstr "Trykk og dra for å laga utval."
+
+msgctxt "@info crop tool explanation"
+msgid ""
+"Click and drag to make a selection.\n"
+"Double click the selection to accept and crop.\n"
+"Right click to clear the selection."
+msgstr ""
+"Trykk og dra for å markera utval.\n"
+"Dobbeltklikk på utvalet for å godta og skjera av.\n"
+"Høgreklikk for å nullstilla utvalet."
+
+msgctxt "@info, %1 is a file format like 'png', 'jpg'"
+msgid "Bad format for KWin screenshot: %1"
+msgstr "Ugyldig format for KWin-skjermbilete: %1"
+
+msgctxt "@info, %1 is a file path"
+msgid "Unable to save recording. Could not move file to location: %1"
+msgstr ""
+"Klarte ikkje lagra opptak. Klarte ikkje flytta fila til ny plassering: %1"
+
+msgctxt "@info, %1 is an error code"
+msgid "pipe2() failed for KWin screenshot: %1"
+msgstr "Mislukka pipe2()-kall for KWin-skjermbilete: %1"
+
+msgctxt "@info, %1 is an error message"
+msgid ""
+"KWin screenshot request failed:\n"
+"%1"
+msgstr ""
+"Mislukka førespurnad om KWin-skjermbilete:\n"
+"%1"
+
+msgctxt "@info, %1 is the error message"
+msgid "There was a problem sharing the image: %1"
+msgstr "Det oppstod ein feil ved deling av biletet: %1"
+
+msgctxt "@info, %1 is the height"
+msgid "Bad height for KWin screenshot: %1"
+msgstr "Ugyldig høgd for KWin-skjermbilete: %1"
+
+msgctxt "@info, %1 is the width"
+msgid "Bad width for KWin screenshot: %1"
+msgstr "Ugyldig breidd for KWin-skjermbilete: %1"
+
+msgctxt "@info:notification"
+msgid "Text copied to clipboard.<nl/>Languages used: %1"
+msgstr "Tekst kopiert til utklippstavla.<nl/>Brukte språk: %1"
+
+msgctxt "@info:notification title"
+msgid "Text Extracted"
+msgstr "Tekst henta ut"
+
+msgctxt "@info:shell"
+msgid "%1 is not a valid mode for --record"
+msgstr "%1 er ikkje ein gyldig modus for «--record»"
+
+msgctxt "@info:shell"
+msgid ""
+"--scaled is only allowed together with -f/--fullscreen and will be ignored"
+msgstr ""
+"«--scaled» kan berre brukast saman med «-f»/«--fullscreen», og vert derfor "
+"ignorert."
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Output file URL must be a valid URL with a file name"
+msgstr ""
+"Klarte ikkje eksportera video: Adressa til utfila må vera ei gyldig adresse "
+"som inneheld eit"
+
+msgctxt "@info:shell"
+msgid ""
+"Failed to export video: Temporary file URL must be an existing local file"
+msgstr ""
+"Klarte ikkje eksportera video: Adressa til mellombels fil må vera ei lokal "
+"fil som finst frå før"
+
+msgctxt "@info:shell"
+msgid "Failed to record: File URL is not a local file"
+msgstr "Klarte ikkje gjera opptak: Filadressa viser ikkje til ei lokal fil"
+
+msgctxt "@info:shell"
+msgid "Failed to select screen: No screen contained the mouse cursor position"
+msgstr "Klarte ikkje velja skjerm: Ingen skjerm inneheldt musepeikaren"
+
+msgctxt "@info:shell"
+msgid "Failed to select window: No window found"
+msgstr "Klarte ikkje velja vindauge: Fann ingen vindauge"
+
+msgctxt "@info:shell"
+msgid "Screen recording canceled"
+msgstr "Skjermopptak avbrote"
+
+msgctxt "@info:shell"
+msgid "Window recording canceled"
+msgstr "Vindaugsopptak avbrote"
+
+msgctxt "@info:shell, %1 is a directory path"
+msgid "Failed to record: Unable to create folder (%1)"
+msgstr "Klarte ikkje gjera opptak: Klarte ikkje oppretta mappa (%1)"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select screen: %1"
+msgstr "Klarte ikkje velja skjerm: %1"
+
+msgctxt "@info:shell, %1 is an error message"
+msgid "Failed to select window: %1"
+msgstr "Klarte ikkje velja vindauge: %1"
+
+msgctxt "@info:shell, %1 is the output file URL"
+msgid "Failed to record: Output file URL is not a local file (%1)"
+msgstr ""
+"Klarte ikkje gjera opptak: Filadressa til målfila viser ikkje til ei lokal "
+"fil (%1)"
+
+msgctxt "@info:shell, %1 is the temporary URL"
+msgid "Failed to record: Temporary file URL is not a local file (%1)"
+msgstr ""
+"Klarte ikkje gjera opptak: Adressa til den mellombelse fila viser ikkje til "
+"ei lokal fil (%1)"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc).\n"
+"If disabled, the pop-up is captured along with the parent window"
+msgstr ""
+"Ta berre bilete av gjeldande sprettoppvindauge (for eksempel ein meny eller "
+"ei hjelpeboble).\n"
+"Viss det ikkje er kryssa av her, vert sprettoppvindauget med i biletet av "
+"foreldervindauget."
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording"
+msgstr "Ta med lyd frå mikrofonen på opptaket"
+
+msgctxt "@info:tooltip"
+msgid "Include audio from the default microphone in the recording."
+msgstr "Ta med lyd frå standard mikrofon på opptaket."
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording"
+msgstr "Ta med lyd som vert avspela på systemet, på opptaket"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Include the audio that is currently playing on the system in the recording."
+msgstr "Ta med lyd som vert avspela på systemet, på opptaket."
+
+msgctxt "@info:tooltip"
+msgid "Quit Spectacle after manually saving or copying the image"
+msgstr ""
+"Avslutt Spectacle etter manuell lagring eller kopiering av skjermbilete"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to 45 degree increments"
+msgstr "Shift: Lås til 45-gradars steg"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Shift: Snap to diagonal movements\n"
+"Control: Resize from center"
+msgstr ""
+"Shift: Lås til diagonale rørsler\n"
+"Ctrl: Endra storleik med midten som utgangspunkt"
+
+msgctxt "@info:tooltip"
+msgid "Shift: Snap to straight lines"
+msgstr "Shift: Lås til rette linjer"
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the recording"
+msgstr "Vis musepeikaren på skjermopptaket."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screen recording."
+msgstr "Vis musepeikaren på skjermopptaket."
+
+msgctxt "@info:tooltip"
+msgid "Show the mouse cursor in the screenshot image"
+msgstr "Vis musepeikaren på skjermbilete."
+
+msgctxt "@info:tooltip"
+msgid "Show the window shadow"
+msgstr "Vis vindaugsskuggen"
+
+msgctxt "@info:tooltip"
+msgid ""
+"Show the window title bar, the minimize/maximize/close buttons, and the "
+"window border"
+msgstr ""
+"Vis tittellinja, knappane minimer/maksimer/lukk og ramma rundt vindauget"
+
+msgctxt "@info:tooltip"
+msgid "The strength of the effect."
+msgstr "Styrke på effekten."
+
+msgctxt "@info:tooltip"
+msgid "This feature is not supported on the current platform"
+msgstr "Denne funksjonen er ikkje støtta på denne plattforma"
+
+msgctxt "@info:tooltip subtitle for recording tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to finish recording"
+msgstr ""
+"Opptakstid: %1\n"
+"Trykk for å avslutta opptaket"
+
+msgctxt "@info:tooltip subtitle for rendering tray icon"
+msgid ""
+"Time recorded: %1\n"
+"Click to stop rendering early (this will lose data)"
+msgstr ""
+"Opptakstid: %1\n"
+"Trykk for å avslutta oppteikning tidleg (fører til datatap)"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording"
+msgstr "Spectacle gjer opptak"
+
+msgctxt "@info:tooltip title for recording tray icon"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle gjer opptak med lyd"
+
+msgctxt "@info:tooltip title for rendering tray icon"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle gjer klar opptaket"
+
+msgctxt "@item 0 delay special value"
+msgid "No Delay"
+msgstr "Inga forseinking"
+
+msgctxt "@item recording mode"
+msgid "Full Screen"
+msgstr "Heile skjermen"
+
+msgctxt "@item recording mode"
+msgid "Rectangular Region"
+msgstr "Skjermutsnitt"
+
+msgctxt "@item recording mode"
+msgid "Window"
+msgstr "Vindauge"
+
+msgctxt "@item:inlistbox"
+msgid "Orientation and Script Detection"
+msgstr "Attkjenning av retning og skriftsystem"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "Animated WebP (better than GIF)"
+msgstr "Animert WebP (betre enn GIF)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "GIF (compatible, but inefficient)"
+msgstr "GIF (kompatibelt, men lite effektivt)"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "MP4/H.264"
+msgstr "MP4/H.264"
+
+msgctxt "@item:inlistbox Container/encoder"
+msgid "WebM/VP9"
+msgstr "WebM/VP9"
+
+msgctxt "@label:slider strength of effect"
+msgid "Strength:"
+msgstr "Styrke:"
+
+msgctxt "@label:spinbox"
+msgid "Delay:"
+msgstr "Forseinking:"
+
+msgctxt "@option:check"
+msgid "Capture On Click"
+msgstr "Ta bilete ved museklikk"
+
+msgctxt "@option:check"
+msgid "Capture the current pop-up only"
+msgstr "Ta berre bilete av gjeldande sprettopp"
+
+msgctxt "@option:check"
+msgid "Include mouse pointer"
+msgstr "Ta med musepeikaren"
+
+msgctxt "@option:check"
+msgid "Include window shadow"
+msgstr "Ta med vindaugsskugge"
+
+msgctxt "@option:check"
+msgid "Include window titlebar and borders"
+msgstr "Ta med tittellinje og vindaugsramme"
+
+msgctxt "@option:check"
+msgid "Quit after manual Save or Copy"
+msgstr "Avslutt etter manuell lagring/kopiering"
+
+msgctxt "@option:check"
+msgid "Record microphone"
+msgstr "Ta opp mikrofonlyd"
+
+msgctxt "@option:check"
+msgid "Record system audio"
+msgstr "Ta opp systemlyd"
+
+msgctxt "@option:check for recordings"
+msgid "Include mouse pointer"
+msgstr "Ta med musepeikaren"
+
+msgctxt "@option:check for recordings"
+msgid "Record microphone"
+msgstr "Ta opp mikrofonlyd"
+
+msgctxt "@option:check for recordings"
+msgid "Record system audio"
+msgstr "Ta opp systemlyd"
+
+msgctxt "@option:check for screenshots"
+msgid "Include mouse pointer"
+msgstr "Ta med musepeikaren"
+
+msgctxt "@title:group"
+msgid "Make a Recording:"
+msgstr "Ta skjermopptak:"
+
+msgctxt "@title:group"
+msgid "Options"
+msgstr "Val"
+
+msgctxt "@title:group"
+msgid "Screenshot Settings"
+msgstr "Innstillingar for skjermbilete"
+
+msgctxt "@title:group"
+msgid "Take a Screenshot:"
+msgstr "Ta skjermbilete:"
+
+msgctxt "@title:menu"
+msgid "Export"
+msgstr "Eksporter"
+
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Hjelp"
+
+msgctxt "@title:menu"
+msgid "Recording Modes"
+msgstr "Opptaksmodusar"
+
+msgctxt "@title:menu"
+msgid "Recording Settings"
+msgstr "Innstillingar for skjermopptak"
+
+msgctxt "@title:menu"
+msgid "Screenshot Modes"
+msgstr "Skjermbiletmodusar"
+
+msgctxt "@title:menu"
+msgid "Screenshot Settings"
+msgstr "Innstillingar for skjermbilete"
+
+msgctxt "@title:tab"
+msgid "Recording"
+msgstr "Skjermopptak"
+
+msgctxt "@title:tab"
+msgid "Screenshot"
+msgstr "Skjermbilete"
+
+msgctxt "@title:window"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 sekund"
+msgstr[1] "%1 sekund"
+
+msgctxt "@title:window Unsaved Screenshot"
+msgid "Unsaved"
+msgstr "Ulagra"
+
+msgid "A screenshot was saved to your clipboard."
+msgstr "Eit skjermbilete er kopiert til utklippstavla."
+
+msgid "Accept on click-and-release"
+msgstr "Godta ved klikk-og-slepp"
+
+msgid "Accept region selection on click-and-release"
+msgstr "Godta utsnittsval ved klikk-og-slepp."
+
+msgid "After taking a screenshot:"
+msgstr "Etter å ha teke eit skjermbilete:"
+
+msgid "Always"
+msgstr "Alltid"
+
+msgid "Annotate"
+msgstr "Legg til påteikningar"
+
+msgid "Cancel (%1 second)"
+msgid_plural "Cancel (%1 seconds)"
+msgstr[0] "Avbryt (%1 sekund)"
+msgstr[1] "Avbryt (%1 sekund)"
+
+msgid "Cancel:"
+msgstr "Avbryt:"
+
+msgid "Cannot save an empty screenshot image."
+msgstr "Kan ikkje lagra tomt skjermbilete."
+
+msgid "Cannot save screenshot. Error while opening file."
+msgstr "Klarte ikkje lagra skjermbilete. Feil ved opning av fil."
+
+msgid "Cannot save screenshot. Error while writing file."
+msgstr "Klarte ikkje lagra skjermbilete. Feil ved skriving av fil."
+
+msgid "Cannot save screenshot. Error while writing temporary local file."
+msgstr ""
+"Klarte ikkje lagra skjermbilete. Feil ved skriving av mellombels lokal fil."
+
+msgid "Cannot save screenshot. The save filename is invalid."
+msgstr "Klarte ikkje lagra skjermbilete. Filnamnet er ugyldig."
+
+msgid "Capture a rectangular region of the screen"
+msgstr "Ta bilete av eit utsnitt av skjermen."
+
+msgid "Capture on click"
+msgstr "Ta bilete ved museklikk"
+
+msgid ""
+"Capture only the current pop-up window (like a menu, tooltip etc) when "
+"taking a screenshot of a window. If disabled, the pop-up is captured along "
+"with the parent window."
+msgstr ""
+"Ta berre bilete av gjeldande sprettopp­vindauge (for eksempel ein meny eller "
+"ei hjelpeboble) når du tek bilete av vindauge.\n"
+"Viss det ikkje er kryssa av her, vert sprettopp­vindauget med i biletet av "
+"foreldervindauget."
+
+msgid "Capture the active window"
+msgstr "Ta bilete av gjeldande vindauge."
+
+msgid "Capture the current monitor"
+msgstr "Ta bilete av gjeldande skjerm."
+
+msgid "Capture the current pop-up only"
+msgstr "Ta berre bilete av gjeldande sprettopp"
+
+msgid "Capture the entire desktop (default)"
+msgstr "Ta bilete av heile skrivebordet (standard)."
+
+msgid ""
+"Capture the window currently under the cursor, excluding parents of pop-up "
+"menus"
+msgstr ""
+"Ta bilete av vindauget under peikaren, men ikkje foreldervindauge til "
+"sprettoppvindauge."
+
+msgid ""
+"Capture the window currently under the cursor, including parents of pop-up "
+"menus"
+msgstr ""
+"Ta bilete av vindauget under peikaren, også foreldervindauge til "
+"sprettoppvindauge."
+
+msgid "Clipboard action which should be executed after the screenshot is taken"
+msgstr "Utklippstavle-handling som skal gjerast når skjermbiletet er teke"
+
+msgid "Close after extraction (skips auto-save)"
+msgstr "Lukk etter uthenting (hoppar over autolagring)"
+
+msgid "Compression Quality:"
+msgstr "Biletkvalitet:"
+
+msgid "Compression quality for lossy file formats"
+msgstr "Biletkvalitet ved lagring til filformat med kvalitetstap"
+
+msgid "Configure Spectacle…"
+msgstr "Set opp Spectacle …"
+
+msgid "Copy file location to clipboard"
+msgstr "Kopierer filadressa til utklippstavla"
+
+msgid "Copy image to clipboard"
+msgstr "Kopier biletet til utklippstavla"
+
+msgid "Create new selection rectangle:"
+msgstr "Vel nytt utsnitt:"
+
+msgctxt "Decimal number of seconds"
+msgid " seconds"
+msgstr " sekund"
+
+msgctxt "Decimal number of seconds"
+msgid "%1 seconds"
+msgstr "%1 sekund"
+
+msgid "Default filename"
+msgstr "Standard biletfilnamn"
+
+msgid "Default languages for OCR text recognition"
+msgstr "Standardspråk for tekstattkjenning"
+
+msgid "Default save image format"
+msgstr "Standard biletformat for lagring"
+
+msgid "Default video format"
+msgstr "Standard videoformat"
+
+msgid "Delay"
+msgstr "Forseinking"
+
+msgid "Delay:"
+msgstr "Forseinking:"
+
+msgid "Do not copy anything"
+msgstr "Ikkje kopier noko"
+
+msgid "Do not take a screenshot automatically"
+msgstr "Ikkje ta skjermbilete automatisk"
+
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "karl@huftis.org"
+
+msgid "Filename:"
+msgstr "Filnamn:"
+
+msgid "Fill Color"
+msgstr "Fyllfarge"
+
+msgid "Fill:"
+msgstr "Fyll:"
+
+msgid "Finish recording"
+msgstr "Avslutt opptak"
+
+msgid "Font Color"
+msgstr "Skriftfarge"
+
+msgid "Font:"
+msgstr "Skrift:"
+
+msgid "For lossy image formats like JPEG"
+msgstr "For biletformat med kvalitetstap, som JPEG"
+
+msgid "General:"
+msgstr "Generelt:"
+
+msgid "Help"
+msgstr "Hjelp"
+
+msgid "Image Zoom"
+msgstr "Biletforstørring"
+
+msgid "In background mode, copy screenshot file path to clipboard"
+msgstr ""
+"I bakgrunnsmodus, kopier filadressa til skjermbiletet til utklippstavla."
+
+msgid ""
+"In background mode, copy screenshot image to clipboard, unless -o is also "
+"used."
+msgstr ""
+"I bakgrunnsmodus, kopier skjermbiletet til utklippstavla, med mindre òg «-o» "
+"er brukt."
+
+msgid "In background mode, delay before taking the shot (in milliseconds)"
+msgstr "I bakgrunnsmodus, vent før skjermbilettaking (milliskund)."
+
+msgid ""
+"In background mode, do not pop up a notification when the screenshot is taken"
+msgstr "I bakgrunnsmodus, ikkje vis melding på skjermen når bilete vert teke."
+
+msgid "In background mode, exclude decorations in the screenshot"
+msgstr "I bakgrunnsmodus, ikkje ta med vindaugspynt i skjermbiletet."
+
+msgid "In background mode, exclude shadows in the screenshot"
+msgstr "I bakgrunnsmodus, ikkje ta med skuggar i skjermbiletet."
+
+msgid "In background mode, include pointer in the screenshot"
+msgstr "I bakgrunnsmodus, ikkje ta med musepeikaren i skjermbiletet."
+
+msgid "In background mode, save image to specified file"
+msgstr "I bakgrunnsmodus, lagra biletet til vald fil."
+
+msgid "Include mouse pointer"
+msgstr "Ta med musepeikaren"
+
+msgid "Include window shadow"
+msgstr "Ta med vindaugsskugge"
+
+msgid "Include window titlebar and borders"
+msgstr "Ta med tittellinje og vindaugsramme"
+
+msgctxt "Integer number of seconds"
+msgid " second"
+msgid_plural " seconds"
+msgstr[0] " sekund"
+msgstr[1] " sekund"
+
+msgctxt "Integer number of seconds"
+msgid "%2 second"
+msgid_plural "%2 seconds"
+msgstr[0] "%2 sekund"
+msgstr[1] "%2 sekund"
+
+msgid "KDE Screenshot Utility"
+msgstr "KDE-verktøy for skjermbilete"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Magnifier"
+msgstr "+ Shift: vis forstørringsrute"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Move in 1 pixel steps"
+msgstr "+ Shift: flytt i steg på 1 piksel"
+
+msgctxt "Keyboard action"
+msgid "+ Shift: Resize in 1 pixel steps"
+msgstr "+ Shift: endra storleik i steg på 1 piksel"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys"
+msgstr "Piltastane"
+
+msgctxt "Keyboard action"
+msgid "Arrow keys + Alt"
+msgstr "Piltastane + Alt"
+
+msgctxt "Keyboard action"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "Keyboard action"
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Languages for OCR:"
+msgstr "Språk for OCR:"
+
+msgid "Last path used for \"save as\" action"
+msgstr "Førre adresse brukt i «Lagra som»-handling"
+
+msgid "Launch Spectacle without taking a screenshot"
+msgstr "Start Spectacle utan å ta eit bilete."
+
+msgid "Math/Equation Detection"
+msgstr "Automatisk oppdaging av matteformlar"
+
+msgctxt "Mouse action"
+msgid "Double-click"
+msgstr "Dobbeltklikk"
+
+msgctxt "Mouse action"
+msgid "Drag handles"
+msgstr "Dra i handtaka til utsnittet"
+
+msgctxt "Mouse action"
+msgid "Drag inside selection rectangle"
+msgstr "Dra inni utsnittet"
+
+msgctxt "Mouse action"
+msgid "Drag outside selection rectangle"
+msgstr "Dra utanfor utsnittet"
+
+msgctxt "Mouse action"
+msgid "Release left-click"
+msgstr "Slepp venstre museknapp"
+
+msgctxt "Mouse action"
+msgid "Right-click"
+msgstr "Høgreklikk"
+
+msgid "Move selection rectangle:"
+msgstr "Flytt utsnittet:"
+
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Karl Ove Hufthammer"
+
+msgid "Never"
+msgstr "Aldri"
+
+msgid "New Screenshot"
+msgstr "Nytt skjermbilete"
+
+msgid "No OCR language data available."
+msgstr "Manglar språkdata for tekstattkjenning."
+
+msgid "Number for number annotations"
+msgstr "Tal for talpåteikningar"
+
+msgid "Number:"
+msgstr "Tal:"
+
+msgid "OCR engine is initializing…"
+msgstr "Tekstattkjenningsmotor startar …"
+
+msgid "OCR engine is not available."
+msgstr "Tekstattkjenningsmotor er ikkje tilgjengeleg."
+
+msgid "OCR functionality is not available"
+msgstr "Tekstattkjenning (OCR) er ikkje tilgjengeleg"
+
+msgid "OCR is not available. Please install Tesseract OCR."
+msgstr ""
+"Tekstattkjenningsmotor er ikkje tilgjengeleg. Installer programmet "
+"Tesseract OCR."
+
+msgid ""
+"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"screenshot tool."
+msgstr ""
+"På Wayland krev Spectacle KDE Plasma sin KWin-samansetjar, som ikkje er "
+"tilgjengeleg. Bruk Spectacle på KDE Plasma, eller bruk eit anna "
+"skjermbiletverktøy."
+
+msgid "Only capture the current pop up menu"
+msgstr "Ta berre bilete av gjeldande sprettoppmeny"
+
+msgid "Open Default Screenshots Folder"
+msgstr "Opna standard skjermbiletmappe"
+
+msgid "Open a new Spectacle window"
+msgstr "Opna nytt Spectacle-vindauge"
+
+msgid "Open and edit existing screenshot file"
+msgstr "Opna og rediger eksisterande skjermbiletfil."
+
+msgctxt "Open the screenshot we just saved"
+msgid "Open"
+msgstr "Opna"
+
+msgid "Orientation and Script Detection"
+msgstr "Attkjenning av retning og skriftsystem"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Play"
+msgstr "Spel"
+
+msgid ""
+"Please install the required packages:\n"
+"• tesseract\n"
+"• tesseract language data (e.g., tesseract-ocr-eng for English)"
+msgstr ""
+"Installer desse pakkane:\n"
+"– tesseract\n"
+"– tesseract-språkdata (eks. «tesseract-ocr-nor» for norsk)"
+
+msgid "Press screenshot key to:"
+msgstr "Trykk skjermbilettasten for å:"
+
+msgctxt "Preview of the user configured filename"
+msgid "Preview:"
+msgstr "Eksempel:"
+
+msgid "Printing failed. The printer failed to initialize."
+msgstr "Feil ved utskrift. Klarte ikkje starta skrivaren."
+
+msgid "Quit Spectacle after manually saving or copying the image."
+msgstr ""
+"Avslutt Spectacle etter manuell lagring eller kopiering av skjermbilete."
+
+msgid "Quit after manual Save or Copy"
+msgstr "Avslutt etter manuell lagring/kopiering"
+
+msgid "Quit after saving or copying an image"
+msgstr "Avslutt etter lagring eller kopiering av skjermbilete"
+
+msgid ""
+"Record the screen using the given mode. Modes:\n"
+"- r, region\n"
+"- s, screen\n"
+"- w, window"
+msgstr ""
+"Ta opptak av skjermen med valt modus. Tilgjengelege modusar:\n"
+"- r, skjermutsnitt\n"
+"- s, skjerm\n"
+"- w, vindauge"
+
+msgid "Recording Settings"
+msgstr "Innstillingar for skjermopptak"
+
+msgctxt "Recording in progress, %1 is the length of the recording so far"
+msgid ""
+"Recording:\n"
+"%1"
+msgstr ""
+"Tek opp:\n"
+"%1"
+
+msgid "Rectangular Region Selection"
+msgstr "Rektangelutval"
+
+msgid "Redo"
+msgstr "Gjer om"
+
+msgid "Remember selected area:"
+msgstr "Hugs merkt område:"
+
+msgid "Remember the last rectangular region"
+msgstr "Hugs det siste området for skjermutsnitt"
+
+msgid "Reset selection:"
+msgstr "Nullstill utsnittet:"
+
+msgid "Resize selection rectangle:"
+msgstr "Endra storleik på utsnittet:"
+
+msgid "Return focus to Spectacle"
+msgstr "Gje fokus tilbake til Spectacle"
+
+msgid "Save &Location:"
+msgstr "&Lagra i:"
+
+msgid "Save Location:"
+msgstr "Lagra i:"
+
+msgid "Save file to default folder"
+msgstr "Lagra fila til standardmappa"
+
+msgid "Save screenshot automatically after it is taken"
+msgstr "Lagra automatisk biletet etter taking"
+
+msgctxt "Settings category"
+msgid "General"
+msgstr "Generelt"
+
+msgctxt "Settings category"
+msgid "Image Saving"
+msgstr "Biletlagring"
+
+msgctxt "Settings category"
+msgid "Shortcuts"
+msgstr "Snøggtastar"
+
+msgctxt "Settings category"
+msgid "Video Saving"
+msgstr "Videolagring"
+
+msgid "Shadow"
+msgstr "Skugge"
+
+msgid "Share"
+msgstr "Del"
+
+msgid "Shortcuts"
+msgstr "Snøggtastar"
+
+msgid "Show magnifier:"
+msgstr "Vis forstørringsrute:"
+
+msgid "Show the mouse cursor in the screenshot image."
+msgstr "Vis musepeikaren på skjermbilete."
+
+msgid "Show the window shadow when taking a screenshot of a window."
+msgstr "Ta med vindaugsskuggen på skjermbilete."
+
+msgid ""
+"Show the window title bar and border when taking a screenshot of a window."
+msgstr "Ta med tittellinja og ramma rundt vindauge på skjermbilete."
+
+msgctxt "Size, width×height"
+msgid "%1×%2"
+msgstr "%1 × %2"
+
+msgid "Spectacle"
+msgstr "Spectacle"
+
+msgid ""
+"Spectacle will close after text extraction and automatic saving will be "
+"skipped."
+msgstr ""
+"Spectacle vert lukka etter tekstuthenting, og automatisk lagring vert hoppa "
+"over."
+
+msgid "Start in DBus-Activation mode"
+msgstr "Start i DBus-aktiveringsmodus."
+
+msgid "Start in GUI mode (default)"
+msgstr "Start i grafisk grensesnitt (standard)."
+
+msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgstr "Start nytt Spectacle-vindauge utan å registrera med D-Bus."
+
+msgid "Stroke Color"
+msgstr "Strekfarge"
+
+msgid "Stroke Width"
+msgstr "Strekbreidd"
+
+msgid "Stroke:"
+msgstr "Strek:"
+
+msgid "Take Screenshot:"
+msgstr "Ta skjermbilete:"
+
+msgid "Take a new Screenshot"
+msgstr "Ta nytt skjermbilete"
+
+msgid "Take a new screenshot"
+msgstr "Ta nytt skjermbilete"
+
+msgid "Take a screenshot and exit without showing the GUI"
+msgstr "Ta skjermbilete og avslutt utan å visa det grafiske grensesnittet."
+
+msgid "Take full screen screenshot"
+msgstr "Ta bilete av heile skjermen"
+
+msgid "Take rectangular screenshot"
+msgstr "Ta bilete av skjermutsnitt"
+
+msgid "Take screenshot on click"
+msgstr "Ta skjermbilete ved klikk"
+
+msgid "Text Recognition (OCR)"
+msgstr "Tekstattkjenning (OCR)"
+
+msgid "Text extraction:"
+msgstr "Tekstuthenting:"
+
+msgid "The filename template used when saving screencasts"
+msgstr "Filnamnmalen brukt ved lagring av skjermopptak"
+
+msgid "The filename template used when saving screenshots"
+msgstr "Filnamnmalen brukt ved lagring av skjermbilete"
+
+msgid "The last used region the user selected"
+msgstr "Området for skjermutsnitt som brukaren valde førre gong"
+
+msgid "The path of the file saved last"
+msgstr "Adressa til den siste lagra fila"
+
+msgid "To save to a sub-folder"
+msgstr "For å lagra til undermappe"
+
+msgid "Unable to save image. Could not upload file to remote location."
+msgstr ""
+"Klarte ikkje lagra skjermbilete. Feil ved opplasting til eksternt område."
+
+msgid "Undo"
+msgstr "Angra"
+
+msgid "Until Spectacle is closed"
+msgstr "Til Spectacle vert lukka"
+
+msgid "Use last-used capture mode"
+msgstr "Ta bilete med sist brukte metode"
+
+msgid "Use light background"
+msgstr "Bruk lys bakgrunn"
+
+msgid "Wait for a click before taking screenshot. Invalidates delay"
+msgstr "Vent på klikk før skjermbilettaking (ignorerer oppgjeven ventetid)."
+
+msgid "Wait for a mouse click before capturing the screenshot image."
+msgstr "Vent på museklikk før skjermfotografering."
+
+msgid ""
+"What should happen if print key is pressed when Spectacle is already running"
+msgstr ""
+"Kva som skal skje når ein trykker tasten for skjermbilete når programmet alt "
+"køyrer"
+
+msgid "What to do when Spectacle is launched"
+msgstr "Kva som skal skje ved oppstart av Spectacle"
+
+msgid "When launching Spectacle:"
+msgstr "Når Spectacle vert starta:"
+
+msgid ""
+"When used with -f/--fullscreen, capture all screens scaled to the same size"
+msgstr ""
+"Når det vert brukt med «-f/--fullscreen», ta bilete av alle skjermane "
+"skalert til same storleik."
+
+msgid "Whether microphone audio is included in the recording"
+msgstr "Om lyd frå mikrofonen skal takast med på opptaket"
+
+msgid "Whether system audio is included in the recording"
+msgstr "Om systemlyder som takast med på opptaket"
+
+msgid "Whether the mouse cursor is included in the screenshot"
+msgstr "Om musepeikaren òg skal takast med i skjermbiletet"
+
+msgid "Whether the mouse cursor is included in the video"
+msgstr "Om musepeikaren òg skal takast med i skjermopptaket"
+
+msgid ""
+"Whether the screenshot should be captured after selecting the region and "
+"releasing the mouse"
+msgstr ""
+"Om det skal takast bilete direkte etter val av skjermutsnitt (når ein slepp "
+"museknappen)"
+
+msgid "Whether the window decorations are included in the screenshot"
+msgstr "Om vindaugspynt òg skal takast med i skjermbiletet"
+
+msgid "Whether the window shadow is included in the screenshot"
+msgstr "Om vindaugsskuggen òg skal takast med i skjermbiletet"
+
+msgid "Whether to use a light color mask in the region selection dialog"
+msgstr "Om det skal brukast ein lys skjermbakgrunn i skjermutsnitt-veljaren"
+
+msgid "While Spectacle is running"
+msgstr "Når Spectacle køyrer"
+
+msgid "While holding Shift"
+msgstr "Når «Shift»-tasten vert halden inne"
+
+msgid ""
+"You can use the following placeholders in the filename, which will be "
+"replaced with actual text when the file is saved:"
+msgstr ""
+"Du kan bruka følgjande plasshaldarar i filnamnet. Dei vert då bytte ut med "
+"den aktuelle teksten når fila vert lagra:"
+
+msgid "Zoom:"
+msgstr "Forstørring:"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM"
+msgstr "AM/PM"
+
+msgctxt "filename placeholder description"
+msgid "AM/PM or am/pm (localized)"
+msgstr "AM/PM eller am/pm (basert på språkversjon)"
+
+msgctxt "filename placeholder description"
+msgid "Day (01–31)"
+msgstr "Dag (01–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (1–31)"
+msgstr "Dag (1–31)"
+
+msgctxt "filename placeholder description"
+msgid "Day (long name)"
+msgstr "Dag (langt namn)"
+
+msgctxt "filename placeholder description"
+msgid "Day (short name)"
+msgstr "Dag (kort namn)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (00–23)"
+msgstr "Time (00–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (01–12)"
+msgstr "Time (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (0–23)"
+msgstr "Time (0–23)"
+
+msgctxt "filename placeholder description"
+msgid "Hour (1–12)"
+msgstr "Time (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (000–999)"
+msgstr "Millisekund (000–999)"
+
+msgctxt "filename placeholder description"
+msgid "Millisecond (0–999)"
+msgstr "Millisekund (0–999)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (00–59)"
+msgstr "Minutt (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Minute (0–59)"
+msgstr "Minutt (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Month (01–12)"
+msgstr "Månad (01–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (1–12)"
+msgstr "Månad (1–12)"
+
+msgctxt "filename placeholder description"
+msgid "Month (long name)"
+msgstr "Månad (langt namn)"
+
+msgctxt "filename placeholder description"
+msgid "Month (short name)"
+msgstr "Månad (kort namn)"
+
+msgctxt "filename placeholder description"
+msgid "Second (00–59)"
+msgstr "Sekund (00–59)"
+
+msgctxt "filename placeholder description"
+msgid "Second (0–59)"
+msgstr "Sekund (0–59)"
+
+msgctxt "filename placeholder description"
+msgid "Seconds since the Unix epoch"
+msgstr "Sekund sidan start på Unix-epoken"
+
+msgctxt "filename placeholder description"
+msgid "Sequential numbering, padded by inserting additional '#' characters"
+msgstr "Talfølgje, eventuelt med leiande 0-ar basert på talet på #-teikn"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (long name)"
+msgstr "Tidssone (langt namn)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone (short name)"
+msgstr "Tidssone (kort namn)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±0000)"
+msgstr "Tidssone-forskyving (±0000)"
+
+msgctxt "filename placeholder description"
+msgid "Timezone offset (±00:00)"
+msgstr "Tidssone-forskyving (±00:00)"
+
+msgctxt "filename placeholder description"
+msgid "Window Title"
+msgstr "Vindaugstittel"
+
+msgctxt "filename placeholder description"
+msgid "Year (2 digit)"
+msgstr "Årstal (to siffer)"
+
+msgctxt "filename placeholder description"
+msgid "Year (4 digit)"
+msgstr "Årstal (fire siffer)"
+
+msgctxt "filename placeholder description"
+msgid "am/pm"
+msgstr "am/pm"
+
+msgctxt "missing webp support notification message"
+msgid ""
+"Please install Qt Image Formats to get animated system tray icons for "
+"Spectacle, and then report this packaging issue to your distributor."
+msgstr ""
+"Installert Qt Image Format-biblioteket for å få animerte systemtrau-ikon for "
+"Spectacle, og meld så frå om pakkefeilen til distribusjonen din."
+
+msgctxt "missing webp support notification title"
+msgid "WebP support is missing."
+msgstr "Manglar WebP-støtte."
+
+msgctxt "part of default image filename template"
+msgid "Screenshot"
+msgstr "Skjermbilete"
+
+msgctxt "part of default video filename template"
+msgid "Screencast"
+msgstr "Skjermopptak"
+
+msgctxt "px: pixels"
+msgid "%1px"
+msgid_plural "%1px"
+msgstr[0] "%1 piksel"
+msgstr[1] "%1 pikslar"
+
+msgctxt "recording notification message"
+msgid "Please wait"
+msgstr "Vent litt"
+
+msgctxt "recording notification message with shortcut"
+msgid ""
+"To finish the recording, click the pulsing red System Tray icon or press "
+"<shortcut>%1</shortcut>."
+msgstr ""
+"Trykk det på pulserande raude ikonet i systemtrauet bruk snøggtasten "
+"<shortcut>%1</shortcut> for å avslutta opptaket."
+
+msgctxt "recording notification message without shortcut"
+msgid "To finish the recording, click the pulsing red System Tray icon."
+msgstr ""
+"Trykk det på pulserande raude ikonet i systemtrauet for å avslutta opptaket."
+
+msgctxt "recording notification title"
+msgid "Spectacle is Finishing the Recording"
+msgstr "Spectacle gjer klar opptaket"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording"
+msgstr "Spectacle gjer opptak"
+
+msgctxt "recording notification title"
+msgid "Spectacle is Recording with Sound"
+msgstr "Spectacle gjer opptak med lyd"
+
+msgctxt "show fewer filename placeholder templates"
+msgid "Show Fewer"
+msgstr "Vis færre"
+
+msgctxt "show more filename placeholder templates"
+msgid "Show More"
+msgstr "Vis fleire"
+
+msgctxt "translatable folder name"
+msgid "Screencasts"
+msgstr "Skjermopptak"
+
+msgctxt "translatable folder name"
+msgid "Screenshots"
+msgstr "Skjermbilete"
+
+msgid "© 2015 Boudhayan Gupta"
+msgstr "© 2015 Boudhayan Gupta"
