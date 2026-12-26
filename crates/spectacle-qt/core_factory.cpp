@@ -4,6 +4,7 @@
 #include <QMetaObject>
 #include <QObject>
 #include <QPointer>
+#include <QVariantMap>
 
 #include "export_shim.h"
 #include "spectacle-qt/src/core.cxxqt.h"
@@ -357,6 +358,65 @@ void spectacle_qt_core_ocr_timeout()
         return;
     }
     QMetaObject::invokeMethod(object, "ocrTimeout", Qt::DirectConnection);
+}
+
+namespace {
+QVariantMap coreOcrLanguageMap()
+{
+    QObject *object = g_spectacleCore.data();
+    if (!object) {
+        return {};
+    }
+    QVariant mapVariant;
+    const bool invoked = QMetaObject::invokeMethod(object,
+                                                   "ocrAvailableLanguages",
+                                                   Qt::DirectConnection,
+                                                   Q_RETURN_ARG(QVariant, mapVariant));
+    return (invoked && mapVariant.canConvert<QVariantMap>()) ? mapVariant.toMap()
+                                                            : QVariantMap();
+}
+}
+
+bool spectacle_qt_core_ocr_available()
+{
+    QObject *object = g_spectacleCore.data();
+    return object && object->property("ocrAvailable").toBool();
+}
+
+int spectacle_qt_core_ocr_status()
+{
+    QObject *object = g_spectacleCore.data();
+    return object ? object->property("ocrStatus").toInt() : 0;
+}
+
+QStringList spectacle_qt_core_ocr_language_codes()
+{
+    return coreOcrLanguageMap().keys();
+}
+
+QStringList spectacle_qt_core_ocr_language_names()
+{
+    const QVariantMap map = coreOcrLanguageMap();
+    QStringList names;
+    for (auto it = map.cbegin(); it != map.cend(); ++it) {
+        names.append(it.value().toString());
+    }
+    return names;
+}
+
+bool spectacle_qt_core_start_ocr_with_language(const QString &languageCode)
+{
+    QObject *object = g_spectacleCore.data();
+    if (!object) {
+        return false;
+    }
+    bool result = false;
+    const bool invoked = QMetaObject::invokeMethod(object,
+                                                   "startOcrExtractionWithLanguage",
+                                                   Qt::DirectConnection,
+                                                   Q_RETURN_ARG(bool, result),
+                                                   Q_ARG(QString, languageCode));
+    return invoked && result;
 }
 
 void spectacle_qt_core_clipboard_set_text(const QString &text)

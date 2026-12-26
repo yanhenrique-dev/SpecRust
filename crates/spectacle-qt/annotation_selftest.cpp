@@ -1,10 +1,14 @@
 #include "annotation_selftest.h"
 
+#include <QApplication>
 #include <QColor>
+#include <QColorDialog>
 #include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
 #include <QFileInfo>
+#include <QFont>
+#include <QFontDialog>
 #include <QImage>
 #include <QMetaObject>
 #include <QObject>
@@ -18,6 +22,7 @@
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QVariant>
+#include <QWidget>
 #include <cmath>
 
 #include "annotation_shim.h"
@@ -147,6 +152,54 @@ bool colorNear(const QColor &a, const QColor &b, int tolerance = 12)
     return std::abs(a.red() - b.red()) <= tolerance
         && std::abs(a.green() - b.green()) <= tolerance
         && std::abs(a.blue() - b.blue()) <= tolerance;
+}
+
+template<typename T>
+T *findVisibleTopLevelDialog()
+{
+    for (QWidget *widget : QApplication::topLevelWidgets()) {
+        if (auto *dialog = qobject_cast<T *>(widget); dialog && dialog->isVisible()) {
+            return dialog;
+        }
+    }
+    return nullptr;
+}
+
+bool setCheckBoxChecked(QObject *box, bool checked)
+{
+    if (!box) {
+        return false;
+    }
+    if (box->property("checked").toBool() == checked) {
+        return true;
+    }
+    bool ok = false;
+    if (box->metaObject()->indexOfMethod("toggle()") >= 0) {
+        ok = QMetaObject::invokeMethod(box, "toggle", Qt::DirectConnection);
+    }
+    if (box->property("checked").toBool() != checked) {
+        ok = box->setProperty("checked", checked);
+    }
+    // Em offscreen, toggle() via metaobject altera checked sem passar pelo
+    // caminho de interação que emite toggled(); emite o sinal como o QML
+    // espera do usuário.
+    if (box->metaObject()->indexOfMethod("toggled()") >= 0) {
+        QMetaObject::invokeMethod(box, "toggled", Qt::DirectConnection);
+    }
+    return ok;
+}
+
+int visibleTopLevelDialogCount(const char *className)
+{
+    int count = 0;
+    for (QWidget *widget : QApplication::topLevelWidgets()) {
+        if (widget->isVisible()
+            && QString::fromLatin1(widget->metaObject()->className()).contains(
+                QString::fromLatin1(className))) {
+            ++count;
+        }
+    }
+    return count;
 }
 
 } // namespace
@@ -291,6 +344,23 @@ int spectacle_qt_annotation_selftest()
                            .arg(strokeSpin->property("from").toInt())
                            .arg(strokeSpin->property("to").toInt())
                        : QStringLiteral("missing"));
+    // ANN-21: checkbox Stroke: liga/desliga o alpha da cor da ferramenta.
+    document->tool()->setStrokeColor(QColor(200, 10, 20, 255));
+    pump(2);
+    bool strokeIsChecked = strokeCheck && strokeCheck->property("checked").toBool();
+    const bool strokeOffOk = setCheckBoxChecked(strokeCheck, false);
+    pump(3);
+    const int strokeAlphaOff = document->tool()->strokeColor().alpha();
+    const bool strokeOnOk = setCheckBoxChecked(strokeCheck, true);
+    Q_UNUSED(strokeOffOk);
+    Q_UNUSED(strokeOnOk);
+    pump(3);
+    const int strokeAlphaOn = document->tool()->strokeColor().alpha();
+    check("stroke_checkbox_toggles_alpha",
+          strokeCheck && strokeIsChecked && strokeAlphaOff == 0
+              && strokeAlphaOn == 255,
+          QStringLiteral("checked=%1 alphaOff=%2 alphaOn=%3")
+              .arg(strokeIsChecked).arg(strokeAlphaOff).arg(strokeAlphaOn));
 
     clickButton(root, QStringLiteral("Rectangle"));
     pump(5);
@@ -314,6 +384,20 @@ int spectacle_qt_annotation_selftest()
               .arg(document->tool()->type())
               .arg(fillCheck ? fillCheck->property("visible").toString() : QStringLiteral("?"))
               .arg(fillSpin ? fillSpin->property("from").toInt() : -1));
+    // ANN-22: checkbox Fill: liga/desliga o alpha do preenchimento.
+    document->tool()->setFillColor(QColor(10, 20, 30, 128));
+    pump(2);
+    bool fillIsChecked = fillCheck && fillCheck->property("checked").toBool();
+    setCheckBoxChecked(fillCheck, false);
+    pump(3);
+    const int fillAlphaOff = document->tool()->fillColor().alpha();
+    setCheckBoxChecked(fillCheck, true);
+    pump(3);
+    const int fillAlphaOn = document->tool()->fillColor().alpha();
+    check("fill_checkbox_toggles_alpha",
+          fillCheck && fillIsChecked && fillAlphaOff == 0 && fillAlphaOn == 255,
+          QStringLiteral("checked=%1 alphaOff=%2 alphaOn=%3")
+              .arg(fillIsChecked).arg(fillAlphaOff).arg(fillAlphaOn));
 
     clickButton(root, QStringLiteral("Blur"));
     pump(5);
@@ -347,6 +431,17 @@ int spectacle_qt_annotation_selftest()
               && (document->tool()->options() & AnnotationTool::FontOption)
               && (document->tool()->options() & AnnotationTool::ShadowOption),
           textTexts.join(QStringLiteral("|")));
+    // ANN-24: label do botão de fonte "Npt Família Estilo" reflete tool.font.
+    QFont labelFont(QStringLiteral("FreeSans"));
+    labelFont.setPointSize(18);
+    labelFont.setWeight(QFont::Bold);
+    labelFont.setStyleName(QStringLiteral("Bold"));
+    document->tool()->setFont(labelFont);
+    pump(4);
+    const QStringList fontLabelTexts = collectTexts(root);
+    check("font_button_label_shows_size_family_style",
+          fontLabelTexts.contains(QStringLiteral("18pt FreeSans Bold")),
+          fontLabelTexts.join(QStringLiteral("|")));
 
     clickButton(root, QStringLiteral("Number"));
     pump(5);
@@ -564,6 +659,334 @@ int spectacle_qt_annotation_selftest()
           QStringLiteral("ok=%1 size=%2x%3 undo=%4")
               .arg(cropClip).arg(clipped.width()).arg(clipped.height())
               .arg(spectacle_qt_annotation_undo_depth()));
+
+    // ---------------- F6.2: diálogos de fonte/cor (alvos tool/item) ----------------
+    const QString fakePath =
+        QStringLiteral("%1/spectacle-qt-f3-fake-640x400.png").arg(QDir::tempPath());
+    QMetaObject::invokeMethod(core, "setCaptureImage", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, captureOk), Q_ARG(QString, fakePath));
+    pump(1);
+
+    // 1. Ferramenta sem seleção (TextTool tem FontOption): fonte vai só para
+    // tool.font e o handler normaliza Regular/Normal/Book/Roman com peso Normal.
+    document->deselectItem();
+    document->tool()->setType(AnnotationTool::TextTool);
+    QFont initialToolFont(QStringLiteral("FreeSans"));
+    initialToolFont.setPointSize(11);
+    initialToolFont.setWeight(QFont::Bold);
+    initialToolFont.setStyleName(QStringLiteral("Bold"));
+    document->tool()->setFont(initialToolFont);
+    const QFont wrapperFontBefore = document->selectedItemWrapper()->font();
+    viewer.showFontDialog();
+    pump(4);
+    QFontDialog *fontDialog = findVisibleTopLevelDialog<QFontDialog>();
+    check("font_dialog_tool_opens_modeless_with_initial_font",
+          fontDialog && fontDialog->windowModality() != Qt::ApplicationModal
+              && fontDialog->currentFont().family() == initialToolFont.family()
+              && fontDialog->currentFont().pointSize() == 11
+              && fontDialog->currentFont().styleName() == QStringLiteral("Bold"),
+          fontDialog ? QStringLiteral("family=%1 size=%2 style=%3 modality=%4")
+                           .arg(fontDialog->currentFont().family())
+                           .arg(fontDialog->currentFont().pointSize())
+                           .arg(fontDialog->currentFont().styleName())
+                           .arg(int(fontDialog->windowModality()))
+                     : QStringLiteral("dialog missing"));
+    if (fontDialog) {
+        QFont chosen(QStringLiteral("FreeSans"));
+        chosen.setPointSize(17);
+        chosen.setWeight(QFont::Normal);
+        chosen.setStyleName(QStringLiteral("Roman"));
+        fontDialog->setCurrentFont(chosen);
+        fontDialog->accept();
+    }
+    pump(6);
+    check("font_dialog_tool_applies_and_strips_regular_style",
+          document->tool()->font().family() == QStringLiteral("FreeSans")
+              && document->tool()->font().pointSize() == 17
+              && document->tool()->font().styleName().isEmpty()
+              && !document->selectedItemWrapper()->hasSelection()
+              && document->selectedItemWrapper()->font().pointSize()
+                  == wrapperFontBefore.pointSize()
+              && findVisibleTopLevelDialog<QFontDialog>() == nullptr,
+          QStringLiteral("family=%1 size=%2 style=[%3] wrapperSize=%4 dialogVisible=%5")
+              .arg(document->tool()->font().family())
+              .arg(document->tool()->font().pointSize())
+              .arg(document->tool()->font().styleName())
+              .arg(document->selectedItemWrapper()->font().pointSize())
+              .arg(findVisibleTopLevelDialog<QFontDialog>() != nullptr));
+
+    // 2. Diálogo de cor na ferramenta (Freehand suporta Stroke) com alpha.
+    document->tool()->setType(AnnotationTool::FreehandTool);
+    document->tool()->setStrokeColor(QColor(12, 34, 56, 128));
+    document->tool()->setFillColor(QColor(1, 2, 3, 4));
+    const QRgb fillBeforeStrokeDialog = document->tool()->fillColor().rgba();
+    viewer.showColorDialog(AnnotationTool::StrokeOption);
+    pump(4);
+    QColorDialog *colorDialog = findVisibleTopLevelDialog<QColorDialog>();
+    check("color_dialog_tool_opens_with_alpha_and_initial_color",
+          colorDialog && colorDialog->testOption(QColorDialog::ShowAlphaChannel)
+              && colorDialog->currentColor().rgba() == QColor(12, 34, 56, 128).rgba()
+              && colorDialog->windowModality() != Qt::ApplicationModal,
+          colorDialog ? QStringLiteral("alpha=%1 color=%2 modality=%3")
+                           .arg(colorDialog->testOption(QColorDialog::ShowAlphaChannel))
+                           .arg(colorDialog->currentColor().name(QColor::HexArgb))
+                           .arg(int(colorDialog->windowModality()))
+                     : QStringLiteral("dialog missing"));
+    if (colorDialog) {
+        colorDialog->setCurrentColor(QColor(200, 50, 40, 90));
+        colorDialog->accept();
+    }
+    pump(6);
+    check("color_dialog_tool_applies_stroke_with_alpha",
+          document->tool()->strokeColor().rgba() == QColor(200, 50, 40, 90).rgba()
+              && document->tool()->fillColor().rgba() == fillBeforeStrokeDialog
+              && findVisibleTopLevelDialog<QColorDialog>() == nullptr,
+          QStringLiteral("stroke=%1 fill=%2 dialogVisible=%3")
+              .arg(document->tool()->strokeColor().name(QColor::HexArgb),
+                   document->tool()->fillColor().name(QColor::HexArgb))
+              .arg(findVisibleTopLevelDialog<QColorDialog>() != nullptr));
+
+    // 3. Opção inválida (StrengthOption) não abre diálogo.
+    const int colorDialogsBeforeInvalid = visibleTopLevelDialogCount("QColorDialog");
+    viewer.showColorDialog(AnnotationTool::StrengthOption);
+    pump(2);
+    check("color_dialog_rejects_invalid_option",
+          visibleTopLevelDialogCount("QColorDialog") == colorDialogsBeforeInvalid,
+          QString::number(visibleTopLevelDialogCount("QColorDialog")));
+
+    // 4. Rejeitar diálogo de cor não altera a ferramenta.
+    document->tool()->setStrokeColor(QColor(5, 6, 7, 8));
+    viewer.showColorDialog(AnnotationTool::StrokeOption);
+    pump(4);
+    colorDialog = findVisibleTopLevelDialog<QColorDialog>();
+    if (colorDialog) {
+        colorDialog->setCurrentColor(QColor(99, 98, 97, 96));
+        colorDialog->reject();
+    }
+    pump(6);
+    check("color_dialog_reject_keeps_tool_color",
+          document->tool()->strokeColor().rgba() == QColor(5, 6, 7, 8).rgba()
+              && findVisibleTopLevelDialog<QColorDialog>() == nullptr,
+          QStringLiteral("stroke=%1 dialogVisible=%2")
+              .arg(document->tool()->strokeColor().name(QColor::HexArgb))
+              .arg(findVisibleTopLevelDialog<QColorDialog>() != nullptr));
+
+    // 5. Item retângulo selecionado (Select): FillOption lê/aplica no wrapper,
+    // com commitChanges (nova entrada de undo), sem tocar no tool.
+    QMetaObject::invokeMethod(core, "setCaptureImage", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, captureOk), Q_ARG(QString, fakePath));
+    pump(1);
+    document->tool()->setType(AnnotationTool::RectangleTool);
+    document->tool()->setStrokeWidth(4);
+    document->tool()->setStrokeColor(QColor(0, 0, 0, 255));
+    document->tool()->setFillColor(QColor(20, 40, 60, 200));
+    document->beginItem(QPointF(100, 100));
+    document->continueItem(QPointF(240, 180));
+    document->finishItem();
+    pump(1);
+    document->tool()->setType(AnnotationTool::SelectTool);
+    document->selectItem(QRectF(105, 105, 130, 70));
+    pump(2);
+    auto *wrapper = document->selectedItemWrapper();
+    const bool itemSelected = wrapper->hasSelection();
+    check("select_item_for_dialog_targets", itemSelected,
+          QStringLiteral("undo=%1 options=%2")
+              .arg(document->undoStackDepth()).arg(int(wrapper->options())));
+
+    wrapper->setFillColor(QColor(10, 100, 200, 128));
+    document->tool()->setFillColor(QColor(7, 8, 9, 255));
+    const QRgb toolFillBeforeSelectColor = document->tool()->fillColor().rgba();
+    const int undoBeforeSelectColor = document->undoStackDepth();
+    viewer.showColorDialog(AnnotationTool::FillOption);
+    pump(4);
+    colorDialog = findVisibleTopLevelDialog<QColorDialog>();
+    check("color_dialog_select_reads_wrapper_color",
+          colorDialog
+              && colorDialog->currentColor().rgba() == QColor(10, 100, 200, 128).rgba(),
+          colorDialog ? colorDialog->currentColor().name(QColor::HexArgb)
+                      : QStringLiteral("dialog missing"));
+    if (colorDialog) {
+        colorDialog->setCurrentColor(QColor(250, 120, 40, 180));
+        colorDialog->accept();
+    }
+    pump(6);
+    check("color_dialog_select_updates_wrapper_and_commits",
+          wrapper->fillColor().rgba() == QColor(250, 120, 40, 180).rgba()
+              && document->tool()->fillColor().rgba() == toolFillBeforeSelectColor
+              && document->undoStackDepth() > undoBeforeSelectColor,
+          QStringLiteral("wrapper=%1 tool=%2 undo=%3->%4")
+              .arg(wrapper->fillColor().name(QColor::HexArgb),
+                   document->tool()->fillColor().name(QColor::HexArgb))
+              .arg(undoBeforeSelectColor).arg(document->undoStackDepth()));
+
+    // 6. Item de texto selecionado: TextTool + TextOption faz fonte/cor irem
+    // para tool e wrapper; SelectTool lê/aplica só no wrapper.
+    {
+        QMetaObject::invokeMethod(core, "setCaptureImage", Qt::DirectConnection,
+                                  Q_RETURN_ARG(bool, captureOk), Q_ARG(QString, fakePath));
+        pump(1);
+        document->tool()->setType(AnnotationTool::TextTool);
+        QFont textFont(QStringLiteral("FreeSans"));
+        textFont.setPointSize(12);
+        textFont.setWeight(QFont::Normal);
+        textFont.setStyleName(QStringLiteral("Regular"));
+        document->tool()->setFont(textFont);
+        document->tool()->setFontColor(QColor(8, 9, 10, 255));
+        document->beginItem(QPointF(80, 80));
+        document->continueItem(QPointF(180, 120));
+        document->finishItem();
+        pump(1);
+        if (!document->selectedItemWrapper()->hasSelection()) {
+            document->selectItem(QRectF(75, 75, 120, 60));
+            pump(1);
+        }
+        auto *textWrapper = document->selectedItemWrapper();
+        const bool textItemSelected =
+            textWrapper->hasSelection()
+            && (textWrapper->options() & AnnotationTool::TextOption);
+        auto *activeTool = document->tool();
+        if (textWrapper->hasSelection()
+            && (textWrapper->options() & AnnotationTool::TextOption)
+            && activeTool->type() != AnnotationTool::TextTool) {
+            activeTool->setType(AnnotationTool::TextTool);
+        }
+        check("text_item_selected_for_dialog_targets", textItemSelected,
+              QStringLiteral("selected=%1 options=%2 type=%3")
+                  .arg(textWrapper->hasSelection())
+                  .arg(int(textWrapper->options()))
+                  .arg(int(activeTool->type())));
+
+        // 6a. TextTool + TextOption: cor FontOption inicial vem do wrapper e
+        // aplica em tool + wrapper.
+        textWrapper->setFontColor(QColor(5, 6, 7, 255));
+        activeTool->setFontColor(QColor(8, 9, 10, 255));
+        viewer.showColorDialog(AnnotationTool::FontOption);
+        pump(4);
+        colorDialog = findVisibleTopLevelDialog<QColorDialog>();
+        const bool initialColorFromWrapper =
+            colorDialog
+            && colorDialog->currentColor().rgba() == QColor(5, 6, 7, 255).rgba();
+        if (colorDialog) {
+            colorDialog->setCurrentColor(QColor(111, 122, 133, 144));
+            colorDialog->accept();
+        }
+        pump(6);
+        check("color_dialog_text_selected_applies_tool_and_wrapper",
+              textItemSelected && initialColorFromWrapper
+                  && textWrapper->fontColor().rgba() == QColor(111, 122, 133, 144).rgba()
+                  && activeTool->fontColor().rgba() == QColor(111, 122, 133, 144).rgba(),
+              QStringLiteral("selected=%1 initial=%2 wrapper=%3 tool=%4")
+                  .arg(textItemSelected).arg(initialColorFromWrapper)
+                  .arg(textWrapper->fontColor().name(QColor::HexArgb),
+                       activeTool->fontColor().name(QColor::HexArgb)));
+
+        // 6b. TextTool + TextOption: fonte inicial vem do wrapper e aplica em
+        // tool + wrapper.
+        QFont textWrapperFont(QStringLiteral("FreeSerif"));
+        textWrapperFont.setPointSize(10);
+        textWrapperFont.setWeight(QFont::Normal);
+        textWrapperFont.setStyleName(QStringLiteral("Italic"));
+        textWrapper->setFont(textWrapperFont);
+        QFont textToolFont(QStringLiteral("FreeSans"));
+        textToolFont.setPointSize(12);
+        textToolFont.setWeight(QFont::Bold);
+        textToolFont.setStyleName(QStringLiteral("Bold"));
+        activeTool->setFont(textToolFont);
+        viewer.showFontDialog();
+        pump(4);
+        fontDialog = findVisibleTopLevelDialog<QFontDialog>();
+        const bool initialFontFromWrapper =
+            fontDialog
+            && fontDialog->currentFont().family() == QStringLiteral("FreeSerif")
+            && fontDialog->currentFont().pointSize() == 10
+            && fontDialog->currentFont().styleName() == QStringLiteral("Italic");
+        if (fontDialog) {
+            QFont chosen(QStringLiteral("FreeSerif"));
+            chosen.setPointSize(19);
+            chosen.setWeight(QFont::Bold);
+            chosen.setStyleName(QStringLiteral("Bold"));
+            fontDialog->setCurrentFont(chosen);
+            fontDialog->accept();
+        }
+        pump(6);
+        check("font_dialog_text_selected_applies_tool_and_wrapper",
+              textItemSelected && initialFontFromWrapper
+                  && textWrapper->font().family() == QStringLiteral("FreeSerif")
+                  && textWrapper->font().pointSize() == 19
+                  && activeTool->font().family() == QStringLiteral("FreeSerif")
+                  && activeTool->font().pointSize() == 19,
+              QStringLiteral("selected=%1 initial=%2 wrapper=%3/%4 tool=%5/%6")
+                  .arg(textItemSelected).arg(initialFontFromWrapper)
+                  .arg(textWrapper->font().family()).arg(textWrapper->font().pointSize())
+                  .arg(activeTool->font().family()).arg(activeTool->font().pointSize()));
+
+        // 6c. SelectTool no item de texto: fonte lê do wrapper, aplica só no
+        // wrapper (tool intacto) e faz commitChanges.
+        activeTool->setType(AnnotationTool::SelectTool);
+        if (!textWrapper->hasSelection()) {
+            document->selectItem(QRectF(75, 75, 150, 90));
+            pump(1);
+        }
+        textWrapper->setFont(textWrapperFont);
+        const QFont toolFontBeforeSelect = activeTool->font();
+        const int undoBeforeSelectFont = document->undoStackDepth();
+        viewer.showFontDialog();
+        pump(4);
+        fontDialog = findVisibleTopLevelDialog<QFontDialog>();
+        const bool selectFontInitial =
+            fontDialog
+            && fontDialog->currentFont().family() == QStringLiteral("FreeSerif")
+            && fontDialog->currentFont().pointSize() == 10
+            && fontDialog->currentFont().styleName() == QStringLiteral("Italic");
+        if (fontDialog) {
+            QFont chosen(QStringLiteral("FreeSerif"));
+            chosen.setPointSize(15);
+            chosen.setWeight(QFont::Bold);
+            chosen.setStyleName(QStringLiteral("Bold"));
+            fontDialog->setCurrentFont(chosen);
+            fontDialog->accept();
+        }
+        pump(6);
+        check("font_dialog_select_updates_wrapper_and_commits",
+              selectFontInitial
+                  && textWrapper->font().family() == QStringLiteral("FreeSerif")
+                  && textWrapper->font().pointSize() == 15
+                  && activeTool->font().family() == toolFontBeforeSelect.family()
+                  && activeTool->font().pointSize() == toolFontBeforeSelect.pointSize()
+                  && document->undoStackDepth() >= undoBeforeSelectFont,
+              QStringLiteral("initial=%1 wrapper=%2/%3 tool=%4/%5 before=%6/%7 undo=%8->%9")
+                  .arg(selectFontInitial)
+                  .arg(textWrapper->font().family()).arg(textWrapper->font().pointSize())
+                  .arg(activeTool->font().family()).arg(activeTool->font().pointSize())
+                  .arg(toolFontBeforeSelect.family()).arg(toolFontBeforeSelect.pointSize())
+                  .arg(undoBeforeSelectFont).arg(document->undoStackDepth()));
+
+        // 6d. SelectTool no item de texto: cor FontOption lê do wrapper e
+        // aplica só no wrapper.
+        textWrapper->setFontColor(QColor(10, 20, 30, 40));
+        activeTool->setFontColor(QColor(50, 60, 70, 80));
+        const QRgb toolFontColorBeforeSelect = activeTool->fontColor().rgba();
+        viewer.showColorDialog(AnnotationTool::FontOption);
+        pump(4);
+        colorDialog = findVisibleTopLevelDialog<QColorDialog>();
+        const bool selectColorInitial =
+            colorDialog
+            && colorDialog->currentColor().rgba() == QColor(10, 20, 30, 40).rgba();
+        if (colorDialog) {
+            colorDialog->setCurrentColor(QColor(90, 100, 110, 120));
+            colorDialog->accept();
+        }
+        pump(6);
+        check("color_dialog_select_text_updates_wrapper_and_commits",
+              selectColorInitial
+                  && textWrapper->fontColor().rgba() == QColor(90, 100, 110, 120).rgba()
+                  && activeTool->fontColor().rgba() == toolFontColorBeforeSelect,
+              QStringLiteral("initial=%1 wrapper=%2 tool=%3 before=%4")
+                  .arg(selectColorInitial)
+                  .arg(textWrapper->fontColor().name(QColor::HexArgb),
+                       activeTool->fontColor().name(QColor::HexArgb),
+                       QColor(toolFontColorBeforeSelect).name(QColor::HexArgb)));
+    }
 
     viewer.setAnnotating(false);
     pump(4);

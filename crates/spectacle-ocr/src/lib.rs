@@ -8,6 +8,7 @@
 #![forbid(unsafe_code)]
 
 pub mod language;
+pub mod menu;
 pub mod messages;
 pub mod state;
 pub mod status;
@@ -15,6 +16,10 @@ pub mod status;
 pub use language::{
     InitialSelection, MAX_OCR_LANGUAGES, MIN_OCR_LANGUAGES, OSD_LANGUAGE, discover_languages,
     iso_code_for_tesseract, language_display_name, select_initial_languages, validate_languages,
+};
+pub use menu::{
+    LanguageMenu, LanguageMenuEntry, OCR_MENU_ICON, OCR_MENU_INITIALIZING_MESSAGE,
+    OCR_MENU_NO_DATA_MESSAGE, OCR_MENU_TITLE, OCR_MENU_UNAVAILABLE_MESSAGE, build_language_menu,
 };
 pub use messages::{
     INLINE_BEHAVIOR_DELAY, INLINE_BEHAVIOR_TIMEOUT, INLINE_CONTROL_BUSY, INLINE_SUBTYPE_OCR,

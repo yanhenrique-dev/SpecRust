@@ -667,8 +667,16 @@ void CaptureWindow::copyLocation()
 }
 
 void CaptureWindow::showPreferencesDialog() {}
-void CaptureWindow::showFontDialog() {}
-void CaptureWindow::showColorDialog(int option) { Q_UNUSED(option); }
+void CaptureWindow::showFontDialog()
+{
+    spectacle_qt_annotation_show_font_dialog(this, spectacle_qt_annotation_document_variant());
+}
+void CaptureWindow::showColorDialog(int option)
+{
+    spectacle_qt_annotation_show_color_dialog(this,
+                                              spectacle_qt_annotation_document_variant(),
+                                              option);
+}
 void CaptureWindow::showPrintDialog()
 {
     if (m_mode == Overlay) {

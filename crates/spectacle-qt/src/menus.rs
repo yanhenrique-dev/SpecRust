@@ -9,6 +9,7 @@
 #![allow(unsafe_code)]
 #![allow(non_snake_case)]
 
+use std::collections::BTreeMap;
 use std::pin::Pin;
 
 use cxx_qt::CxxQtType;
@@ -19,6 +20,10 @@ use crate::config;
 
 const SECTION_PREFIX: &str = "\u{1}section:";
 const SEPARATOR_TEXT: &str = "\u{1}separator";
+const SUBMENU_PREFIX: &str = "\u{1}submenu:";
+const SUBITEM_PREFIX: &str = "\u{1}subitem:";
+const ENDSUBMENU_TEXT: &str = "\u{1}endsubmenu";
+const OCR_KIND_BASE: i32 = 10_000;
 
 #[derive(Debug, Clone)]
 struct MenuEntry {
@@ -129,6 +134,16 @@ pub mod qobject {
         fn export_manager_open_with_dialog() -> bool;
         #[cxx_name = "spectacle_qt_export_manager_invoke_share"]
         fn export_manager_share() -> bool;
+        #[cxx_name = "spectacle_qt_core_ocr_available"]
+        fn ocr_available() -> bool;
+        #[cxx_name = "spectacle_qt_core_ocr_status"]
+        fn ocr_status() -> i32;
+        #[cxx_name = "spectacle_qt_core_ocr_language_codes"]
+        fn ocr_language_codes() -> QStringList;
+        #[cxx_name = "spectacle_qt_core_ocr_language_names"]
+        fn ocr_language_names() -> QStringList;
+        #[cxx_name = "spectacle_qt_core_start_ocr_with_language"]
+        fn start_ocr_with_language(language_code: &QString) -> bool;
     }
 
     unsafe extern "RustQt" {
@@ -319,7 +334,14 @@ macro_rules! menu_struct {
     };
 }
 
-menu_struct!(ExportMenuRust);
+#[allow(non_snake_case)]
+#[derive(Default)]
+pub struct ExportMenuRust {
+    pub visible: bool,
+    pending: Vec<i32>,
+    ocr_codes: Vec<String>,
+}
+
 menu_struct!(OptionsMenuRust);
 menu_struct!(HelpMenuRust);
 menu_struct!(ScreenshotModeMenuRust);
@@ -349,10 +371,49 @@ where
 
 impl qobject::ExportMenu {
     pub fn popup_export(mut self: Pin<&mut Self>, item: *mut cxx_qt::QObject) {
+        let status = spectacle_ocr::OcrStatus::from_i32(qobject::ocr_status())
+            .unwrap_or(spectacle_ocr::OcrStatus::Ready);
+        let codes = qobject::ocr_language_codes();
+        let names = qobject::ocr_language_names();
+        let mut languages = BTreeMap::new();
+        for (code, name) in codes.iter().zip(names.iter()) {
+            languages.insert(String::from(code), String::from(name));
+        }
+        let ocr_menu =
+            spectacle_ocr::build_language_menu(qobject::ocr_available(), status, &languages);
+
         let mut entries = vec![
             action("Open Default Screenshots Folder", -1, true, 1),
             action("Print…", -1, true, 2),
+            action(
+                format!(
+                    "{SUBMENU_PREFIX}{}|{}",
+                    spectacle_ocr::OCR_MENU_ICON,
+                    spectacle_ocr::OCR_MENU_TITLE
+                ),
+                -1,
+                ocr_menu.enabled,
+                0,
+            ),
         ];
+        let mut ocr_codes: Vec<String> = Vec::new();
+        for entry in &ocr_menu.entries {
+            let kind = match &entry.code {
+                Some(code) => {
+                    let index = ocr_codes.len();
+                    ocr_codes.push(code.clone());
+                    OCR_KIND_BASE + index as i32
+                }
+                None => 0,
+            };
+            entries.push(action(
+                format!("{SUBITEM_PREFIX}{}", entry.text),
+                -1,
+                entry.enabled,
+                kind,
+            ));
+        }
+        entries.push(action(ENDSUBMENU_TEXT, -1, true, 0));
         if qobject::menu_purpose_available() {
             entries.push(action("Share", -1, true, 5));
         }
@@ -365,10 +426,12 @@ impl qobject::ExportMenu {
             entries.push(separator());
         }
         entries.push(action("Other Application…", -1, true, 3));
-        entries.push(separator());
-        entries.push(action("Extract Text by Language", -1, false, 4));
         if begin_popup(self.as_mut(), item, 0, &entries).is_some() {
-            self.as_mut().rust_mut().pending = entries.iter().map(|e| e.kind).collect();
+            {
+                let mut rust = self.as_mut().rust_mut();
+                rust.pending = entries.iter().map(|e| e.kind).collect();
+                rust.ocr_codes = ocr_codes;
+            }
             if !*self.visible() {
                 self.as_mut().rust_mut().visible = true;
                 self.as_mut().visible_changed();
@@ -382,6 +445,15 @@ impl qobject::ExportMenu {
             .get(index.max(0) as usize)
             .copied()
             .unwrap_or(0);
+        if kind >= OCR_KIND_BASE {
+            let language_index = (kind - OCR_KIND_BASE) as usize;
+            if let Some(code) = self.ocr_codes.get(language_index) {
+                let code_q = QString::from(code.as_str());
+                let started = qobject::start_ocr_with_language(&code_q);
+                eprintln!("EXPORT_MENU_ACTION ocr language={code} started={started}");
+            }
+            return;
+        }
         match kind {
             1 => {
                 let url = config::load_settings().image_save.image_save_location;
@@ -397,7 +469,6 @@ impl qobject::ExportMenu {
                 let opened = qobject::export_manager_open_with_dialog();
                 eprintln!("EXPORT_MENU_ACTION other application opened={opened}");
             }
-            4 => eprintln!("EXPORT_MENU_ACTION ocr languages (F6)"),
             5 => {
                 let opened = qobject::export_manager_share();
                 eprintln!("EXPORT_MENU_ACTION share opened={opened}");

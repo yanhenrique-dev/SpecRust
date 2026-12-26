@@ -5,7 +5,7 @@ for more information.
 EXPORT_TEST PASS temp_dir_valid
 EXPORT_TEST PASS source_image_saved
 EXPORT_TEST PASS kio_shim_available
-kf.kio.workers.file: copy() QUrl("file:///tmp/spectacle.sBMbso") to QUrl("file:///root/spectacle-export-selftest-1853184/kio-remote/nested/remote.png") mode= -1
+kf.kio.workers.file: copy() QUrl("file:///tmp/spectacle.Aghjwn") to QUrl("file:///root/spectacle-export-selftest-1888729/kio-remote/nested/remote.png") mode= -1
 EXPORT_TEST PASS kio_remote_save_list_mkpath_filecopy
 EXPORT_TEST PASS kio_remote_save_mkpath_error
 EXPORT_TEST PASS shim_plain_png_roundtrip
@@ -103,9 +103,9 @@ EXPORT_TEST PASS viewer_drag_image_pixmap_scaled_to_256
 qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version n9.1 GPL version 3 or later
 qt.multimedia.pipewire.registry: Failed to connect to pipewire instance "Host is down"
 PulseAudioService: pa_context_connect() failed
-[matroska,webm @ 0x7fc06000ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
+[matroska,webm @ 0x7f562000ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
 Truncating packet of size 11109 to 5
-[matroska,webm @ 0x7fc06000ea40] EBML header parsing failed
+[matroska,webm @ 0x7f562000ea40] EBML header parsing failed
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
 EXPORT_TEST PASS viewer_drag_video_url_suggested_and_pixmap
 EXPORT_TEST PASS qr_prison_available
@@ -135,10 +135,10 @@ EXPORT_TEST PASS recording_fake_starts_via_core
 EXPORT_TEST PASS recording_started_notification_and_tray
 EXPORT_TEST PASS recording_time_ticks_update_platform_and_core
 EXPORT_TEST PASS recording_finish_enters_rendering
-RECORDING_EVENT saved+exported: file:///root/spectacle-export-selftest-1853184/shots/Screencast_1798258612430.webm
-[matroska,webm @ 0x7fc06000ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
+RECORDING_EVENT saved+exported: file:///root/spectacle-export-selftest-1888729/shots/Screencast_1798260641544.webm
+[matroska,webm @ 0x7f562000ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
 Truncating packet of size 11109 to 10
-[matroska,webm @ 0x7fc06000ea40] EBML header parsing failed
+[matroska,webm @ 0x7f562000ea40] EBML header parsing failed
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
 EXPORT_TEST PASS recording_saved_sets_video_mode_and_tray_cleanup
 RECORDING_EVENT canceled: Recording canceled: No recording mode
@@ -156,9 +156,9 @@ This plugin does not support propagateSizeHints()
 EXPORT_TEST PASS export_video_save_as_cancelled
 EXPORT_TEST PASS export_recorded_video_auto_export_actions_gui
 EXPORT_TEST PASS export_recorded_video_auto_export_actions_background_notify
-[matroska,webm @ 0x7fc06000ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
+[matroska,webm @ 0x7f562000ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
 Truncating packet of size 11109 to 14
-[matroska,webm @ 0x7fc06000ea40] EBML header parsing failed
+[matroska,webm @ 0x7f562000ea40] EBML header parsing failed
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
 EXPORT_TEST PASS viewer_video_copy_location_uses_export_video
 This plugin does not support propagateSizeHints()
@@ -172,8 +172,8 @@ QQmlComponent: Cannot create a component in an invalid context
 QQmlComponent: Cannot create a component in an invalid context
 QQmlComponent: Cannot create a component in an invalid context
 EXPORT_TEST_RESULT pass= 130 fail= 0
-ObjectCache(0x7fc09afa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc0650cddb0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7fc09afa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc0650cd150 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7fc09afa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc0650cd4a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7fc09afa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc0650cd7e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7fc09afa0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fc0650cd890 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+ObjectCache(0x7f565cda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f56310cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f565cda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f56310ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f565cda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f56310cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f565cda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f56310cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f565cda0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f56310cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

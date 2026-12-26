@@ -2,6 +2,8 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QHash>
+#include <QIcon>
 #include <QMenu>
 #include <QMetaObject>
 #include <QPointer>
@@ -11,9 +13,21 @@
 #include <QTimer>
 
 namespace {
+QHash<QObject *, QPointer<QMenu>> g_ownerMenus;
+
 QMenu *findMenu(QObject *owner)
 {
-    return owner ? owner->findChild<QMenu *>(QStringLiteral("spectacleQtMenu")) : nullptr;
+    if (!owner) {
+        return nullptr;
+    }
+    auto it = g_ownerMenus.find(owner);
+    if (it != g_ownerMenus.end()) {
+        if (it.value()) {
+            return it.value();
+        }
+        g_ownerMenus.erase(it);
+    }
+    return nullptr;
 }
 
 void invokeEditorMethod(QObject *editor, const QString &text)
@@ -107,26 +121,12 @@ void spectacle_qt_popup_menu(std::size_t ownerAddress,
     QMenu *menu = findMenu(owner);
     if (!menu) {
         menu = new QMenu(nullptr);
+        g_ownerMenus.insert(owner, menu);
         menu->setObjectName(QStringLiteral("spectacleQtMenu:")
                             + QString::fromLatin1(owner->metaObject()->className()));
         menu->setAttribute(Qt::WA_TranslucentBackground);
         menu->setToolTipsVisible(true);
         const QPointer<QObject> ownerPtr(owner);
-        QObject::connect(menu, &QMenu::triggered, menu, [ownerPtr](QAction *action) {
-            if (!ownerPtr) {
-                return;
-            }
-            auto *menuObj = qobject_cast<QMenu *>(action->parent());
-            const int index = menuObj ? menuObj->actions().indexOf(action) : -1;
-            if (menuObj && menuObj->property("spectacleKind").toInt() == 1) {
-                invokeEditorMethod(menuObj->property("spectacleEditor").value<QObject *>(),
-                                   action->text());
-            }
-            QMetaObject::invokeMethod(ownerPtr.data(),
-                                      "menuActionTriggered",
-                                      Q_ARG(int, index),
-                                      Q_ARG(int, action->isChecked() ? 1 : 0));
-        });
         QObject::connect(menu, &QMenu::aboutToHide, menu, [ownerPtr]() {
             if (ownerPtr) {
                 QMetaObject::invokeMethod(ownerPtr.data(), "menuClosed");
@@ -140,17 +140,49 @@ void spectacle_qt_popup_menu(std::size_t ownerAddress,
 
     const QString sectionPrefix = QStringLiteral("\x01section:");
     const QString separatorText = QStringLiteral("\x01separator");
+    const QString submenuPrefix = QStringLiteral("\x01submenu:");
+    const QString subitemPrefix = QStringLiteral("\x01subitem:");
+    const QString endSubmenuText = QStringLiteral("\001endsubmenu");
+    const QPointer<QObject> ownerGuard(owner);
+    QMenu *currentSubmenu = nullptr;
     for (int i = 0; i < texts.size(); ++i) {
-        const QString text = texts.at(i);
+        QString text = texts.at(i);
+        if (text == endSubmenuText) {
+            currentSubmenu = nullptr;
+            continue;
+        }
+        if (text.startsWith(submenuPrefix)) {
+            const QString spec = text.mid(submenuPrefix.size());
+            QString iconName;
+            QString title = spec;
+            const int split = spec.indexOf(QLatin1Char('|'));
+            if (split >= 0) {
+                iconName = spec.left(split);
+                title = spec.mid(split + 1);
+            }
+            currentSubmenu = menu->addMenu(title);
+            QAction *submenuAction = currentSubmenu->menuAction();
+            if (!iconName.isEmpty()) {
+                submenuAction->setIcon(QIcon::fromTheme(iconName));
+            }
+            const bool enabledState = !(i < enabled.size() && enabled.at(i) == 0);
+            currentSubmenu->setEnabled(enabledState);
+            submenuAction->setEnabled(enabledState);
+            continue;
+        }
+        if (text.startsWith(subitemPrefix)) {
+            text = text.mid(subitemPrefix.size());
+        }
+        QMenu *target = currentSubmenu ? currentSubmenu : menu;
         if (text == separatorText) {
-            menu->addSeparator();
+            target->addSeparator();
             continue;
         }
         if (text.startsWith(sectionPrefix)) {
-            menu->addSection(text.mid(sectionPrefix.size()));
+            target->addSection(text.mid(sectionPrefix.size()));
             continue;
         }
-        QAction *action = menu->addAction(text);
+        QAction *action = target->addAction(text);
         const int state = i < checked.size() ? checked.at(i) : -1;
         if (state >= 0) {
             action->setCheckable(true);
@@ -159,6 +191,21 @@ void spectacle_qt_popup_menu(std::size_t ownerAddress,
         if (i < enabled.size() && enabled.at(i) == 0) {
             action->setEnabled(false);
         }
+        action->setProperty("spectacleIndex", i);
+        const int actionIndex = i;
+        QObject::connect(action, &QAction::triggered, menu,
+                         [ownerGuard, kind, anchorObject, action, actionIndex]() {
+                             if (!ownerGuard) {
+                                 return;
+                             }
+                             if (kind == 1) {
+                                 invokeEditorMethod(anchorObject, action->text());
+                             }
+                             QMetaObject::invokeMethod(ownerGuard.data(),
+                                                       "menuActionTriggered",
+                                                       Q_ARG(int, actionIndex),
+                                                       Q_ARG(int, action->isChecked() ? 1 : 0));
+                         });
     }
 
     if (kind == 1) {

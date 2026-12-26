@@ -1,5 +1,7 @@
 #include "ocr_selftest.h"
 
+#include <QAction>
+#include <QApplication>
 #include <QClipboard>
 #include <QColor>
 #include <QCoreApplication>
@@ -12,6 +14,7 @@
 #include <QGuiApplication>
 #include <QImage>
 #include <QJsonDocument>
+#include <QMenu>
 #include <QMetaObject>
 #include <QObject>
 #include <QPainter>
@@ -24,6 +27,7 @@
 #include <QUrl>
 #include <QVariant>
 #include <QVariantMap>
+#include <QWidget>
 #include <functional>
 
 #include "annotation_shim.h"
@@ -147,6 +151,33 @@ QImage currentManagerImage(QObject *manager)
     QMetaObject::invokeMethod(manager, "currentImage", Qt::DirectConnection,
                               Q_RETURN_ARG(QVariant, image));
     return image.value<QImage>();
+}
+
+QMenu *findSpectacleMenu(QObject *owner)
+{
+    const QString needle = QStringLiteral("spectacleQtMenu:")
+        + QString::fromLatin1(owner->metaObject()->className());
+    for (QWidget *widget : QApplication::allWidgets()) {
+        if (auto *menu = qobject_cast<QMenu *>(widget)) {
+            if (menu->objectName() == needle) {
+                return menu;
+            }
+        }
+    }
+    return nullptr;
+}
+
+QAction *findOcrSubmenuAction(QMenu *menu)
+{
+    if (!menu) {
+        return nullptr;
+    }
+    for (QAction *action : menu->actions()) {
+        if (action->menu() && action->text() == QStringLiteral("Extract Text by Language")) {
+            return action;
+        }
+    }
+    return nullptr;
 }
 
 void clearInline(QObject *model)
@@ -297,6 +328,90 @@ int spectacle_qt_ocr_selftest()
         }
     };
 
+    // ---------------- OCR-19: ExportMenu > Extract Text by Language ----------------
+    QObject *exportMenu = engine->singletonInstance<QObject *>(
+        QStringLiteral("org.kde.spectacle.private"), QStringLiteral("ExportMenu"));
+    auto setFake = [&](bool enabled, const QString &text, bool success, int delayMs) {
+        QMetaObject::invokeMethod(core, "setFakeOcr", Qt::DirectConnection,
+                                  Q_ARG(bool, enabled), Q_ARG(QString, text),
+                                  Q_ARG(bool, success), Q_ARG(int, delayMs));
+    };
+    auto openExportMenu = [&]() -> QMenu * {
+        if (!exportMenu || !viewerRoot) {
+            return nullptr;
+        }
+        QMetaObject::invokeMethod(exportMenu, "popup", Q_ARG(QObject *, viewerRoot));
+        pump(4);
+        return findSpectacleMenu(exportMenu);
+    };
+    auto closeExportMenu = [&]() {
+        if (exportMenu) {
+            exportMenu->setProperty("visible", false);
+        }
+        pump(2);
+    };
+
+    {
+        QMenu *menu = openExportMenu();
+        QAction *submenuAction = findOcrSubmenuAction(menu);
+        QMenu *submenu = submenuAction ? submenuAction->menu() : nullptr;
+        QStringList actionTexts;
+        bool allEnabled = submenu != nullptr && !submenu->actions().isEmpty();
+        if (submenu) {
+            for (QAction *action : submenu->actions()) {
+                actionTexts.append(action->text());
+                allEnabled = allEnabled && action->isEnabled();
+            }
+        }
+        check("export_menu_ocr_submenu_ready",
+              menu && submenuAction && submenu && submenuAction->isEnabled()
+                  && submenu->actions().size() >= 1
+                  && actionTexts.contains(afrName)
+                  && !actionTexts.contains(QStringLiteral("Orientation and Script Detection"))
+                  && !actionTexts.contains(QStringLiteral("OCR engine is initializing…"))
+                  && !actionTexts.contains(QStringLiteral("OCR is not available. Please install Tesseract OCR."))
+                  && allEnabled,
+              QStringLiteral("action=%1 submenu=%2 enabled=%3 icon=%4 texts=[%5]")
+                  .arg(submenuAction != nullptr).arg(submenu != nullptr)
+                  .arg(submenuAction ? submenuAction->isEnabled() : false)
+                  .arg(submenuAction ? submenuAction->icon().name() : QString())
+                  .arg(actionTexts.join(QStringLiteral("|"))));
+
+        // Disparar a ação do idioma deve chamar
+        // startOcrExtractionWithLanguage(code) e concluir o OCR fake.
+        setFake(true, QStringLiteral("menu language ocr"), true, 0);
+        clearInline(inlineModel);
+        spectacle_qt_export_clipboard_set_text(QString());
+        const int notificationsBeforeMenu = spectacle_qt_ocr_notification_count();
+        QAction *languageAction = nullptr;
+        if (submenu) {
+            for (QAction *action : submenu->actions()) {
+                if (action->text() == afrName) {
+                    languageAction = action;
+                    break;
+                }
+            }
+        }
+        if (languageAction) {
+            languageAction->trigger();
+        }
+        const bool menuOcrDone = waitUntil([&] {
+            return core->property("ocrStatus").toInt() == 0
+                && QGuiApplication::clipboard()->text() == QStringLiteral("menu language ocr")
+                && spectacle_qt_ocr_notification_count() > notificationsBeforeMenu;
+        }, 200);
+        check("export_menu_ocr_language_triggers_extraction",
+              languageAction && menuOcrDone
+                  && inlineText(inlineModel) == QStringLiteral("Text extraction completed"),
+              QStringLiteral("action=%1 done=%2 clip=[%3] inline=[%4]")
+                  .arg(languageAction != nullptr).arg(menuOcrDone)
+                  .arg(QGuiApplication::clipboard()->text())
+                  .arg(inlineSummary(inlineModel)));
+        expireNotifications(1);
+        closeExportMenu();
+        setFake(false, QString(), true, 0);
+    }
+
     // ---------------- OCR real (Tesseract) ----------------
     bool captureOk = false;
     QMetaObject::invokeMethod(core, "setCaptureImage", Qt::DirectConnection,
@@ -369,11 +484,6 @@ int spectacle_qt_ocr_selftest()
           !spectacle_qt_export_event_loop_held(), QStringLiteral("held=1"));
 
     // ---------------- OCR fake determinístico ----------------
-    auto setFake = [&](bool enabled, const QString &text, bool success, int delayMs) {
-        QMetaObject::invokeMethod(core, "setFakeOcr", Qt::DirectConnection,
-                                  Q_ARG(bool, enabled), Q_ARG(QString, text),
-                                  Q_ARG(bool, success), Q_ARG(int, delayMs));
-    };
     auto startDefault = [&]() {
         bool ok = false;
         QMetaObject::invokeMethod(core, "startOcrExtraction", Qt::DirectConnection,
@@ -482,7 +592,7 @@ int spectacle_qt_ocr_selftest()
 
     // 5. Requisição concorrente: durante Processing o botão/ação fica
     // desabilitado e a segunda requisição é rejeitada com failed.
-    setFake(true, QStringLiteral("slow ok"), true, 250);
+    setFake(true, QStringLiteral("slow ok"), true, 400);
     clearInline(inlineModel);
     const int notificationsBeforeConcurrent = spectacle_qt_ocr_notification_count();
     const bool firstStarted = startDefault();
@@ -496,6 +606,32 @@ int spectacle_qt_ocr_selftest()
               && inlineInt(inlineModel, "behaviorsAt") == 2
               && extractButton && !extractButton->property("enabled").toBool(),
           inlineSummary(inlineModel));
+    {
+        // OCR-19: durante Processing o submenu e TODAS as ações de idioma
+        // ficam desabilitados.
+        if (exportMenu && viewerRoot) {
+            QMetaObject::invokeMethod(exportMenu, "popup", Q_ARG(QObject *, viewerRoot));
+            pump(1);
+        }
+        QMenu *menu = findSpectacleMenu(exportMenu);
+        QAction *submenuAction = findOcrSubmenuAction(menu);
+        QMenu *submenu = submenuAction ? submenuAction->menu() : nullptr;
+        bool allDisabled = submenu != nullptr && !submenu->actions().isEmpty();
+        if (submenu) {
+            for (QAction *action : submenu->actions()) {
+                allDisabled = allDisabled && !action->isEnabled();
+            }
+        }
+        check("export_menu_ocr_submenu_disabled_while_processing",
+              submenuAction && !submenuAction->isEnabled() && submenu
+                  && !submenu->isEnabled() && allDisabled,
+              QStringLiteral("action=%1 actionEnabled=%2 submenuEnabled=%3 submenu=%4")
+                  .arg(submenuAction != nullptr)
+                  .arg(submenuAction ? submenuAction->isEnabled() : false)
+                  .arg(submenu ? submenu->isEnabled() : false)
+                  .arg(submenu != nullptr));
+        closeExportMenu();
+    }
     const bool secondStarted = startDefault();
     check("ocr_rejects_while_processing",
           firstStarted && !secondStarted
@@ -662,10 +798,35 @@ int spectacle_qt_ocr_selftest()
           QStringLiteral("KQuickImageEditor indisponivel"));
 #endif
 
-    // 10. Engine indisponível: "OCR is not available.".
+    // 10. Engine indisponível: "OCR is not available." e mensagem no submenu
+    // Export > Extract Text by Language.
     QMetaObject::invokeMethod(core, "ocrInitFinished", Qt::DirectConnection,
                               Q_ARG(bool, false), Q_ARG(QStringList, QStringList()),
                               Q_ARG(QStringList, QStringList()));
+    {
+        QMenu *menu = openExportMenu();
+        QAction *submenuAction = findOcrSubmenuAction(menu);
+        QMenu *submenu = submenuAction ? submenuAction->menu() : nullptr;
+        QStringList actionTexts;
+        bool allDisabled = submenu != nullptr && submenu->actions().size() == 1;
+        if (submenu) {
+            for (QAction *action : submenu->actions()) {
+                actionTexts.append(action->text());
+                allDisabled = allDisabled && !action->isEnabled();
+            }
+        }
+        check("export_menu_ocr_submenu_unavailable_message",
+              submenuAction && !submenuAction->isEnabled() && submenu
+                  && !submenu->isEnabled() && allDisabled
+                  && actionTexts.size() == 1
+                  && actionTexts.first()
+                      == QStringLiteral("OCR is not available. Please install Tesseract OCR."),
+              QStringLiteral("action=%1 enabled=%2 texts=[%3]")
+                  .arg(submenuAction != nullptr)
+                  .arg(submenuAction ? submenuAction->isEnabled() : false)
+                  .arg(actionTexts.join(QStringLiteral("|"))));
+        closeExportMenu();
+    }
     clearInline(inlineModel);
     const bool unavailableStarted = startDefault();
     check("ocr_unavailable_message",

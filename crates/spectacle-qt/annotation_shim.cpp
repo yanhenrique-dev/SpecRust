@@ -1,5 +1,7 @@
 #include "annotation_shim.h"
 
+#include <QColorDialog>
+#include <QFontDialog>
 #include <QImage>
 #include <QMetaEnum>
 #include <QMetaObject>
@@ -8,7 +10,9 @@
 #include <QPointer>
 #include <QRectF>
 #include <QTimer>
+#include <QUrl>
 #include <QVariant>
+#include <QWindow>
 #include <memory>
 
 #include "core_factory.h"
@@ -74,6 +78,192 @@ bool spectacle_qt_annotation_available()
 #ifdef SPECTACLE_QT_KQUICKIMAGEEDITOR
     return true;
 #else
+    return false;
+#endif
+}
+
+namespace {
+void setDialogTransientParent(QWidget *dialog, QWindow *transientParent)
+{
+    if (!dialog || !transientParent) {
+        return;
+    }
+    dialog->winId();
+    if (QWindow *dialogWindow = dialog->windowHandle()) {
+        dialogWindow->setTransientParent(transientParent);
+    }
+}
+}
+
+bool spectacle_qt_annotation_show_font_dialog(QWindow *transientParent,
+                                              const QVariant &documentVariant)
+{
+#ifdef SPECTACLE_QT_KQUICKIMAGEEDITOR
+    auto *document = qobject_cast<AnnotationDocument *>(documentVariant.value<QObject *>());
+    if (!document || !document->tool() || !document->selectedItemWrapper()) {
+        return false;
+    }
+    auto *tool = document->tool();
+    auto *wrapper = document->selectedItemWrapper();
+    QFont font;
+    if (tool->type() == AnnotationTool::SelectTool
+        || (tool->type() == AnnotationTool::TextTool
+            && wrapper->options().testFlag(AnnotationTool::TextOption))) {
+        font = wrapper->font();
+    } else {
+        font = tool->font();
+    }
+
+    auto *dialog = new QFontDialog(font);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    setDialogTransientParent(dialog, transientParent);
+    if (transientParent && transientParent->flags().testFlag(Qt::WindowStaysOnTopHint)) {
+        dialog->setWindowFlag(Qt::WindowStaysOnTopHint, true);
+    }
+
+    QPointer<AnnotationDocument> documentGuard(document);
+    QObject::connect(dialog, &QFontDialog::fontSelected, dialog,
+                     [documentGuard](const QFont &font) {
+                         auto *document = documentGuard.data();
+                         if (!document || !document->tool() || !document->selectedItemWrapper()) {
+                             return;
+                         }
+                         QFont newFont = font;
+                         // Copiado de stripRegularStyleName() em
+                         // KFontChooserDialog (bug KDE 378523).
+                         if (newFont.weight() == QFont::Normal
+                             && (newFont.styleName() == QStringLiteral("Regular")
+                                 || newFont.styleName() == QStringLiteral("Normal")
+                                 || newFont.styleName() == QStringLiteral("Book")
+                                 || newFont.styleName() == QStringLiteral("Roman"))) {
+                             newFont.setStyleName(QString());
+                         }
+                         auto *tool = document->tool();
+                         auto *wrapper = document->selectedItemWrapper();
+                         if (tool->type() == AnnotationTool::SelectTool) {
+                             wrapper->setFont(newFont);
+                             wrapper->commitChanges();
+                         } else if (tool->type() == AnnotationTool::TextTool
+                                    && wrapper->options().testFlag(AnnotationTool::TextOption)) {
+                             tool->setFont(newFont);
+                             wrapper->setFont(newFont);
+                             wrapper->commitChanges();
+                         } else {
+                             tool->setFont(newFont);
+                         }
+                     });
+    dialog->open();
+    return true;
+#else
+    Q_UNUSED(transientParent);
+    Q_UNUSED(documentVariant);
+    return false;
+#endif
+}
+
+bool spectacle_qt_annotation_show_color_dialog(QWindow *transientParent,
+                                               const QVariant &documentVariant,
+                                               int option)
+{
+#ifdef SPECTACLE_QT_KQUICKIMAGEEDITOR
+    if (option != AnnotationTool::StrokeOption && option != AnnotationTool::FillOption
+        && option != AnnotationTool::FontOption) {
+        qWarning("invalid option argument for annotation color dialog: %d", option);
+        return false;
+    }
+    auto *document = qobject_cast<AnnotationDocument *>(documentVariant.value<QObject *>());
+    if (!document || !document->tool() || !document->selectedItemWrapper()) {
+        return false;
+    }
+    auto *tool = document->tool();
+    auto *wrapper = document->selectedItemWrapper();
+    const bool useSelection = tool->type() == AnnotationTool::SelectTool
+        || (tool->type() == AnnotationTool::TextTool
+            && wrapper->options().testFlag(AnnotationTool::TextOption));
+
+    const auto readColor = [&](const AnnotationTool *targetTool,
+                               const SelectedItemWrapper *targetWrapper) -> QColor {
+        switch (option) {
+        case AnnotationTool::StrokeOption:
+            return useSelection ? targetWrapper->strokeColor() : targetTool->strokeColor();
+        case AnnotationTool::FillOption:
+            return useSelection ? targetWrapper->fillColor() : targetTool->fillColor();
+        case AnnotationTool::FontOption:
+            return useSelection ? targetWrapper->fontColor() : targetTool->fontColor();
+        default:
+            return {};
+        }
+    };
+
+    const QColor color = readColor(tool, wrapper);
+    // O construtor QColorDialog(const QColor&) descarta o alpha inicial; usar
+    // o construtor padrão + ShowAlphaChannel + setCurrentColor preserva-o.
+    auto *dialog = new QColorDialog();
+    dialog->setOption(QColorDialog::ShowAlphaChannel);
+    dialog->setCurrentColor(color);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    setDialogTransientParent(dialog, transientParent);
+    if (transientParent && transientParent->flags().testFlag(Qt::WindowStaysOnTopHint)) {
+        dialog->setWindowFlag(Qt::WindowStaysOnTopHint, true);
+    }
+
+    QPointer<AnnotationDocument> documentGuard(document);
+    QObject::connect(dialog, &QColorDialog::colorSelected, dialog,
+                     [documentGuard, option](const QColor &color) {
+                         auto *document = documentGuard.data();
+                         if (!document || !document->tool() || !document->selectedItemWrapper()) {
+                             return;
+                         }
+                         auto *tool = document->tool();
+                         auto *wrapper = document->selectedItemWrapper();
+                         const auto applyTool = [&](const QColor &value) {
+                             switch (option) {
+                             case AnnotationTool::StrokeOption:
+                                 tool->setStrokeColor(value);
+                                 break;
+                             case AnnotationTool::FillOption:
+                                 tool->setFillColor(value);
+                                 break;
+                             case AnnotationTool::FontOption:
+                                 tool->setFontColor(value);
+                                 break;
+                             default:
+                                 break;
+                             }
+                         };
+                         const auto applyWrapper = [&](const QColor &value) {
+                             switch (option) {
+                             case AnnotationTool::StrokeOption:
+                                 wrapper->setStrokeColor(value);
+                                 break;
+                             case AnnotationTool::FillOption:
+                                 wrapper->setFillColor(value);
+                                 break;
+                             case AnnotationTool::FontOption:
+                                 wrapper->setFontColor(value);
+                                 break;
+                             default:
+                                 break;
+                             }
+                         };
+                         if (tool->type() == AnnotationTool::SelectTool) {
+                             applyWrapper(color);
+                             wrapper->commitChanges();
+                         } else if (tool->type() == AnnotationTool::TextTool
+                                    && wrapper->options().testFlag(AnnotationTool::TextOption)) {
+                             applyTool(color);
+                             applyWrapper(color);
+                             wrapper->commitChanges();
+                         } else {
+                             applyTool(color);
+                         }
+                     });
+    dialog->open();
+    return true;
+#else
+    Q_UNUSED(transientParent);
+    Q_UNUSED(documentVariant);
+    Q_UNUSED(option);
     return false;
 #endif
 }

@@ -10,6 +10,16 @@
 // logicalXY -> ExportManager.setImage(), como em SpectacleCore.cpp.
 
 bool spectacle_qt_annotation_available();
+class QWindow;
+
+// Diálogos de fonte/cor não modais (QFontDialog/QColorDialog) com o alvo
+// (tool vs item selecionado) e commitChanges() equivalentes a
+// SpectacleWindow::showFontDialog/showColorDialog.
+bool spectacle_qt_annotation_show_font_dialog(QWindow *transient_parent,
+                                              const QVariant &document);
+bool spectacle_qt_annotation_show_color_dialog(QWindow *transient_parent,
+                                               const QVariant &document,
+                                               int option);
 
 // Anexa o AnnotationDocument (QVariant com QObject*); reconecta o timer e o
 // signal repaintNeeded. Retorna false se o documento for inválido.

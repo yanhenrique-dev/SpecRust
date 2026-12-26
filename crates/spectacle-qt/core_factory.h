@@ -67,6 +67,13 @@ void spectacle_qt_core_ocr_image_processed(const QString &text,
                                            bool success);
 void spectacle_qt_core_ocr_timeout();
 
+// Estado/catálogo OCR para o ExportMenu ("Extract Text by Language").
+bool spectacle_qt_core_ocr_available();
+int spectacle_qt_core_ocr_status();
+QStringList spectacle_qt_core_ocr_language_codes();
+QStringList spectacle_qt_core_ocr_language_names();
+bool spectacle_qt_core_start_ocr_with_language(const QString &language_code);
+
 // Wrappers com nomes próprios para o bridge SpectacleCore (evitam duplicar
 // símbolos cxxbridge já expostos por ExportManager/Settings).
 void spectacle_qt_core_clipboard_set_text(const QString &text);

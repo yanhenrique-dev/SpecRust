@@ -1,53 +1,61 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
      Running unittests src/lib.rs (target/debug/build/spectacle-ocr/2e9c331cb35394ce/out/spectacle_ocr-2e9c331cb35394ce)
 
-running 44 tests
-test language::tests::constants_match_matrix ... ok
-test language::tests::display_name_falls_back_to_locale_language_name ... ok
-test language::tests::display_name_falls_back_to_tesseract_code ... ok
-test language::tests::iso_map_covers_upstream_examples_and_variants ... ok
+running 52 tests
 test language::tests::discover_languages_missing_directory_is_empty ... ok
-test language::tests::discover_languages_excludes_osd_sorts_and_ignores_other_files ... ok
-test language::tests::normalize_available_sorts_dedupes_and_drops_pseudo_languages ... ok
-test language::tests::select_initial_falls_back_to_first_available_non_osd ... ok
-test language::tests::select_initial_without_any_real_language_fails ... ok
-test language::tests::select_initial_empty_configured_uses_fallback_and_marks_corrected ... ok
-test language::tests::select_initial_keeps_valid_configured_languages_without_correction ... ok
-test language::tests::select_initial_marks_correction_when_filtering_configured_list ... ok
-test language::tests::special_pseudo_languages_have_fixed_names ... ok
-test messages::tests::languages_text_dedupes_display_names_and_falls_back_to_code ... ok
+test language::tests::constants_match_matrix ... ok
+test language::tests::iso_map_covers_upstream_examples_and_variants ... ok
 test language::tests::display_name_prefers_native_name_and_uppercases_first_letter ... ok
-test messages::tests::notification_built_only_for_non_empty_success ... ok
-test messages::tests::recognition_signal_maps_to_inline_message ... ok
-test messages::tests::temp_filename_matches_upstream_pattern ... ok
-test messages::tests::languages_text_formats_one_two_and_many ... ok
-test messages::tests::inline_message_specs_match_upstream_texts_and_flags ... ok
+test language::tests::discover_languages_excludes_osd_sorts_and_ignores_other_files ... ok
+test language::tests::display_name_falls_back_to_tesseract_code ... ok
+test language::tests::display_name_falls_back_to_locale_language_name ... ok
+test language::tests::select_initial_falls_back_to_first_available_non_osd ... ok
+test language::tests::select_initial_keeps_valid_configured_languages_without_correction ... ok
+test language::tests::normalize_available_sorts_dedupes_and_drops_pseudo_languages ... ok
+test menu::tests::available_ready_lists_sorted_languages_excluding_osd ... ok
+test language::tests::select_initial_empty_configured_uses_fallback_and_marks_corrected ... ok
+test menu::tests::available_without_languages_shows_no_data_message ... ok
+test language::tests::select_initial_marks_correction_when_filtering_configured_list ... ok
+test menu::tests::entry_without_display_name_falls_back_to_code ... ok
+test menu::tests::error_status_with_available_engine_keeps_languages_enabled ... ok
 test language::tests::validate_languages_skips_unavailable_osd_duplicates_and_clamps ... ok
-test messages::tests::notification_text_contains_newline_and_languages ... ok
+test language::tests::select_initial_without_any_real_language_fails ... ok
+test menu::tests::menu_constants_match_upstream_texts ... ok
+test menu::tests::processing_disables_menu_and_every_language_action ... ok
+test messages::tests::inline_message_specs_match_upstream_texts_and_flags ... ok
+test menu::tests::unavailable_non_error_shows_initializing_message ... ok
+test messages::tests::languages_text_dedupes_display_names_and_falls_back_to_code ... ok
+test messages::tests::languages_text_formats_one_two_and_many ... ok
+test menu::tests::unavailable_error_shows_install_message_and_disables_menu ... ok
+test messages::tests::temp_filename_matches_upstream_pattern ... ok
+test messages::tests::recognition_signal_maps_to_inline_message ... ok
 test state::tests::completion_failure_emits_empty_signal_and_error_status ... ok
+test state::tests::completion_success_prefers_clipboard_only_when_text_non_empty ... ok
+test messages::tests::notification_text_contains_newline_and_languages ... ok
+test messages::tests::notification_built_only_for_non_empty_success ... ok
+test language::tests::special_pseudo_languages_have_fixed_names ... ok
 test state::tests::config_sync_resume_with_empty_or_same_settings_is_noop ... ok
+test state::tests::config_sync_suspend_blocks_changes_until_resume ... ok
 test state::tests::init_accepts_configured_languages ... ok
 test state::tests::init_clamps_configured_languages_to_four ... ok
 test state::tests::init_failure_marks_error_and_unavailable ... ok
-test state::tests::initial_state_matches_cpp_defaults ... ok
-test state::tests::completion_success_prefers_clipboard_only_when_text_non_empty ... ok
-test state::tests::init_without_available_languages_fails ... ok
 test state::tests::init_falls_back_and_requests_persist_when_configured_invalid ... ok
+test state::tests::init_without_available_languages_fails ... ok
+test state::tests::initial_state_matches_cpp_defaults ... ok
 test state::tests::languages_changed_without_pending_only_updates_active ... ok
+test state::tests::one_off_language_does_not_restore_when_active_equals_configured ... ok
 test state::tests::one_off_language_restores_configured_after_success ... ok
-test state::tests::request_rejects_when_unavailable_or_processing_or_invalid ... ok
 test state::tests::request_empty_language_code_behaves_like_configured ... ok
+test state::tests::request_rejects_when_unavailable_or_processing_or_invalid ... ok
 test state::tests::request_uses_configured_languages_by_default ... ok
-test state::tests::set_languages_ignores_empty_or_unavailable ... ok
-test state::tests::set_languages_flow_persists_on_success_and_clears_pending_on_failure ... ok
 test state::tests::timeout_marks_error_and_emits_failure_signal ... ok
 test status::tests::default_status_is_ready_like_cpp_member_initializer ... ok
-test status::tests::status_codes_match_upstream_enum ... ok
-test state::tests::one_off_language_does_not_restore_when_active_equals_configured ... ok
-test state::tests::config_sync_suspend_blocks_changes_until_resume ... ok
+test state::tests::set_languages_flow_persists_on_success_and_clears_pending_on_failure ... ok
+test state::tests::set_languages_ignores_empty_or_unavailable ... ok
 test status::tests::timing_constants_match_upstream ... ok
+test status::tests::status_codes_match_upstream_enum ... ok
 
-test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
    Doc-tests spectacle_ocr
 
