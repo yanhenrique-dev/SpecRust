@@ -9,7 +9,7 @@
 
 | Seção | Itens | Verdes |
 |---|---:|---:|
-| CLI | 32 | 0 |
+| CLI | 32 | 32 |
 | DB | 21 | 0 |
 | CAP | 36 | 0 |
 | OVL | 38 | 15 |
@@ -25,13 +25,14 @@
 | CFG | 45 | 0 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **165** |
+| **Total** | **495** | **197** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
 > **Evidências F3.3:** `fixtures/spikes/spectacle-qt-models.log` (35 checagens) e `fixtures/spikes/spectacle-qt-pages.log` (36 checagens: DialogPage/ViewerPage reais offscreen).
 > **Evidências F3.4:** `docs/F3-STATUS.md` — Geometry 33/0, Pages 42/0 (com OptionsHarness), i18n KF6 via KLocalizedQmlContext, atalhos/paleta/tamanhos do CaptureWindow.
 > **Evidências F3.5:** `fixtures/spikes/spectacle-qt-overlay.log` (49/0: multi-tela, `allExposed`→`reset`, títulos/visibilidade, `screenRemoved`), `spectacle-qt-pages.log` (63/0: Dialog fixo/reativo/paleta, Viewer mínimo/paleta/`[ViewerWindow]`), `spectacle-qt-models.log` (39/0: fiação plataforma→modelos), `spectacle-qt-selection.log` (32/0), `spectacle-qt-geometry.log` (33/0) e `spectacle-qt-settings.log` (golden F1); `kwindowconfig-viewerwindow.log` (chaves `[ViewerWindow]` lidas pelo `KWindowConfig` C++); `docs/F3-STATUS.md` (seção F3.5).
+> **Evidências F7.1:** `fixtures/spikes/spectacle-cli-crate.log` (**49 testes** do crate puro `spectacle-cli`: help/help-all/version/author/license,parser clap das 23 opções + alias `-t`, erros no formato do QCommandLineParser com código 1, precedência de modos, defaults Gui/DBus vs Background, captura/gravação, `-E` existente/ausente, `export_actions` e overrides `SPECTACLE_IMAGE_PLATFORM`/`SPECTACLE_VIDEO_PLATFORM`), `fixtures/spikes/spectacle-cli-probe.log` (**20/0** do `cli_probe`: `--help` e `--help-all` idênticos ao oráculo C++ 6.8.4 em inglês normalizado, removendo apenas o alias legado `-t` removido no snapshot 6.8.80; `--version` claro `spectacle 2.0.0 (base Spectacle 6.8.80)`; `--author`/`--license` idênticos ao oráculo; todas as opções curtas/longas/valores/combinadas; `-t` oculto na ajuda + aviso de depreciação; erros `Unknown option`/`Missing value`/`Unexpected value` com exit 1; precedência de modos e defaults por modo; `--scaled` sem `-f`, `-R` inválido, `-w`/delay/KWin vs XCB; `-E` existente/ausente; ações de exportação; overrides de plataforma), `fixtures/help/spectacle-cli-{help-en,help-all-en,version,author,license}.txt` (saídas golden geradas pelo probe) e `docs/F7-STATUS.md`; `docs/adr/0012-cli-compatibilidade.md`.
 > **Evidências F6.5:** `fixtures/spikes/spectacle-qt-annotation.log` (**71/0** do `annotation_probe`, +16 checagens com eventos reais QTest/Qt6Test em `QQuickView`: `f65_line_realdrag_draws_and_exports`, `f65_line_shift_snaps_45`, `f65_arrow_shift_snaps_45`, `f65_highlighter_draws_translucent_stroke`, `f65_rectangle_shift_square_and_ctrl_center` (normal/Shift quadrado/Ctrl centro), `f65_ellipse_fill_shift_square_and_ctrl_center` (preenchimento/centro/canto vazio + modificadores), `f65_pixelate_strength_changes_and_undo_restores` e `f65_blur_strength_changes_and_undo_restores` (Strength 0.8 altera pixels e undo restaura 0), `f65_number_stamp_starts_at_1_and_increments` (stamp 1→2 com Number/Font/Shadow/Fill), `f65_text_inline_editing_delete_commit_and_context_menu` (digitação inline em texto plano, Backspace/Home+Delete apagam caractere, Delete com texto vazio remove o item, commit por timer, cor azul renderizada, menu de contexto com Undo/Redo/Cut/Copy/Paste/Delete/Select All), `f65_crop_tool_box_overlay_handles_resize_clear_and_accept` e `f65_crop_tool_double_click_accepts` (caixa por arraste 200x150, 4 overlays 0.5, 8 alças, resize pela alça BR, botão direito/Esc limpam, Enter e duplo clique recortam com undo/redo do canvas), `f65_select_handles_hover_move_resize_and_delete_keys` (8 alças, HoverOutline + hoveredMousePath, mover +40,+20, redimensionar +25,+15, Delete e Backspace via `AnnotationEditor.qml` removem itens), `f65_zoom_steps_clamp_spin_ctrl_wheel_pinch_none_and_scroll` (fit ao abrir, min=min(fit,1)/max=max(min,8), passos 0.25/0.5/1, clamp min/max, spinbox passo 25 + valueModified, Ctrl+wheel, PinchHandler, None→Flickable interativo, 2 scrollbars, roda rola contentY), `f65_outside_annotating_drag_starts_drag_without_editing` (clique não edita, arrastar incrementa dragCount, escala fit) e `f65_viewer_annotation_items_available`) e `fixtures/spikes/spectacle-qt-overlay.log` (**50/0** do `overlay_probe`, +1 `overlay_crop_button_maps_to_none_tool`: botão Crop no overlay fullscreen vira NoTool); regressões OCR 63/0, Export 130/0, Pages 78/0, Selection 32/0, Geometry 33/0, Models 44/0, Settings golden; **337 testes** no workspace; `cargo fmt --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos; sem `TypeError`/`ReferenceError`; `docs/F6-STATUS.md`.
 > **Evidências F6.4:** `fixtures/spikes/spectacle-config-crate.log` (**29 testes** do crate `spectacle-config`, +1 de `save_preserves_annotations_written_externally_by_kconfig`: o save do `SettingsStore` preserva o grupo `[Annotations]` gravado pelo KConfig/AnnotationConfig), `fixtures/spikes/spectacle-qt-annotation.log` (**55/0** do `annotation_probe`: `editExistingImage`/`editExistingUrl` abrindo arquivo existente no viewer em modo anotação com título `existing-photo.png` e rejeitando arquivo inexistente, `setCaptureImage` limpando a URL de edição (ANN-02/ANN-40), aceite de região não-OCR no overlay recortando `640x400→200x150` com `logicalXY=50,60` e anotação vermelha do documento compartilhado preservada no arquivo exportado, viewer com título `Unsaved*` e ações `Save` sem `CopyImage` (ANN-05/ANN-37), Freehand real com pixel/undo/redo (ANN-09), e `[Annotations]` gravado no `spectaclerc` via `AnnotationConfig` (`freehandStrokeWidth=37`, cores/largura, `rectangleShadow=false`, `blurStrength=0.5`), preservado após `Settings.saveNow()` e lido por processo novo (`SPECTACLE_ANNOTATION_SESSION_CHECK`, ANN-38)) e `fixtures/spikes/spectacle-qt-ocr.log` (**63/0** do `ocr_probe`: notificação com texto tem ação "Open in Text Editor", `ocr_notification_has_open_text_editor_action`; ativar a ação grava `spectacle_ocr_20260102_030406.txt` com o texto reconhecido, incrementa o launch KIO, define URL/deleteTemporaryFile/startup id e remove o temp, `ocr_open_in_text_editor_action_creates_temp_and_launches_kio`; notificação sem texto não tem ação e ativar é no-op, `ocr_notification_without_text_has_no_action`; ativação exercitada com fake text editor offscreen — editor externo real não observável na VPS, OCR-17); regressões Overlay 49/0, Export 130/0, Pages 78/0, Selection 32/0, Geometry 33/0, Models 44/0, Settings golden; **337 testes** no workspace; `cargo fmt --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos; sem `TypeError`/`ReferenceError`; `docs/F6-STATUS.md`.
 > **Evidências F6.3:** `fixtures/spikes/spectacle-ocr-crate.log` (**70 testes** do crate puro `spectacle-ocr`, +18 de `selector::LanguageSelector`: 1–4 idiomas, desabilitação dos não marcados no limite, 5º/último desmarca o último excedente, desmarcar o último restaura o padrão `eng`/primeiro, Processing bloqueia/desabilita, `hasChanges`/`isDefault`, save/update/refresh), `fixtures/spikes/spectacle-export-crate.log` (**39 testes** do crate `spectacle-export`, +2 de `adjust_actions_for_ocr_export`: fluxo normal remove CopyImage mantendo Save/CopyPath; `closeAfterOcr` remove Save/CopyPath/CopyImage), `fixtures/spikes/spectacle-qt-ocr.log` (**60/0** do `ocr_probe`: Preferências OCR reais/QML com seção "Text Recognition (OCR)", "Languages for OCR:" + scroll/Repeater, checkboxes com catálogo sintético de 5 idiomas (4 desabilita não marcados, desmarcar reabilita, desmarcar último restaura `eng`, Defaults, Apply habilitado com mudanças), checkbox "Close after extraction (skips auto-save)" + tooltip, persistência/Apply/Cancel via Settings/store, suspensão/retomada do config sync OCR (OCR-27), estado indisponível com mensagem + tooltip de pacotes e seletor/checkbox ocultos, Processing desabilitando idiomas/Apply; fluxo overlay→aceite automático→cropCanvas/ExportManager com imagem recortada 200x150 e logicalXY, autoExportActions normal salvando o arquivo e mantendo viewer, closeAfterOcr pulando Save/CopyPath/CopyImage, copiando texto, notificando e fechando todas as janelas) e `fixtures/spikes/spectacle-qt-annotation.log` (47/0, regressão); `docs/F6-STATUS.md`.
@@ -47,38 +48,38 @@
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| CLI-01 | `-f`, `--fullscreen`: captura toda a área de trabalho (padrão em background) | CommandLineOptions.h | clap + AppActor | [ ] |
-| CLI-02 | `--scaled` (só com `-f`): todas as telas escaladas; aviso se usado sozinho | CommandLineOptions.h; SpectacleCore.cpp | clap + AppActor + CaptureBackend | [ ] |
-| CLI-03 | `-m`, `--current`: monitor atual | CommandLineOptions.h | clap + AppActor | [ ] |
-| CLI-04 | `-a`, `--activewindow`: janela ativa | CommandLineOptions.h | clap + AppActor | [ ] |
-| CLI-05 | `-u`, `--windowundercursor`: janela sob cursor incluindo pais de pop-ups | CommandLineOptions.h | clap + AppActor + CaptureBackend | [ ] |
-| CLI-06 | `-r`, `--region`: região retangular | CommandLineOptions.h | clap + AppActor | [ ] |
-| CLI-07 | `-R`, `--record <mode>`: `r`/region, `s`/screen, `w`/window; inválido → aviso e saída; define videoMode | CommandLineOptions.h; SpectacleCore.cpp | clap + AppActor + RecordBackend | [ ] |
-| CLI-08 | `-l`, `--launchonly`: abre GUI sem capturar | CommandLineOptions.h | clap + AppActor | [ ] |
-| CLI-09 | `-g`, `--gui`: força modo GUI (sobrepõe `-b`/`-s`) | CommandLineOptions.h; SpectacleCore.cpp | clap + AppActor | [ ] |
-| CLI-10 | `-b`, `--background`: captura e sai sem GUI | CommandLineOptions.h | clap + AppActor | [ ] |
-| CLI-11 | `-s`, `--dbus`: modo de ativação D-Bus (sem GUI) | CommandLineOptions.h | clap + AppActor | [ ] |
-| CLI-12 | `-n`, `--nonotify`: em background não notifica; espera 250 ms se copiar imagem | CommandLineOptions.h; SpectacleCore.cpp | AppActor + Notifier | [ ] |
-| CLI-13 | `-o`, `--output <fileName>`: salva no arquivo (background); em vídeo, saída se extensão de vídeo válida | CommandLineOptions.h; SpectacleCore.cpp | AppActor + Export | [ ] |
-| CLI-14 | `-d`, `--delay <delayMsec>`: atraso em ms; valor inválido → 0; invalida com `-w` | CommandLineOptions.h; SpectacleCore.cpp | clap + AppActor | [ ] |
-| CLI-15 | `-c`, `--copy-image`: em background copia imagem (a menos que `-o` também) | CommandLineOptions.h; SpectacleCore.cpp | AppActor + Export | [ ] |
-| CLI-16 | `-C`, `--copy-path`: em background copia caminho do arquivo | CommandLineOptions.h | AppActor + Export | [ ] |
-| CLI-17 | `-w`, `--onclick`: espera clique; invalida delay; só onde OnClick suportado | CommandLineOptions.h; SpectacleCore.cpp | AppActor + CaptureBackend | [ ] |
-| CLI-18 | `-i`, `--new-instance`: nova instância GUI sem D-Bus | CommandLineOptions.h; Main.cpp | AppActor + IPC | [ ] |
-| CLI-19 | `-p`, `--pointer`: inclui ponteiro (background/gravação) | CommandLineOptions.h | AppActor | [ ] |
-| CLI-20 | `-e`, `--no-decoration`: exclui decorações | CommandLineOptions.h | AppActor | [ ] |
-| CLI-21 | `-S`, `--no-shadow`: exclui sombra | CommandLineOptions.h | AppActor | [ ] |
-| CLI-22 | `-E`, `--edit-existing <arquivo>`: abre imagem existente em anotação; inexistente → ignora e segue fluxo normal | CommandLineOptions.h; SpectacleCore.cpp | AppActor + AnnotationBridge | [ ] |
-| CLI-23 | `-k`, `--release-capture`: aceita seleção ao soltar o botão | CommandLineOptions.h; SelectionEditor | clap + SelectionEditor | [ ] |
-| CLI-24 | Legado 6.8.4: `-t`, `--transientonly` aceito como alias depreciado por uma versão (ADR-0012) | `spectacle --help` 6.8.4 | clap (alias oculto) + aviso | [ ] |
-| CLI-25 | `-h/--help`, `--help-all` com todas as opções e textos auxiliares; código 0 | Main.cpp; QCommandLineParser | clap help (comparado ao oráculo) | [ ] |
-| CLI-26 | `-v/--version`: versão do app e bibliotecas (KAboutData) | Main.cpp | clap + AboutData | [ ] |
-| CLI-27 | `--author`, `--license`: informações legais/autor | Main.cpp (KAboutData) | clap + AboutData | [ ] |
-| CLI-28 | `--desktopfile <nome>`: arquivo desktop para integração/atalhos | Main.cpp (KAboutData) | clap + IPC/plataforma | [ ] |
-| CLI-29 | Precedência de modos: `-g`/`-l`/`-E` forçam GUI; Background tem precedência sobre DBus | SpectacleCore::activate | AppActor::resolve_start_mode | [ ] |
-| CLI-30 | Defaults por modo (background ignora settings de delay/ponteiro/decoração/sombra; GUI/DBus usam settings + flags) | SpectacleCore::activate | AppActor | [ ] |
-| CLI-31 | Argumentos inválidos/valores ausentes: mensagem, código de saída e efeito equivalentes | QCommandLineParser; SpectacleCore.cpp | clap + AppActor | [ ] |
-| CLI-32 | Variáveis de teste `SPECTACLE_IMAGE_PLATFORM` / `SPECTACLE_VIDEO_PLATFORM` (nomes de backend) | PlatformLoader.cpp | PlatformLoader Rust | [ ] |
+| CLI-01 | `-f`, `--fullscreen`: captura toda a área de trabalho (padrão em background) | CommandLineOptions.h | clap + AppActor | [x] |
+| CLI-02 | `--scaled` (só com `-f`): todas as telas escaladas; aviso se usado sozinho | CommandLineOptions.h; SpectacleCore.cpp | clap + AppActor + CaptureBackend | [x] |
+| CLI-03 | `-m`, `--current`: monitor atual | CommandLineOptions.h | clap + AppActor | [x] |
+| CLI-04 | `-a`, `--activewindow`: janela ativa | CommandLineOptions.h | clap + AppActor | [x] |
+| CLI-05 | `-u`, `--windowundercursor`: janela sob cursor incluindo pais de pop-ups | CommandLineOptions.h | clap + AppActor + CaptureBackend | [x] |
+| CLI-06 | `-r`, `--region`: região retangular | CommandLineOptions.h | clap + AppActor | [x] |
+| CLI-07 | `-R`, `--record <mode>`: `r`/region, `s`/screen, `w`/window; inválido → aviso e saída; define videoMode | CommandLineOptions.h; SpectacleCore.cpp | clap + AppActor + RecordBackend | [x] |
+| CLI-08 | `-l`, `--launchonly`: abre GUI sem capturar | CommandLineOptions.h | clap + AppActor | [x] |
+| CLI-09 | `-g`, `--gui`: força modo GUI (sobrepõe `-b`/`-s`) | CommandLineOptions.h; SpectacleCore.cpp | clap + AppActor | [x] |
+| CLI-10 | `-b`, `--background`: captura e sai sem GUI | CommandLineOptions.h | clap + AppActor | [x] |
+| CLI-11 | `-s`, `--dbus`: modo de ativação D-Bus (sem GUI) | CommandLineOptions.h | clap + AppActor | [x] |
+| CLI-12 | `-n`, `--nonotify`: em background não notifica; espera 250 ms se copiar imagem | CommandLineOptions.h; SpectacleCore.cpp | AppActor + Notifier | [x] |
+| CLI-13 | `-o`, `--output <fileName>`: salva no arquivo (background); em vídeo, saída se extensão de vídeo válida | CommandLineOptions.h; SpectacleCore.cpp | AppActor + Export | [x] |
+| CLI-14 | `-d`, `--delay <delayMsec>`: atraso em ms; valor inválido → 0; invalida com `-w` | CommandLineOptions.h; SpectacleCore.cpp | clap + AppActor | [x] |
+| CLI-15 | `-c`, `--copy-image`: em background copia imagem (a menos que `-o` também) | CommandLineOptions.h; SpectacleCore.cpp | AppActor + Export | [x] |
+| CLI-16 | `-C`, `--copy-path`: em background copia caminho do arquivo | CommandLineOptions.h | AppActor + Export | [x] |
+| CLI-17 | `-w`, `--onclick`: espera clique; invalida delay; só onde OnClick suportado | CommandLineOptions.h; SpectacleCore.cpp | AppActor + CaptureBackend | [x] |
+| CLI-18 | `-i`, `--new-instance`: nova instância GUI sem D-Bus | CommandLineOptions.h; Main.cpp | AppActor + IPC | [x] |
+| CLI-19 | `-p`, `--pointer`: inclui ponteiro (background/gravação) | CommandLineOptions.h | AppActor | [x] |
+| CLI-20 | `-e`, `--no-decoration`: exclui decorações | CommandLineOptions.h | AppActor | [x] |
+| CLI-21 | `-S`, `--no-shadow`: exclui sombra | CommandLineOptions.h | AppActor | [x] |
+| CLI-22 | `-E`, `--edit-existing <arquivo>`: abre imagem existente em anotação; inexistente → ignora e segue fluxo normal | CommandLineOptions.h; SpectacleCore.cpp | AppActor + AnnotationBridge | [x] |
+| CLI-23 | `-k`, `--release-capture`: aceita seleção ao soltar o botão | CommandLineOptions.h; SelectionEditor | clap + SelectionEditor | [x] |
+| CLI-24 | Legado 6.8.4: `-t`, `--transientonly` aceito como alias depreciado por uma versão (ADR-0012) | `spectacle --help` 6.8.4 | clap (alias oculto) + aviso | [x] |
+| CLI-25 | `-h/--help`, `--help-all` com todas as opções e textos auxiliares; código 0 | Main.cpp; QCommandLineParser | clap help (comparado ao oráculo) | [x] |
+| CLI-26 | `-v/--version`: versão do app e bibliotecas (KAboutData) | Main.cpp | clap + AboutData | [x] |
+| CLI-27 | `--author`, `--license`: informações legais/autor | Main.cpp (KAboutData) | clap + AboutData | [x] |
+| CLI-28 | `--desktopfile <nome>`: arquivo desktop para integração/atalhos | Main.cpp (KAboutData) | clap + IPC/plataforma | [x] |
+| CLI-29 | Precedência de modos: `-g`/`-l`/`-E` forçam GUI; Background tem precedência sobre DBus | SpectacleCore::activate | AppActor::resolve_start_mode | [x] |
+| CLI-30 | Defaults por modo (background ignora settings de delay/ponteiro/decoração/sombra; GUI/DBus usam settings + flags) | SpectacleCore::activate | AppActor | [x] |
+| CLI-31 | Argumentos inválidos/valores ausentes: mensagem, código de saída e efeito equivalentes | QCommandLineParser; SpectacleCore.cpp | clap + AppActor | [x] |
+| CLI-32 | Variáveis de teste `SPECTACLE_IMAGE_PLATFORM` / `SPECTACLE_VIDEO_PLATFORM` (nomes de backend) | PlatformLoader.cpp | PlatformLoader Rust | [x] |
 
 ## DB — D-Bus, instância única e ativação
 

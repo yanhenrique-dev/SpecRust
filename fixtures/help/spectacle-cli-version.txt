@@ -1,0 +1,1 @@
+spectacle 2.0.0 (base Spectacle 6.8.80)
