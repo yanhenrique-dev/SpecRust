@@ -29,6 +29,7 @@
 
 #include "capture_window.h"
 #include "export_shim.h"
+#include "recording_shim.h"
 
 namespace {
 // KRecentDocument ignora locais temporários/hidden; o probe usa um diretório
@@ -1571,6 +1572,319 @@ int spectacle_qt_export_selftest()
               && spectacle_qt_export_notification_count() == beforeNotifyRecording + 1,
           QStringLiteral("ok=%1 count=%2").arg(invalidNotifyOk)
               .arg(spectacle_qt_export_notification_count()));
+
+    // 19l. F5.3: KPipeWire shim + runtime de gravação integrado ao
+    // VideoPlatform/SpectacleCore (transporte fake offscreen).
+    check("kpipewire_recorder_shim_available", spectacle_qt_kpipewire_available());
+    const int kpipewireMask = spectacle_qt_kpipewire_suggested_encoders_mask();
+    check("kpipewire_suggested_encoders_mask", kpipewireMask != 0,
+          QStringLiteral("mask=%1").arg(kpipewireMask));
+    QObject *videoPlatform =
+        core ? core->property("videoPlatform").value<QObject *>() : nullptr;
+    check("video_platform_object_from_core",
+          videoPlatform != nullptr && core != nullptr,
+          QStringLiteral("core=%1 vp=%2").arg(core != nullptr).arg(videoPlatform != nullptr));
+    if (core && videoPlatform) {
+        clearInline();
+        QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
+                                  Q_ARG(bool, true));
+        const int recordingNotifBefore = spectacle_qt_recording_notification_count();
+        const bool startMethod =
+            QMetaObject::invokeMethod(core, "startRecording", Qt::DirectConnection,
+                                      Q_ARG(int, 1), Q_ARG(bool, true));
+        QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+        const int recStateRecording = videoPlatform->property("recordingState").toInt();
+        const bool isRecording = videoPlatform->property("isRecording").toBool();
+        check("recording_fake_starts_via_core",
+              startMethod && recStateRecording == 1 && isRecording
+                  && core->property("recordedTime").toString() == QStringLiteral("00:00"),
+              QStringLiteral("method=%1 state=%2 isRecording=%3 time=%4")
+                  .arg(startMethod).arg(recStateRecording).arg(isRecording)
+                  .arg(core->property("recordedTime").toString()));
+        check("recording_started_notification_and_tray",
+              spectacle_qt_recording_notification_count() == recordingNotifBefore + 1
+                  && spectacle_qt_recording_last_notification_event()
+                      == QStringLiteral("recordingStarted")
+                  && spectacle_qt_recording_last_notification_title()
+                      == QStringLiteral("Spectacle is Recording")
+                  && spectacle_qt_recording_last_notification_text().contains(
+                      QStringLiteral("pulsing red System Tray icon"))
+                  && spectacle_qt_recording_tray_active()
+                  && spectacle_qt_recording_tray_title()
+                      == QStringLiteral("Spectacle is Recording")
+                  && spectacle_qt_recording_tray_subtitle().contains(
+                      QStringLiteral("Time recorded: 00:00"))
+                  && spectacle_qt_recording_tray_subtitle().contains(
+                      QStringLiteral("Click to finish recording")),
+              QStringLiteral("count=%1 event=%2 title=%3 text=%4 tray=%5 title=%6 sub=%7")
+                  .arg(spectacle_qt_recording_notification_count())
+                  .arg(spectacle_qt_recording_last_notification_event())
+                  .arg(spectacle_qt_recording_last_notification_title())
+                  .arg(spectacle_qt_recording_last_notification_text())
+                  .arg(spectacle_qt_recording_tray_active())
+                  .arg(spectacle_qt_recording_tray_title())
+                  .arg(spectacle_qt_recording_tray_subtitle()));
+
+        waitMs(1100);
+        QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+        const qint64 recordedMs = videoPlatform->property("recordedTime").toLongLong();
+        const QString recordedText = core->property("recordedTime").toString();
+        check("recording_time_ticks_update_platform_and_core",
+              recordedMs >= 1000 && recordedText != QStringLiteral("00:00")
+                  && spectacle_qt_recording_tray_subtitle().contains(
+                      QStringLiteral("Time recorded: %1").arg(recordedText))
+                  && spectacle_qt_recording_notification_count() == recordingNotifBefore + 1,
+              QStringLiteral("ms=%1 core=%2 tray=%3 count=%4")
+                  .arg(recordedMs).arg(recordedText)
+                  .arg(spectacle_qt_recording_tray_subtitle())
+                  .arg(spectacle_qt_recording_notification_count()));
+
+        QMetaObject::invokeMethod(core, "finishRecording", Qt::DirectConnection);
+        check("recording_finish_enters_rendering",
+              videoPlatform->property("recordingState").toInt() == 2
+                  && !videoPlatform->property("isRecording").toBool()
+                  && spectacle_qt_recording_notification_count() == recordingNotifBefore + 2
+                  && spectacle_qt_recording_last_notification_event()
+                      == QStringLiteral("recordingSaveInProgress")
+                  && spectacle_qt_recording_last_notification_title()
+                      == QStringLiteral("Spectacle is Finishing the Recording")
+                  && spectacle_qt_recording_last_notification_text()
+                      == QStringLiteral("Please wait")
+                  && spectacle_qt_recording_tray_active()
+                  && spectacle_qt_recording_tray_title()
+                      == QStringLiteral("Spectacle is Finishing the Recording")
+                  && spectacle_qt_recording_tray_subtitle().contains(
+                      QStringLiteral("Click to stop rendering early (this will lose data)")),
+              QStringLiteral("state=%1 count=%2 event=%3 tray=%4 sub=%5")
+                  .arg(videoPlatform->property("recordingState").toInt())
+                  .arg(spectacle_qt_recording_notification_count())
+                  .arg(spectacle_qt_recording_last_notification_event())
+                  .arg(spectacle_qt_recording_tray_active())
+                  .arg(spectacle_qt_recording_tray_subtitle()));
+
+        QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+        const QUrl currentVideo = core->property("currentVideo").toUrl();
+        const QString exportedRecordingUrl =
+            manager->property("lastExportedUrl").toString();
+        check("recording_saved_sets_video_mode_and_tray_cleanup",
+              videoPlatform->property("recordingState").toInt() == 3
+                  && !videoPlatform->property("isRecording").toBool()
+                  && core->property("videoMode").toBool()
+                  && currentVideo.isLocalFile() && QFileInfo::exists(currentVideo.toLocalFile())
+                  && QFileInfo(currentVideo.toLocalFile()).size() > 0
+                  && QFileInfo(currentVideo.toLocalFile()).absolutePath() == shotsDir
+                  && exportedRecordingUrl == currentVideo.toString()
+                  && inlineCount() == 1
+                  && inlineText(0).startsWith(QStringLiteral("The video was saved as <link url=\""))
+                  && !spectacle_qt_recording_tray_active(),
+              QStringLiteral("state=%1 videoMode=%2 url=%3 exists=%4 exported=%5 inline=%6 text=%7 tray=%8")
+                  .arg(videoPlatform->property("recordingState").toInt())
+                  .arg(core->property("videoMode").toBool())
+                  .arg(currentVideo.toString())
+                  .arg(QFileInfo::exists(currentVideo.toLocalFile()))
+                  .arg(exportedRecordingUrl).arg(inlineCount()).arg(inlineText(0))
+                  .arg(spectacle_qt_recording_tray_active()));
+
+        const int notifAfterSaved = spectacle_qt_recording_notification_count();
+        QMetaObject::invokeMethod(core, "startRecording", Qt::DirectConnection,
+                                  Q_ARG(int, 0), Q_ARG(bool, false));
+        QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+        check("recording_no_mode_resets_without_notification",
+              videoPlatform->property("recordingState").toInt() == 0
+                  && !videoPlatform->property("isRecording").toBool()
+                  && spectacle_qt_recording_notification_count() == notifAfterSaved
+                  && !spectacle_qt_recording_tray_active(),
+              QStringLiteral("state=%1 count=%2 tray=%3")
+                  .arg(videoPlatform->property("recordingState").toInt())
+                  .arg(spectacle_qt_recording_notification_count())
+                  .arg(spectacle_qt_recording_tray_active()));
+
+        QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
+                                  Q_ARG(bool, false));
+        core->setProperty("videoMode", false);
+        core->setProperty("currentVideo", QUrl());
+        pump(2);
+    }
+
+    // 19m. F5.3: exportVideo/tempVideoUrl (salvar, mover de temp, CopyPath,
+    // Save As/cancelar e validações).
+    auto invokeExportVideo = [&](int actions, const QString &input, const QString &output) {
+        bool result = false;
+        const bool invoked = QMetaObject::invokeMethod(
+            manager, "exportVideo", Qt::DirectConnection,
+            Q_RETURN_ARG(bool, result), Q_ARG(int, actions),
+            Q_ARG(QString, input), Q_ARG(QString, output));
+        return invoked && result;
+    };
+    const QByteArray videoPayload = QByteArrayLiteral("fake-video-payload");
+    const QString videoInputPath = root + QStringLiteral("/video-export-input.webm");
+    {
+        QFile input(videoInputPath);
+        (void)input.open(QIODevice::WriteOnly | QIODevice::Truncate);
+        input.write(videoPayload);
+    }
+    const QString videoInputUrl = QUrl::fromLocalFile(videoInputPath).toString();
+    QString tempVideoUrl;
+    QMetaObject::invokeMethod(manager, "tempVideoUrl", Qt::DirectConnection,
+                              Q_RETURN_ARG(QString, tempVideoUrl),
+                              Q_ARG(QString, QStringLiteral("Screencast_temp")));
+    const QString tempVideoPath = QUrl(tempVideoUrl).toLocalFile();
+    const QFileInfo tempVideoInfo(tempVideoPath);
+    const QString tempParentName = tempVideoInfo.dir().dirName();
+    check("temp_video_url_in_spectacle_workspace",
+          tempVideoUrl.startsWith(QStringLiteral("file://"))
+              && tempVideoPath.endsWith(QStringLiteral("/Screencast_temp.webm"))
+              && tempParentName.startsWith(QStringLiteral("Spectacle."))
+              && tempParentName.size() == 16,
+          QStringLiteral("url=%1 parent=%2").arg(tempVideoUrl).arg(tempParentName));
+    QFile tempVideoFile(tempVideoPath);
+    (void)tempVideoFile.open(QIODevice::WriteOnly | QIODevice::Truncate);
+    tempVideoFile.write(videoPayload);
+    tempVideoFile.close();
+    QString tempVideoUrl2;
+    QMetaObject::invokeMethod(manager, "tempVideoUrl", Qt::DirectConnection,
+                              Q_RETURN_ARG(QString, tempVideoUrl2),
+                              Q_ARG(QString, QStringLiteral("Screencast_temp")));
+    check("temp_video_url_auto_increments_existing",
+          tempVideoUrl2 != tempVideoUrl
+              && tempVideoUrl2.endsWith(QStringLiteral("/Screencast_temp-1.webm")),
+          QStringLiteral("first=%1 second=%2").arg(tempVideoUrl).arg(tempVideoUrl2));
+
+    clearInline();
+    const int beforeVideoSave = manager->property("exportCount").toInt();
+    const QString savedVideoPath = root + QStringLiteral("/video-out/saved-video.webm");
+    const QString savedVideoUrl = QUrl::fromLocalFile(savedVideoPath).toString();
+    const bool videoSaveOk = invokeExportVideo(1, videoInputUrl, savedVideoUrl);
+    QFile savedVideoFile(savedVideoPath);
+    (void)savedVideoFile.open(QIODevice::ReadOnly);
+    check("export_video_save_local",
+          videoSaveOk && savedVideoFile.readAll() == videoPayload
+              && manager->property("exportCount").toInt() == beforeVideoSave + 1
+              && manager->property("lastExportedActions").toInt() == 1
+              && manager->property("lastExportedUrl").toString() == savedVideoUrl
+              && inlineCount() == 1 && inlineInt("typeAt", 0) == 1
+              && inlineInt("subtypeAt", 0) == 2 && inlineInt("controlsAt", 0) == 1
+              && inlineText(0).contains(QStringLiteral("The video was saved as <link url=\"%1\">saved-video.webm</link>").arg(savedVideoUrl))
+              && readTextFile(configPath).contains(
+                  QStringLiteral("lastVideoSaveLocation=") + savedVideoUrl),
+          QStringLiteral("ok=%1 count=%2 actions=%3 url=%4 inline=%5 text=%6")
+              .arg(videoSaveOk).arg(manager->property("exportCount").toInt())
+              .arg(manager->property("lastExportedActions").toInt())
+              .arg(manager->property("lastExportedUrl").toString())
+              .arg(inlineCount()).arg(inlineText(0)));
+
+    const QByteArray movePayload = QByteArrayLiteral("move-me-to-videos");
+    {
+        QString moveTempVideoUrl;
+        QMetaObject::invokeMethod(manager, "tempVideoUrl", Qt::DirectConnection,
+                                  Q_RETURN_ARG(QString, moveTempVideoUrl),
+                                  Q_ARG(QString, QStringLiteral("Screencast_move")));
+        const QString source = QUrl(moveTempVideoUrl).toLocalFile();
+        QFile file(source);
+        (void)file.open(QIODevice::WriteOnly | QIODevice::Truncate);
+        file.write(movePayload);
+        file.close();
+        const bool moved = invokeExportVideo(1, moveTempVideoUrl, QString());
+        const QString targetPath = shotsDir + QStringLiteral("/Screencast_move.webm");
+        QFile target(targetPath);
+        (void)target.open(QIODevice::ReadOnly);
+        check("export_video_moves_from_temp_to_video_save_location",
+              moved && target.readAll() == movePayload && !QFileInfo::exists(source)
+                  && manager->property("lastExportedUrl").toString()
+                      == QUrl::fromLocalFile(targetPath).toString(),
+              QStringLiteral("moved=%1 target=%2 existsTarget=%3 sourceGone=%4 url=%5")
+                  .arg(moved).arg(targetPath).arg(QFileInfo::exists(targetPath))
+                  .arg(!QFileInfo::exists(source))
+                  .arg(manager->property("lastExportedUrl").toString()));
+    }
+
+    clearInline();
+    const int beforeVideoCopyPath = manager->property("exportCount").toInt();
+    const QString copyOnlyPath = root + QStringLiteral("/video-out/not-saved.webm");
+    const QString copyOnlyUrl = QUrl::fromLocalFile(copyOnlyPath).toString();
+    for (int i = 0; i < 3; ++i) {
+        pump(2);
+    }
+    spectacle_qt_export_clipboard_set_text(QStringLiteral("reset-video-clip"));
+    pump(4);
+    const bool videoCopyPathOk = invokeExportVideo(8, videoInputUrl, copyOnlyUrl);
+    pump(4);
+    check("export_video_copy_path_without_saving",
+          videoCopyPathOk
+              && manager->property("exportCount").toInt() == beforeVideoCopyPath + 1
+              && spectacle_qt_export_clipboard_text() == copyOnlyPath
+              && !QFileInfo::exists(copyOnlyPath)
+              && inlineCount() == 1 && inlineInt("typeAt", 0) == 1
+              && inlineInt("subtypeAt", 0) == 1 && inlineInt("behaviorsAt", 0) == 1
+              && inlineText(0) == QStringLiteral("The video location has been copied to the clipboard."),
+          QStringLiteral("ok=%1 clip=%2 saved=%3 inline=%4 text=%5")
+              .arg(videoCopyPathOk).arg(spectacle_qt_export_clipboard_text())
+              .arg(QFileInfo::exists(copyOnlyPath)).arg(inlineCount()).arg(inlineText(0)));
+
+    clearInline();
+    const bool missingInputOk = invokeExportVideo(
+        1, QStringLiteral("file:///definitely/missing-video.webm"), savedVideoUrl);
+    check("export_video_missing_input_error",
+          !missingInputOk
+              && manager->property("lastError").toString()
+                  == QStringLiteral("Failed to export video: Temporary file URL must be an existing local file")
+              && inlineCount() == 1 && inlineInt("typeAt", 0) == 2
+              && inlineText(0) == manager->property("lastError").toString(),
+          QStringLiteral("ok=%1 err=%2 inline=%3").arg(missingInputOk)
+              .arg(manager->property("lastError").toString()).arg(inlineCount()));
+    clearInline();
+    const bool invalidOutputOk = invokeExportVideo(1, videoInputUrl, QStringLiteral("file:///"));
+    check("export_video_invalid_output_error",
+          !invalidOutputOk
+              && manager->property("lastError").toString()
+                  == QStringLiteral("Failed to export video: Output file URL must be a valid URL with a file name"),
+          manager->property("lastError").toString());
+    clearInline();
+
+    const int beforeVideoSaveAs = manager->property("exportCount").toInt();
+    const bool videoSaveAsStarted = invokeExportVideo(2, videoInputUrl, QString());
+    pump(3);
+    QFileDialog *videoDialog = findFileDialog();
+    bool videoSaveAsDialogOk = false;
+    if (videoDialog) {
+        videoSaveAsDialogOk =
+            videoDialog->defaultSuffix() == QStringLiteral("webm")
+            && videoDialog->mimeTypeFilters().contains(QStringLiteral("video/webm"))
+            && videoDialog->directory().absolutePath() == shotsDir;
+        if (auto *edit = videoDialog->findChild<QLineEdit *>(QStringLiteral("fileNameEdit"))) {
+            edit->setText(QStringLiteral("video-save-as"));
+        } else {
+            videoDialog->selectFile(QStringLiteral("video-save-as.webm"));
+        }
+        QMetaObject::invokeMethod(videoDialog, "accept", Qt::DirectConnection);
+    }
+    const bool videoSaveAsFinished = waitForExport(manager, beforeVideoSaveAs + 1);
+    const QString videoSaveAsPath = shotsDir + QStringLiteral("/video-save-as.webm");
+    check("export_video_save_as_dialog_accepted",
+          videoSaveAsStarted && videoSaveAsDialogOk && videoSaveAsFinished
+              && QFileInfo::exists(videoSaveAsPath)
+              && manager->property("lastExportedActions").toInt() == 1
+              && readTextFile(configPath).contains(
+                  QStringLiteral("lastVideoSaveAsLocation=") + QUrl::fromLocalFile(videoSaveAsPath).toString()),
+          QStringLiteral("started=%1 dialog=%2 finished=%3 exists=%4 actions=%5 err=%6")
+              .arg(videoSaveAsStarted).arg(videoSaveAsDialogOk).arg(videoSaveAsFinished)
+              .arg(QFileInfo::exists(videoSaveAsPath))
+              .arg(manager->property("lastExportedActions").toInt())
+              .arg(manager->property("lastError").toString()));
+    const int beforeVideoCancel = manager->property("exportCount").toInt();
+    const bool videoCancelStarted = invokeExportVideo(2, videoInputUrl, QString());
+    pump(3);
+    if (QFileDialog *dialog = findFileDialog()) {
+        QMetaObject::invokeMethod(dialog, "reject", Qt::DirectConnection);
+    }
+    pump(4);
+    check("export_video_save_as_cancelled",
+          videoCancelStarted && manager->property("exportCount").toInt() == beforeVideoCancel
+              && readTextFile(configPath).contains(QStringLiteral("lastVideoSaveAsLocation=\n")),
+          QStringLiteral("started=%1 count=%2 before=%3")
+              .arg(videoCancelStarted).arg(manager->property("exportCount").toInt())
+              .arg(beforeVideoCancel));
+    clearInline();
 
     // 20. quitAfterSaveCopyExport: UserAction + setting fecha as janelas.
     {

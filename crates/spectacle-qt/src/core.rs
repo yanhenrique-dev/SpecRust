@@ -7,9 +7,15 @@
 
 use std::pin::Pin;
 use std::sync::atomic::{AtomicI32, Ordering};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use cxx_qt::CxxQtType;
+use cxx_qt::casting::Upcast;
 use cxx_qt_lib::{QString, QUrl, QVariant};
+use spectacle_record::RecordingState as SessionState;
+use spectacle_record_kwin::RecordEvent;
+
+use crate::recording::{self, RecordingRuntime, RecordingSettings};
 
 pub const DEFAULT_GRAB_MODES: i32 = 1 | 2 | 4 | 8 | 64; // AllScreens|CurrentScreen|ActiveWindow|WindowUnderCursor|PerScreenImageNative
 pub const DEFAULT_SHUTTER_MODES: i32 = 1 | 2; // Immediate|OnClick
@@ -66,6 +72,16 @@ pub mod qobject {
         fn broadcast_recording_modes(modes: i32);
         #[cxx_name = "spectacle_qt_broadcast_video_formats"]
         fn broadcast_video_formats(formats: i32);
+        #[cxx_name = "spectacle_qt_register_spectacle_core"]
+        fn register_spectacle_core(core: usize);
+        #[cxx_name = "spectacle_qt_core_update_recorded_time"]
+        fn core_update_recorded_time(ms: i64, text: &QString);
+        #[cxx_name = "spectacle_qt_core_set_recording_video"]
+        fn core_set_recording_video(path: &QString);
+        #[cxx_name = "spectacle_qt_export_manager_export_recording"]
+        fn export_manager_export_recording(input_url: &QString) -> QString;
+        #[cxx_name = "spectacle_qt_inline_message_push_text"]
+        fn inline_message_push_text(text: &QString, message_type: i32, subtype: i32);
     }
 
     #[qenum(VideoPlatform)]
@@ -120,6 +136,22 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "setFakeModes"]
         fn set_fake_modes(self: Pin<&mut Self>, recording_modes: i32, formats: i32);
+
+        #[qinvokable]
+        #[cxx_name = "startRecording"]
+        fn start_recording(self: Pin<&mut Self>, mode: i32, withPointer: bool);
+
+        #[qinvokable]
+        #[cxx_name = "finishRecording"]
+        fn finish_recording(self: Pin<&mut Self>);
+
+        #[qinvokable]
+        #[cxx_name = "recordingTick"]
+        fn recording_tick(self: Pin<&mut Self>);
+
+        #[qinvokable]
+        #[cxx_name = "setFakeRecording"]
+        fn set_fake_recording(self: Pin<&mut Self>, enabled: bool);
     }
 
     unsafe extern "RustQt" {
@@ -141,15 +173,15 @@ pub mod qobject {
         #[qml_element]
         #[qml_singleton]
         #[namespace = "spectacle_qt"]
-        #[qproperty(bool, videoMode)]
+        #[qproperty(bool, videoMode, READ, WRITE, NOTIFY)]
         #[qproperty(bool, ocrAvailable)]
         #[qproperty(i32, ocrStatus)]
         #[qproperty(*mut VideoPlatform, videoPlatform, READ, CONSTANT)]
         #[qproperty(QVariant, annotationDocument, READ, WRITE, NOTIFY)]
         #[qproperty(i32, captureTimeRemaining)]
         #[qproperty(f64, captureProgress)]
-        #[qproperty(QString, recordedTime)]
-        #[qproperty(QUrl, currentVideo)]
+        #[qproperty(QString, recordedTime, READ, NOTIFY)]
+        #[qproperty(QUrl, currentVideo, READ, WRITE, NOTIFY)]
         type SpectacleCore = super::SpectacleCoreRust;
 
         #[qinvokable]
@@ -166,11 +198,27 @@ pub mod qobject {
 
         #[qinvokable]
         #[cxx_name = "startRecording"]
-        fn start_recording(&self, mode: i32, withPointer: bool);
+        fn start_recording(self: Pin<&mut Self>, mode: i32, withPointer: bool);
 
         #[qinvokable]
         #[cxx_name = "finishRecording"]
-        fn finish_recording(&self);
+        fn finish_recording(self: Pin<&mut Self>);
+
+        #[qinvokable]
+        #[cxx_name = "recordingTick"]
+        fn recording_tick(self: Pin<&mut Self>);
+
+        #[qinvokable]
+        #[cxx_name = "setFakeRecording"]
+        fn set_fake_recording(self: Pin<&mut Self>, enabled: bool);
+
+        #[qinvokable]
+        #[cxx_name = "setRecordedTimeMs"]
+        fn set_recorded_time_ms(self: Pin<&mut Self>, ms: i64, text: &QString);
+
+        #[qinvokable]
+        #[cxx_name = "setRecordingVideoUrl"]
+        fn set_recording_video_url(self: Pin<&mut Self>, path: &QString);
 
         #[qinvokable]
         #[cxx_name = "timeFromMilliseconds"]
@@ -187,6 +235,7 @@ pub struct VideoPlatformRust {
     pub supportedFormats: i32,
     pub recordingState: i32,
     pub recordedTime: i64,
+    runtime: RecordingRuntime,
 }
 
 impl Default for VideoPlatformRust {
@@ -197,8 +246,22 @@ impl Default for VideoPlatformRust {
             supportedFormats: crate::core::DEFAULT_FORMATS,
             recordingState: 0,
             recordedTime: 0,
+            runtime: RecordingRuntime::new(),
         }
     }
+}
+
+fn now_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_millis() as i64)
+        .unwrap_or(0)
+}
+
+fn video_platform_owner(mut obj: Pin<&mut qobject::VideoPlatform>) -> usize {
+    let pinned: Pin<&mut cxx_qt::QObject> = obj.as_mut().upcast_pin();
+    let object: &cxx_qt::QObject = &pinned;
+    object as *const cxx_qt::QObject as usize
 }
 
 impl qobject::VideoPlatform {
@@ -224,6 +287,181 @@ impl qobject::VideoPlatform {
     pub fn format_for_path(&self, path: &QString) -> i32 {
         let path = String::from(path);
         spectacle_record::format_for_path_bits(&path)
+    }
+
+    pub fn start_recording(mut self: Pin<&mut Self>, mode: i32, with_pointer: bool) {
+        let owner = video_platform_owner(self.as_mut());
+        let settings = crate::config::load_settings();
+        let recording_settings = RecordingSettings {
+            format: settings.video_save.preferred_video_format,
+            record_system_audio: settings.gui.video_record_system_audio,
+            record_microphone: settings.gui.video_record_microphone,
+        };
+        let events = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.runtime.start(mode, with_pointer, recording_settings)
+        };
+        self.as_mut().apply_recording_events(owner, &events);
+    }
+
+    pub fn finish_recording(mut self: Pin<&mut Self>) {
+        let owner = video_platform_owner(self.as_mut());
+        let events = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.runtime.finish()
+        };
+        self.as_mut().apply_recording_events(owner, &events);
+        let now = now_ms();
+        let tick_events = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.runtime.tick(now)
+        };
+        self.as_mut().apply_recording_events(owner, &tick_events);
+    }
+
+    pub fn recording_tick(mut self: Pin<&mut Self>) {
+        let owner = video_platform_owner(self.as_mut());
+        let now = now_ms();
+        let events = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.runtime.tick(now)
+        };
+        self.as_mut().apply_recording_events(owner, &events);
+    }
+
+    pub fn set_fake_recording(mut self: Pin<&mut Self>, enabled: bool) {
+        let owner = video_platform_owner(self.as_mut());
+        recording::timer_stop(owner);
+        recording::tray_update(owner, 0, false, "");
+        {
+            let mut rust = self.as_mut().rust_mut();
+            rust.runtime.set_fake(enabled);
+            rust.recordingState = 0;
+            rust.isRecording = false;
+            rust.recordedTime = 0;
+        }
+        self.as_mut().recordingState_changed();
+        self.as_mut().isRecording_changed();
+        self.as_mut().recordedTime_changed();
+        let text = QString::from("00:00");
+        qobject::core_update_recorded_time(0, &text);
+    }
+
+    fn update_recorded_time(mut self: Pin<&mut Self>, ms: i64) {
+        let changed = *self.recordedTime() != ms;
+        if changed {
+            self.as_mut().rust_mut().recordedTime = ms;
+            self.as_mut().recordedTime_changed();
+        }
+        let text = QString::from(format_duration(ms).as_str());
+        qobject::core_update_recorded_time(ms, &text);
+    }
+
+    fn apply_recording_events(mut self: Pin<&mut Self>, owner: usize, events: &[RecordEvent]) {
+        let mut new_state: Option<i32> = None;
+        let mut new_time: Option<i64> = None;
+        for event in events {
+            match event {
+                RecordEvent::RegionRequested => {
+                    eprintln!("RECORDING_EVENT region requested");
+                }
+                RecordEvent::RecordingCanceled(message) => {
+                    eprintln!("RECORDING_EVENT canceled: {message}");
+                    new_state = Some(0);
+                }
+                RecordEvent::RecordingFailed(message) => {
+                    eprintln!("RECORDING_EVENT failed: {message}");
+                    let text = QString::from(message.as_str());
+                    qobject::inline_message_push_text(&text, 2, 0);
+                    new_state = Some(0);
+                }
+                RecordEvent::RecordingSaved(path) => {
+                    let temp_text = path.to_string_lossy().into_owned();
+                    let temp_q = QString::from(temp_text.as_str());
+                    let exported = qobject::export_manager_export_recording(&temp_q);
+                    let exported_text = String::from(&exported);
+                    if exported_text.is_empty() {
+                        eprintln!("RECORDING_EVENT saved: {temp_text}");
+                        qobject::core_set_recording_video(&temp_q);
+                    } else {
+                        eprintln!("RECORDING_EVENT saved+exported: {exported_text}");
+                        let local = spectacle_config::settings::file_url_to_path(&exported_text);
+                        let local_text = local.to_string_lossy().into_owned();
+                        let exported_q = QString::from(local_text.as_str());
+                        qobject::core_set_recording_video(&exported_q);
+                    }
+                }
+                RecordEvent::RecordingStateChanged(state) => {
+                    new_state = Some(match state {
+                        SessionState::NotRecording => 0,
+                        SessionState::Recording => 1,
+                        SessionState::Rendering => 2,
+                        SessionState::Finished => 3,
+                    });
+                }
+                RecordEvent::RecordedTimeChanged(ms) => {
+                    new_time = Some(*ms);
+                }
+            }
+        }
+        if let Some(ms) = new_time {
+            self.as_mut().update_recorded_time(ms);
+        }
+        let current_time = *self.recordedTime();
+        if let Some(state) = new_state {
+            let with_audio = self.as_ref().rust().runtime.is_recording_audio();
+            let previous_state = *self.recordingState();
+            let is_recording = state == 1;
+            let state_changed = previous_state != state;
+            {
+                let mut rust = self.as_mut().rust_mut();
+                rust.recordingState = state;
+                rust.isRecording = is_recording;
+            }
+            if state_changed {
+                self.as_mut().recordingState_changed();
+                self.as_mut().isRecording_changed();
+                recording::notification_state(state);
+            }
+            match state {
+                1 => {
+                    if state_changed {
+                        recording::notify_started(with_audio);
+                        recording::timer_start(owner, 1000);
+                    }
+                    let subtitle = format!(
+                        "Time recorded: {}\nClick to finish recording",
+                        format_duration(current_time)
+                    );
+                    recording::tray_update(owner, 1, with_audio, &subtitle);
+                }
+                2 => {
+                    if state_changed {
+                        recording::notify_save_in_progress();
+                    }
+                    let subtitle = format!(
+                        "Time recorded: {}\nClick to stop rendering early (this will lose data)",
+                        format_duration(current_time)
+                    );
+                    recording::tray_update(owner, 2, with_audio, &subtitle);
+                }
+                _ => {
+                    if previous_state != 0 || state == 0 {
+                        recording::timer_stop(owner);
+                        recording::tray_update(owner, 0, false, "");
+                    }
+                }
+            }
+        } else if let Some(ms) = new_time
+            && *self.recordingState() == 1
+        {
+            let with_audio = self.as_ref().rust().runtime.is_recording_audio();
+            let subtitle = format!(
+                "Time recorded: {}\nClick to finish recording",
+                format_duration(ms)
+            );
+            recording::tray_update(owner, 1, with_audio, &subtitle);
+        }
     }
 }
 
@@ -300,6 +538,12 @@ impl Drop for SpectacleCoreRust {
 impl cxx_qt::Initialize for qobject::SpectacleCore {
     fn initialize(mut self: Pin<&mut Self>) {
         let video = qobject::create_video_platform_object() as *mut qobject::VideoPlatform;
+        let owner = {
+            let pinned: Pin<&mut cxx_qt::QObject> = self.as_mut().upcast_pin();
+            let object: &cxx_qt::QObject = &pinned;
+            object as *const cxx_qt::QObject as usize
+        };
+        qobject::register_spectacle_core(owner);
         self.as_mut().rust_mut().videoPlatform = video;
     }
 }
@@ -312,10 +556,60 @@ impl qobject::SpectacleCore {
     pub fn start_ocr_extraction(&self) {}
     pub fn cancel_screenshot(&self) {}
     pub fn take_new_screenshot(&self) {}
-    pub fn start_recording(&self, mode: i32, with_pointer: bool) {
-        let _ = (mode, with_pointer);
+    pub fn start_recording(self: Pin<&mut Self>, mode: i32, with_pointer: bool) {
+        let pointer = self.as_ref().rust().videoPlatform;
+        if !pointer.is_null() {
+            let video_platform = unsafe { Pin::new_unchecked(&mut *pointer) };
+            video_platform.start_recording(mode, with_pointer);
+        }
     }
-    pub fn finish_recording(&self) {}
+    pub fn finish_recording(self: Pin<&mut Self>) {
+        let pointer = self.as_ref().rust().videoPlatform;
+        if !pointer.is_null() {
+            let video_platform = unsafe { Pin::new_unchecked(&mut *pointer) };
+            video_platform.finish_recording();
+        }
+    }
+    pub fn recording_tick(self: Pin<&mut Self>) {
+        let pointer = self.as_ref().rust().videoPlatform;
+        if !pointer.is_null() {
+            let video_platform = unsafe { Pin::new_unchecked(&mut *pointer) };
+            video_platform.recording_tick();
+        }
+    }
+    pub fn set_fake_recording(self: Pin<&mut Self>, enabled: bool) {
+        let pointer = self.as_ref().rust().videoPlatform;
+        if !pointer.is_null() {
+            let video_platform = unsafe { Pin::new_unchecked(&mut *pointer) };
+            video_platform.set_fake_recording(enabled);
+        }
+    }
+    pub fn set_recorded_time_ms(mut self: Pin<&mut Self>, _ms: i64, text: &QString) {
+        let new_text = text.clone();
+        if self.as_ref().rust().recordedTime != new_text {
+            self.as_mut().rust_mut().recordedTime = new_text;
+            self.as_mut().recordedTime_changed();
+        }
+    }
+    pub fn set_recording_video_url(mut self: Pin<&mut Self>, path: &QString) {
+        let path = String::from(path);
+        let local_path = if path.starts_with("file://") {
+            spectacle_config::settings::file_url_to_path(&path)
+                .to_string_lossy()
+                .into_owned()
+        } else {
+            path
+        };
+        let url = QUrl::from_local_file(&QString::from(local_path.as_str()));
+        let video_mode = !local_path.is_empty();
+        {
+            let mut rust = self.as_mut().rust_mut();
+            rust.videoMode = video_mode;
+            rust.currentVideo = url;
+        }
+        self.as_mut().videoMode_changed();
+        self.as_mut().currentVideo_changed();
+    }
     pub fn time_from_milliseconds(&self, milliseconds: i64) -> QString {
         QString::from(format_duration(milliseconds).as_str())
     }

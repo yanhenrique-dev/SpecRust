@@ -17,9 +17,9 @@ use spectacle_config::settings::{file_url_to_path, path_to_file_url};
 use spectacle_domain::ExportAction;
 use spectacle_domain::filename_engine::format_filename;
 use spectacle_export::{
-    ExportError, ExportSession, TempWorkspace, autosave_filename, can_share_encoded_data,
-    ensure_location_exists, image_file_suffix, should_copy_path, write_local_file_atomic,
-    write_temp_file, writer_compression,
+    ExportError, ExportSession, TempWorkspace, auto_increment_filename, autosave_filename,
+    can_share_encoded_data, ensure_location_exists, image_file_suffix, should_copy_path,
+    write_local_file_atomic, write_temp_file, writer_compression,
 };
 
 use crate::config;
@@ -81,6 +81,13 @@ pub mod qobject {
         fn clipboard_set_text(text: &QString);
         #[cxx_name = "spectacle_qt_export_open_save_dialog"]
         fn open_save_dialog(
+            owner: usize,
+            directory: &QString,
+            filename: &QString,
+            preferred_extension: &QString,
+        );
+        #[cxx_name = "spectacle_qt_export_open_video_save_dialog"]
+        fn open_video_save_dialog(
             owner: usize,
             directory: &QString,
             filename: &QString,
@@ -177,6 +184,10 @@ pub mod qobject {
         fn image_exported(self: Pin<&mut ExportManager>, actions: i32, url: QString);
 
         #[qsignal]
+        #[cxx_name = "videoExported"]
+        fn video_exported(self: Pin<&mut ExportManager>, actions: i32, url: QString);
+
+        #[qsignal]
         #[cxx_name = "allDone"]
         fn all_done(self: Pin<&mut ExportManager>);
 
@@ -211,6 +222,23 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "saveAsFinished"]
         fn save_as_finished(self: Pin<&mut Self>, accepted: bool, url: &QString) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "tempVideoUrl"]
+        fn temp_video_url(self: Pin<&mut Self>, filename: &QString) -> QString;
+
+        #[qinvokable]
+        #[cxx_name = "exportVideo"]
+        fn export_video(
+            self: Pin<&mut Self>,
+            actions: i32,
+            input_url: &QString,
+            output_url: &QString,
+        ) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "videoSaveAsFinished"]
+        fn video_save_as_finished(self: Pin<&mut Self>, accepted: bool, url: &QString) -> bool;
 
         #[qinvokable]
         #[cxx_name = "openDefaultScreenshotsFolder"]
@@ -297,6 +325,12 @@ struct PendingSaveAs {
     original_url: String,
 }
 
+struct PendingVideoSaveAs {
+    actions: i32,
+    input_url: String,
+    output_url: String,
+}
+
 #[allow(non_snake_case)]
 pub struct ExportManagerRust {
     session: ExportSession,
@@ -319,6 +353,7 @@ pub struct ExportManagerRust {
     notificationTimeoutMs: i32,
     workspace: Option<TempWorkspace>,
     pendingSaveAs: Option<PendingSaveAs>,
+    pendingVideoSaveAs: Option<PendingVideoSaveAs>,
 }
 
 impl Default for ExportManagerRust {
@@ -344,6 +379,7 @@ impl Default for ExportManagerRust {
             notificationTimeoutMs: 10000,
             workspace: None,
             pendingSaveAs: None,
+            pendingVideoSaveAs: None,
         }
     }
 }
@@ -424,6 +460,13 @@ const IM_CONTROL_COPY: i32 = 2;
 const IM_CONTROL_BUSY: i32 = 4;
 const IM_BEHAVIOR_TIMEOUT: i32 = 1;
 const IM_BEHAVIOR_DELAY: i32 = 2;
+
+fn is_temp_video_path(path: &Path) -> bool {
+    path.components().any(|component| {
+        let name = component.as_os_str().to_string_lossy();
+        name.starts_with("Spectacle.") && name.len() == "Spectacle.".len() + 6
+    })
+}
 
 fn list_dir_files(path: &Path) -> Vec<String> {
     let mut names: Vec<String> = std::fs::read_dir(path)
@@ -747,6 +790,278 @@ impl ExportManagerRust {
             &QString::from(filename.as_str()),
             &QString::from(preferred.as_str()),
         );
+    }
+
+    fn temp_video_url_impl(
+        &mut self,
+        filename: &str,
+        settings: &Settings,
+    ) -> Result<PathBuf, ExportError> {
+        if self.workspace.is_none() {
+            let workspace = TempWorkspace::create_in(&std::env::temp_dir())
+                .map_err(|_| ExportError::TempFile)?;
+            self.workspace = Some(workspace);
+        }
+        let workspace_path = self
+            .workspace
+            .as_ref()
+            .expect("workspace criado")
+            .path()
+            .to_path_buf();
+        let base_dir = ensure_location_exists(&settings.video_save.video_save_location)
+            .unwrap_or_else(|_| file_url_to_path(&settings.video_save.video_save_location));
+        let extension = settings.video_save.preferred_video_format.extension();
+        let base_candidate = base_dir.join(filename);
+        let base_string = base_candidate.to_string_lossy().into_owned();
+        let mut exists = |candidate: &str| -> bool {
+            let path = Path::new(candidate);
+            if path.exists() {
+                return true;
+            }
+            let relative = path.strip_prefix(&base_dir).unwrap_or(path);
+            workspace_path.join(relative).exists()
+        };
+        let final_base = auto_increment_filename(&base_string, extension, &mut exists);
+        let base_path = PathBuf::from(final_base);
+        let relative = base_path
+            .strip_prefix(&base_dir)
+            .unwrap_or(base_path.as_path())
+            .to_path_buf();
+        let temp_path = workspace_path.join(relative);
+        if let Some(parent) = temp_path.parent() {
+            std::fs::create_dir_all(parent).map_err(|_| ExportError::CreateDirectory {
+                path: parent.to_path_buf(),
+            })?;
+        }
+        Ok(temp_path)
+    }
+
+    fn begin_video_save_as(
+        &mut self,
+        owner: usize,
+        actions: i32,
+        input_url: &str,
+        output_url: &str,
+    ) {
+        let settings = config::load_settings();
+        let input_name = url_file_name(input_url).unwrap_or_default();
+        let output_name = url_file_name(output_url).unwrap_or_default();
+        let extension = Path::new(&input_name)
+            .extension()
+            .map(|ext| ext.to_string_lossy().into_owned())
+            .filter(|ext| !ext.is_empty())
+            .unwrap_or_else(|| {
+                settings
+                    .video_save
+                    .preferred_video_format
+                    .extension()
+                    .to_string()
+            });
+        let default_dir = ensure_location_exists(&settings.video_save.video_save_location)
+            .unwrap_or_else(|_| file_url_to_path(&settings.video_save.video_save_location));
+        let mut directory = default_dir;
+        if let Some(dir) = url_directory(output_url)
+            && dir.exists()
+        {
+            directory = dir;
+        } else if let Some(dir) = url_directory(&settings.video_save.last_video_save_as_location)
+            && dir.exists()
+        {
+            directory = dir;
+        }
+        let filename = if !output_name.is_empty() {
+            output_name
+        } else if !input_name.is_empty() {
+            input_name
+        } else {
+            format!("Screencast.{}", extension)
+        };
+        self.pendingVideoSaveAs = Some(PendingVideoSaveAs {
+            actions,
+            input_url: input_url.to_string(),
+            output_url: output_url.to_string(),
+        });
+        qobject::open_video_save_dialog(
+            owner,
+            &QString::from(directory.to_string_lossy().as_ref()),
+            &QString::from(filename.as_str()),
+            &QString::from(extension.as_str()),
+        );
+    }
+
+    fn export_video_impl(
+        &mut self,
+        owner: usize,
+        actions: i32,
+        input_url: &str,
+        output_url: &str,
+    ) -> bool {
+        let action = ExportAction::from_bits(actions as u8);
+        let any_save = action.intersects(ExportAction::ANY_SAVE);
+        let input_name = url_file_name(input_url).unwrap_or_default();
+        let input_path = path_from_url(input_url);
+        if (input_name.is_empty() || !input_path.is_file()) && any_save {
+            return self.fail_with(&ExportError::VideoInputMissing.to_string(), IM_SUBTYPE_SAVE);
+        }
+        let output_name = url_file_name(output_url).unwrap_or_default();
+        if !output_url.is_empty() && output_name.is_empty() && any_save {
+            return self.fail_with(
+                &ExportError::VideoOutputInvalid.to_string(),
+                IM_SUBTYPE_SAVE,
+            );
+        }
+        if action.contains(ExportAction::SAVE_AS) {
+            self.begin_video_save_as(owner, actions, input_url, output_url);
+            return true;
+        }
+
+        let settings = config::load_settings();
+        let input_normalized = normalize_url(input_url);
+        let input_from_temp = is_temp_video_path(&input_path);
+        let mut final_output = output_url.to_string();
+        if final_output.is_empty() {
+            if any_save && input_from_temp {
+                let file_name = input_path
+                    .file_name()
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| "Screencast.webm".to_string());
+                let base_dir = file_url_to_path(
+                    settings
+                        .video_save
+                        .video_save_location
+                        .trim_end_matches('/'),
+                );
+                final_output = path_to_file_url(&base_dir.join(file_name));
+            } else {
+                final_output = input_url.to_string();
+            }
+        }
+        let output_normalized = normalize_url(&final_output);
+        let mut saved = any_save && input_normalized == output_normalized;
+        if any_save && !saved {
+            let out_path = path_from_url(&final_output);
+            let failure = || {
+                ExportError::VideoSaveFailed {
+                    path: final_output.clone(),
+                }
+                .to_string()
+            };
+            if is_remote_url(&final_output)
+                || url_file_name(&final_output).unwrap_or_default().is_empty()
+            {
+                return self.fail_with(&failure(), IM_SUBTYPE_SAVE);
+            }
+            if let Some(parent) = out_path.parent()
+                && !parent.as_os_str().is_empty()
+                && std::fs::create_dir_all(parent).is_err()
+            {
+                return self.fail_with(&failure(), IM_SUBTYPE_SAVE);
+            }
+            let write_result = if input_from_temp {
+                match std::fs::rename(&input_path, &out_path) {
+                    Ok(()) => Ok(()),
+                    Err(_) => std::fs::copy(&input_path, &out_path)
+                        .and_then(|_| std::fs::remove_file(&input_path)),
+                }
+            } else {
+                std::fs::copy(&input_path, &out_path).map(|_| ())
+            };
+            if write_result.is_err() {
+                return self.fail_with(&failure(), IM_SUBTYPE_SAVE);
+            }
+            saved = true;
+        }
+
+        let copy_path_wanted = action.contains(ExportAction::COPY_PATH)
+            || (saved
+                && settings.general.clipboard_group
+                    == spectacle_config::ClipboardGroup::PostScreenshotCopyLocation);
+        if copy_path_wanted {
+            let text = if is_remote_url(&final_output) {
+                final_output.clone()
+            } else {
+                path_from_url(&final_output).to_string_lossy().into_owned()
+            };
+            qobject::clipboard_set_text(&QString::from(text.as_str()));
+        }
+
+        if saved || copy_path_wanted {
+            self.reset_error();
+            let mut exported_url = output_normalized.clone();
+            if exported_url.is_empty() {
+                exported_url = input_normalized.clone();
+            }
+            if saved {
+                let normalized = if exported_url.starts_with("file://") {
+                    exported_url.clone()
+                } else {
+                    path_to_file_url(Path::new(&exported_url))
+                };
+                config::with_store(|store| {
+                    store.settings_mut().video_save.last_video_save_location = normalized.clone();
+                });
+                let _ = config::save();
+                qobject::add_recent_document(&QString::from(normalized.as_str()));
+                exported_url = normalized;
+            }
+            self.lastExportedUrl = QString::from(exported_url.as_str());
+            self.lastExportedActions = actions;
+            self.exportCount += 1;
+            if action.contains(ExportAction::USER_ACTION)
+                && settings.gui.quit_after_save_copy_export
+            {
+                qobject::close_all_windows();
+            }
+            if self.startMode == 0 {
+                if saved {
+                    let file_name = url_file_name(&exported_url).unwrap_or_default();
+                    let text = if copy_path_wanted && action.contains(ExportAction::COPY_PATH) {
+                        format!(
+                            "The video has been saved as <link url=\"{exported_url}\">{file_name}</link> and its location has been copied to clipboard"
+                        )
+                    } else {
+                        format!(
+                            "The video was saved as <link url=\"{exported_url}\">{file_name}</link>"
+                        )
+                    };
+                    self.push_inline(
+                        &text,
+                        Some(&exported_url),
+                        IM_TYPE_POSITIVE,
+                        IM_SUBTYPE_SAVE,
+                        IM_CONTROL_OPEN_FOLDER,
+                        0,
+                    );
+                } else {
+                    self.push_inline(
+                        "The video location has been copied to the clipboard.",
+                        None,
+                        IM_TYPE_POSITIVE,
+                        IM_SUBTYPE_COPY,
+                        0,
+                        IM_BEHAVIOR_TIMEOUT,
+                    );
+                }
+            } else if !self.noNotify {
+                let label = self.captureModeLabel.clone();
+                let default_dir = settings.video_save.video_save_location.clone();
+                qobject::notify_recording(
+                    actions,
+                    &QString::from(exported_url.as_str()),
+                    &label,
+                    &QString::from(default_dir.as_str()),
+                );
+                self.pendingNotifications += 1;
+                qobject::hold_event_loop();
+                let timeout = self.notificationTimeoutMs.max(0);
+                qobject::schedule_call(owner, timeout, &QString::from("notificationExpired"));
+            } else {
+                self.allDoneCount += 1;
+            }
+            true
+        } else {
+            false
+        }
     }
 
     fn export_image_impl(&mut self, owner: usize, actions: ExportAction, url: &str) -> bool {
@@ -1241,6 +1556,98 @@ impl qobject::ExportManager {
             let exported_actions = *self.lastExportedActions();
             let exported_url = self.lastExportedUrl().clone();
             self.as_mut().image_exported(exported_actions, exported_url);
+        }
+        result
+    }
+
+    pub fn temp_video_url(mut self: Pin<&mut Self>, filename: &QString) -> QString {
+        let settings = config::load_settings();
+        let filename_string = String::from(filename);
+        let result = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.temp_video_url_impl(&filename_string, &settings)
+        };
+        let out = match result {
+            Ok(path) => {
+                self.as_mut().rust_mut().reset_error();
+                QString::from(path_to_file_url(&path).as_str())
+            }
+            Err(error) => {
+                self.as_mut().rust_mut().set_error(&error.to_string());
+                QString::from("")
+            }
+        };
+        sync_export_props(self.as_mut());
+        out
+    }
+
+    pub fn export_video(
+        mut self: Pin<&mut Self>,
+        actions: i32,
+        input_url: &QString,
+        output_url: &QString,
+    ) -> bool {
+        let owner = owner_address(self.as_mut());
+        let input = String::from(input_url);
+        let output = String::from(output_url);
+        let before = *self.exportCount();
+        let before_all_done = *self.allDoneCount();
+        let result = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.export_video_impl(owner, actions, &input, &output)
+        };
+        sync_export_props(self.as_mut());
+        if *self.allDoneCount() > before_all_done {
+            self.as_mut().all_done();
+        }
+        if *self.exportCount() > before {
+            let exported_actions = *self.lastExportedActions();
+            let exported_url = self.lastExportedUrl().clone();
+            self.as_mut().video_exported(exported_actions, exported_url);
+        }
+        result
+    }
+
+    pub fn video_save_as_finished(mut self: Pin<&mut Self>, accepted: bool, url: &QString) -> bool {
+        let Some(pending) = self.as_mut().rust_mut().pendingVideoSaveAs.take() else {
+            return false;
+        };
+        let selected = String::from(url);
+        let final_output = if accepted && !selected.is_empty() {
+            selected
+        } else {
+            pending.output_url.clone()
+        };
+        let normalized = if accepted {
+            normalize_url(&final_output)
+        } else {
+            String::new()
+        };
+        config::with_store(|store| {
+            store.settings_mut().video_save.last_video_save_as_location = normalized.clone();
+        });
+        let _ = config::save();
+        if !accepted {
+            sync_export_props(self.as_mut());
+            return false;
+        }
+        let actions = (pending.actions & !(ExportAction::SAVE_AS.bits() as i32))
+            | ExportAction::SAVE.bits() as i32;
+        let owner = owner_address(self.as_mut());
+        let before = *self.exportCount();
+        let before_all_done = *self.allDoneCount();
+        let result = {
+            let mut rust = self.as_mut().rust_mut();
+            rust.export_video_impl(owner, actions, &pending.input_url, &final_output)
+        };
+        sync_export_props(self.as_mut());
+        if *self.allDoneCount() > before_all_done {
+            self.as_mut().all_done();
+        }
+        if *self.exportCount() > before {
+            let exported_actions = *self.lastExportedActions();
+            let exported_url = self.lastExportedUrl().clone();
+            self.as_mut().video_exported(exported_actions, exported_url);
         }
         result
     }

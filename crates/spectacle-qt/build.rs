@@ -85,6 +85,7 @@ fn main() {
     .cpp_file("pages_selftest.cpp")
     .cpp_file("export_shim.cpp")
     .cpp_file("export_selftest.cpp")
+    .cpp_file("recording_shim.cpp")
     .files([
         "src/settings.rs",
         "src/selection.rs",
@@ -97,7 +98,53 @@ fn main() {
         "src/menus.rs",
         "src/export_manager.rs",
         "src/video_format_model.rs",
+        "src/recording.rs",
     ]);
+    let kf6_kpipewire = [
+        "/usr/lib/libKPipeWireRecord.so",
+        "/usr/lib/x86_64-linux-gnu/libKPipeWireRecord.so",
+        "/usr/lib64/libKPipeWireRecord.so",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists())
+        && std::path::Path::new("/usr/include/KPipeWire/pipewirerecord.h").exists();
+    if kf6_kpipewire {
+        println!("cargo:rustc-link-lib=KPipeWireRecord");
+        println!("cargo:rustc-link-lib=KPipeWire");
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.include("/usr/include/KPipeWire");
+                cc.define("SPECTACLE_QT_KPIPEWIRE", None);
+            })
+        };
+    } else {
+        println!(
+            "cargo:warning=spectacle-qt: KPipeWireRecord nao encontrado; Recorder real sera stub"
+        );
+    }
+    let kf6_statusnotifier = [
+        "/usr/lib/libKF6StatusNotifierItem.so",
+        "/usr/lib/x86_64-linux-gnu/libKF6StatusNotifierItem.so",
+        "/usr/lib64/libKF6StatusNotifierItem.so",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists())
+        && std::path::Path::new("/usr/include/KF6/KStatusNotifierItem/kstatusnotifieritem.h")
+            .exists();
+    if kf6_statusnotifier {
+        println!("cargo:rustc-link-lib=KF6StatusNotifierItem");
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.include("/usr/include/KF6");
+                cc.include("/usr/include/KF6/KStatusNotifierItem");
+                cc.define("SPECTACLE_QT_KF6_STATUSNOTIFIER", None);
+            })
+        };
+    } else {
+        println!(
+            "cargo:warning=spectacle-qt: KStatusNotifierItem nao encontrado; bandeja SNI sera no-op"
+        );
+    }
     let kf6_window_system = [
         "/usr/lib/libKF6WindowSystem.so",
         "/usr/lib/x86_64-linux-gnu/libKF6WindowSystem.so",

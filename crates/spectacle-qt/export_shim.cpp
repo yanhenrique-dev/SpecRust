@@ -506,6 +506,48 @@ void spectacle_qt_export_open_save_dialog(std::size_t ownerAddress,
     dialog->open();
 }
 
+void spectacle_qt_export_open_video_save_dialog(std::size_t ownerAddress,
+                                                const QString &directory,
+                                                const QString &filename,
+                                                const QString &preferredExtension)
+{
+    auto *owner = reinterpret_cast<QObject *>(ownerAddress);
+    if (!owner) {
+        return;
+    }
+    const QMimeDatabase mimeDatabase;
+    const QString mimetype = mimeDatabase
+                                 .mimeTypeForFile(QStringLiteral("~/fakefile.") + preferredExtension,
+                                                  QMimeDatabase::MatchExtension)
+                                 .name();
+    auto *dialog = new QFileDialog();
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setAcceptMode(QFileDialog::AcceptSave);
+    dialog->setFileMode(QFileDialog::AnyFile);
+    dialog->setDirectoryUrl(QUrl::fromLocalFile(QDir::cleanPath(directory)));
+    dialog->selectFile(filename);
+    dialog->setDefaultSuffix(preferredExtension);
+    dialog->setMimeTypeFilters({mimetype});
+    dialog->selectMimeTypeFilter(mimetype);
+    const QPointer<QObject> ownerPtr(owner);
+    QObject::connect(dialog, &QFileDialog::finished, dialog,
+                     [ownerPtr, dialog](int result) {
+                         if (!ownerPtr) {
+                             return;
+                         }
+                         const bool accepted = result == QDialog::Accepted;
+                         const QUrl selectedUrl = dialog->selectedUrls().value(0, QUrl());
+                         const QString selected = (accepted && !selectedUrl.fileName().isEmpty())
+                             ? selectedUrl.toString()
+                             : QString();
+                         QMetaObject::invokeMethod(ownerPtr.data(),
+                                                   "videoSaveAsFinished",
+                                                   Q_ARG(bool, accepted),
+                                                   Q_ARG(QString, selected));
+                     });
+    dialog->open();
+}
+
 bool spectacle_qt_export_kio_available()
 {
 #ifdef SPECTACLE_QT_KF6_KIO

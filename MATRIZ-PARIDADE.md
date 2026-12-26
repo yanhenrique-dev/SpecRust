@@ -15,23 +15,24 @@
 | OVL | 38 | 15 |
 | ANN | 40 | 0 |
 | EXP | 46 | 42 |
-| REC | 38 | 16 |
+| REC | 38 | 22 |
 | OCR | 28 | 0 |
 | UID | 24 | 3 |
 | UIV | 36 | 3 |
 | SET | 33 | 0 |
 | MNU | 26 | 0 |
-| SYS | 25 | 1 |
+| SYS | 25 | 3 |
 | CFG | 45 | 0 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **80** |
+| **Total** | **495** | **88** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
 > **Evidências F3.3:** `fixtures/spikes/spectacle-qt-models.log` (35 checagens) e `fixtures/spikes/spectacle-qt-pages.log` (36 checagens: DialogPage/ViewerPage reais offscreen).
 > **Evidências F3.4:** `docs/F3-STATUS.md` — Geometry 33/0, Pages 42/0 (com OptionsHarness), i18n KF6 via KLocalizedQmlContext, atalhos/paleta/tamanhos do CaptureWindow.
 > **Evidências F3.5:** `fixtures/spikes/spectacle-qt-overlay.log` (49/0: multi-tela, `allExposed`→`reset`, títulos/visibilidade, `screenRemoved`), `spectacle-qt-pages.log` (63/0: Dialog fixo/reativo/paleta, Viewer mínimo/paleta/`[ViewerWindow]`), `spectacle-qt-models.log` (39/0: fiação plataforma→modelos), `spectacle-qt-selection.log` (32/0), `spectacle-qt-geometry.log` (33/0) e `spectacle-qt-settings.log` (golden F1); `kwindowconfig-viewerwindow.log` (chaves `[ViewerWindow]` lidas pelo `KWindowConfig` C++); `docs/F3-STATUS.md` (seção F3.5).
+> **Evidências F5.3:** `fixtures/spikes/spectacle-qt-export.log` (126/0 do `export_probe`: KPipeWire shim disponível/máscara de encoders, runtime `RecordingController` integrado ao `SpectacleCore`/`VideoPlatform` com transporte fake — Recording/Rendering/Finished, tempo, notificações `recordingStarted`/`recordingSaveInProgress`, bandeja, `RecordingSaved` → `exportVideo`, e `tempVideoUrl`/`exportVideo` local/Save As/CopyPath/erros); `docs/F5-STATUS.md`.
 > **Evidências F5.2:** `fixtures/spikes/spectacle-record-kwin-crate.log` (42 testes do crate `spectacle-record-kwin`: queryWindowInfo/parse/seleção, protocolo Wayland v3–v5, fila de start, mapeamento de estado do recorder, região/budget, saída), `fixtures/spikes/spectacle-record-kwin-probe.log` (caminho real zbus em sessão privada + handshake Wayland real contra Weston headless) e `fixtures/spikes/spectacle-qt-models.log` (44/0 com `VideoFormatModel` QML); `docs/F5-STATUS.md`.
 > **Evidências F5.1:** `fixtures/spikes/spectacle-record-crate.log` (38 testes do crate puro `spectacle-record`: estados/clock, modos, formatos/encoders/áudio, frame budget e tempo), `fixtures/spikes/spectacle-qt-export.log` (108/0 do `export_probe`, incluindo `notification_recording_via_export_manager` e `notification_recording_invalid_mode_rejected`) e `docs/F5-STATUS.md`.
 > **Evidências F4:** `fixtures/spikes/spectacle-export-crate.log` (37 testes do crate `spectacle-export` + 40 do domínio), `fixtures/spikes/spectacle-qt-export.log` (108/0 do `export_probe` com F5.1: shim QImageWriter/scale, Save/SaveAs/CopyImage/CopyPath, diálogo, clipboard/KSystemClipboard assíncrono, tempSave, KIO remoto List/Mkpath/FileCopy, KRecentDocument, abrir pasta padrão, mensagens inline de salvar/copiar/erro, PostScreenshotCopyLocation, notificações KNotification/background/DBus/noNotify, variantes Pictures/Screenshots/Vídeos/Screencasts/custom/CopyPath e recordingSaved, notificador recordingSaved via ExportManager, QEventLoopLocker/250 ms, quitAfterSaveCopyExport, impressão QPrinter/QPrintDialog/pdf/preview, abrir em apps via KService/ApplicationLauncherJob e KOpenWithDialog offscreen, Purpose Share/tempSave/MIME/erro inline, DnD imagem/vídeo com URL/suggested/miniatura, QR via PrisonScanner com texto/linkificação/cópia e binário/octet-stream, bridge autoExportActions, copyToClipboard/highlight, slots do contextWindow) e `docs/F4-STATUS.md`.
@@ -299,25 +300,25 @@
 | REC-16 | Áudio: `videoRecordSystemAudio` / `videoRecordMicrophone` só enviados se o formato suporta áudio; `isRecordingAudio()` para tooltip/notificação | VideoPlatformWayland.cpp; VideoPlatform.cpp | record-kwin + domain | [~] |
 | REC-17 | Saída: sem URL → nome por template no diretório de vídeos + `tempVideoUrl` em `Spectacle.XXXXXX`; com URL → precisa ser arquivo local e formato reconhecido | VideoPlatformWayland.cpp; ExportManager.cpp | record + export | [~] |
 | REC-18 | Cria diretórios do arquivo de saída; erro "Unable to create folder" se falhar | VideoPlatformWayland.cpp | record-kwin | [x] |
-| REC-19 | Stream created → define node, inicia recorder, estado Recording; estado do recorder Idle/Recording/Rendering reflete na plataforma | VideoPlatformWayland.cpp | record-kwin + spectacle-record | [~] |
+| REC-19 | Stream created → define node, inicia recorder, estado Recording; estado do recorder Idle/Recording/Rendering reflete na plataforma | VideoPlatformWayland.cpp | record-kwin + spectacle-record | [x] |
 | REC-20 | Stream failed → estado NotRecording + `recordingFailed`; stream closed → finaliza + mensagem específica (tela/janela/região) | VideoPlatformWayland.cpp | record-kwin | [x] |
 | REC-21 | Gravação concorrente: ignora novo start se Recording/Rendering; enfileira start se futuro anterior não terminou | VideoPlatformWayland.cpp | spectacle-record | [x] |
 | REC-22 | Tempo gravado atualizado a cada 1 s; `recordedTime()` e `timeFromMilliseconds` (formato KFormat, fold horas < 1h) | VideoPlatform.cpp; SpectacleCore.cpp | spectacle-record + domain | [x] |
-| REC-23 | `finishRecording()` → stop; estado Rendering → Finished; `recordingSaved` → exportVideo(autoExportActions + Save) para Vídeos/Screencasts | VideoPlatformWayland.cpp; SpectacleCore.cpp | AppActor + export | [ ] |
+| REC-23 | `finishRecording()` → stop; estado Rendering → Finished; `recordingSaved` → exportVideo(autoExportActions + Save) para Vídeos/Screencasts | VideoPlatformWayland.cpp; SpectacleCore.cpp | AppActor + export | [~] |
 | REC-24 | Ativação (atalho/CLI/D-Bus) durante gravação finaliza e retorna (não inicia nova captura) | SpectacleCore::activate | AppActor | [ ] |
-| REC-25 | Bandeja SNI só durante gravação: categoria SystemServices, sem ações padrão, tooltip "Spectacle is Recording [with Sound]" | SpectacleCore.cpp | TrayService (ksni) | [ ] |
+| REC-25 | Bandeja SNI só durante gravação: categoria SystemServices, sem ações padrão, tooltip "Spectacle is Recording [with Sound]" | SpectacleCore.cpp | TrayService (ksni) | [~] |
 | REC-26 | Bandeja: clique finaliza; ícones WebP start → pulse com pausa estática; fallback `media-record` + aviso se sem WebP animado | SpectacleCore.cpp; icons/ | TrayService + assets | [ ] |
-| REC-27 | Tooltip/subtítulo: "Time recorded: %1\nClick to finish recording"; em Rendering "Click to stop rendering early (this will lose data)" | SpectacleCore.cpp | TrayService | [ ] |
-| REC-28 | Notificação `recordingStarted` transitória (fecha em 4 s ou ao sair de Recording) com instrução do ícone/atalho (Meta+R ou atalho do modo) | SpectacleCore.cpp; spectacle.notifyrc | Notifier | [ ] |
-| REC-29 | Notificação `recordingSaveInProgress` ao entrar em Rendering; fecha ao sair | SpectacleCore.cpp | Notifier | [ ] |
+| REC-27 | Tooltip/subtítulo: "Time recorded: %1\nClick to finish recording"; em Rendering "Click to stop rendering early (this will lose data)" | SpectacleCore.cpp | TrayService | [x] |
+| REC-28 | Notificação `recordingStarted` transitória (fecha em 4 s ou ao sair de Recording) com instrução do ícone/atalho (Meta+R ou atalho do modo) | SpectacleCore.cpp; spectacle.notifyrc | Notifier | [x] |
+| REC-29 | Notificação `recordingSaveInProgress` ao entrar em Rendering; fecha ao sair | SpectacleCore.cpp | Notifier | [x] |
 | REC-30 | Notificação `recordingSaved` com título pelo modo, texto com nome/link/pasta (Vídeos/Screencasts), ação Open | SpectacleCore.cpp | Notifier | [x] |
 | REC-31 | Aba Recording e menu New Recording desabilitados sem suporte, tooltip "This feature is not supported on the current platform" | DialogPage.qml; RecordingModeMenuButton.qml | QML + AppActor state | [ ] |
 | REC-32 | X11/Null: mensagem "Screen recording is not available on X11." ao tentar gravar | PlatformNull.cpp | RecordBackend Null | [ ] |
 | REC-33 | Player GIF/WebP: AnimatedImage, clique pausa/retoma, sem seek | RecordingView.qml | QML (Qt Multimedia) | [ ] |
 | REC-34 | Player WebM/MP4: MediaPlayer + VideoOutput + AudioOutput; barra no hover com play/pause, seek (se seekable), posição/duração; pausa ao carregar/parar; clique alterna play | RecordingView.qml | QML (Qt Multimedia) | [ ] |
-| REC-35 | Viewer em modo vídeo: Copy Location, Save As com texto, Export/Edit/OCR/Copy ocultos ou desabilitados; Recording em andamento mostra "Recording:\n%1" | ViewerPage.qml; RecordingView.qml | QML + AppActor | [ ] |
-| REC-36 | Exportar vídeo: SaveAs (diálogo com filtro MIME/extensão), salvar move de temp ou copia; mesmo caminho = sucesso; CopyPath; erro se origem/destino inválidos | ExportManager::exportVideo | export + DialogHost | [ ] |
-| REC-37 | Rótulo/tempo de gravação e ViewModel de estado expostos ao QML (`recordedTime`, `isRecording`, `recordingState`, `formatForPath`, `formatSupportsAudio`) | VideoPlatform.h/.cpp | proxy QML Rust | [~] |
+| REC-35 | Viewer em modo vídeo: Copy Location, Save As com texto, Export/Edit/OCR/Copy ocultos ou desabilitados; Recording em andamento mostra "Recording:\n%1" | ViewerPage.qml; RecordingView.qml | QML + AppActor | [~] |
+| REC-36 | Exportar vídeo: SaveAs (diálogo com filtro MIME/extensão), salvar move de temp ou copia; mesmo caminho = sucesso; CopyPath; erro se origem/destino inválidos | ExportManager::exportVideo | export + DialogHost | [x] |
+| REC-37 | Rótulo/tempo de gravação e ViewModel de estado expostos ao QML (`recordedTime`, `isRecording`, `recordingState`, `formatForPath`, `formatSupportsAudio`) | VideoPlatform.h/.cpp | proxy QML Rust | [x] |
 | REC-38 | Limpeza de recursos: recorder/futuro cancelado, bandeja removida, event loop locker liberado ao finalizar/errar | SpectacleCore.cpp; VideoPlatformWayland.cpp | AppActor + record-kwin | [ ] |
 
 ## OCR — Reconhecimento de texto (Tesseract)
@@ -500,8 +501,8 @@
 | SYS-05 | Rótulos dinâmicos: "Capture Selected Window" em Wayland vs "Capture Window Under Cursor" em X11 | ShortcutActions.cpp; CaptureModeModel.cpp | AppActor + i18n | [ ] |
 | SYS-06 | Ativar/desativar gravação por atalho global: se gravando, finaliza; senão inicia modo correspondente | SpectacleCore::activateAction | AppActor | [ ] |
 | SYS-07 | Notificação `newScreenshotSaved` (título pelo modo, texto com nome/link, ação Open, ação Annotate, URLs, 10 s de histórico) | SpectacleCore.cpp; spectacle.notifyrc | Notifier | [ ] |
-| SYS-08 | Notificação `recordingStarted` | spectacle.notifyrc; SpectacleCore.cpp | Notifier | [ ] |
-| SYS-09 | Notificação `recordingSaveInProgress` | spectacle.notifyrc; SpectacleCore.cpp | Notifier | [ ] |
+| SYS-08 | Notificação `recordingStarted` | spectacle.notifyrc; SpectacleCore.cpp | Notifier | [x] |
+| SYS-09 | Notificação `recordingSaveInProgress` | spectacle.notifyrc; SpectacleCore.cpp | Notifier | [x] |
 | SYS-10 | Notificação `recordingSaved` | spectacle.notifyrc; SpectacleCore.cpp | Notifier | [x] |
 | SYS-11 | Notificação `ocrTextExtracted` | spectacle.notifyrc; SpectacleCore.cpp | Notifier | [ ] |
 | SYS-12 | `spectacle.notifyrc` instalado com os 5 eventos, nomes, comentários, ação Popup | desktop/spectacle.notifyrc | packaging | [ ] |

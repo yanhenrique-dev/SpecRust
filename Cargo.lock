@@ -1030,6 +1030,7 @@ dependencies = [
  "spectacle-domain",
  "spectacle-export",
  "spectacle-record",
+ "spectacle-record-kwin",
 ]
 
 [[package]]

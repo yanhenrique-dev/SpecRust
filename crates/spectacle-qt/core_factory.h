@@ -3,6 +3,7 @@
 #include <QString>
 #include <QVariant>
 #include <cstddef>
+#include <cstdint>
 
 // Cria/destroi os QObjects VideoPlatform/ImagePlatform (propriedades CONSTANT
 // de SpectacleCore; backend fake da F3).
@@ -31,6 +32,12 @@ void spectacle_qt_inline_message_push(const QString &text,
 
 // ExportManager real (singleton QML): registro para ações do ExportMenu.
 void spectacle_qt_register_export_manager(std::size_t manager);
+// SpectacleCore (singleton QML): atualização do tempo de gravação/vídeo atual.
+void spectacle_qt_register_spectacle_core(std::size_t core);
+void spectacle_qt_core_update_recorded_time(std::int64_t ms, const QString &text);
+void spectacle_qt_core_set_recording_video(const QString &path);
+QString spectacle_qt_export_manager_export_recording(const QString &inputUrl);
+void spectacle_qt_inline_message_push_text(const QString &text, int type, int subtype);
 bool spectacle_qt_export_manager_invoke_print();
 bool spectacle_qt_export_manager_invoke_open_with(int index);
 bool spectacle_qt_export_manager_invoke_open_with_dialog();

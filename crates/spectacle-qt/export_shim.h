@@ -55,6 +55,10 @@ void spectacle_qt_export_open_save_dialog(std::size_t owner,
                                           const QString &directory,
                                           const QString &filename,
                                           const QString &preferred_extension);
+void spectacle_qt_export_open_video_save_dialog(std::size_t owner,
+                                                const QString &directory,
+                                                const QString &filename,
+                                                const QString &preferred_extension);
 
 // KIO/KRecentDocument/KNotification (F4.2). Quando KIO não está no build,
 // kio_available() = false e as operações remotas retornam erro amigável.

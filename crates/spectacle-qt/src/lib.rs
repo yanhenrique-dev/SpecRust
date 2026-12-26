@@ -14,6 +14,7 @@ pub mod geometry;
 pub mod inline_message_model;
 pub mod menus;
 pub mod overlay;
+pub mod recording;
 pub mod recording_mode_model;
 pub mod selection;
 pub mod settings;

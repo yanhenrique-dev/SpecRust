@@ -13,6 +13,7 @@ QList<QPointer<QObject>> g_recordingModeModels;
 QList<QPointer<QObject>> g_videoFormatModels;
 QPointer<QObject> g_inlineMessageModel;
 QPointer<QObject> g_exportManager;
+QPointer<QObject> g_spectacleCore;
 
 void registerModel(QList<QPointer<QObject>> &registry, std::size_t address)
 {
@@ -107,6 +108,76 @@ void spectacle_qt_inline_message_push(const QString &text,
                               Q_ARG(int, subtype),
                               Q_ARG(int, controls),
                               Q_ARG(int, behaviors));
+}
+
+void spectacle_qt_register_spectacle_core(std::size_t core)
+{
+    auto *object = reinterpret_cast<QObject *>(core);
+    if (object) {
+        g_spectacleCore = object;
+    }
+}
+
+void spectacle_qt_core_update_recorded_time(std::int64_t ms, const QString &text)
+{
+    QObject *object = g_spectacleCore.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object,
+                              "setRecordedTimeMs",
+                              Qt::DirectConnection,
+                              Q_ARG(std::int64_t, static_cast<std::int64_t>(ms)),
+                              Q_ARG(QString, text));
+}
+
+void spectacle_qt_core_set_recording_video(const QString &path)
+{
+    QObject *object = g_spectacleCore.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object,
+                              "setRecordingVideoUrl",
+                              Qt::DirectConnection,
+                              Q_ARG(QString, path));
+}
+
+QString spectacle_qt_export_manager_export_recording(const QString &inputUrl)
+{
+    QObject *object = g_exportManager.data();
+    if (!object) {
+        return QString();
+    }
+    bool ok = false;
+    const bool invoked = QMetaObject::invokeMethod(object,
+                                                   "exportVideo",
+                                                   Qt::DirectConnection,
+                                                   Q_RETURN_ARG(bool, ok),
+                                                   Q_ARG(int, 1), // Save
+                                                   Q_ARG(QString, inputUrl),
+                                                   Q_ARG(QString, QString()));
+    if (!invoked || !ok) {
+        return QString();
+    }
+    return object->property("lastExportedUrl").toString();
+}
+
+void spectacle_qt_inline_message_push_text(const QString &text, int type, int subtype)
+{
+    QObject *object = g_inlineMessageModel.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object,
+                              "pushMessage",
+                              Qt::DirectConnection,
+                              Q_ARG(QString, text),
+                              Q_ARG(QVariant, QVariant()),
+                              Q_ARG(int, type),
+                              Q_ARG(int, subtype),
+                              Q_ARG(int, 0),
+                              Q_ARG(int, 0));
 }
 
 void spectacle_qt_register_export_manager(std::size_t manager)
