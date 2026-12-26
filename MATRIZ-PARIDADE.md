@@ -10,7 +10,7 @@
 | Seção | Itens | Verdes |
 |---|---:|---:|
 | CLI | 32 | 32 |
-| DB | 21 | 0 |
+| DB | 21 | 21 |
 | CAP | 36 | 0 |
 | OVL | 38 | 15 |
 | ANN | 40 | 40 |
@@ -21,11 +21,11 @@
 | UIV | 36 | 3 |
 | SET | 33 | 4 |
 | MNU | 26 | 0 |
-| SYS | 25 | 3 |
+| SYS | 25 | 10 |
 | CFG | 45 | 0 |
 | I18N | 13 | 0 |
 | PKG | 14 | 0 |
-| **Total** | **495** | **197** |
+| **Total** | **495** | **225** |
 
 > **Evidências F3 (OVL-06..OVL-16):** `docs/F3-STATUS.md`, `crates/spectacle-domain/src/selection.rs` (12 testes) e `fixtures/spikes/spectacle-qt-selection.log` (32 checagens QML offscreen).
 > **Evidências F3.2:** `docs/F3-STATUS.md`, `fixtures/spikes/spectacle-qt-geometry.log` (23 checagens) e `fixtures/spikes/spectacle-qt-overlay.log` (35 checagens do overlay real offscreen).
@@ -33,6 +33,7 @@
 > **Evidências F3.4:** `docs/F3-STATUS.md` — Geometry 33/0, Pages 42/0 (com OptionsHarness), i18n KF6 via KLocalizedQmlContext, atalhos/paleta/tamanhos do CaptureWindow.
 > **Evidências F3.5:** `fixtures/spikes/spectacle-qt-overlay.log` (49/0: multi-tela, `allExposed`→`reset`, títulos/visibilidade, `screenRemoved`), `spectacle-qt-pages.log` (63/0: Dialog fixo/reativo/paleta, Viewer mínimo/paleta/`[ViewerWindow]`), `spectacle-qt-models.log` (39/0: fiação plataforma→modelos), `spectacle-qt-selection.log` (32/0), `spectacle-qt-geometry.log` (33/0) e `spectacle-qt-settings.log` (golden F1); `kwindowconfig-viewerwindow.log` (chaves `[ViewerWindow]` lidas pelo `KWindowConfig` C++); `docs/F3-STATUS.md` (seção F3.5).
 > **Evidências F7.1:** `fixtures/spikes/spectacle-cli-crate.log` (**49 testes** do crate puro `spectacle-cli`: help/help-all/version/author/license,parser clap das 23 opções + alias `-t`, erros no formato do QCommandLineParser com código 1, precedência de modos, defaults Gui/DBus vs Background, captura/gravação, `-E` existente/ausente, `export_actions` e overrides `SPECTACLE_IMAGE_PLATFORM`/`SPECTACLE_VIDEO_PLATFORM`), `fixtures/spikes/spectacle-cli-probe.log` (**20/0** do `cli_probe`: `--help` e `--help-all` idênticos ao oráculo C++ 6.8.4 em inglês normalizado, removendo apenas o alias legado `-t` removido no snapshot 6.8.80; `--version` claro `spectacle 2.0.0 (base Spectacle 6.8.80)`; `--author`/`--license` idênticos ao oráculo; todas as opções curtas/longas/valores/combinadas; `-t` oculto na ajuda + aviso de depreciação; erros `Unknown option`/`Missing value`/`Unexpected value` com exit 1; precedência de modos e defaults por modo; `--scaled` sem `-f`, `-R` inválido, `-w`/delay/KWin vs XCB; `-E` existente/ausente; ações de exportação; overrides de plataforma), `fixtures/help/spectacle-cli-{help-en,help-all-en,version,author,license}.txt` (saídas golden geradas pelo probe) e `docs/F7-STATUS.md`; `docs/adr/0012-cli-compatibilidade.md`.
+> **Evidências F7.2:** `fixtures/spikes/spectacle-ipc-crate.log` (**33 testes** do crate puro `spectacle-ipc`: TriBool/-1/0/1 e resolução contra settings, `SpectacleIface`/`SpectacleObject` com introspecção XML idêntica ao adaptador C++ + `StartAgent`, fila `EventQueue`, `KDBusService`/FDO, `--new-instance` sem tocar no barramento, catálogo `ShortcutActions` com 10 ações/defaults/rótulos Wayland-X11/efeitos de `activateAction`, `KeySequence` no wire `a(ai)` de 4 ints, flags 0/8, actionId `[org.kde.spectacle.desktop, ação, spectacle, rótulo]`, parser dos assets `.desktop.cmake`/service/systemd com 9 Desktop Actions e `Exec`/`X-KDE-Shortcuts` conferidos), `fixtures/spikes/spectacle-ipc-probe.log` (**17/0** do `ipc_probe` sob `dbus-run-session`: nomes único/público, introspecção em `/` e `/MainApplication`, 9 métodos + `StartAgent` sem corpo de resposta e comandos enfileirados, resolução tri-state, 4 sinais com nome/argumento, segunda instância encaminhando `CommandLine` com argumentos/working dir/exit status, `--new-instance` independente, FDO `Activate`/`ActivateAction` (9 Desktop Actions + `av`)/`Open`, e cliente `KGlobalAccel` contra serviço fake zbus com tráfego/ordem/flags/actionId/wire/chaves vazias/leituras/rótulo Wayland/sinais `pressed`→efeitos), `fixtures/spikes/kglobalaccel-cpp-oracle.log` (tráfego `dbus-monitor` do probe C++ KF6 com `KActionCollection` + `KGlobalAccel::setGlobalShortcut` que originou actionId/wire/flags) e `docs/F7-STATUS.md`.
 > **Evidências F6.5:** `fixtures/spikes/spectacle-qt-annotation.log` (**71/0** do `annotation_probe`, +16 checagens com eventos reais QTest/Qt6Test em `QQuickView`: `f65_line_realdrag_draws_and_exports`, `f65_line_shift_snaps_45`, `f65_arrow_shift_snaps_45`, `f65_highlighter_draws_translucent_stroke`, `f65_rectangle_shift_square_and_ctrl_center` (normal/Shift quadrado/Ctrl centro), `f65_ellipse_fill_shift_square_and_ctrl_center` (preenchimento/centro/canto vazio + modificadores), `f65_pixelate_strength_changes_and_undo_restores` e `f65_blur_strength_changes_and_undo_restores` (Strength 0.8 altera pixels e undo restaura 0), `f65_number_stamp_starts_at_1_and_increments` (stamp 1→2 com Number/Font/Shadow/Fill), `f65_text_inline_editing_delete_commit_and_context_menu` (digitação inline em texto plano, Backspace/Home+Delete apagam caractere, Delete com texto vazio remove o item, commit por timer, cor azul renderizada, menu de contexto com Undo/Redo/Cut/Copy/Paste/Delete/Select All), `f65_crop_tool_box_overlay_handles_resize_clear_and_accept` e `f65_crop_tool_double_click_accepts` (caixa por arraste 200x150, 4 overlays 0.5, 8 alças, resize pela alça BR, botão direito/Esc limpam, Enter e duplo clique recortam com undo/redo do canvas), `f65_select_handles_hover_move_resize_and_delete_keys` (8 alças, HoverOutline + hoveredMousePath, mover +40,+20, redimensionar +25,+15, Delete e Backspace via `AnnotationEditor.qml` removem itens), `f65_zoom_steps_clamp_spin_ctrl_wheel_pinch_none_and_scroll` (fit ao abrir, min=min(fit,1)/max=max(min,8), passos 0.25/0.5/1, clamp min/max, spinbox passo 25 + valueModified, Ctrl+wheel, PinchHandler, None→Flickable interativo, 2 scrollbars, roda rola contentY), `f65_outside_annotating_drag_starts_drag_without_editing` (clique não edita, arrastar incrementa dragCount, escala fit) e `f65_viewer_annotation_items_available`) e `fixtures/spikes/spectacle-qt-overlay.log` (**50/0** do `overlay_probe`, +1 `overlay_crop_button_maps_to_none_tool`: botão Crop no overlay fullscreen vira NoTool); regressões OCR 63/0, Export 130/0, Pages 78/0, Selection 32/0, Geometry 33/0, Models 44/0, Settings golden; **337 testes** no workspace; `cargo fmt --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos; sem `TypeError`/`ReferenceError`; `docs/F6-STATUS.md`.
 > **Evidências F6.4:** `fixtures/spikes/spectacle-config-crate.log` (**29 testes** do crate `spectacle-config`, +1 de `save_preserves_annotations_written_externally_by_kconfig`: o save do `SettingsStore` preserva o grupo `[Annotations]` gravado pelo KConfig/AnnotationConfig), `fixtures/spikes/spectacle-qt-annotation.log` (**55/0** do `annotation_probe`: `editExistingImage`/`editExistingUrl` abrindo arquivo existente no viewer em modo anotação com título `existing-photo.png` e rejeitando arquivo inexistente, `setCaptureImage` limpando a URL de edição (ANN-02/ANN-40), aceite de região não-OCR no overlay recortando `640x400→200x150` com `logicalXY=50,60` e anotação vermelha do documento compartilhado preservada no arquivo exportado, viewer com título `Unsaved*` e ações `Save` sem `CopyImage` (ANN-05/ANN-37), Freehand real com pixel/undo/redo (ANN-09), e `[Annotations]` gravado no `spectaclerc` via `AnnotationConfig` (`freehandStrokeWidth=37`, cores/largura, `rectangleShadow=false`, `blurStrength=0.5`), preservado após `Settings.saveNow()` e lido por processo novo (`SPECTACLE_ANNOTATION_SESSION_CHECK`, ANN-38)) e `fixtures/spikes/spectacle-qt-ocr.log` (**63/0** do `ocr_probe`: notificação com texto tem ação "Open in Text Editor", `ocr_notification_has_open_text_editor_action`; ativar a ação grava `spectacle_ocr_20260102_030406.txt` com o texto reconhecido, incrementa o launch KIO, define URL/deleteTemporaryFile/startup id e remove o temp, `ocr_open_in_text_editor_action_creates_temp_and_launches_kio`; notificação sem texto não tem ação e ativar é no-op, `ocr_notification_without_text_has_no_action`; ativação exercitada com fake text editor offscreen — editor externo real não observável na VPS, OCR-17); regressões Overlay 49/0, Export 130/0, Pages 78/0, Selection 32/0, Geometry 33/0, Models 44/0, Settings golden; **337 testes** no workspace; `cargo fmt --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos; sem `TypeError`/`ReferenceError`; `docs/F6-STATUS.md`.
 > **Evidências F6.3:** `fixtures/spikes/spectacle-ocr-crate.log` (**70 testes** do crate puro `spectacle-ocr`, +18 de `selector::LanguageSelector`: 1–4 idiomas, desabilitação dos não marcados no limite, 5º/último desmarca o último excedente, desmarcar o último restaura o padrão `eng`/primeiro, Processing bloqueia/desabilita, `hasChanges`/`isDefault`, save/update/refresh), `fixtures/spikes/spectacle-export-crate.log` (**39 testes** do crate `spectacle-export`, +2 de `adjust_actions_for_ocr_export`: fluxo normal remove CopyImage mantendo Save/CopyPath; `closeAfterOcr` remove Save/CopyPath/CopyImage), `fixtures/spikes/spectacle-qt-ocr.log` (**60/0** do `ocr_probe`: Preferências OCR reais/QML com seção "Text Recognition (OCR)", "Languages for OCR:" + scroll/Repeater, checkboxes com catálogo sintético de 5 idiomas (4 desabilita não marcados, desmarcar reabilita, desmarcar último restaura `eng`, Defaults, Apply habilitado com mudanças), checkbox "Close after extraction (skips auto-save)" + tooltip, persistência/Apply/Cancel via Settings/store, suspensão/retomada do config sync OCR (OCR-27), estado indisponível com mensagem + tooltip de pacotes e seletor/checkbox ocultos, Processing desabilitando idiomas/Apply; fluxo overlay→aceite automático→cropCanvas/ExportManager com imagem recortada 200x150 e logicalXY, autoExportActions normal salvando o arquivo e mantendo viewer, closeAfterOcr pulando Save/CopyPath/CopyImage, copiando texto, notificando e fechando todas as janelas) e `fixtures/spikes/spectacle-qt-annotation.log` (47/0, regressão); `docs/F6-STATUS.md`.
@@ -85,27 +86,27 @@
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| DB-01 | Serviço `org.kde.Spectacle` no objeto `/`, interface `org.kde.Spectacle` | Main.cpp; SpectacleDBusAdapter.h | zbus service em `spectacle-ipc` | [ ] |
-| DB-02 | Método `FullScreen(includeMousePointer)` (`-1` usa setting) | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
-| DB-03 | Método `CurrentScreen(includeMousePointer)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
-| DB-04 | Método `ActiveWindow(includeWindowDecorations, includeMousePointer, includeWindowShadow)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
-| DB-05 | Método `WindowUnderCursor(includeWindowDecorations, includeMousePointer, includeWindowShadow)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
-| DB-06 | Método `RectangularRegion(includeMousePointer)` (sem decoração/sombra) | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
-| DB-07 | Método `RecordRegion(includeMousePointer)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
-| DB-08 | Método `RecordScreen(includeMousePointer)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
-| DB-09 | Método `RecordWindow(includeMousePointer)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
-| DB-10 | Método `OpenWithoutScreenshot()` | SpectacleDBusAdapter.cpp | zbus + AppActor | [ ] |
-| DB-11 | `StartAgent()` presente no XML (sem slot no adaptador): decisão ADR-0013 implementada e testada | dbus/org.kde.Spectacle.xml | zbus + ADR-0013 | [ ] |
-| DB-12 | Sinal `ScreenshotTaken(fileName)` | Main.cpp; SpectacleDBusAdapter | zbus signal | [ ] |
-| DB-13 | Sinal `ScreenshotFailed(message)` | Main.cpp; SpectacleDBusAdapter | zbus signal | [ ] |
-| DB-14 | Sinal `RecordingTaken(fileName)` | Main.cpp; SpectacleDBusAdapter | zbus signal | [ ] |
-| DB-15 | Sinal `RecordingFailed(message)` | Main.cpp; SpectacleDBusAdapter | zbus signal | [ ] |
-| DB-16 | Instância única: registra nome, encaminha `activate(arguments, workingDirectory)` à instância existente | Main.cpp (KDBusService::Unique) | zbus request_name + activation | [ ] |
-| DB-17 | `activateActionRequested`: encaminha ação global (record/captura) para a instância existente | Main.cpp; SpectacleCore::activateAction | AppActor + KGlobalAccel | [ ] |
-| DB-18 | `--new-instance` não registra no D-Bus e cria processo independente | Main.cpp | AppActor | [ ] |
-| DB-19 | 9 Desktop Actions no `.desktop` com `Exec` corretos (`-f`, `-m`, `-a`, `-r`, `-u`, `-R region`, `-R screen`, `-R window`, `-l`) | desktop/org.kde.spectacle.desktop.cmake | packaging + AppActor | [ ] |
-| DB-20 | `DBusActivatable=true`, `X-DBUS-StartupType=Unique`, `X-DBUS-ServiceName=org.kde.Spectacle` e service file | .desktop; dbus/app-org.kde.spectacle.service.in | packaging | [ ] |
-| DB-21 | Métodos D-Bus `Q_NOREPLY` (sem retorno) e argumentos `int` aceitando -1/0/1 | SpectacleDBusAdapter.h/.cpp | zbus interface | [ ] |
+| DB-01 | Serviço `org.kde.Spectacle` no objeto `/`, interface `org.kde.Spectacle` | Main.cpp; SpectacleDBusAdapter.h | zbus service em `spectacle-ipc` | [x] |
+| DB-02 | Método `FullScreen(includeMousePointer)` (`-1` usa setting) | SpectacleDBusAdapter.cpp | zbus + AppActor | [x] |
+| DB-03 | Método `CurrentScreen(includeMousePointer)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [x] |
+| DB-04 | Método `ActiveWindow(includeWindowDecorations, includeMousePointer, includeWindowShadow)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [x] |
+| DB-05 | Método `WindowUnderCursor(includeWindowDecorations, includeMousePointer, includeWindowShadow)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [x] |
+| DB-06 | Método `RectangularRegion(includeMousePointer)` (sem decoração/sombra) | SpectacleDBusAdapter.cpp | zbus + AppActor | [x] |
+| DB-07 | Método `RecordRegion(includeMousePointer)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [x] |
+| DB-08 | Método `RecordScreen(includeMousePointer)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [x] |
+| DB-09 | Método `RecordWindow(includeMousePointer)` | SpectacleDBusAdapter.cpp | zbus + AppActor | [x] |
+| DB-10 | Método `OpenWithoutScreenshot()` | SpectacleDBusAdapter.cpp | zbus + AppActor | [x] |
+| DB-11 | `StartAgent()` presente no XML (sem slot no adaptador): decisão ADR-0013 implementada e testada | dbus/org.kde.Spectacle.xml | zbus + ADR-0013 | [x] |
+| DB-12 | Sinal `ScreenshotTaken(fileName)` | Main.cpp; SpectacleDBusAdapter | zbus signal | [x] |
+| DB-13 | Sinal `ScreenshotFailed(message)` | Main.cpp; SpectacleDBusAdapter | zbus signal | [x] |
+| DB-14 | Sinal `RecordingTaken(fileName)` | Main.cpp; SpectacleDBusAdapter | zbus signal | [x] |
+| DB-15 | Sinal `RecordingFailed(message)` | Main.cpp; SpectacleDBusAdapter | zbus signal | [x] |
+| DB-16 | Instância única: registra nome, encaminha `activate(arguments, workingDirectory)` à instância existente | Main.cpp (KDBusService::Unique) | zbus request_name + activation | [x] |
+| DB-17 | `activateActionRequested`: encaminha ação global (record/captura) para a instância existente | Main.cpp; SpectacleCore::activateAction | AppActor + KGlobalAccel | [x] |
+| DB-18 | `--new-instance` não registra no D-Bus e cria processo independente | Main.cpp | AppActor | [x] |
+| DB-19 | 9 Desktop Actions no `.desktop` com `Exec` corretos (`-f`, `-m`, `-a`, `-r`, `-u`, `-R region`, `-R screen`, `-R window`, `-l`) | desktop/org.kde.spectacle.desktop.cmake | packaging + AppActor | [x] |
+| DB-20 | `DBusActivatable=true`, `X-DBUS-StartupType=Unique`, `X-DBUS-ServiceName=org.kde.Spectacle` e service file | .desktop; dbus/app-org.kde.spectacle.service.in | packaging | [x] |
+| DB-21 | Métodos D-Bus `Q_NOREPLY` (sem retorno) e argumentos `int` aceitando -1/0/1 | SpectacleDBusAdapter.h/.cpp | zbus interface | [x] |
 
 ## CAP — Captura de imagem
 
@@ -501,12 +502,12 @@
 
 | ID | Item / comportamento | Fonte v1 | Alvo Rust (Trilha A) | Status |
 |---|---|---|---|---|
-| SYS-01 | Metadados do .desktop: Name, GenericName, Comment, Categories Qt;KDE;Utility, Icon=spectacle, Exec, Type=Application, StartupNotify=false, X-DocPath, Keywords | desktop/org.kde.spectacle.desktop.cmake | packaging + AboutData | [ ] |
-| SYS-02 | 10 atalhos globais com defaults: Launch (Print, Meta+Shift+S), FullScreen (Shift+Print), CurrentMonitor (nenhum), ActiveWindow (Meta+Print), Region (Meta+Shift+Print), WindowUnderCursor (Meta+Ctrl+Print), RecordScreen (Meta+Alt+R), RecordWindow (Meta+Ctrl+R), RecordRegion (Meta+Shift+R, Meta+R), OpenWithoutScreenshot (nenhum) | ShortcutActions.cpp; SpectacleCore.cpp | GlobalShortcuts + AppActor | [ ] |
-| SYS-03 | Nomes internos dos atalhos iguais aos Desktop Actions (`FullScreenScreenShot`, …, `RecordRegion`, …, `OpenWithoutScreenshot`, `_launch`) | ShortcutActions.cpp | packaging + GlobalShortcuts | [ ] |
-| SYS-04 | Componente KGlobalAccel = `org.kde.spectacle.desktop`; registro e leitura dos atalhos atuais via D-Bus | ShortcutActions.cpp; CaptureModeModel.cpp | GlobalShortcuts (zbus) | [ ] |
-| SYS-05 | Rótulos dinâmicos: "Capture Selected Window" em Wayland vs "Capture Window Under Cursor" em X11 | ShortcutActions.cpp; CaptureModeModel.cpp | AppActor + i18n | [ ] |
-| SYS-06 | Ativar/desativar gravação por atalho global: se gravando, finaliza; senão inicia modo correspondente | SpectacleCore::activateAction | AppActor | [ ] |
+| SYS-01 | Metadados do .desktop: Name, GenericName, Comment, Categories Qt;KDE;Utility, Icon=spectacle, Exec, Type=Application, StartupNotify=false, X-DocPath, Keywords | desktop/org.kde.spectacle.desktop.cmake | packaging + AboutData | [x] |
+| SYS-02 | 10 atalhos globais com defaults: Launch (Print, Meta+Shift+S), FullScreen (Shift+Print), CurrentMonitor (nenhum), ActiveWindow (Meta+Print), Region (Meta+Shift+Print), WindowUnderCursor (Meta+Ctrl+Print), RecordScreen (Meta+Alt+R), RecordWindow (Meta+Ctrl+R), RecordRegion (Meta+Shift+R, Meta+R), OpenWithoutScreenshot (nenhum) | ShortcutActions.cpp; SpectacleCore.cpp | GlobalShortcuts + AppActor | [x] |
+| SYS-03 | Nomes internos dos atalhos iguais aos Desktop Actions (`FullScreenScreenShot`, …, `RecordRegion`, …, `OpenWithoutScreenshot`, `_launch`) | ShortcutActions.cpp | packaging + GlobalShortcuts | [x] |
+| SYS-04 | Componente KGlobalAccel = `org.kde.spectacle.desktop`; registro e leitura dos atalhos atuais via D-Bus | ShortcutActions.cpp; CaptureModeModel.cpp | GlobalShortcuts (zbus) | [x] |
+| SYS-05 | Rótulos dinâmicos: "Capture Selected Window" em Wayland vs "Capture Window Under Cursor" em X11 | ShortcutActions.cpp; CaptureModeModel.cpp | AppActor + i18n | [x] |
+| SYS-06 | Ativar/desativar gravação por atalho global: se gravando, finaliza; senão inicia modo correspondente | SpectacleCore::activateAction | AppActor | [x] |
 | SYS-07 | Notificação `newScreenshotSaved` (título pelo modo, texto com nome/link, ação Open, ação Annotate, URLs, 10 s de histórico) | SpectacleCore.cpp; spectacle.notifyrc | Notifier | [ ] |
 | SYS-08 | Notificação `recordingStarted` | spectacle.notifyrc; SpectacleCore.cpp | Notifier | [x] |
 | SYS-09 | Notificação `recordingSaveInProgress` | spectacle.notifyrc; SpectacleCore.cpp | Notifier | [x] |
@@ -524,8 +525,8 @@
 | SYS-21 | Logging: categoria `spectacle` (SPECTACLE_LOG) e avisos relevantes no stderr | CMakeLists; DebugUtils.h; código | tracing + debug category | [ ] |
 | SYS-22 | Keepalive do processo enquanto notificações/gravação/OCR estão ativos (equivalente a QEventLoopLocker) | SpectacleCore.cpp | AppActor keepalive counters | [~] |
 | SYS-23 | Janela sem ícone próprio via QIcon::setWindowIcon? (programLogo no AboutData; não criar pixmaps de ícone de janela extras) | Main.cpp; README | WindowHost | [ ] |
-| SYS-24 | Traduções de `.desktop` (Name/Comment/GenericName/Keywords/ações) e AppStream preservadas no pacote | desktop/ | packaging | [ ] |
-| SYS-25 | Ligação de ações do app com DBus activation do desktop file (sem segunda instância) | .desktop; Main.cpp | IPC + packaging | [ ] |
+| SYS-24 | Traduções de `.desktop` (Name/Comment/GenericName/Keywords/ações) e AppStream preservadas no pacote | desktop/ | packaging | [~] |
+| SYS-25 | Ligação de ações do app com DBus activation do desktop file (sem segunda instância) | .desktop; Main.cpp | IPC + packaging | [x] |
 
 ## CFG — Configuração, persistência e migrações
 

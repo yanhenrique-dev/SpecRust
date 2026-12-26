@@ -1032,6 +1032,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "spectacle-ipc"
+version = "0.1.0"
+dependencies = [
+ "spectacle-config",
+ "spectacle-domain",
+ "thiserror 2.0.24",
+ "zbus",
+]
+
+[[package]]
 name = "spectacle-ocr"
 version = "0.1.0"
 
