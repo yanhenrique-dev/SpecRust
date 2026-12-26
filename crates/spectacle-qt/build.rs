@@ -75,6 +75,7 @@ fn main() {
     .qt_module("QuickControls2")
     .qt_module("Concurrent")
     .qt_module("Widgets")
+    .qt_module("Test")
     .cpp_file("qlocale_shim.cpp")
     .cpp_file("selection_factory.cpp")
     .cpp_file("core_factory.cpp")

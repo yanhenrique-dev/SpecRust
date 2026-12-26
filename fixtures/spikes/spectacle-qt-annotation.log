@@ -74,7 +74,7 @@ ANNOTATION_TEST PASS font_dialog_select_updates_wrapper_and_commits
 This plugin does not support propagateSizeHints()
 ANNOTATION_TEST PASS color_dialog_select_text_updates_wrapper_and_commits
 qrc:/qt/qml/org/kde/spectacle/private/qml/ViewerPage.qml:211:21: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
-CAPTURE_EVENT editExisting path=/tmp/spectacle-tKqwTL/existing-photo.png title=existing-photo.png
+CAPTURE_EVENT editExisting path=/tmp/spectacle-fkSyRf/existing-photo.png title=existing-photo.png
 This plugin does not support propagateSizeHints()
 ANNOTATION_TEST PASS edit_existing_opens_viewer_annotating_with_file_title
 ANNOTATION_TEST PASS edit_existing_missing_file_rejected
@@ -94,14 +94,55 @@ Possible conflicting items:
 CAPTURE_EVENT accepted rect=50,60 200x150 cropped=true actions=1 willQuit=false
 ANNOTATION_TEST PASS accept_overlay_crops_shared_document_and_exports
 This plugin does not support propagateSizeHints()
+ANNOTATION_TEST PASS f65_viewer_annotation_items_available
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+ANNOTATION_TEST PASS f65_line_realdrag_draws_and_exports
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+ANNOTATION_TEST PASS f65_line_shift_snaps_45
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+ANNOTATION_TEST PASS f65_highlighter_draws_translucent_stroke
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+ANNOTATION_TEST PASS f65_arrow_shift_snaps_45
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+This plugin does not support propagateSizeHints()
+ANNOTATION_TEST PASS f65_rectangle_shift_square_and_ctrl_center
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+ANNOTATION_TEST PASS f65_ellipse_fill_shift_square_and_ctrl_center
+This plugin does not support propagateSizeHints()
+ANNOTATION_TEST PASS f65_pixelate_strength_changes_and_undo_restores
+ANNOTATION_TEST PASS f65_blur_strength_changes_and_undo_restores
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:355:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+This plugin does not support propagateSizeHints()
+ANNOTATION_TEST PASS f65_number_stamp_starts_at_1_and_increments
+This plugin does not support propagateSizeHints()
+ANNOTATION_TEST PASS f65_text_inline_editing_delete_commit_and_context_menu
+ANNOTATION_TEST PASS f65_crop_tool_box_overlay_handles_resize_clear_and_accept
+ANNOTATION_TEST PASS f65_crop_tool_double_click_accepts
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ANNOTATION_TEST PASS f65_select_handles_hover_move_resize_and_delete_keys
+This plugin does not support propagateSizeHints()
+qrc:/qt/qml/org/kde/spectacle/private/qml/ViewerPage.qml:211:21: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+This plugin does not support propagateSizeHints()
+qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:118:17: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+ANNOTATION_TEST PASS f65_zoom_steps_clamp_spin_ctrl_wheel_pinch_none_and_scroll
+This plugin does not support propagateSizeHints()
+ANNOTATION_TEST PASS f65_outside_annotating_drag_starts_drag_without_editing
 ANNOTATION_TEST PASS annotations_config_saved_to_spectaclerc
 ANNOTATION_TEST PASS annotations_config_values_readback
 ANNOTATION_TEST PASS annotations_config_preserved_after_rust_settings_save
 ANNOTATION_TEST PASS annotations_config_new_session_reads_persisted_values
 ANNOTATION_TEST PASS viewer_normal_state_after_tests
-ANNOTATION_TEST_RESULT pass= 55 fail= 0
-ObjectCache(0x7f55411a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f55150cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7f55411a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f55150ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7f55411a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f55150cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7f55411a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f55150cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7f55411a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f55150cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+ANNOTATION_TEST_RESULT pass= 71 fail= 0
+ObjectCache(0x7fad153a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7face90cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7fad153a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7face90ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7fad153a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7face90cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7fad153a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7face90cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7fad153a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7face90cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

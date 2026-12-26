@@ -12,6 +12,7 @@ OVERLAY_TEST PASS initial_raw_selection_size
 OVERLAY_TEST PASS annotation_document_bound
 OVERLAY_TEST PASS annotation_editor_loaded
 OVERLAY_TEST PASS annotation_editor_viewport_type
+OVERLAY_TEST PASS overlay_crop_button_maps_to_none_tool
 OVERLAY_TEST PASS selection_handles_instantiated
 OVERLAY_TEST PASS dashed_outline_instantiated
 OVERLAY_TEST PASS floating_toolbars_instantiated
@@ -55,9 +56,9 @@ OVERLAY_TEST PASS multi_visibility_for_all_fullscreen
 OVERLAY_TEST PASS multi_instance_unregistered_on_destroy
 This plugin does not support raise()
 OVERLAY_TEST PASS screen_removed_unregisters_capture_window
-OVERLAY_TEST_RESULT pass= 49 fail= 0
-ObjectCache(0x7f59b1ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f59890cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7f59b1ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f59890ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7f59b1ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f59890cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7f59b1ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f59890cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7f59b1ba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f59890cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+OVERLAY_TEST_RESULT pass= 50 fail= 0
+ObjectCache(0x7fda115a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fd9e50cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7fda115a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fd9e50ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7fda115a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fd9e50cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7fda115a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fd9e50cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7fda115a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fd9e50cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

@@ -119,6 +119,31 @@ int spectacle_qt_overlay_selftest()
     check("annotation_editor_viewport_type",
           findFirstClass(root, QStringLiteral("AnnotationEditor")) != nullptr);
 
+    // ANN-07: no overlay fullscreen o botão Crop vira None (não CropTool).
+    {
+        QObject *cropButton = nullptr;
+        for (QObject *child : root->findChildren<QObject *>()) {
+            if (child->property("text").toString() == QStringLiteral("Crop")
+                && child->metaObject()->indexOfMethod("clicked()") >= 0) {
+                cropButton = child;
+                break;
+            }
+        }
+        QObject *tool = documentObject ? documentObject->property("tool").value<QObject *>()
+                                       : nullptr;
+        if (tool) {
+            tool->setProperty("type", 3); // FreehandTool
+        }
+        const bool clicked = cropButton
+            && QMetaObject::invokeMethod(cropButton, "clicked", Qt::DirectConnection);
+        pump(4);
+        check("overlay_crop_button_maps_to_none_tool",
+              cropButton && tool && clicked && tool->property("type").toInt() == 0,
+              QStringLiteral("button=%1 tool=%2 clicked=%3 type=%4")
+                  .arg(cropButton != nullptr).arg(tool != nullptr).arg(clicked)
+                  .arg(tool ? tool->property("type").toInt() : -1));
+    }
+
     // Componentes QML reais do overlay instanciados.
     const int handleCount = countClass(root, QStringLiteral("Handle"));
     const int dashedCount = countClass(root, QStringLiteral("DashedOutline"));

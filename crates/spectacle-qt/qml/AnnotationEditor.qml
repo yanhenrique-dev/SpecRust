@@ -39,6 +39,18 @@ AnnotationViewport {
         }
     }
 
+    Keys.onPressed: (event) => {
+        // KQuickImageEditor 0.7 remove o item selecionado com Delete; o
+        // Spectacle também aceita Backspace (exceto durante edição de texto).
+        if (event.key === Qt.Key_Backspace
+            && !textTool.shouldShow
+            && root.document
+            && root.document.selectedItem.hasSelection) {
+            root.document.deleteSelectedItem()
+            event.accepted = true
+        }
+    }
+
     Shortcut {
         enabled: root.enabled
         sequences: [StandardKey.Undo]

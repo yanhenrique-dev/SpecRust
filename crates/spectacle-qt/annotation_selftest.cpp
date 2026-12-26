@@ -14,9 +14,14 @@
 #include <QMetaObject>
 #include <QObject>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPointF>
 #include <QProcess>
 #include <QQuickItem>
+#include <QTest>
+#include <QtTest/qtestkeyboard.h>
+#include <QtTest/qtestmouse.h>
+#include <QWheelEvent>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QRectF>
@@ -151,11 +156,232 @@ QString makeTestImage(const QString &path, int width, int height, const QColor &
     return path;
 }
 
+QString makePatternImage(const QString &path, int width, int height)
+{
+    QImage image(width, height, QImage::Format_ARGB32_Premultiplied);
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            const bool dark = ((x / 16) + (y / 16)) % 2 == 0;
+            const int r = (x * 255) / width;
+            const int g = (y * 255) / height;
+            const int b = dark ? 210 : 60;
+            image.setPixelColor(x, y, QColor(dark ? r : 255 - r, dark ? g : 255 - g, b));
+        }
+    }
+    image.save(path, "PNG");
+    return path;
+}
+
+int countChangedPixels(const QImage &a, const QImage &b, const QRect &rect)
+{
+    if (a.size() != b.size() || a.isNull() || b.isNull()) {
+        return -1;
+    }
+    int changed = 0;
+    const QRect r = rect.intersected(a.rect());
+    for (int y = r.top(); y <= r.bottom(); ++y) {
+        for (int x = r.left(); x <= r.right(); ++x) {
+            if (a.pixel(x, y) != b.pixel(x, y)) {
+                ++changed;
+            }
+        }
+    }
+    return changed;
+}
+
 bool colorNear(const QColor &a, const QColor &b, int tolerance = 12)
 {
     return std::abs(a.red() - b.red()) <= tolerance
         && std::abs(a.green() - b.green()) <= tolerance
         && std::abs(a.blue() - b.blue()) <= tolerance;
+}
+
+int countColorNear(const QImage &image, const QRect &rect, const QColor &color, int tolerance = 60)
+{
+    if (image.isNull()) {
+        return 0;
+    }
+    int count = 0;
+    const QRect r = rect.intersected(image.rect());
+    for (int y = r.top(); y <= r.bottom(); ++y) {
+        for (int x = r.left(); x <= r.right(); ++x) {
+            if (colorNear(QColor(image.pixel(x, y)), color, tolerance)) {
+                ++count;
+            }
+        }
+    }
+    return count;
+}
+
+#ifdef SPECTACLE_QT_KQUICKIMAGEEDITOR
+QRect annotationAlphaBounds(AnnotationDocument *document)
+{
+    const QImage annotations = document->annotationsImage();
+    if (annotations.isNull()) {
+        return QRect();
+    }
+    int minX = annotations.width();
+    int minY = annotations.height();
+    int maxX = -1;
+    int maxY = -1;
+    for (int y = 0; y < annotations.height(); ++y) {
+        for (int x = 0; x < annotations.width(); ++x) {
+            if (qAlpha(annotations.pixel(x, y)) > 0) {
+                minX = std::min(minX, x);
+                minY = std::min(minY, y);
+                maxX = std::max(maxX, x);
+                maxY = std::max(maxY, y);
+            }
+        }
+    }
+    if (maxX < minX || maxY < minY) {
+        return QRect();
+    }
+    return QRect(QPoint(minX, minY), QPoint(maxX, maxY));
+}
+#endif
+
+QQuickItem *findByClass(QObject *root, const QString &needle)
+{
+    for (QObject *object : allObjects(root)) {
+        if (QString::fromLatin1(object->metaObject()->className()).contains(needle)) {
+            if (auto *item = qobject_cast<QQuickItem *>(object)) {
+                return item;
+            }
+        }
+    }
+    return nullptr;
+}
+
+QList<QQuickItem *> itemsByClass(QObject *root, const QString &needle)
+{
+    QList<QQuickItem *> result;
+    for (QObject *object : allObjects(root)) {
+        if (QString::fromLatin1(object->metaObject()->className()).contains(needle)) {
+            if (auto *item = qobject_cast<QQuickItem *>(object)) {
+                result.append(item);
+            }
+        }
+    }
+    return result;
+}
+
+QQuickItem *findAnnotationViewport(QObject *root, QObject *documentObject)
+{
+    for (QObject *object : allObjects(root)) {
+        auto *item = qobject_cast<QQuickItem *>(object);
+        if (!item) {
+            continue;
+        }
+        if (item->property("document").value<QObject *>() == documentObject
+            && item->property("viewportRect").isValid()) {
+            return item;
+        }
+    }
+    return nullptr;
+}
+
+QQuickItem *findScreenshotView(QObject *root)
+{
+    for (QObject *object : allObjects(root)) {
+        auto *item = qobject_cast<QQuickItem *>(object);
+        if (item && item->property("fitZoom").isValid()
+            && item->property("currentZoom").isValid()) {
+            return item;
+        }
+    }
+    return nullptr;
+}
+
+QQuickItem *findFlickable(QObject *root)
+{
+    for (QObject *object : allObjects(root)) {
+        auto *item = qobject_cast<QQuickItem *>(object);
+        if (item && item->property("contentX").isValid()
+            && item->property("interactive").isValid()
+            && item->property("contentWidth").isValid()) {
+            return item;
+        }
+    }
+    return nullptr;
+}
+
+QPoint windowPos(QQuickItem *item, const QPointF &docPoint)
+{
+    const QPointF scene = item->mapToScene(docPoint);
+    return QPoint(qRound(scene.x()), qRound(scene.y()));
+}
+
+void dragDoc(QQuickView *view, QQuickItem *item, const QPointF &from, const QPointF &to,
+             Qt::KeyboardModifiers modifiers = Qt::NoModifier)
+{
+    QTest::mousePress(view, Qt::LeftButton, modifiers, windowPos(item, from), 5);
+    const QPointF points[] = {(from + to) / 2, to};
+    for (const QPointF &docPoint : points) {
+        const QPoint pos = windowPos(item, docPoint);
+        QTest::lastMouseTimestamp += 5;
+        qt_handleMouseEvent(view, QPointF(pos), view->mapToGlobal(QPointF(pos)),
+                            Qt::LeftButton, Qt::NoButton, QEvent::MouseMove, modifiers,
+                            QTest::lastMouseTimestamp);
+        QCoreApplication::processEvents();
+    }
+    QTest::mouseRelease(view, Qt::LeftButton, modifiers, windowPos(item, to), 5);
+    pump(2);
+}
+
+void clickDoc(QQuickView *view, QQuickItem *item, const QPointF &point,
+              Qt::MouseButton button = Qt::LeftButton,
+              Qt::KeyboardModifiers modifiers = Qt::NoModifier)
+{
+    QTest::mouseClick(view, button, modifiers, windowPos(item, point), 5);
+    pump(2);
+}
+
+void wheelAt(QQuickView *view, QQuickItem *item, const QPointF &docPoint, int angleY,
+             Qt::KeyboardModifiers modifiers = Qt::NoModifier)
+{
+    const QPoint pos = windowPos(item, docPoint);
+    QWheelEvent event(QPointF(pos), QPointF(view->mapToGlobal(pos)), QPoint(),
+                      QPoint(0, angleY), Qt::NoButton, modifiers, Qt::NoScrollPhase, false);
+    QCoreApplication::sendEvent(view, &event);
+    pump(2);
+}
+
+void dragWindow(QQuickView *view, const QPoint &from, const QPoint &to,
+                Qt::KeyboardModifiers modifiers = Qt::NoModifier)
+{
+    QTest::mousePress(view, Qt::LeftButton, modifiers, from, 5);
+    const QPoint points[] = {(from + to) / 2, to};
+    for (const QPoint &pos : points) {
+        QTest::lastMouseTimestamp += 5;
+        qt_handleMouseEvent(view, QPointF(pos), view->mapToGlobal(QPointF(pos)),
+                            Qt::LeftButton, Qt::NoButton, QEvent::MouseMove, modifiers,
+                            QTest::lastMouseTimestamp);
+        QCoreApplication::processEvents();
+    }
+    QTest::mouseRelease(view, Qt::LeftButton, modifiers, to, 5);
+    pump(2);
+}
+
+bool hasMethodNamed(QObject *object, const QByteArray &name)
+{
+    const QMetaObject *mo = object->metaObject();
+    for (int i = 0; i < mo->methodCount(); ++i) {
+        if (mo->method(i).name() == name) {
+            return true;
+        }
+    }
+    return false;
+}
+
+QObject *findCropItem(QObject *root)
+{
+    for (QObject *object : allObjects(root)) {
+        if (hasMethodNamed(object, "acceptCrop")) {
+            return object;
+        }
+    }
+    return nullptr;
 }
 
 template<typename T>
@@ -1155,6 +1381,916 @@ int spectacle_qt_annotation_selftest()
         viewer.show();
         pump(4);
     }
+
+    // ---------------- F6.5: ferramentas e interacoes reais no viewer ----------------
+#ifdef SPECTACLE_QT_KQUICKIMAGEEDITOR
+    {
+        viewer.show();
+        pump(4);
+        viewer.setAnnotating(true);
+        pump(14);
+        const QString patternPath = makePatternImage(
+            tempDir.filePath(QStringLiteral("pattern-640x400.png")), 640, 400);
+        bool captureOk = false;
+        QMetaObject::invokeMethod(core, "setCaptureImage", Qt::DirectConnection,
+                                  Q_RETURN_ARG(bool, captureOk), Q_ARG(QString, patternPath));
+        pump(3);
+        document->clearAnnotations();
+        document->deselectItem();
+        document->tool()->setType(AnnotationTool::NoTool);
+        pump(4);
+        QQuickItem *annotationEditor = findAnnotationViewport(root, document);
+        QQuickItem *screenshotView = findScreenshotView(root);
+        QQuickItem *flickable = screenshotView ? findFlickable(screenshotView) : nullptr;
+        check("f65_viewer_annotation_items_available",
+              captureOk && annotationEditor && screenshotView && flickable
+                  && annotationEditor->isVisible()
+                  && std::abs(annotationEditor->scale() - 1.0) < 0.01,
+              QStringLiteral("capture=%1 editor=%2 screenshot=%3 flickable=%4 scale=%5")
+                  .arg(captureOk).arg(annotationEditor != nullptr)
+                  .arg(screenshotView != nullptr).arg(flickable != nullptr)
+                  .arg(annotationEditor ? annotationEditor->scale() : -1.0));
+        if (annotationEditor) {
+            // ANN-11: Line (desenho real via QTest no AnnotationViewport).
+            clickButton(root, QStringLiteral("Line"));
+            pump(4);
+            document->tool()->setStrokeWidth(6);
+            document->tool()->setStrokeColor(QColor(255, 0, 0, 255));
+            const int undoBeforeLine = document->undoStackDepth();
+            dragDoc(&viewer, annotationEditor, QPointF(120, 120), QPointF(220, 170));
+            pump(3);
+            QMetaObject::invokeMethod(core, "syncExportImage", Qt::DirectConnection);
+            const QImage lineRendered = managerImage(manager);
+            const QRect lineBounds = annotationAlphaBounds(document);
+            check("f65_line_realdrag_draws_and_exports",
+                  document->tool()->type() == AnnotationTool::LineTool
+                      && document->undoStackDepth() == undoBeforeLine + 1
+                      && !lineBounds.isEmpty()
+                      && std::abs(lineBounds.width() - 100) < 14
+                      && std::abs(lineBounds.height() - 50) < 14
+                      && countColorNear(lineRendered, QRect(120, 120, 100, 50),
+                                        QColor(255, 0, 0), 70) > 10,
+                  QStringLiteral("type=%1 undo=%2->%3 bounds=%4,%5 %6x%7 red=%8")
+                      .arg(int(document->tool()->type())).arg(undoBeforeLine)
+                      .arg(document->undoStackDepth())
+                      .arg(lineBounds.x()).arg(lineBounds.y())
+                      .arg(lineBounds.width()).arg(lineBounds.height())
+                      .arg(countColorNear(lineRendered, QRect(120, 120, 100, 50),
+                                          QColor(255, 0, 0), 70)));
+
+            auto syncRender = [&]() -> QImage {
+                QMetaObject::invokeMethod(core, "syncExportImage", Qt::DirectConnection);
+                pump(2);
+                return managerImage(manager);
+            };
+            const QImage basePattern(patternPath);
+
+            // ANN-11: Line com Shift (snap 45°).
+            {
+                document->clearAnnotations();
+                document->deselectItem();
+                clickButton(root, QStringLiteral("Line"));
+                pump(4);
+                document->tool()->setStrokeWidth(6);
+                document->tool()->setStrokeColor(QColor(255, 0, 0, 255));
+                const int undoBefore = document->undoStackDepth();
+                dragDoc(&viewer, annotationEditor, QPointF(150, 300), QPointF(250, 340),
+                        Qt::ShiftModifier);
+                pump(2);
+                const QRect shifted = annotationAlphaBounds(document);
+                check("f65_line_shift_snaps_45",
+                      document->tool()->type() == AnnotationTool::LineTool
+                          && document->undoStackDepth() == undoBefore + 1
+                          && !shifted.isEmpty()
+                          && (shifted.height() <= 18
+                              || std::abs(shifted.width() - shifted.height()) <= 18),
+                      QStringLiteral("bounds=%1,%2 %3x%4")
+                          .arg(shifted.x()).arg(shifted.y())
+                          .arg(shifted.width()).arg(shifted.height()));
+            }
+
+            // ANN-10: Highlighter com traço translúcido real.
+            {
+                document->clearAnnotations();
+                document->deselectItem();
+                clickButton(root, QStringLiteral("Highlighter"));
+                pump(4);
+                document->tool()->setStrokeWidth(18);
+                document->tool()->setStrokeColor(QColor(255, 220, 0, 180));
+                const int undoBefore = document->undoStackDepth();
+                dragDoc(&viewer, annotationEditor, QPointF(100, 330), QPointF(240, 330));
+                const QImage rendered = syncRender();
+                const int changed = countChangedPixels(basePattern, rendered,
+                                                       QRect(96, 314, 148, 32));
+                check("f65_highlighter_draws_translucent_stroke",
+                      document->tool()->type() == AnnotationTool::HighlighterTool
+                          && document->undoStackDepth() == undoBefore + 1
+                          && changed > 100,
+                      QStringLiteral("type=%1 undo=%2->%3 changed=%4")
+                          .arg(int(document->tool()->type())).arg(undoBefore)
+                          .arg(document->undoStackDepth()).arg(changed));
+            }
+
+            // ANN-12: Arrow com Shift (snap 45°).
+            {
+                document->clearAnnotations();
+                document->deselectItem();
+                clickButton(root, QStringLiteral("Arrow"));
+                pump(4);
+                document->tool()->setStrokeWidth(6);
+                document->tool()->setStrokeColor(QColor(255, 120, 0, 255));
+                const int undoBefore = document->undoStackDepth();
+                dragDoc(&viewer, annotationEditor, QPointF(150, 300), QPointF(250, 340),
+                        Qt::ShiftModifier);
+                pump(2);
+                const QRect shifted = annotationAlphaBounds(document);
+                check("f65_arrow_shift_snaps_45",
+                      document->tool()->type() == AnnotationTool::ArrowTool
+                          && document->undoStackDepth() == undoBefore + 1
+                          && !shifted.isEmpty()
+                          && (shifted.height() <= 60
+                              || std::abs(shifted.width() - shifted.height()) <= 24),
+                      QStringLiteral("bounds=%1,%2 %3x%4")
+                          .arg(shifted.x()).arg(shifted.y())
+                          .arg(shifted.width()).arg(shifted.height()));
+            }
+
+            // ANN-13: Rectangle com Shift (quadrado) e Ctrl (a partir do centro).
+            {
+                document->clearAnnotations();
+                document->deselectItem();
+                clickButton(root, QStringLiteral("Rectangle"));
+                pump(4);
+                document->tool()->setStrokeWidth(4);
+                document->tool()->setStrokeColor(QColor(255, 0, 0, 255));
+                dragDoc(&viewer, annotationEditor, QPointF(80, 80), QPointF(180, 120));
+                const QRect normalRect = annotationAlphaBounds(document);
+                document->undo();
+                pump(2);
+                dragDoc(&viewer, annotationEditor, QPointF(100, 300), QPointF(200, 340),
+                        Qt::ShiftModifier);
+                const QRect squareRect = annotationAlphaBounds(document);
+                document->undo();
+                pump(2);
+                dragDoc(&viewer, annotationEditor, QPointF(380, 220), QPointF(440, 240),
+                        Qt::ControlModifier);
+                const QRect centeredRect = annotationAlphaBounds(document);
+                const double cx = centeredRect.x() + centeredRect.width() / 2.0;
+                const double cy = centeredRect.y() + centeredRect.height() / 2.0;
+                check("f65_rectangle_shift_square_and_ctrl_center",
+                      document->tool()->type() == AnnotationTool::RectangleTool
+                          && !normalRect.isEmpty()
+                          && normalRect.width() > normalRect.height() + 20
+                          && !squareRect.isEmpty()
+                          && std::abs(squareRect.width() - squareRect.height()) <= 16
+                          && !centeredRect.isEmpty()
+                          && std::abs(cx - 380.0) <= 14 && std::abs(cy - 220.0) <= 14
+                          && centeredRect.width() >= 60 && centeredRect.height() >= 24,
+                      QStringLiteral("normal=%1x%2 square=%3x%4 center=%5,%6 centered=%7x%8 type=%9")
+                          .arg(normalRect.width()).arg(normalRect.height())
+                          .arg(squareRect.width()).arg(squareRect.height())
+                          .arg(cx).arg(cy)
+                          .arg(centeredRect.width()).arg(centeredRect.height())
+                          .arg(int(document->tool()->type())));
+            }
+
+            // ANN-14: Ellipse: preenchimento real, Shift quadrado e Ctrl centro.
+            {
+                document->clearAnnotations();
+                document->deselectItem();
+                clickButton(root, QStringLiteral("Ellipse"));
+                pump(4);
+                document->tool()->setStrokeWidth(0);
+                document->tool()->setFillColor(QColor(0, 220, 60, 255));
+                dragDoc(&viewer, annotationEditor, QPointF(80, 80), QPointF(200, 160));
+                const QImage ellipseAnnotations = document->annotationsImage();
+                const QRect ellipseBounds = annotationAlphaBounds(document);
+                const bool centerFilled = !ellipseBounds.isEmpty()
+                    && qAlpha(ellipseAnnotations.pixel(ellipseBounds.center())) > 0;
+                const bool cornerEmpty = !ellipseBounds.isEmpty()
+                    && qAlpha(ellipseAnnotations.pixel(ellipseBounds.topLeft() + QPoint(2, 2))) == 0;
+                document->undo();
+                pump(2);
+                dragDoc(&viewer, annotationEditor, QPointF(100, 300), QPointF(200, 340),
+                        Qt::ShiftModifier);
+                const QRect squareEllipse = annotationAlphaBounds(document);
+                document->undo();
+                pump(2);
+                dragDoc(&viewer, annotationEditor, QPointF(400, 260), QPointF(460, 280),
+                        Qt::ControlModifier);
+                const QRect centeredEllipse = annotationAlphaBounds(document);
+                const double ex = centeredEllipse.x() + centeredEllipse.width() / 2.0;
+                const double ey = centeredEllipse.y() + centeredEllipse.height() / 2.0;
+                check("f65_ellipse_fill_shift_square_and_ctrl_center",
+                      document->tool()->type() == AnnotationTool::EllipseTool
+                          && centerFilled && cornerEmpty
+                          && !squareEllipse.isEmpty()
+                          && std::abs(squareEllipse.width() - squareEllipse.height()) <= 16
+                          && !centeredEllipse.isEmpty()
+                          && std::abs(ex - 400.0) <= 14 && std::abs(ey - 260.0) <= 14
+                          && centeredEllipse.width() >= 60 && centeredEllipse.height() >= 24,
+                      QStringLiteral("centerFilled=%1 cornerEmpty=%2 square=%3x%4 center=%5,%6 centered=%7x%8")
+                          .arg(centerFilled).arg(cornerEmpty)
+                          .arg(squareEllipse.width()).arg(squareEllipse.height())
+                          .arg(ex).arg(ey)
+                          .arg(centeredEllipse.width()).arg(centeredEllipse.height()));
+            }
+
+            // ANN-15/ANN-16: Pixelate e Blur com Strength alteram pixels e undo restaura.
+            auto checkEffectTool = [&](const QString &button, AnnotationTool::Tool expected,
+                                       const char *name) {
+                document->clearAnnotations();
+                document->deselectItem();
+                bool captureRes = false;
+                QMetaObject::invokeMethod(core, "setCaptureImage", Qt::DirectConnection,
+                                          Q_RETURN_ARG(bool, captureRes),
+                                          Q_ARG(QString, patternPath));
+                pump(2);
+                clickButton(root, button);
+                pump(4);
+                document->tool()->setStrength(0.8);
+                const int undoBefore = document->undoStackDepth();
+                dragDoc(&viewer, annotationEditor, QPointF(120, 110), QPointF(260, 190));
+                const QImage rendered = syncRender();
+                const int changed = countChangedPixels(basePattern, rendered,
+                                                       QRect(126, 116, 128, 68));
+                document->undo();
+                pump(2);
+                const QImage restored = syncRender();
+                const int changedAfterUndo = countChangedPixels(basePattern, restored,
+                                                                QRect(126, 116, 128, 68));
+                check(name,
+                      captureRes && document->tool()->type() == expected
+                          && document->undoStackDepth() == undoBefore
+                          && std::abs(document->tool()->strength() - 0.8) < 0.01
+                          && changed > 200 && changedAfterUndo == 0,
+                      QStringLiteral("type=%1 strength=%2 undo=%3->%4 changed=%5 restored=%6")
+                          .arg(int(document->tool()->type()))
+                          .arg(document->tool()->strength())
+                          .arg(undoBefore).arg(document->undoStackDepth())
+                          .arg(changed).arg(changedAfterUndo));
+            };
+            checkEffectTool(QStringLiteral("Pixelate"), AnnotationTool::PixelateTool,
+                            "f65_pixelate_strength_changes_and_undo_restores");
+            checkEffectTool(QStringLiteral("Blur"), AnnotationTool::BlurTool,
+                            "f65_blur_strength_changes_and_undo_restores");
+
+            // ANN-18: Number stamp começa em 1, incrementa e tem Fill/Font/Shadow/Number.
+            {
+                document->clearAnnotations();
+                document->deselectItem();
+                clickButton(root, QStringLiteral("Number"));
+                pump(4);
+                const int startNumber = document->tool()->number();
+                const int undoBefore = document->undoStackDepth();
+                clickDoc(&viewer, annotationEditor, QPointF(180, 180));
+                pump(4);
+                const int undoAfterFirst = document->undoStackDepth();
+                const QRect firstBounds = annotationAlphaBounds(document);
+                document->selectItem(QRectF(firstBounds).adjusted(-2, -2, 2, 2));
+                pump(2);
+                auto *numberWrapper = document->selectedItemWrapper();
+                const bool firstSelected = numberWrapper->hasSelection();
+                const int firstNumber = numberWrapper->number();
+                const int wrapperOptions = int(numberWrapper->options());
+                const bool hasNumberOptions =
+                    (wrapperOptions & int(AnnotationTool::NumberOption)) != 0
+                    && (wrapperOptions & int(AnnotationTool::FontOption)) != 0
+                    && (wrapperOptions & int(AnnotationTool::ShadowOption)) != 0
+                    && (wrapperOptions & int(AnnotationTool::FillOption)) != 0;
+                const int toolNumberAfterFirst = document->tool()->number();
+                document->deselectItem();
+                pump(1);
+                clickDoc(&viewer, annotationEditor, QPointF(340, 180));
+                pump(4);
+                const QRect secondSelect = firstBounds.translated(160, 0).adjusted(-4, -4, 4, 4);
+                document->selectItem(QRectF(secondSelect));
+                pump(2);
+                const bool secondSelected = numberWrapper->hasSelection();
+                const int secondNumber = numberWrapper->number();
+                check("f65_number_stamp_starts_at_1_and_increments",
+                      document->tool()->type() == AnnotationTool::NumberTool
+                          && startNumber == 1 && undoAfterFirst == undoBefore + 1
+                          && !firstBounds.isEmpty() && firstSelected && firstNumber == 1
+                          && hasNumberOptions && toolNumberAfterFirst == 2
+                          && document->undoStackDepth() >= undoBefore + 2
+                          && secondSelected && secondNumber == 2,
+                      QStringLiteral("start=%1 undo=%2->%3 first=%4/%5 opts=%6 toolNext=%7 second=%8/%9 bounds=%10,%11 %12x%13")
+                          .arg(startNumber).arg(undoBefore).arg(undoAfterFirst)
+                          .arg(firstSelected).arg(firstNumber).arg(hasNumberOptions)
+                          .arg(toolNumberAfterFirst).arg(secondSelected).arg(secondNumber)
+                          .arg(firstBounds.x()).arg(firstBounds.y())
+                          .arg(firstBounds.width()).arg(firstBounds.height()));
+            }
+
+            // ANN-17/ANN-31: TextTool inline (texto plano, edição, Backspace/Delete,
+            // commit por timer, fonte/cor/sombra e menu de contexto).
+            {
+                document->clearAnnotations();
+                document->deselectItem();
+                clickButton(root, QStringLiteral("Text"));
+                pump(4);
+                QFont textFont(QStringLiteral("FreeSans"));
+                textFont.setPointSize(18);
+                document->tool()->setFont(textFont);
+                document->tool()->setFontColor(QColor(0, 80, 255, 255));
+                document->tool()->setShadow(true);
+                const int undoBefore = document->undoStackDepth();
+                clickDoc(&viewer, annotationEditor, QPointF(140, 250));
+                pump(4);
+                auto *textWrapper = document->selectedItemWrapper();
+                const bool textSelected = textWrapper->hasSelection();
+                QQuickItem *textArea = nullptr;
+                for (QObject *object : allObjects(root)) {
+                    auto *item = qobject_cast<QQuickItem *>(object);
+                    if (item && item->property("textFormat").isValid()
+                        && item->property("cursorPosition").isValid()
+                        && item->property("selectedText").isValid()) {
+                        textArea = item;
+                        break;
+                    }
+                }
+                const bool plainFormat = textArea
+                    && textArea->property("textFormat").toInt() == 0;
+                const QString toType = QStringLiteral("Hello");
+                for (const QChar ch : toType) {
+                    QTest::keyClick(&viewer, ch.toLatin1(), Qt::NoModifier, 5);
+                    pump(1);
+                }
+                pump(3);
+                const QString typedText = textWrapper->text();
+                QTest::keyClick(&viewer, Qt::Key_Backspace, Qt::NoModifier, 5);
+                pump(2);
+                const QString afterBackspace = textWrapper->text();
+                for (int i = 0; i < 20; ++i) {
+                    pump(1);
+                }
+                const int undoAfterCommit = document->undoStackDepth();
+                const QImage textRendered = syncRender();
+                const int bluePixels = countColorNear(
+                    textRendered, QRect(120, 230, 260, 90), QColor(0, 80, 255), 80);
+                QTest::keyClick(&viewer, Qt::Key_Home, Qt::NoModifier, 5);
+                pump(1);
+                QTest::keyClick(&viewer, Qt::Key_Delete, Qt::NoModifier, 5);
+                pump(2);
+                const QString afterDeleteChar = textWrapper->text();
+                QTest::keyClick(&viewer, Qt::Key_End, Qt::NoModifier, 5);
+                pump(1);
+                const QString remaining = textWrapper->text();
+                for (int i = 0; i < remaining.size(); ++i) {
+                    QTest::keyClick(&viewer, Qt::Key_Backspace, Qt::NoModifier, 5);
+                    pump(1);
+                }
+                pump(2);
+                const bool emptied = textWrapper->text().isEmpty();
+                QTest::keyClick(&viewer, Qt::Key_Delete, Qt::NoModifier, 5);
+                pump(4);
+                const QRect afterDeleteBounds = annotationAlphaBounds(document);
+                const int typeAfterDelete = int(document->tool()->type());
+                // Recria um item de texto com conteúdo para o menu de contexto.
+                if (typeAfterDelete != int(AnnotationTool::TextTool)) {
+                    clickButton(root, QStringLiteral("Text"));
+                    pump(4);
+                }
+                clickDoc(&viewer, annotationEditor, QPointF(320, 200));
+                pump(4);
+                QTest::keyClick(&viewer, 'H', Qt::NoModifier, 5);
+                QTest::keyClick(&viewer, 'i', Qt::NoModifier, 5);
+                pump(4);
+                clickDoc(&viewer, annotationEditor, QPointF(330, 205), Qt::RightButton);
+                pump(4);
+                const bool recreatedSelected = textWrapper->hasSelection();
+                const QString recreatedText = textWrapper->text();
+                const bool textAreaVisible = textArea && textArea->isVisible();
+                const QStringList menuTexts = collectTexts(root);
+                const bool contextMenuOk =
+                    menuTexts.contains(QStringLiteral("Undo"))
+                    && menuTexts.contains(QStringLiteral("Redo"))
+                    && menuTexts.contains(QStringLiteral("Cut"))
+                    && menuTexts.contains(QStringLiteral("Copy"))
+                    && menuTexts.contains(QStringLiteral("Paste"))
+                    && menuTexts.contains(QStringLiteral("Delete"))
+                    && menuTexts.contains(QStringLiteral("Select All"));
+                for (QObject *object : allObjects(root)) {
+                    if (object->metaObject()->indexOfProperty("popupType") >= 0
+                        && object->metaObject()->indexOfMethod("close()") >= 0) {
+                        QMetaObject::invokeMethod(object, "close", Qt::DirectConnection);
+                    }
+                }
+                pump(4);
+                check("f65_text_inline_editing_delete_commit_and_context_menu",
+                      document->tool()->type() == AnnotationTool::TextTool
+                          && textSelected && textArea && plainFormat
+                          && typedText == QStringLiteral("Hello")
+                          && afterBackspace == QStringLiteral("Hell")
+                          && afterDeleteChar == QStringLiteral("ell")
+                          && undoAfterCommit > undoBefore
+                          && bluePixels > 20
+                          && emptied && afterDeleteBounds.isEmpty()
+                          && contextMenuOk,
+                      QStringLiteral("selected=%1 area=%2 plain=%3 typed=[%4] back=[%5] delChar=[%6] undo=%7->%8 blue=%9 emptied=%10 afterDelete=%11x%12 typeAfterDelete=%13 menu=%14 recreated=%15/[%16]/vis=%17")
+                          .arg(textSelected).arg(textArea != nullptr).arg(plainFormat)
+                          .arg(typedText, afterBackspace, afterDeleteChar).arg(undoBefore)
+                          .arg(undoAfterCommit).arg(bluePixels).arg(emptied)
+                          .arg(afterDeleteBounds.width()).arg(afterDeleteBounds.height())
+                          .arg(typeAfterDelete).arg(contextMenuOk).arg(recreatedSelected)
+                          .arg(recreatedText).arg(textAreaVisible));
+            }
+
+            // ANN-07/ANN-32: CropTool no viewer (caixa, overlay 0.5, 8 alças,
+            // redimensionar, Esc/botão direito limpa, Enter/duplo clique aceita,
+            // undo/redo do canvas).
+            {
+                document->clearAnnotations();
+                document->deselectItem();
+                bool captureRes = false;
+                QMetaObject::invokeMethod(core, "setCaptureImage", Qt::DirectConnection,
+                                          Q_RETURN_ARG(bool, captureRes),
+                                          Q_ARG(QString, patternPath));
+                pump(2);
+                clickButton(root, QStringLiteral("Crop"));
+                pump(5);
+                QObject *cropItem = findCropItem(root);
+                QQuickItem *cropQuick = qobject_cast<QQuickItem *>(cropItem);
+                int overlayCount = 0;
+                if (cropItem) {
+                    for (QObject *object : allObjects(cropItem)) {
+                        if (object->property("opacity").isValid()
+                            && std::abs(object->property("opacity").toDouble() - 0.5) < 0.01) {
+                            ++overlayCount;
+                        }
+                    }
+                }
+                dragDoc(&viewer, annotationEditor, QPointF(100, 100), QPointF(300, 250));
+                pump(3);
+                const QRectF cropGeom1 = document->tool()->geometry();
+                int handleCount = 0;
+                QQuickItem *brHandle = nullptr;
+                const int brEdges = int(Qt::RightEdge) | int(Qt::BottomEdge);
+                if (cropItem) {
+                    for (QObject *object : allObjects(cropItem)) {
+                        auto *handle = qobject_cast<QQuickItem *>(object);
+                        if (!handle || !handle->property("edges").isValid()) {
+                            continue;
+                        }
+                        ++handleCount;
+                        if (handle->property("edges").toInt() == brEdges) {
+                            brHandle = handle;
+                        }
+                    }
+                }
+                bool resized = false;
+                if (brHandle) {
+                    const QPointF center =
+                        brHandle->mapToScene(QPointF(brHandle->width() / 2.0,
+                                                     brHandle->height() / 2.0));
+                    const QPoint from(qRound(center.x()), qRound(center.y()));
+                    dragWindow(&viewer, from, from + QPoint(30, 20));
+                    pump(3);
+                    const QRectF cropGeom2 = document->tool()->geometry();
+                    resized = std::abs(cropGeom2.width() - (cropGeom1.width() + 30)) <= 10
+                        && std::abs(cropGeom2.height() - (cropGeom1.height() + 20)) <= 10;
+                }
+                clickDoc(&viewer, annotationEditor, QPointF(40, 40), Qt::RightButton);
+                pump(3);
+                const bool clearedByRightClick = !document->tool()->geometry().isValid()
+                    || document->tool()->geometry().isEmpty();
+                dragDoc(&viewer, annotationEditor, QPointF(120, 110), QPointF(320, 260));
+                pump(3);
+                const QRectF cropGeom3 = document->tool()->geometry();
+                if (cropQuick) {
+                    cropQuick->forceActiveFocus(Qt::MouseFocusReason);
+                    pump(2);
+                }
+                QTest::keyClick(&viewer, Qt::Key_Escape, Qt::NoModifier, 5);
+                pump(3);
+                const bool clearedByEsc = !document->tool()->geometry().isValid()
+                    || document->tool()->geometry().isEmpty();
+                dragDoc(&viewer, annotationEditor, QPointF(120, 110), QPointF(320, 260));
+                pump(3);
+                const QRectF cropBeforeAccept = document->tool()->geometry();
+                const QRectF canvasBefore = document->canvasRect();
+                const int undoBeforeAccept = document->undoStackDepth();
+                if (cropQuick) {
+                    cropQuick->forceActiveFocus(Qt::MouseFocusReason);
+                    pump(2);
+                }
+                QTest::keyClick(&viewer, Qt::Key_Return, Qt::NoModifier, 5);
+                pump(4);
+                const int undoAfterAccept = document->undoStackDepth();
+                const QRectF canvasAfterAccept = document->canvasRect();
+                const bool cropAccepted = !cropBeforeAccept.isEmpty()
+                    && std::abs(canvasAfterAccept.x() - cropBeforeAccept.x()) <= 2
+                    && std::abs(canvasAfterAccept.y() - cropBeforeAccept.y()) <= 2
+                    && std::abs(canvasAfterAccept.width() - cropBeforeAccept.width()) <= 2
+                    && std::abs(canvasAfterAccept.height() - cropBeforeAccept.height()) <= 2
+                    && (!document->tool()->geometry().isValid()
+                        || document->tool()->geometry().isEmpty());
+                document->undo();
+                pump(3);
+                const QRectF canvasAfterUndo = document->canvasRect();
+                document->redo();
+                pump(3);
+                const QRectF canvasAfterRedo = document->canvasRect();
+                document->undo();
+                pump(3);
+                check("f65_crop_tool_box_overlay_handles_resize_clear_and_accept",
+                      captureRes && document->tool()->type() == AnnotationTool::CropTool
+                          && cropItem && overlayCount >= 4
+                          && std::abs(cropGeom1.x() - 100) <= 3
+                          && std::abs(cropGeom1.y() - 100) <= 3
+                          && std::abs(cropGeom1.width() - 200) <= 4
+                          && std::abs(cropGeom1.height() - 150) <= 4
+                          && handleCount == 8 && brHandle != nullptr && resized
+                          && clearedByRightClick && !cropGeom3.isEmpty() && clearedByEsc
+                          && cropAccepted
+                          && undoAfterAccept >= undoBeforeAccept + 1
+                          && std::abs(canvasAfterUndo.width() - canvasBefore.width()) <= 2
+                          && std::abs(canvasAfterUndo.height() - canvasBefore.height()) <= 2
+                          && std::abs(canvasAfterRedo.width() - cropBeforeAccept.width()) <= 2,
+                      QStringLiteral("capture=%1 cropItem=%2 overlays=%3 geom=%4,%5 %6x%7 handles=%8 br=%9 resized=%10 rightClear=%11 escClear=%12 accept=%13 undo=%14->%15 undoCanvas=%16x%17 redoCanvas=%18x%19")
+                          .arg(captureRes).arg(cropItem != nullptr).arg(overlayCount)
+                          .arg(cropGeom1.x()).arg(cropGeom1.y())
+                          .arg(cropGeom1.width()).arg(cropGeom1.height())
+                          .arg(handleCount).arg(brHandle != nullptr).arg(resized)
+                          .arg(clearedByRightClick).arg(clearedByEsc).arg(cropAccepted)
+                          .arg(undoBeforeAccept).arg(undoAfterAccept)
+                          .arg(canvasAfterUndo.width()).arg(canvasAfterUndo.height())
+                          .arg(canvasAfterRedo.width()).arg(canvasAfterRedo.height()));
+
+                // Duplo clique na área de seleção também aceita o recorte.
+                dragDoc(&viewer, annotationEditor, QPointF(60, 70), QPointF(220, 180));
+                pump(3);
+                const QRectF cropDoubleGeom = document->tool()->geometry();
+                if (cropQuick) {
+                    cropQuick->forceActiveFocus(Qt::MouseFocusReason);
+                    pump(2);
+                }
+                QTest::mouseDClick(&viewer, Qt::LeftButton, Qt::NoModifier,
+                                   windowPos(annotationEditor, QPointF(140, 125)), 10);
+                pump(4);
+                const QRectF canvasAfterDouble = document->canvasRect();
+                check("f65_crop_tool_double_click_accepts",
+                      !cropDoubleGeom.isEmpty()
+                          && std::abs(canvasAfterDouble.width() - cropDoubleGeom.width()) <= 3
+                          && std::abs(canvasAfterDouble.height() - cropDoubleGeom.height()) <= 3,
+                      QStringLiteral("geom=%1,%2 %3x%4 canvas=%5,%6 %7x%8")
+                          .arg(cropDoubleGeom.x()).arg(cropDoubleGeom.y())
+                          .arg(cropDoubleGeom.width()).arg(cropDoubleGeom.height())
+                          .arg(canvasAfterDouble.x()).arg(canvasAfterDouble.y())
+                          .arg(canvasAfterDouble.width()).arg(canvasAfterDouble.height()));
+            }
+
+            // ANN-08/ANN-33/ANN-30: Select com 8 alças, hover outline, mover,
+            // redimensionar e Delete/Backspace removendo o item selecionado.
+            {
+                document->clearAnnotations();
+                document->deselectItem();
+                bool captureRes = false;
+                QMetaObject::invokeMethod(core, "setCaptureImage", Qt::DirectConnection,
+                                          Q_RETURN_ARG(bool, captureRes),
+                                          Q_ARG(QString, patternPath));
+                pump(2);
+                clickButton(root, QStringLiteral("Rectangle"));
+                pump(4);
+                document->tool()->setStrokeWidth(4);
+                document->tool()->setStrokeColor(QColor(255, 0, 0, 255));
+                document->tool()->setFillColor(QColor(255, 0, 0, 140));
+                dragDoc(&viewer, annotationEditor, QPointF(100, 100), QPointF(220, 170));
+                pump(2);
+                dragDoc(&viewer, annotationEditor, QPointF(300, 100), QPointF(400, 160));
+                pump(2);
+                clickButton(root, QStringLiteral("Select"));
+                pump(4);
+                clickDoc(&viewer, annotationEditor, QPointF(160, 135));
+                pump(3);
+                auto *selectionWrapper = document->selectedItemWrapper();
+                const bool selectedFirst = selectionWrapper->hasSelection();
+                const QRectF geomBefore = selectionWrapper->mousePath().boundingRect();
+                QObject *selectionLoader = nullptr;
+                for (QObject *object : allObjects(root)) {
+                    if (object->property("shouldShow").isValid()
+                        && object->property("dragging").isValid()
+                        && object->property("hovered").isValid()) {
+                        selectionLoader = object;
+                        break;
+                    }
+                }
+                const bool selectionShown =
+                    selectionLoader && selectionLoader->property("shouldShow").toBool();
+                QObject *selectionItem = selectionLoader
+                    ? selectionLoader->property("item").value<QObject *>()
+                    : nullptr;
+                int selectionHandles = 0;
+                QQuickItem *selectionBr = nullptr;
+                const int selectionBrEdges = int(Qt::RightEdge) | int(Qt::BottomEdge);
+                if (selectionItem) {
+                    for (QObject *object : allObjects(selectionItem)) {
+                        auto *handle = qobject_cast<QQuickItem *>(object);
+                        if (!handle || !handle->property("edges").isValid()) {
+                            continue;
+                        }
+                        ++selectionHandles;
+                        if (handle->property("edges").toInt() == selectionBrEdges) {
+                            selectionBr = handle;
+                        }
+                    }
+                }
+                const bool hoverOutlineInstance =
+                    findByClass(root, QStringLiteral("HoverOutline")) != nullptr;
+                QTest::mouseMove(&viewer,
+                                 windowPos(annotationEditor, QPointF(350, 130)), 5);
+                pump(3);
+                const QPainterPath hoveredPath =
+                    annotationEditor->property("hoveredMousePath").value<QPainterPath>();
+                const bool hoverPathSet = !hoveredPath.isEmpty();
+                dragDoc(&viewer, annotationEditor, QPointF(160, 135), QPointF(200, 155));
+                pump(3);
+                const QRectF geomAfterMove = selectionWrapper->mousePath().boundingRect();
+                const bool moved = std::abs(geomAfterMove.x() - geomBefore.x() - 40) <= 12
+                    && std::abs(geomAfterMove.y() - geomBefore.y() - 20) <= 12;
+                bool resizedSelection = false;
+                if (selectionBr) {
+                    const QPointF center =
+                        selectionBr->mapToScene(QPointF(selectionBr->width() / 2.0,
+                                                        selectionBr->height() / 2.0));
+                    const QPoint from(qRound(center.x()), qRound(center.y()));
+                    dragWindow(&viewer, from, from + QPoint(25, 15));
+                    pump(3);
+                    const QRectF geomAfterResize =
+                        selectionWrapper->mousePath().boundingRect();
+                    resizedSelection =
+                        std::abs(geomAfterResize.width() - geomBefore.width() - 25) <= 12
+                        && std::abs(geomAfterResize.height() - geomBefore.height() - 15) <= 12;
+                }
+                const int undoAfterEdits = document->undoStackDepth();
+                QTest::keyClick(&viewer, Qt::Key_Delete, Qt::NoModifier, 5);
+                pump(4);
+                const bool deletedWithKey = !selectionWrapper->hasSelection();
+                const QRect afterDelete = annotationAlphaBounds(document);
+                const bool firstGone = !afterDelete.isEmpty()
+                    && afterDelete.x() >= 290;
+                // Seleciona o segundo retângulo e remove com Backspace.
+                clickDoc(&viewer, annotationEditor, QPointF(350, 130));
+                pump(3);
+                const bool secondSelected = selectionWrapper->hasSelection();
+                annotationEditor->forceActiveFocus(Qt::MouseFocusReason);
+                pump(2);
+                QTest::keyClick(&viewer, Qt::Key_Backspace, Qt::NoModifier, 5);
+                pump(4);
+                const QRect afterBackspaceDelete = annotationAlphaBounds(document);
+                check("f65_select_handles_hover_move_resize_and_delete_keys",
+                      captureRes && document->tool()->type() == AnnotationTool::SelectTool
+                          && selectedFirst && !geomBefore.isEmpty()
+                          && selectionShown && selectionHandles == 8
+                          && selectionBr != nullptr && hoverOutlineInstance && hoverPathSet
+                          && moved && resizedSelection && undoAfterEdits >= 2
+                          && deletedWithKey && firstGone && secondSelected
+                          && afterBackspaceDelete.isEmpty(),
+                      QStringLiteral("sel=%1 geom=%2,%3 %4x%5 shown=%6 handles=%7 br=%8 hoverInst=%9 hoverPath=%10 moved=%11 resized=%12 undo=%13 delKey=%14 firstGone=%15 secondSel=%16 afterBs=%17x%18")
+                          .arg(selectedFirst).arg(geomBefore.x()).arg(geomBefore.y())
+                          .arg(geomBefore.width()).arg(geomBefore.height())
+                          .arg(selectionShown).arg(selectionHandles)
+                          .arg(selectionBr != nullptr).arg(hoverOutlineInstance)
+                          .arg(hoverPathSet).arg(moved).arg(resizedSelection)
+                          .arg(undoAfterEdits).arg(deletedWithKey).arg(firstGone)
+                          .arg(secondSelected).arg(afterBackspaceDelete.width())
+                          .arg(afterBackspaceDelete.height()));
+            }
+
+            // ANN-06/ANN-34/ANN-35: None/Flickable, pan/scroll, zoom fit/passos,
+            // clamp min/max, spinbox %, Ctrl+wheel e PinchHandler.
+            {
+                document->clearAnnotations();
+                document->deselectItem();
+                const QString bigPatternPath = makePatternImage(
+                    tempDir.filePath(QStringLiteral("pattern-1000x700.png")), 1000, 700);
+                bool captureRes = false;
+                QMetaObject::invokeMethod(core, "setCaptureImage", Qt::DirectConnection,
+                                          Q_RETURN_ARG(bool, captureRes),
+                                          Q_ARG(QString, bigPatternPath));
+                pump(2);
+                viewer.resize(500, 340);
+                pump(10);
+                auto waitZoomStable = [&]() {
+                    double last = -1.0;
+                    int stable = 0;
+                    for (int i = 0; i < 400 && stable < 8; ++i) {
+                        pump(1);
+                        const double z =
+                            screenshotView->property("currentZoom").toDouble();
+                        if (std::abs(z - last) < 0.0005) {
+                            ++stable;
+                        } else {
+                            stable = 0;
+                        }
+                        last = z;
+                    }
+                    pump(2);
+                    return screenshotView->property("currentZoom").toDouble();
+                };
+                auto waitFitStable = [&]() {
+                    double last = -1.0;
+                    int stable = 0;
+                    for (int i = 0; i < 400 && stable < 8; ++i) {
+                        pump(1);
+                        const double f = screenshotView->property("fitZoom").toDouble();
+                        if (std::abs(f - last) < 0.0005) {
+                            ++stable;
+                        } else {
+                            stable = 0;
+                        }
+                        last = f;
+                    }
+                    pump(2);
+                };
+                viewer.setAnnotating(false);
+                const double normalZoom = waitZoomStable();
+                const double fitNormal = screenshotView->property("fitZoom").toDouble();
+                const bool fitOnOpen = std::abs(normalZoom - fitNormal) < 0.03;
+                viewer.setAnnotating(true);
+                waitZoomStable();
+                waitFitStable();
+                const double fitZoom = screenshotView->property("fitZoom").toDouble();
+                const double minZoom = screenshotView->property("minZoom").toDouble();
+                const double maxZoom = screenshotView->property("maxZoom").toDouble();
+                const bool zoomFormula =
+                    std::abs(minZoom - std::min(fitZoom, 1.0)) < 0.001
+                    && std::abs(maxZoom - std::max(minZoom, 8.0)) < 0.001;
+                auto setZoom = [&](double percent) {
+                    const bool ok = QMetaObject::invokeMethod(
+                        screenshotView, "zoomToPercent", Qt::DirectConnection,
+                        Q_ARG(QVariant, percent),
+                        Q_ARG(QVariant, QVariant::fromValue(QPointF(0, 0))));
+                    pump(3);
+                    return ok;
+                };
+                auto callZoomFn = [&](const char *name) {
+                    const bool ok = QMetaObject::invokeMethod(
+                        screenshotView, name, Qt::DirectConnection,
+                        Q_ARG(QVariant, QVariant::fromValue(QPointF(0, 0))));
+                    pump(3);
+                    return ok;
+                };
+                const bool zoomSet = setZoom(1.0);
+                const double z1 = screenshotView->property("currentZoom").toDouble();
+                callZoomFn("zoomOut");
+                const double zOut025 = screenshotView->property("currentZoom").toDouble();
+                callZoomFn("zoomIn");
+                const double zBack1 = screenshotView->property("currentZoom").toDouble();
+                callZoomFn("zoomIn");
+                const double z15 = screenshotView->property("currentZoom").toDouble();
+                callZoomFn("zoomIn");
+                const double z2 = screenshotView->property("currentZoom").toDouble();
+                callZoomFn("zoomIn");
+                const double z3 = screenshotView->property("currentZoom").toDouble();
+                setZoom(0.01);
+                const double zMin = screenshotView->property("currentZoom").toDouble();
+                setZoom(1000.0);
+                const double zMax = screenshotView->property("currentZoom").toDouble();
+                const bool zoomSteps =
+                    std::abs(z1 - 1.0) < 0.02
+                    && std::abs(zOut025 - 0.75) < 0.03
+                    && std::abs(zBack1 - 1.0) < 0.03
+                    && std::abs(z15 - 1.5) < 0.03
+                    && std::abs(z2 - 2.0) < 0.03
+                    && std::abs(z3 - 3.0) < 0.03
+                    && std::abs(zMin - minZoom) < 0.03
+                    && std::abs(zMax - maxZoom) < 0.03;
+                // Spinbox de zoom (%): passo 25, faixa min..max, valueModified aplica.
+                QObject *zoomSpin = nullptr;
+                for (QObject *object : allObjects(root)) {
+                    if (object->property("stepSize").isValid()
+                        && object->property("from").isValid()
+                        && object->property("to").isValid()
+                        && std::abs(object->property("stepSize").toDouble() - 25.0) < 0.01) {
+                        zoomSpin = object;
+                        break;
+                    }
+                }
+                bool spinZoomApplied = false;
+                if (zoomSpin) {
+                    zoomSpin->setProperty("value", 150.0);
+                    pump(2);
+                    QMetaObject::invokeMethod(zoomSpin, "valueModified", Qt::DirectConnection);
+                    pump(3);
+                    spinZoomApplied =
+                        std::abs(screenshotView->property("currentZoom").toDouble() - 1.5) < 0.03;
+                }
+                const bool spinOk = zoomSpin
+                    && std::abs(zoomSpin->property("from").toDouble() - minZoom * 100.0) < 0.5
+                    && std::abs(zoomSpin->property("to").toDouble() - maxZoom * 100.0) < 0.5
+                    && std::abs(zoomSpin->property("stepSize").toDouble() - 25.0) < 0.01
+                    && spinZoomApplied;
+                bool pinchExists = false;
+                for (QObject *object : allObjects(screenshotView)) {
+                    if (QString::fromLatin1(object->metaObject()->className()).contains(
+                            QStringLiteral("Pinch"))) {
+                        pinchExists = true;
+                        break;
+                    }
+                }
+                // Ctrl+wheel dá zoom (1.0 -> 1.5 <-).
+                setZoom(1.0);
+                wheelAt(&viewer, annotationEditor, QPointF(250, 180), 120,
+                        Qt::ControlModifier);
+                const double afterCtrlWheelUp =
+                    screenshotView->property("currentZoom").toDouble();
+                wheelAt(&viewer, annotationEditor, QPointF(250, 180), -120,
+                        Qt::ControlModifier);
+                const double afterCtrlWheelDown =
+                    screenshotView->property("currentZoom").toDouble();
+                const bool ctrlWheelZoom =
+                    std::abs(afterCtrlWheelUp - 1.5) < 0.05
+                    && std::abs(afterCtrlWheelDown - 1.0) < 0.05;
+                // ANN-06/35: None + Flickable interativo, scrollbars, roda rola.
+                clickButton(root, QStringLiteral("None"));
+                pump(4);
+                const bool noneTool = document->tool()->type() == AnnotationTool::NoTool;
+                const bool interactiveOnNone = flickable->property("interactive").toBool();
+                clickButton(root, QStringLiteral("Line"));
+                pump(4);
+                const bool interactiveOnTool = flickable->property("interactive").toBool();
+                clickButton(root, QStringLiteral("None"));
+                pump(4);
+                setZoom(2.0);
+                const bool contentLarger =
+                    flickable->property("contentWidth").toDouble() > flickable->width() + 1
+                    || flickable->property("contentHeight").toDouble() > flickable->height() + 1;
+                const int scrollBarCount =
+                    itemsByClass(screenshotView, QStringLiteral("ScrollBar")).size();
+                const double contentYBefore = flickable->property("contentY").toDouble();
+                const double zoomBeforeWheelScroll =
+                    screenshotView->property("currentZoom").toDouble();
+                wheelAt(&viewer, annotationEditor, QPointF(250, 180), -120, Qt::NoModifier);
+                const double contentYAfter = flickable->property("contentY").toDouble();
+                const double zoomAfterWheelScroll =
+                    screenshotView->property("currentZoom").toDouble();
+                const bool wheelScrolls = contentYAfter > contentYBefore + 1.0
+                    && std::abs(zoomAfterWheelScroll - zoomBeforeWheelScroll) < 0.01;
+                check("f65_zoom_steps_clamp_spin_ctrl_wheel_pinch_none_and_scroll",
+                      captureRes && fitZoom < 1.0 && zoomFormula && fitOnOpen
+                          && zoomSet && zoomSteps && spinOk && pinchExists
+                          && ctrlWheelZoom && noneTool && interactiveOnNone
+                          && !interactiveOnTool && contentLarger && scrollBarCount >= 2
+                          && wheelScrolls,
+                      QStringLiteral("fit=%1 min=%2 max=%3 formula=%4 fitOpen=%5 fitNormal=%6 normal=%7 viewer=%8x%9 steps=%10 (1=%11 out=%12 back=%13 15=%14 2=%15 3=%16 min=%17 max=%18) spin=%19 pinch=%20 ctrl=%21/%22 none=%23 inter=%24/%25 larger=%26 bars=%27 y=%28->%29 wheelZoom=%30")
+                          .arg(fitZoom).arg(minZoom).arg(maxZoom).arg(zoomFormula)
+                          .arg(fitOnOpen).arg(fitNormal).arg(normalZoom)
+                          .arg(viewer.width()).arg(viewer.height())
+                          .arg(zoomSteps).arg(z1).arg(zOut025).arg(zBack1).arg(z15)
+                          .arg(z2).arg(z3).arg(zMin).arg(zMax).arg(spinOk)
+                          .arg(pinchExists).arg(afterCtrlWheelUp).arg(afterCtrlWheelDown)
+                          .arg(noneTool).arg(interactiveOnNone).arg(interactiveOnTool)
+                          .arg(contentLarger).arg(scrollBarCount)
+                          .arg(contentYBefore).arg(contentYAfter)
+                          .arg(zoomAfterWheelScroll));
+            }
+
+            // ANN-36: fora de anotação, clique não edita e arrastar inicia o
+            // drag da imagem via contextWindow.startDrag().
+            {
+                document->clearAnnotations();
+                document->deselectItem();
+                bool captureRes = false;
+                QMetaObject::invokeMethod(core, "setCaptureImage", Qt::DirectConnection,
+                                          Q_RETURN_ARG(bool, captureRes),
+                                          Q_ARG(QString, patternPath));
+                viewer.resize(900, 700);
+                pump(12);
+                viewer.setAnnotating(false);
+                pump(14);
+                const int undoBefore = document->undoStackDepth();
+                const int dragsBefore = spectacle_qt_export_drag_count();
+                const QPoint center = windowPos(annotationEditor, QPointF(320, 200));
+                QTest::mouseClick(&viewer, Qt::LeftButton, Qt::NoModifier, center, 5);
+                pump(2);
+                const int undoAfterClick = document->undoStackDepth();
+                QTest::mousePress(&viewer, Qt::LeftButton, Qt::NoModifier, center, 5);
+                QTest::mouseMove(&viewer, center + QPoint(20, 10), 5);
+                QTest::mouseMove(&viewer, center + QPoint(40, 20), 5);
+                QTest::mouseRelease(&viewer, Qt::LeftButton, Qt::NoModifier,
+                                    center + QPoint(40, 20), 5);
+                pump(3);
+                const int dragsAfter = spectacle_qt_export_drag_count();
+                const double normalScale = annotationEditor->scale();
+                check("f65_outside_annotating_drag_starts_drag_without_editing",
+                      captureRes && !viewer.isAnnotating()
+                          && !annotationEditor->isEnabled()
+                          && undoAfterClick == undoBefore
+                          && document->undoStackDepth() == undoBefore
+                          && dragsAfter > dragsBefore
+                          && std::abs(normalScale - screenshotView->property("fitZoom").toDouble()) < 0.03,
+                      QStringLiteral("annotating=%1 enabled=%2 undo=%3->%4/%5 drags=%6->%7 scale=%8 fit=%9")
+                          .arg(viewer.isAnnotating()).arg(annotationEditor->isEnabled())
+                          .arg(undoBefore).arg(undoAfterClick)
+                          .arg(document->undoStackDepth()).arg(dragsBefore)
+                          .arg(dragsAfter).arg(normalScale)
+                          .arg(screenshotView->property("fitZoom").toDouble()));
+            }
+        }
+    }
+#endif
 
     // ---------------- ANN-38: persistencia [Annotations] ----------------
 #ifdef SPECTACLE_QT_KQUICKIMAGEEDITOR
