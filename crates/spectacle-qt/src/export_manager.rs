@@ -97,6 +97,13 @@ pub mod qobject {
             mode_label: &QString,
             default_image_save_url: &QString,
         );
+        #[cxx_name = "spectacle_qt_export_notify_recording"]
+        fn notify_recording(
+            actions: i32,
+            save_url: &QString,
+            mode_label: &QString,
+            default_video_save_url: &QString,
+        );
         #[cxx_name = "spectacle_qt_export_open_screenshots_folder"]
         fn open_screenshots_folder(url: &QString) -> bool;
         #[cxx_name = "spectacle_qt_export_hold_event_loop"]
@@ -260,6 +267,16 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "qrCodeScanned"]
         fn qr_code_scanned(self: Pin<&mut Self>, content: &QVariant);
+
+        #[qinvokable]
+        #[cxx_name = "autoExportActions"]
+        fn auto_export_actions(
+            self: Pin<&mut Self>,
+            copy_image: bool,
+            copy_path: bool,
+            output: bool,
+            video_mode: bool,
+        ) -> i32;
     }
 
     impl cxx_qt::Initialize for ExportManager {}
@@ -1408,5 +1425,34 @@ impl qobject::ExportManager {
             );
         }
         sync_export_props(self.as_mut());
+    }
+
+    pub fn auto_export_actions(
+        self: Pin<&mut Self>,
+        copy_image: bool,
+        copy_path: bool,
+        output: bool,
+        video_mode: bool,
+    ) -> i32 {
+        let start_mode = match *self.startMode() {
+            1 => spectacle_export::StartMode::Background,
+            2 => spectacle_export::StartMode::Dbus,
+            _ => spectacle_export::StartMode::Gui,
+        };
+        let settings = config::load_settings();
+        let actions = spectacle_export::auto_export_actions(
+            start_mode,
+            spectacle_export::CliExportOptions {
+                output,
+                copy_image,
+                copy_path,
+            },
+            spectacle_export::AutoExportSettings {
+                video_mode,
+                auto_save_image: settings.general.auto_save_image,
+                clipboard_group: settings.general.clipboard_group,
+            },
+        );
+        actions.bits() as i32
     }
 }

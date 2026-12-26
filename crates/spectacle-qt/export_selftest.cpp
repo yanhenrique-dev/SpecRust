@@ -18,10 +18,12 @@
 #include <QMetaObject>
 #include <QObject>
 #include <QPainter>
+#include <QStandardPaths>
 #include <QTimer>
 #include <QTimeZone>
 #include <QUrl>
 #include <QVariant>
+#include <QWidget>
 #include <cmath>
 #include <cstdint>
 
@@ -802,6 +804,8 @@ int spectacle_qt_export_selftest()
     check("background_save_notifies",
           bgSaveOk && manager->property("exportCount").toInt() == beforeBackground + 1
               && inlineCount() == 0 && spectacle_qt_export_notification_count() == 1
+              && spectacle_qt_export_last_notification_event()
+                  == QStringLiteral("newScreenshotSaved")
               && spectacle_qt_export_last_notification_title() == QStringLiteral("All Screens")
               && bgText.contains(QStringLiteral("A screenshot was saved as 'background-save.png' to your <a href='"))
               && bgText.contains(QStringLiteral("#select=background-save.png'>Screenshots</a> folder."))
@@ -1041,6 +1045,64 @@ int spectacle_qt_export_selftest()
           QStringLiteral("ok=%1 count=%2 marker=%3")
               .arg(openInAppOk).arg(manager->property("exportCount").toInt())
               .arg(QFileInfo::exists(markerPath)));
+
+    // 19c.2 "Other Application…": salva antes se necessário e abre o
+    // KOpenWithDialog (ApplicationLauncherJob sem serviço) em offscreen.
+    clearInline();
+    QFile::remove(markerPath);
+    setOk = false;
+    QMetaObject::invokeMethod(manager, "setImageFromFile", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, setOk), Q_ARG(QString, sourcePath));
+    QMetaObject::invokeMethod(manager, "setTimestamp", Qt::DirectConnection,
+                              Q_ARG(std::int64_t, static_cast<std::int64_t>(timestampMs)));
+    const int beforeOpenWithDialog = manager->property("exportCount").toInt();
+    bool openWithDialogOk = false;
+    const bool openWithInvoked = QMetaObject::invokeMethod(
+        manager, "openWithDialog", Qt::DirectConnection,
+        Q_RETURN_ARG(bool, openWithDialogOk));
+    QWidget *openWithDialog = nullptr;
+    for (int i = 0; i < 40 && !openWithDialog; ++i) {
+        pump(1);
+        for (QWidget *widget : QApplication::topLevelWidgets()) {
+            if (widget->isVisible()
+                && QString::fromLatin1(widget->metaObject()->className())
+                       .contains(QStringLiteral("OpenWith"))) {
+                openWithDialog = widget;
+                break;
+            }
+        }
+        if (!openWithDialog) {
+            waitMs(25);
+        }
+    }
+    const QString openWithClass =
+        openWithDialog ? QString::fromLatin1(openWithDialog->metaObject()->className()) : QString();
+    const QString openWithTitle = openWithDialog ? openWithDialog->windowTitle() : QString();
+    check("open_with_dialog_saves_before_launching",
+          setOk && openWithInvoked && openWithDialogOk
+              && manager->property("exportCount").toInt() == beforeOpenWithDialog + 1
+              && !manager->property("lastExportedUrl").toString().isEmpty()
+              && QFileInfo::exists(
+                  QUrl(manager->property("lastExportedUrl").toString()).toLocalFile()),
+          QStringLiteral("set=%1 invoked=%2 ok=%3 count=%4 url=%5")
+              .arg(setOk).arg(openWithInvoked).arg(openWithDialogOk)
+              .arg(manager->property("exportCount").toInt())
+              .arg(manager->property("lastExportedUrl").toString()));
+    check("open_with_dialog_offscreen_dialog",
+          openWithDialog != nullptr && openWithClass.contains(QStringLiteral("KOpenWithDialog"))
+              && openWithTitle == QStringLiteral("Choose Application"),
+          QStringLiteral("dialog=%1 class=%2 title=%3")
+              .arg(openWithDialog != nullptr).arg(openWithClass).arg(openWithTitle));
+    if (openWithDialog) {
+        QMetaObject::invokeMethod(openWithDialog, "reject", Qt::DirectConnection);
+    }
+    pump(6);
+    waitMs(50);
+    check("open_with_dialog_cancel_does_not_launch",
+          openWithDialog != nullptr && !QFileInfo::exists(markerPath),
+          QStringLiteral("dialog=%1 marker=%2")
+              .arg(openWithDialog != nullptr).arg(QFileInfo::exists(markerPath)));
+    clearInline();
 
     // 19d. KDE Purpose: Share envia tempSave()+MIME e erro vira inline.
     check("purpose_available", spectacle_qt_export_purpose_available());
@@ -1304,6 +1366,169 @@ int spectacle_qt_export_selftest()
               .arg(setOk).arg(qrManualScanned).arg(inlineCount())
               .arg(spectacle_qt_export_qr_scan_count()).arg(inlineText(0)));
     clearInline();
+
+    // 19i. Notificações: variantes de pasta (Pictures/Vídeos/Screencasts/outro
+    // caminho e CopyPath) para screenshot e recordingSaved.
+    const QString defaultSaveDirUrl = QUrl::fromLocalFile(shotsDir + QStringLiteral("/")).toString();
+    const QString picturesDir =
+        QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
+    const QString moviesDir = QStandardPaths::writableLocation(QStandardPaths::MoviesLocation);
+    const int beforeNotifVariants = spectacle_qt_export_notification_count();
+
+    const QString picturesSaveUrl =
+        QUrl::fromLocalFile(QDir(picturesDir).filePath(QStringLiteral("shot.png"))).toString();
+    spectacle_qt_export_notify_screenshot(
+        1, picturesSaveUrl, QStringLiteral("Active Window"), defaultSaveDirUrl);
+    const QString picturesText = spectacle_qt_export_last_notification_text();
+    check("notification_screenshot_pictures_folder",
+          !picturesDir.isEmpty()
+              && spectacle_qt_export_notification_count() == beforeNotifVariants + 1
+              && spectacle_qt_export_last_notification_event()
+                  == QStringLiteral("newScreenshotSaved")
+              && spectacle_qt_export_last_notification_title()
+                  == QStringLiteral("Active Window")
+              && picturesText.contains(QStringLiteral(
+                     "A screenshot was saved as 'shot.png' to your <a href='"))
+              && picturesText.contains(QStringLiteral("#select=shot.png'>Pictures</a> folder."))
+              && spectacle_qt_export_last_notification_urls().contains(picturesSaveUrl),
+          QStringLiteral("event=%1 title=%2 text=%3 urls=%4")
+              .arg(spectacle_qt_export_last_notification_event())
+              .arg(spectacle_qt_export_last_notification_title())
+              .arg(picturesText)
+              .arg(spectacle_qt_export_last_notification_urls().join(QStringLiteral(","))));
+
+    const QString customShotsDir = root + QStringLiteral("/custom-shots");
+    const QString customShotPath = customShotsDir + QStringLiteral("/custom-shot.png");
+    const QString customShotUrl = QUrl::fromLocalFile(customShotPath).toString();
+    spectacle_qt_export_notify_screenshot(
+        1, customShotUrl, QStringLiteral("All Screens"), defaultSaveDirUrl);
+    const QString customShotText = spectacle_qt_export_last_notification_text();
+    check("notification_screenshot_custom_path",
+          spectacle_qt_export_notification_count() == beforeNotifVariants + 2
+              && customShotText.contains(QStringLiteral(
+                     "A screenshot was saved as 'custom-shot.png' to '<a href='"))
+              && customShotText.contains(QStringLiteral("#select=custom-shot.png'>"))
+              && customShotText.contains(customShotsDir)
+              && customShotText.endsWith(QStringLiteral("</a>'.")),
+          customShotText);
+
+    const QString screencastPath =
+        shotsDir + QStringLiteral("/Screencast_20261225_150000.webm");
+    const QString screencastUrl = QUrl::fromLocalFile(screencastPath).toString();
+    spectacle_qt_export_notify_recording(
+        1, screencastUrl, QStringLiteral("Full Screen"), defaultSaveDirUrl);
+    const QString screencastText = spectacle_qt_export_last_notification_text();
+    check("notification_recording_screencasts_folder",
+          spectacle_qt_export_notification_count() == beforeNotifVariants + 3
+              && spectacle_qt_export_last_notification_event()
+                  == QStringLiteral("recordingSaved")
+              && spectacle_qt_export_last_notification_title() == QStringLiteral("Full Screen")
+              && screencastText.contains(QStringLiteral(
+                     "A recording was saved as 'Screencast_20261225_150000.webm' to your <a href='"))
+              && screencastText.contains(QStringLiteral(
+                     "#select=Screencast_20261225_150000.webm'>Screencasts</a> folder."))
+              && spectacle_qt_export_last_notification_urls().contains(screencastUrl),
+          QStringLiteral("event=%1 title=%2 text=%3")
+              .arg(spectacle_qt_export_last_notification_event())
+              .arg(spectacle_qt_export_last_notification_title())
+              .arg(screencastText));
+
+    const QString moviesPath = QDir(moviesDir).filePath(QStringLiteral("clip.mp4"));
+    const QString moviesUrl = QUrl::fromLocalFile(moviesPath).toString();
+    spectacle_qt_export_notify_recording(
+        1, moviesUrl, QStringLiteral("Window"), defaultSaveDirUrl);
+    const QString moviesText = spectacle_qt_export_last_notification_text();
+    check("notification_recording_videos_folder",
+          !moviesDir.isEmpty()
+              && spectacle_qt_export_notification_count() == beforeNotifVariants + 4
+              && spectacle_qt_export_last_notification_event()
+                  == QStringLiteral("recordingSaved")
+              && spectacle_qt_export_last_notification_title() == QStringLiteral("Window")
+              && moviesText.contains(QStringLiteral(
+                     "A recording was saved as 'clip.mp4' to your <a href='"))
+              && moviesText.contains(QStringLiteral("#select=clip.mp4'>Videos</a> folder."))
+              && spectacle_qt_export_last_notification_urls().contains(moviesUrl),
+          QStringLiteral("event=%1 title=%2 text=%3")
+              .arg(spectacle_qt_export_last_notification_event())
+              .arg(spectacle_qt_export_last_notification_title())
+              .arg(moviesText));
+
+    const QString customVideosDir = root + QStringLiteral("/custom-videos");
+    const QString customRecPath = customVideosDir + QStringLiteral("/custom-rec.mp4");
+    const QString customRecUrl = QUrl::fromLocalFile(customRecPath).toString();
+    spectacle_qt_export_notify_recording(
+        1 | 8, customRecUrl, QStringLiteral("Rectangular Region"), defaultSaveDirUrl);
+    const QString customRecCopyPathText = spectacle_qt_export_last_notification_text();
+    check("notification_recording_custom_path_copy_path",
+          spectacle_qt_export_notification_count() == beforeNotifVariants + 5
+              && spectacle_qt_export_last_notification_event()
+                  == QStringLiteral("recordingSaved")
+              && spectacle_qt_export_last_notification_title()
+                  == QStringLiteral("Rectangular Region")
+              && customRecCopyPathText.contains(QStringLiteral(
+                     "A recording was saved as 'custom-rec.mp4' to '<a href='"))
+              && customRecCopyPathText.contains(QStringLiteral(
+                     "file path of the recording has been saved to your clipboard."))
+              && customRecCopyPathText.contains(QStringLiteral("#select=custom-rec.mp4'>"))
+              && customRecCopyPathText.contains(customVideosDir),
+          customRecCopyPathText);
+
+    const QString customRec2Path = customVideosDir + QStringLiteral("/custom-rec2.webm");
+    const QString customRec2Url = QUrl::fromLocalFile(customRec2Path).toString();
+    spectacle_qt_export_notify_recording(
+        1, customRec2Url, QStringLiteral("Window"), defaultSaveDirUrl);
+    const QString customRec2Text = spectacle_qt_export_last_notification_text();
+    check("notification_recording_custom_path",
+          spectacle_qt_export_notification_count() == beforeNotifVariants + 6
+              && customRec2Text.contains(QStringLiteral(
+                     "A recording was saved as 'custom-rec2.webm' to '<a href='"))
+              && customRec2Text.contains(QStringLiteral("#select=custom-rec2.webm'>"))
+              && customRec2Text.contains(customVideosDir)
+              && !customRec2Text.contains(QStringLiteral("clipboard"))
+              && customRec2Text.endsWith(QStringLiteral("</a>'.")),
+          customRec2Text);
+
+    // 19j. autoExportActions (bridge QML sobre spectacle-export::auto_export_actions).
+    settings->setProperty("autoSaveImage", false);
+    settings->setProperty("clipboardGroup", 0);
+    manager->setProperty("startMode", 0); // Gui
+    pump(2);
+    auto invokeAutoExport = [&](bool copyImage, bool copyPath, bool output, bool videoMode) {
+        int result = -1;
+        const bool invoked = QMetaObject::invokeMethod(
+            manager, "autoExportActions", Qt::DirectConnection,
+            Q_RETURN_ARG(int, result), Q_ARG(bool, copyImage), Q_ARG(bool, copyPath),
+            Q_ARG(bool, output), Q_ARG(bool, videoMode));
+        return invoked ? result : -1;
+    };
+    const int autoGuiDefault = invokeAutoExport(false, false, false, false);
+    settings->setProperty("autoSaveImage", true);
+    settings->setProperty("clipboardGroup", 1); // PostScreenshotCopyImage
+    pump(2);
+    const int autoGuiAutoSaveCopy = invokeAutoExport(false, false, false, false);
+    manager->setProperty("startMode", 1); // Background
+    const int autoBgDefault = invokeAutoExport(false, false, false, false);
+    const int autoBgCopyImage = invokeAutoExport(true, false, false, false);
+    const int autoBgOutputCopyPath = invokeAutoExport(false, true, true, false);
+    manager->setProperty("startMode", 2); // DBus
+    const int autoDbusAutoSaveCopy = invokeAutoExport(false, false, false, false);
+    const int autoVideoSave = invokeAutoExport(false, false, false, true);
+    check("auto_export_actions_bridge_gui",
+          autoGuiDefault == 0 && autoGuiAutoSaveCopy == (1 | 4),
+          QStringLiteral("default=%1 autosaveCopy=%2")
+              .arg(autoGuiDefault).arg(autoGuiAutoSaveCopy));
+    check("auto_export_actions_bridge_background",
+          autoBgDefault == 1 && autoBgCopyImage == 4 && autoBgOutputCopyPath == (1 | 8),
+          QStringLiteral("default=%1 copyImage=%2 outputCopyPath=%3")
+              .arg(autoBgDefault).arg(autoBgCopyImage).arg(autoBgOutputCopyPath));
+    check("auto_export_actions_bridge_dbus",
+          autoDbusAutoSaveCopy == (1 | 4) && autoVideoSave == 1,
+          QStringLiteral("autosaveCopy=%1 video=%2")
+              .arg(autoDbusAutoSaveCopy).arg(autoVideoSave));
+    settings->setProperty("autoSaveImage", false);
+    settings->setProperty("clipboardGroup", 0);
+    manager->setProperty("startMode", 0);
+    pump(2);
 
     // 20. quitAfterSaveCopyExport: UserAction + setting fecha as janelas.
     {

@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-26
 - **Escopo iniciado:** criação do crate puro `crates/spectacle-export` (`#![forbid(unsafe_code)]`), sem Qt/IO de UI, com as decisões de exportação portadas de `src/ExportManager.cpp` e `SpectacleCore::autoExportActions()` do snapshot C++.
-- **Situação (F4.7):** núcleo puro `spectacle-export` + ponte Qt real com Save/SaveAs/CopyImage/CopyPath, KIO remoto, `KRecentDocument`, abrir pasta, `KSystemClipboard` assíncrono, `PostScreenshotCopyLocation`, KNotification/ciclo de vida background/DBus, `quitAfterSaveCopyExport`, mensagens inline, impressão (`QPrintDialog`/`QPrinter`), abrir em aplicativos, Share via KDE Purpose, DnD do viewer e **QR via Prison** (`Prison::ImageScanner`/`Barcode`: scan assíncrono automático em Gui/DBus ao abrir imagem e via `scanQRCode()` para nova captura, sem scan em background; texto linkificado e binário com cópia `application/octet-stream`). Falta verificação offscreen do diálogo “Other Application…”, notificações de vídeo (F5), integração real do `AnnotationBridge`/`autoExportActions`/`allDone` ao main e snapshots/atalhos F3.
+- **Situação (F4.8):** núcleo puro `spectacle-export` + ponte Qt real com Save/SaveAs/CopyImage/CopyPath, KIO remoto, `KRecentDocument`, abrir pasta, `KSystemClipboard` assíncrono, `PostScreenshotCopyLocation`, KNotification/ciclo de vida background/DBus, `quitAfterSaveCopyExport`, mensagens inline, impressão (`QPrintDialog`/`QPrinter`), abrir em aplicativos (incluindo **“Other Application…” com `KOpenWithDialog` offscreen**), Share via KDE Purpose, DnD do viewer, QR via Prison, **variantes de notificação para screenshot/Recording** (`newScreenshotSaved`/`recordingSaved`, Pictures/Vídeos/Screencasts/outro caminho/CopyPath) e **bridge `autoExportActions`** no `ExportManager`. Falta o fluxo real de gravação (F5), Klipper real, integração do `AnnotationBridge`/`allDone` ao main (F8) e snapshots/atalhos F3.
 
 ## Arquivos
 
@@ -207,9 +207,26 @@
 
 `EXP-35` (scan automático em Gui/DBus ao abrir imagem e via `scanQRCode()` para nova captura; background ignora), `EXP-36` (QR texto com “Code found: …”, URLs linkificadas e cópia) e `EXP-37` (QR binário com mensagem inline e cópia `application/octet-stream`).
 
-## Próximos passos da F4
+## F4.8 — “Other Application…”, notificações de Recording e bridge `autoExportActions`
 
-1. Verificação do diálogo “Other Application…”, notificação de vídeo/Recording (F5) e Klipper real.
-2. Integração real do `AnnotationBridge`/`syncExportImage` (substituindo imagem fake no Viewer), `autoExportActions` com modos de início, título `Saved` na janela e `allDone` ligado ao `QApplication`/main (F8).
-3. Matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.
-4. Fechar pendências F3 (snapshots visuais, atalhos de janela) e iniciar F5–F8.
+### Implementação (`build.rs` + `export_shim.cpp` + `export_manager.rs`)
+
+- `build.rs` detecta e linka `KF6KIOWidgets` (`KOpenWithDialog`) junto ao bloco KIO; `spectacle_qt_export_open_with_dialog` abre o `KOpenWithDialog` (`"Choose Application"`, `setSaveNewApplications(true)`) e, ao aceitar, lança o serviço escolhido via `KIO::ApplicationLauncherJob` com `AutoHandlingEnabled`. `ExportManager.openWithDialog()` continua salvando a imagem antes de abrir o diálogo.
+- `notifySaved` unifica as notificações pós-salvamento: `newScreenshotSaved` (título = modo de captura) e `recordingSaved` (título = modo de gravação), com variantes de texto para Pictures/Screenshots/Vídeos/Screencasts/outro caminho e CopyPath, link `#select=arquivo`, URL do arquivo e ação padrão `Open` via `OpenUrlJob`. Novas funções: `spectacle_qt_export_notify_recording`, `spectacle_qt_export_last_notification_event` (o notificador de gravação será chamado pelo fluxo de vídeo na F5).
+- `ExportManager.autoExportActions(copyImage, copyPath, output, videoMode)` expõe o núcleo puro `spectacle-export::auto_export_actions` combinando `startMode` (Gui/Background/DBus), settings (`autoSaveImage`, `clipboardGroup`) e flags CLI; retorna os bits de `ExportAction`. O main/captura deverá consumir esse invocable na F8.
+
+### Evidências F4.8
+
+- `fixtures/spikes/spectacle-qt-export.log`: **106 PASS, 0 FAIL** (novos: `open_with_dialog_saves_before_launching`, `open_with_dialog_offscreen_dialog` com classe `KOpenWithDialog`/título `Choose Application`, `open_with_dialog_cancel_does_not_launch`, `notification_screenshot_pictures_folder`, `notification_screenshot_custom_path`, `notification_recording_screencasts_folder`, `notification_recording_videos_folder`, `notification_recording_custom_path_copy_path`, `notification_recording_custom_path`, `auto_export_actions_bridge_gui`, `auto_export_actions_bridge_background`, `auto_export_actions_bridge_dbus`).
+- Regressões reexecutadas: Overlay 49/0, Pages 63/0, Models 39/0, Selection 32/0, Geometry 33/0, Settings golden; workspace **147 testes**, fmt/clippy limpos.
+
+### Itens da matriz cobertos na F4.8
+
+`EXP-31` (variantes de notificação/inline pós-salvamento), `EXP-43` (apps instalados + “Other Application…” offscreen) e `REC-30` (notificação `recordingSaved` com título por modo, textos e ação Open; o fluxo de gravação que a dispara entra na F5).
+
+## Próximos passos
+
+1. Iniciar F5: núcleo puro de gravação (`spectacle-record`: estados, modos/formatos, frame budget, tempo), integrando o notificador `recordingSaved` e o restante de REC-01..REC-38.
+2. Integração real do `AnnotationBridge`/`syncExportImage` (substituindo imagem fake no Viewer), consumo do `autoExportActions`, título `Saved` na janela e `allDone` ligado ao `QApplication`/main (F8).
+3. Klipper real em Plasma, matriz de exportação ação × modo × formato × caminho local/remoto e testes de pixels contra o C++.
+4. Fechar pendências F3 (snapshots visuais, atalhos de janela) e seguir F6–F8.

@@ -152,12 +152,24 @@ fn main() {
     if kf6_kio {
         println!("cargo:rustc-link-lib=KF6KIOCore");
         println!("cargo:rustc-link-lib=KF6KIOGui");
+        let kio_widgets = [
+            "/usr/lib/libKF6KIOWidgets.so",
+            "/usr/lib/x86_64-linux-gnu/libKF6KIOWidgets.so",
+            "/usr/lib64/libKF6KIOWidgets.so",
+        ]
+        .iter()
+        .any(|path| std::path::Path::new(path).exists())
+            && std::path::Path::new("/usr/include/KF6/KIOWidgets/kopenwithdialog.h").exists();
+        if kio_widgets {
+            println!("cargo:rustc-link-lib=KF6KIOWidgets");
+        }
         println!("cargo:rustc-link-lib=KF6Service");
         builder = unsafe {
             builder.cc_builder(|cc| {
                 cc.include("/usr/include/KF6");
                 cc.include("/usr/include/KF6/KIOCore");
                 cc.include("/usr/include/KF6/KIOGui");
+                cc.include("/usr/include/KF6/KIOWidgets");
                 cc.include("/usr/include/KF6/KIO");
                 cc.include("/usr/include/KF6/KCoreAddons");
                 cc.include("/usr/include/KF6/KConfigCore");

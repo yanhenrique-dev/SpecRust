@@ -76,7 +76,12 @@ void spectacle_qt_export_notify_screenshot(int actions,
                                            const QString &save_url,
                                            const QString &mode_label,
                                            const QString &default_image_save_url);
+void spectacle_qt_export_notify_recording(int actions,
+                                          const QString &save_url,
+                                          const QString &mode_label,
+                                          const QString &default_video_save_url);
 int spectacle_qt_export_notification_count();
+QString spectacle_qt_export_last_notification_event();
 QString spectacle_qt_export_last_notification_title();
 QString spectacle_qt_export_last_notification_text();
 QStringList spectacle_qt_export_last_notification_urls();

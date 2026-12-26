@@ -53,6 +53,7 @@
 #include <KIO/OpenFileManagerWindowJob>
 #include <KIO/OpenUrlJob>
 #include <KJob>
+#include <KOpenWithDialog>
 #include <KRecentDocument>
 #include <KService>
 #pragma GCC diagnostic pop
@@ -195,6 +196,7 @@ thread_local QString g_lastError;
 
 struct LastNotification {
     int count = 0;
+    QString event;
     QString title;
     QString text;
     QStringList urls;
@@ -638,10 +640,12 @@ bool spectacle_qt_export_notifications_available()
 #endif
 }
 
-void spectacle_qt_export_notify_screenshot(int actions,
-                                           const QString &saveUrlString,
-                                           const QString &modeLabel,
-                                           const QString &defaultImageSaveUrl)
+namespace {
+void notifySaved(bool recording,
+                 int actions,
+                 const QString &saveUrlString,
+                 const QString &modeLabel,
+                 const QString &defaultSaveUrl)
 {
     const QUrl saveUrl(saveUrlString);
     const QUrl saveDirUrl = saveUrl.adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash);
@@ -650,10 +654,33 @@ void spectacle_qt_export_notify_screenshot(int actions,
     QUrl saveHighlightUrl = saveDirUrl;
     saveHighlightUrl.setFragment(QStringLiteral("select=%1").arg(saveFileName));
     const QString saveHighlightHref = saveHighlightUrl.toString(QUrl::FullyEncoded);
+    const QString eventName =
+        recording ? QStringLiteral("recordingSaved") : QStringLiteral("newScreenshotSaved");
 
     const int anySave = 1 | 2;
     QString text;
-    if ((actions & anySave) && !saveFileName.isEmpty()) {
+    if (recording) {
+        if ((actions & anySave) && !saveFileName.isEmpty()) {
+            if (actions & 8) { // CopyPath
+                text = QStringLiteral(
+                           "A recording was saved as '%1' to '<a href='%2'>%3</a>' and the file path of the recording has been saved to your clipboard.")
+                           .arg(saveFileName, saveHighlightHref, saveDirPath);
+            } else if (saveDirPath
+                       == QStandardPaths::writableLocation(QStandardPaths::MoviesLocation)) {
+                text = QStringLiteral(
+                           "A recording was saved as '%1' to your <a href='%2'>Videos</a> folder.")
+                           .arg(saveFileName, saveHighlightHref);
+            } else if (saveDirUrl.matches(QUrl(defaultSaveUrl), QUrl::StripTrailingSlash)) {
+                text = QStringLiteral(
+                           "A recording was saved as '%1' to your <a href='%2'>Screencasts</a> folder.")
+                           .arg(saveFileName, saveHighlightHref);
+            } else {
+                text = QStringLiteral(
+                           "A recording was saved as '%1' to '<a href='%2'>%3</a>'.")
+                           .arg(saveFileName, saveHighlightHref, saveDirPath);
+            }
+        }
+    } else if ((actions & anySave) && !saveFileName.isEmpty()) {
         if (actions & 8) { // CopyPath
             text = QStringLiteral(
                        "A screenshot was saved as '%1' to '<a href='%2'>%3</a>' and the file path of the screenshot has been saved to your clipboard.")
@@ -663,7 +690,7 @@ void spectacle_qt_export_notify_screenshot(int actions,
             text = QStringLiteral(
                        "A screenshot was saved as '%1' to your <a href='%2'>Pictures</a> folder.")
                        .arg(saveFileName, saveHighlightHref);
-        } else if (saveDirUrl.matches(QUrl(defaultImageSaveUrl), QUrl::StripTrailingSlash)) {
+        } else if (saveDirUrl.matches(QUrl(defaultSaveUrl), QUrl::StripTrailingSlash)) {
             text = QStringLiteral(
                        "A screenshot was saved as '%1' to your <a href='%2'>Screenshots</a> folder.")
                        .arg(saveFileName, saveHighlightHref);
@@ -672,11 +699,12 @@ void spectacle_qt_export_notify_screenshot(int actions,
                        "A screenshot was saved as '%1' to '<a href='%2'>%3</a>'.")
                        .arg(saveFileName, saveHighlightHref, saveDirPath);
         }
-    } else if (actions & 4) { // CopyImage
+    } else if (!recording && (actions & 4)) { // CopyImage
         text = QStringLiteral("A screenshot was saved to your clipboard.");
     }
 
     g_lastNotification.count += 1;
+    g_lastNotification.event = eventName;
     g_lastNotification.title = modeLabel;
     g_lastNotification.text = text;
     g_lastNotification.urls.clear();
@@ -688,9 +716,8 @@ void spectacle_qt_export_notify_screenshot(int actions,
     // Sem barramento de sessão (ex.: probes offscreen) não há daemon para
     // receber o evento; os dados ficam registrados acima para os testes.
     if (!qEnvironmentVariableIsEmpty("DBUS_SESSION_BUS_ADDRESS")) {
-        auto *notification = new KNotification(QStringLiteral("newScreenshotSaved"),
-                                               KNotification::CloseOnTimeout,
-                                               nullptr);
+        auto *notification =
+            new KNotification(eventName, KNotification::CloseOnTimeout, nullptr);
         notification->setComponentName(QStringLiteral("spectacle"));
         notification->setTitle(modeLabel);
         notification->setText(text);
@@ -716,9 +743,32 @@ void spectacle_qt_export_notify_screenshot(int actions,
 #endif
 }
 
+} // namespace
+
+void spectacle_qt_export_notify_screenshot(int actions,
+                                           const QString &saveUrlString,
+                                           const QString &modeLabel,
+                                           const QString &defaultImageSaveUrl)
+{
+    notifySaved(false, actions, saveUrlString, modeLabel, defaultImageSaveUrl);
+}
+
+void spectacle_qt_export_notify_recording(int actions,
+                                          const QString &saveUrlString,
+                                          const QString &modeLabel,
+                                          const QString &defaultVideoSaveUrl)
+{
+    notifySaved(true, actions, saveUrlString, modeLabel, defaultVideoSaveUrl);
+}
+
 int spectacle_qt_export_notification_count()
 {
     return g_lastNotification.count;
+}
+
+QString spectacle_qt_export_last_notification_event()
+{
+    return g_lastNotification.event;
 }
 
 QString spectacle_qt_export_last_notification_title()
@@ -941,11 +991,22 @@ bool spectacle_qt_export_open_with_dialog(const QString &urlString)
     if (!url.isValid() || url.isEmpty()) {
         return false;
     }
-    auto *job = new KIO::ApplicationLauncherJob();
-    job->setUiDelegate(
-        KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
-    job->setUrls({url});
-    job->start();
+    auto *dialog = new KOpenWithDialog({url}, nullptr);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(QStringLiteral("Choose Application"));
+    dialog->setSaveNewApplications(true);
+    QObject::connect(dialog, &QDialog::accepted, dialog, [dialog, url]() {
+        const KService::Ptr service = dialog->service();
+        if (!service) {
+            return;
+        }
+        auto *job = new KIO::ApplicationLauncherJob(service);
+        job->setUiDelegate(
+            KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
+        job->setUrls({url});
+        job->start();
+    });
+    dialog->open();
     return true;
 #else
     Q_UNUSED(urlString);
