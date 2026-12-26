@@ -10,6 +10,8 @@ use cxx_qt::CxxQtType;
 use cxx_qt::casting::Upcast;
 use cxx_qt_lib::{QHash, QModelIndex, QString, QVariant};
 
+use crate::i18n::tr;
+
 pub const DISPLAY_ROLE: i32 = 0;
 pub const CAPTURE_MODE_ROLE: i32 = 257;
 pub const SHORTCUTS_ROLE: i32 = 258;
@@ -203,7 +205,8 @@ impl qobject::CaptureModeModel {
         match role {
             CAPTURE_MODE_ROLE => QVariant::from(&item.mode),
             DISPLAY_ROLE => {
-                let value = QString::from(item.label);
+                let label = tr("@action in capture mode section", item.label);
+                let value = QString::from(label.as_str());
                 QVariant::from(&value)
             }
             SHORTCUTS_ROLE => {
@@ -252,7 +255,10 @@ impl qobject::CaptureModeModel {
     pub fn display_at(&self, row: i32) -> QString {
         self.items
             .get(row.max(0) as usize)
-            .map(|item| QString::from(item.label))
+            .map(|item| {
+                let label = tr("@action in capture mode section", item.label);
+                QString::from(label.as_str())
+            })
             .unwrap_or_default()
     }
 

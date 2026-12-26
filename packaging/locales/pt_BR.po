@@ -1662,3 +1662,130 @@ msgstr "Capturas de tela"
 
 msgid "© 2015 Boudhayan Gupta"
 msgstr "© 2015 Boudhayan Gupta"
+
+msgctxt "@action"
+msgid "Spectacle Handbook"
+msgstr "Manual do Spectacle"
+
+msgctxt "@action"
+msgid "What's This?"
+msgstr "O que é isto?"
+
+msgctxt "@action"
+msgid "Report Bug…"
+msgstr "Relatar falha…"
+
+msgctxt "@action"
+msgid "Switch Application Language…"
+msgstr "Trocar o idioma do aplicativo…"
+
+msgctxt "@action"
+msgid "About Spectacle…"
+msgstr "Sobre o Spectacle…"
+
+msgctxt "@action"
+msgid "About KDE…"
+msgstr "Sobre o KDE…"
+
+msgctxt "@action"
+msgid "Print…"
+msgstr "Imprimir…"
+
+msgid "Cut"
+msgstr "Recortar"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Paste"
+msgstr "Colar"
+
+msgid "Delete"
+msgstr "Excluir"
+
+msgid "Select All"
+msgstr "Selecionar tudo"
+
+msgctxt "@info"
+msgid "Saving image…"
+msgstr "Salvando imagem…"
+
+msgctxt "@info"
+msgid "Copying image to the clipboard…"
+msgstr "Copiando imagem para a área de transferência…"
+
+msgid "Configure Spectacle"
+msgstr "Configurar o Spectacle"
+
+msgid "Switch Application Language"
+msgstr "Trocar o idioma do aplicativo"
+
+msgid "Please choose the language which should be used for this application:"
+msgstr "Escolha o idioma que deve ser usado neste aplicativo:"
+
+msgid "About Spectacle"
+msgstr "Sobre o Spectacle"
+
+msgid "About KDE"
+msgstr "Sobre o KDE"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Defaults"
+msgstr "Padrões"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Select Save Location"
+msgstr "Selecionar local de salvamento"
+
+msgid "Browse…"
+msgstr "Procurar…"
+
+msgctxt "%1 font point size %2 font family"
+msgid "%1pt %2"
+msgstr "%1pt %2"
+
+msgctxt "%1 font point size %2 font family, %3 font style name"
+msgid "%1pt %2 %3"
+msgstr "%1pt %2 %3"
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '<a href='%2'>%3</a>' and the file path of the recording has been saved to your clipboard."
+msgstr "Uma gravação foi salva como '%1' em '<a href='%2'>%3</a>' e o caminho do arquivo da gravação foi salvo na área de transferência."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A recording was saved as '%1' to '<a href='%2'>%3</a>'."
+msgstr "Uma gravação foi salva como '%1' em '<a href='%2'>%3</a>'."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '<a href='%2'>%3</a>' and the file path of the screenshot has been saved to your clipboard."
+msgstr "Uma imagem foi salva como '%1' em '<a href='%2'>%3</a>' e o caminho do arquivo da imagem foi salvo na área de transferência."
+
+msgctxt "%1 is the filename, %2 the path to the save location"
+msgid "A screenshot was saved as '%1' to '<a href='%2'>%3</a>'."
+msgstr "Uma imagem foi salva como '%1' em '<a href='%2'>%3</a>'."
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your <a href='%2'>Screencasts</a> folder."
+msgstr "Uma gravação foi salva como '%1' na sua pasta <a href='%2'>Transmissões de tela</a>."
+
+msgctxt "%1 is the filename"
+msgid "A recording was saved as '%1' to your <a href='%2'>Videos</a> folder."
+msgstr "Uma gravação foi salva como '%1' na sua pasta <a href='%2'>Vídeos</a>."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your <a href='%2'>Pictures</a> folder."
+msgstr "Uma imagem foi salva como '%1' na sua pasta <a href='%2'>Imagens</a>."
+
+msgctxt "%1 is the filename"
+msgid "A screenshot was saved as '%1' to your <a href='%2'>Screenshots</a> folder."
+msgstr "Uma imagem foi salva como '%1' na sua pasta <a href='%2'>Capturas de tela</a>."
+
+msgid "Spectacle 2.0.0 (base Spectacle 6.8.80)\nKDE Screenshot Utility\n\nAuthors:\n    Boudhayan Gupta <bgupta@kde.org>\n    David Redondo <kde@david-redondo.de>\n    Noah Davis <noahadvs@gmail.com>\n\nLicense: GPL v2"
+msgstr "Spectacle 2.0.0 (base Spectacle 6.8.80)\nUtilitário de capturas de tela do KDE\n\nAutores:\n    Boudhayan Gupta <bgupta@kde.org>\n    David Redondo <kde@david-redondo.de>\n    Noah Davis <noahadvs@gmail.com>\n\nLicença: GPL v2"
+
+msgid "KDE is a world-wide community of software engineers, artists, writers, translators and creators.\n\nhttps://www.kde.org/"
+msgstr "O KDE é uma comunidade mundial de engenheiros de software, artistas, escritores, tradutores e criadores.\n\nhttps://www.kde.org/"

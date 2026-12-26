@@ -13,4 +13,7 @@ QQC.ToolButton {
     QQC.ToolTip.text: text
     QQC.ToolTip.visible: (hovered || visualFocus) && display === QQC.ToolButton.IconOnly
     QQC.ToolTip.delay: Kirigami.Units.toolTipDelay
+    Accessible.role: Accessible.Button
+    Accessible.name: text
+    Accessible.description: QQC.ToolTip.text
 }

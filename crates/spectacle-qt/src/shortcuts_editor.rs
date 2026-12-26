@@ -142,8 +142,9 @@ impl qobject::ShortcutsEditor {
             .editor
             .entries()
             .get(index.max(0) as usize)
-            .map(|entry| entry.label)
-            .map(QString::from)
+            .map(|entry| {
+                QString::from(crate::i18n::tr("@action global shortcut", entry.label).as_str())
+            })
             .unwrap_or_default()
     }
 

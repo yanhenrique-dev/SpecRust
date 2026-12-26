@@ -117,6 +117,8 @@ ListView {
         visible: !timer.delay
         position: Kirigami.InlineMessage.Position.Header
         width: root.width
+        Accessible.role: Accessible.AlertMessage
+        Accessible.name: model.text
         actions: visible ? makeActions() : []
         onLinkActivated: (link) => Qt.openUrlExternally(link)
         Timer {

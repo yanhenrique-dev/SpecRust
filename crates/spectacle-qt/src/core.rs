@@ -565,7 +565,8 @@ impl qobject::VideoPlatform {
                 }
                 RecordEvent::RecordingFailed(message) => {
                     eprintln!("RECORDING_EVENT failed: {message}");
-                    let text = QString::from(message.as_str());
+                    let translated = crate::i18n::tr_any(message);
+                    let text = QString::from(translated.as_str());
                     let start_mode = qobject::export_manager_start_mode();
                     if start_mode == 0 {
                         qobject::inline_message_push_text(&text, 2, 0);
@@ -577,10 +578,13 @@ impl qobject::VideoPlatform {
                     let temp_text = path.to_string_lossy().into_owned();
                     let temp_q = QString::from(temp_text.as_str());
                     let mode_label = match self.as_ref().rust().runtime.mode() {
-                        Some(mode) => spectacle_record::recording_mode_label(mode),
-                        None => "Full Screen",
+                        Some(mode) => {
+                            let raw = spectacle_record::recording_mode_label(mode);
+                            crate::i18n::tr("@item recording mode", raw)
+                        }
+                        None => crate::i18n::tr("@item recording mode", "Full Screen"),
                     };
-                    let label_q = QString::from(mode_label);
+                    let label_q = QString::from(mode_label.as_str());
                     let exported = qobject::export_manager_export_recording(&temp_q, &label_q);
                     let exported_text = String::from(&exported);
                     if exported_text.is_empty() {
@@ -632,20 +636,22 @@ impl qobject::VideoPlatform {
                         recording::notify_started(with_audio);
                         recording::timer_start(owner, 1000);
                     }
-                    let subtitle = format!(
-                        "Time recorded: {}\nClick to finish recording",
-                        format_duration(current_time)
-                    );
+                    let subtitle = crate::i18n::tr(
+                        "@info:tooltip subtitle for recording tray icon",
+                        "Time recorded: %1\nClick to finish recording",
+                    )
+                    .replace("%1", &format_duration(current_time));
                     recording::tray_update(owner, 1, with_audio, &subtitle);
                 }
                 2 => {
                     if state_changed {
                         recording::notify_save_in_progress();
                     }
-                    let subtitle = format!(
-                        "Time recorded: {}\nClick to stop rendering early (this will lose data)",
-                        format_duration(current_time)
-                    );
+                    let subtitle = crate::i18n::tr(
+                        "@info:tooltip subtitle for rendering tray icon",
+                        "Time recorded: %1\nClick to stop rendering early (this will lose data)",
+                    )
+                    .replace("%1", &format_duration(current_time));
                     recording::tray_update(owner, 2, with_audio, &subtitle);
                 }
                 _ => {
@@ -659,10 +665,11 @@ impl qobject::VideoPlatform {
             && *self.recordingState() == 1
         {
             let with_audio = self.as_ref().rust().runtime.is_recording_audio();
-            let subtitle = format!(
-                "Time recorded: {}\nClick to finish recording",
-                format_duration(ms)
-            );
+            let subtitle = crate::i18n::tr(
+                "@info:tooltip subtitle for recording tray icon",
+                "Time recorded: %1\nClick to finish recording",
+            )
+            .replace("%1", &format_duration(ms));
             recording::tray_update(owner, 1, with_audio, &subtitle);
         }
     }
@@ -789,7 +796,8 @@ fn qstringlist_to_strings(values: &QStringList) -> Vec<String> {
 }
 
 fn push_ocr_inline(spec: InlineMessageSpec) {
-    let text = QString::from(spec.text);
+    let translated = crate::i18n::tr_any(spec.text);
+    let text = QString::from(translated.as_str());
     qobject::inline_message_push_spec(
         &text,
         spec.item_type,
@@ -1259,7 +1267,8 @@ impl qobject::SpectacleCore {
         };
         if let Some(notification) = notification {
             let text_q = QString::from(signal.text.as_str());
-            let body_q = QString::from(notification.text.as_str());
+            let translated_body = crate::i18n::tr_any(notification.text.as_str());
+            let body_q = QString::from(translated_body.as_str());
             qobject::ocr_notify_text_extracted(&text_q, &body_q);
             let timeout = std::env::var("SPECTACLE_QT_OCR_NOTIFICATION_TIMEOUT_MS")
                 .ok()

@@ -507,8 +507,9 @@ fn list_dir_files(path: &Path) -> Vec<String> {
 
 impl ExportManagerRust {
     fn set_error(&mut self, message: &str) {
-        self.lastError = QString::from(message);
-        let message_q = QString::from(message);
+        let translated = crate::i18n::tr_any(message);
+        self.lastError = QString::from(translated.as_str());
+        let message_q = QString::from(translated.as_str());
         qobject::report_export_error(&message_q, self.startMode);
     }
 
@@ -525,7 +526,8 @@ impl ExportManagerRust {
         controls: i32,
         behaviors: i32,
     ) {
-        let text_q = QString::from(text);
+        let translated = crate::i18n::tr_any(text);
+        let text_q = QString::from(translated.as_str());
         qobject::inline_message_push(&text_q, data, message_type, subtype, controls, behaviors);
     }
 
@@ -560,7 +562,7 @@ impl ExportManagerRust {
     fn push_progress(&self, save_requested: bool, copy_image: bool) {
         if save_requested {
             self.push_inline(
-                "Saving image…",
+                &crate::i18n::tr("@info", "Saving image…"),
                 None,
                 IM_TYPE_INFORMATION,
                 IM_SUBTYPE_SAVE,
@@ -569,7 +571,7 @@ impl ExportManagerRust {
             );
         } else if copy_image {
             self.push_inline(
-                "Copying image to the clipboard…",
+                &crate::i18n::tr("@info", "Copying image to the clipboard…"),
                 None,
                 IM_TYPE_INFORMATION,
                 IM_SUBTYPE_COPY,
@@ -589,17 +591,26 @@ impl ExportManagerRust {
         if saved_ok {
             let file_name = url_file_name(exported_url).unwrap_or_default();
             let text = if actions.contains(ExportAction::COPY_IMAGE) {
-                format!(
-                    "The screenshot was copied to the clipboard and saved as <link url=\"{exported_url}\">{file_name}</link>"
+                crate::i18n::tr(
+                    "@info",
+                    "The screenshot was copied to the clipboard and saved as <link url=\"%1\">%2</link>",
                 )
+                .replace("%1", exported_url)
+                .replace("%2", &file_name)
             } else if copy_path_wanted {
-                format!(
-                    "The screenshot has been saved as <link url=\"{exported_url}\">{file_name}</link> and its location has been copied to clipboard"
+                crate::i18n::tr(
+                    "@info",
+                    "The screenshot has been saved as <link url=\"%1\">%2</link> and its location has been copied to clipboard",
                 )
+                .replace("%1", exported_url)
+                .replace("%2", &file_name)
             } else {
-                format!(
-                    "The screenshot was saved as <link url=\"{exported_url}\">{file_name}</link>"
+                crate::i18n::tr(
+                    "@info",
+                    "The screenshot was saved as <link url=\"%1\">%2</link>",
                 )
+                .replace("%1", exported_url)
+                .replace("%2", &file_name)
             };
             self.push_inline(
                 &text,
@@ -611,7 +622,7 @@ impl ExportManagerRust {
             );
         } else if actions.contains(ExportAction::COPY_IMAGE) {
             self.push_inline(
-                "The screenshot has been copied to the clipboard.",
+                &crate::i18n::tr("@info", "The screenshot has been copied to the clipboard."),
                 None,
                 IM_TYPE_POSITIVE,
                 IM_SUBTYPE_COPY,

@@ -1,4 +1,4 @@
-F8.2 main probe — 2026-12-26T16:27:49Z
+F8.2 main probe — 2026-12-26T17:33:54Z
 $ target/debug/spectacle --version
 spectacle 2.0.0 (base Spectacle 6.8.80)
 exit=0
@@ -37,9 +37,9 @@ SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=false windows=1 
 capture_bg_exit=0
 SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle
 SPECTACLE_MAIN_CMD capture grab_mode=AllScreens delay_ms=0 start_mode=Background
-SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 viewer=false output=/tmp/tmp.EPi92s2Jas/capture-bg.png
+SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 viewer=false output=/tmp/tmp.NRPdwQPEmP/capture-bg.png
 SPECTACLE_MAIN_PROBE result=background commands=1 windows=0 dialogs=false
-/tmp/tmp.EPi92s2Jas/capture-bg.png: PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
+/tmp/tmp.NRPdwQPEmP/capture-bg.png: PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
 record_gdbus_exit=0
 record_primary_exit=0
 SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle

@@ -1,4 +1,5 @@
 #include "recording_shim.h"
+#include "core_factory.h"
 
 #include <QCursor>
 #include <QGuiApplication>
@@ -364,18 +365,24 @@ void spectacle_qt_recording_timer_stop(std::size_t ownerAddress)
 
 void spectacle_qt_recording_notify_started(bool with_audio)
 {
-    const QString title = with_audio ? QStringLiteral("Spectacle is Recording with Sound")
-                                     : QStringLiteral("Spectacle is Recording");
-    const QString text = QStringLiteral(
-        "To finish the recording, click the pulsing red System Tray icon.");
+    const QString title = with_audio
+        ? spectacle_qt_i18n_text(QStringLiteral("recording notification title"),
+                                 QStringLiteral("Spectacle is Recording with Sound"))
+        : spectacle_qt_i18n_text(QStringLiteral("recording notification title"),
+                                 QStringLiteral("Spectacle is Recording"));
+    const QString text = spectacle_qt_i18n_text(
+        QStringLiteral("recording notification message without shortcut"),
+        QStringLiteral("To finish the recording, click the pulsing red System Tray icon."));
     sendRecordingNotification(QStringLiteral("recordingStarted"), title, text, 4000);
 }
 
 void spectacle_qt_recording_notify_save_in_progress()
 {
     sendRecordingNotification(QStringLiteral("recordingSaveInProgress"),
-                              QStringLiteral("Spectacle is Finishing the Recording"),
-                              QStringLiteral("Please wait"),
+                              spectacle_qt_i18n_text(QStringLiteral("recording notification title"),
+                                                     QStringLiteral("Spectacle is Finishing the Recording")),
+                              spectacle_qt_i18n_text(QStringLiteral("recording notification message"),
+                                                     QStringLiteral("Please wait")),
                               10000);
 }
 
@@ -424,10 +431,14 @@ void spectacle_qt_recording_tray_update(std::size_t ownerAddress,
         g_recordingTrayActive = true;
         if (state == 1) {
             g_recordingTrayTitle = with_audio
-                ? QStringLiteral("Spectacle is Recording with Sound")
-                : QStringLiteral("Spectacle is Recording");
+                ? spectacle_qt_i18n_text(QStringLiteral("@info:tooltip title for recording tray icon"),
+                                         QStringLiteral("Spectacle is Recording with Sound"))
+                : spectacle_qt_i18n_text(QStringLiteral("@info:tooltip title for recording tray icon"),
+                                         QStringLiteral("Spectacle is Recording"));
         } else {
-            g_recordingTrayTitle = QStringLiteral("Spectacle is Finishing the Recording");
+            g_recordingTrayTitle = spectacle_qt_i18n_text(
+                QStringLiteral("@info:tooltip title for rendering tray icon"),
+                QStringLiteral("Spectacle is Finishing the Recording"));
         }
         g_recordingTraySubtitle = subtitle;
 #ifdef SPECTACLE_QT_KF6_STATUSNOTIFIER

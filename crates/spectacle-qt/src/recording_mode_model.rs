@@ -7,6 +7,8 @@ use std::pin::Pin;
 use cxx_qt::CxxQtType;
 use cxx_qt::casting::Upcast;
 use cxx_qt_lib::{QHash, QModelIndex, QString, QVariant};
+
+use crate::i18n::tr;
 pub use spectacle_record::{RecordingModeItem, build_recording_items};
 
 pub const DISPLAY_ROLE: i32 = 0;
@@ -124,7 +126,8 @@ impl qobject::RecordingModeModel {
         match role {
             RECORDING_MODE_ROLE => QVariant::from(&item.mode),
             DISPLAY_ROLE => {
-                let value = QString::from(item.label);
+                let label = tr("@item recording mode", item.label);
+                let value = QString::from(label.as_str());
                 QVariant::from(&value)
             }
             _ => QVariant::default(),
@@ -165,7 +168,10 @@ impl qobject::RecordingModeModel {
     pub fn display_at(&self, row: i32) -> QString {
         self.items
             .get(row.max(0) as usize)
-            .map(|item| QString::from(item.label))
+            .map(|item| {
+                let label = tr("@item recording mode", item.label);
+                QString::from(label.as_str())
+            })
             .unwrap_or_default()
     }
 

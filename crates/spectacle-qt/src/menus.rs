@@ -17,6 +17,7 @@ use cxx_qt::casting::Upcast;
 use cxx_qt_lib::{QList, QString, QStringList};
 
 use crate::config;
+use crate::i18n::tr;
 
 const SECTION_PREFIX: &str = "\u{1}section:";
 const SEPARATOR_TEXT: &str = "\u{1}separator";
@@ -97,22 +98,42 @@ fn delay_entry(seconds: f64, enabled: bool) -> MenuEntry {
 fn help_entries(prefix: &str, kind_base: i32) -> Vec<MenuEntry> {
     vec![
         action(
-            format!("{prefix}Spectacle Handbook"),
+            format!("{prefix}{}", tr("@action", "Spectacle Handbook")),
             -1,
             true,
             kind_base + 1,
         ),
-        action(format!("{prefix}What's This?"), -1, true, kind_base + 2),
-        action(format!("{prefix}Report Bug…"), -1, true, kind_base + 3),
         action(
-            format!("{prefix}Switch Application Language…"),
+            format!("{prefix}{}", tr("@action", "What's This?")),
+            -1,
+            true,
+            kind_base + 2,
+        ),
+        action(
+            format!("{prefix}{}", tr("@action", "Report Bug…")),
+            -1,
+            true,
+            kind_base + 3,
+        ),
+        action(
+            format!("{prefix}{}", tr("@action", "Switch Application Language…")),
             -1,
             true,
             kind_base + 4,
         ),
         action(format!("{prefix}{SEPARATOR_TEXT}"), -1, true, 0),
-        action(format!("{prefix}About Spectacle…"), -1, true, kind_base + 5),
-        action(format!("{prefix}About KDE…"), -1, true, kind_base + 6),
+        action(
+            format!("{prefix}{}", tr("@action", "About Spectacle…")),
+            -1,
+            true,
+            kind_base + 5,
+        ),
+        action(
+            format!("{prefix}{}", tr("@action", "About KDE…")),
+            -1,
+            true,
+            kind_base + 6,
+        ),
     ]
 }
 
@@ -463,13 +484,13 @@ impl qobject::ExportMenu {
             spectacle_ocr::build_language_menu(qobject::ocr_available(), status, &languages);
 
         let mut entries = vec![
-            action("Open Default Screenshots Folder", -1, true, 1),
-            action("Print…", -1, true, 2),
+            action(tr("", "Open Default Screenshots Folder"), -1, true, 1),
+            action(tr("@action", "Print…"), -1, true, 2),
             action(
                 format!(
                     "{SUBMENU_PREFIX}{}|{}",
                     spectacle_ocr::OCR_MENU_ICON,
-                    spectacle_ocr::OCR_MENU_TITLE
+                    tr("@action:menu", spectacle_ocr::OCR_MENU_TITLE)
                 ),
                 -1,
                 ocr_menu.enabled,
@@ -495,7 +516,7 @@ impl qobject::ExportMenu {
         }
         entries.push(action(ENDSUBMENU_TEXT, -1, true, 0));
         if qobject::menu_purpose_available() {
-            entries.push(action("Share", -1, true, 5));
+            entries.push(action(tr("", "Share"), -1, true, 5));
         }
         entries.push(separator());
         let applications = qobject::menu_image_application_names();
@@ -505,7 +526,15 @@ impl qobject::ExportMenu {
             }
             entries.push(separator());
         }
-        entries.push(action("Other Application…", -1, true, 3));
+        entries.push(action(
+            tr(
+                "@action:button open screenshot in other application",
+                "Other Application…",
+            ),
+            -1,
+            true,
+            3,
+        ));
         if begin_popup(self.as_mut(), item, 0, &entries).is_some() {
             {
                 let mut rust = self.as_mut().rust_mut();
@@ -576,40 +605,40 @@ impl qobject::OptionsMenu {
         let checked = |b: bool| if b { 1 } else { 0 };
         let delay_enabled = !(has_on_click && settings.gui.capture_on_click);
         let mut entries = vec![
-            section("Screenshot Settings"),
+            section(&tr("@title:menu", "Screenshot Settings")),
             action(
-                "Include mouse pointer",
+                tr("@option:check for screenshots", "Include mouse pointer"),
                 checked(settings.gui.include_pointer),
                 true,
                 1,
             )
-            .tip("Show the mouse cursor in the screenshot image"),
+            .tip(&tr("@info:tooltip", "Show the mouse cursor in the screenshot image")),
             action(
-                "Include window titlebar and borders",
+                tr("@option:check", "Include window titlebar and borders"),
                 checked(settings.gui.include_decorations),
                 true,
                 2,
             )
-            .tip("Show the window title bar, the minimize/maximize/close buttons, and the window border"),
+            .tip(&tr("@info:tooltip", "Show the window title bar, the minimize/maximize/close buttons, and the window border")),
             action(
-                "Include window shadow",
+                tr("@option:check", "Include window shadow"),
                 checked(settings.gui.include_shadow),
                 settings.gui.include_decorations,
                 3,
             )
-            .tip("Show the window shadow"),
+            .tip(&tr("@info:tooltip", "Show the window shadow")),
             action(
-                "Quit after manual Save or Copy",
+                tr("@option:check", "Quit after manual Save or Copy"),
                 checked(settings.gui.quit_after_save_copy_export),
                 true,
                 4,
             )
-            .tip("Quit Spectacle after manually saving or copying the image"),
+            .tip(&tr("@info:tooltip", "Quit Spectacle after manually saving or copying the image")),
         ];
         if has_on_click {
             entries.push(separator());
             entries.push(action(
-                "Capture On Click",
+                tr("@option:check", "Capture On Click"),
                 checked(settings.gui.capture_on_click),
                 true,
                 5,
@@ -617,38 +646,50 @@ impl qobject::OptionsMenu {
         }
         entries.push(delay_entry(settings.gui.capture_delay, delay_enabled));
         entries.push(separator());
-        entries.push(section("Recording Settings"));
+        entries.push(section(&tr("@title:menu", "Recording Settings")));
         entries.push(
             action(
-                "Include mouse pointer",
+                tr("@option:check for recordings", "Include mouse pointer"),
                 checked(settings.gui.video_include_pointer),
                 true,
                 7,
             )
-            .tip("Show the mouse cursor in the recording"),
+            .tip(&tr(
+                "@info:tooltip",
+                "Show the mouse cursor in the recording",
+            )),
         );
         entries.push(
             action(
-                "Record system audio",
+                tr("@option:check for recordings", "Record system audio"),
                 checked(settings.gui.video_record_system_audio),
                 audio_supported,
                 8,
             )
-            .tip("Include the audio that is currently playing on the system in the recording"),
+            .tip(&tr(
+                "@info:tooltip",
+                "Include the audio that is currently playing on the system in the recording",
+            )),
         );
         entries.push(
             action(
-                "Record microphone",
+                tr("@option:check for recordings", "Record microphone"),
                 checked(settings.gui.video_record_microphone),
                 audio_supported,
                 9,
             )
-            .tip("Include audio from the default microphone in the recording"),
+            .tip(&tr(
+                "@info:tooltip",
+                "Include audio from the default microphone in the recording",
+            )),
         );
         entries.push(separator());
-        entries.push(action("Configure Spectacle…", -1, true, 10));
+        entries.push(action(tr("", "Configure Spectacle…"), -1, true, 10));
         entries.push(action(
-            format!("{SUBMENU_PREFIX}help-contents|Help"),
+            format!(
+                "{SUBMENU_PREFIX}help-contents|{}",
+                tr("@title:menu", "Help")
+            ),
             -1,
             true,
             0,
@@ -788,8 +829,13 @@ impl qobject::ScreenshotModeMenu {
             )
             .iter()
             .map(|m| {
-                action(m.label, if m.mode == current { 1 } else { 0 }, true, m.mode)
-                    .shortcut(&m.shortcuts)
+                action(
+                    tr("@action in capture mode section", m.label),
+                    if m.mode == current { 1 } else { 0 },
+                    true,
+                    m.mode,
+                )
+                .shortcut(&m.shortcuts)
             })
             .collect();
         if begin_popup(self.as_mut(), item, 0, &entries).is_some() {
@@ -832,7 +878,7 @@ impl qobject::RecordingModeMenu {
         .map(|m| {
             let shortcut =
                 crate::shortcuts_bridge::recording_mode_shortcut(&shortcut_texts, m.mode);
-            action(m.label, -1, true, m.mode).shortcut(&shortcut)
+            action(tr("@item recording mode", m.label), -1, true, m.mode).shortcut(&shortcut)
         })
         .collect();
         if begin_popup(self.as_mut(), item, 0, &entries).is_some() {
@@ -864,15 +910,15 @@ impl qobject::RecordingModeMenu {
 impl qobject::TextContextMenu {
     pub fn popup_text_context(mut self: Pin<&mut Self>, item: *mut cxx_qt::QObject) {
         let entries = vec![
-            action("Undo", -1, true, 1),
-            action("Redo", -1, true, 2),
+            action(tr("", "Undo"), -1, true, 1),
+            action(tr("", "Redo"), -1, true, 2),
             separator(),
-            action("Cut", -1, true, 3),
-            action("Copy", -1, true, 4),
-            action("Paste", -1, true, 5),
-            action("Delete", -1, true, 6),
+            action(tr("", "Cut"), -1, true, 3),
+            action(tr("", "Copy"), -1, true, 4),
+            action(tr("", "Paste"), -1, true, 5),
+            action(tr("", "Delete"), -1, true, 6),
             separator(),
-            action("Select All", -1, true, 7),
+            action(tr("", "Select All"), -1, true, 7),
         ];
         if begin_popup(self.as_mut(), item, 1, &entries).is_some() {
             self.as_mut().rust_mut().pending = entries.iter().map(|e| e.kind).collect();

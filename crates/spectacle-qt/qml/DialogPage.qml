@@ -19,6 +19,7 @@ import org.kde.spectacle.private
  */
 EmptyPage {
     id: root
+    focus: true
 
     LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
@@ -51,6 +52,8 @@ EmptyPage {
             y: dprRound((parent.height - height) / 2)
             icon.name: "configure"
             text: i18n("Configure Spectacle…")
+            Accessible.role: Accessible.Button
+            Accessible.name: text
             onClicked: contextWindow.showPreferencesDialog()
         }
         // Only ToolButton supports the menu button style with qqc2-desktop-style
@@ -61,6 +64,7 @@ EmptyPage {
             text: i18n("Help")
             down: pressed || HelpMenu.visible
             Accessible.role: Accessible.ButtonMenu
+            Accessible.name: text
             onPressed: HelpMenu.popup(this)
         }
     }

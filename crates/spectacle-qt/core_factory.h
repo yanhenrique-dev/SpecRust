@@ -116,6 +116,20 @@ void spectacle_qt_core_schedule_call(std::size_t owner, int delay_ms, const QStr
 void spectacle_qt_show_preferences_dialog();
 void spectacle_qt_show_help_action(int kind);
 
+// I18N: tradução runtime via KI18n (domínio "spectacle") para menus/Rust/C++
+// e catálogos extras carregados de SPECTACLE_LOCALE_DIR.
+QString spectacle_qt_i18n_text(const QString &context, const QString &text);
+QString spectacle_qt_i18n_text_plural(const QString &context,
+                                       const QString &singular,
+                                       const QString &plural,
+                                       int n);
+QString spectacle_qt_i18n_text_any(const QString &text);
+QStringList spectacle_qt_i18n_available_languages();
+void spectacle_qt_i18n_add_locale_dir(const QString &path);
+void spectacle_qt_i18n_apply_language(const QString &language);
+// Tema/ícones: fallback breeze + caminhos padrão de ícones (I18N-10).
+void spectacle_qt_ensure_icon_theme();
+
 // F7.8: menus de modos e mensagens de erro (MNU-09/10/24).
 void spectacle_qt_core_take_new_screenshot();
 void spectacle_qt_core_set_fake_recording(bool enabled);

@@ -263,3 +263,38 @@
 - **Fila QML → main:** botões do DialogPage e itens do ScreenshotModeMenu chamam `SpectacleCore.takeNewScreenshot()`, que enfileira o `captureMode` em `capture_flow`; o loop do binário drena e executa a captura real/fake com o mesmo pipeline do `AppCommand::Capture` (sem duplicar quando a captura veio da CLI).
 - **Erros (MNU-24):** o `ExportManager` mantém a mensagem inline em GUI (comportamento já coberto pelo `export_probe`) e adicionalmente mostra o `QMessageBox` crítico como o `KMessageBox::error` original em GUI/D-Bus; background nunca abre diálogo (stderr). `QMessageBox` é não-bloqueante (`show` + `WA_DeleteOnClose`) para não travar probes offscreen.
 - **Restantes F7:** `I18N-02..05/07..13` (traduções das novas strings F6/F7 e catálogos runtime), `SYS-15` (animação de atraso/Unity progress), `SYS-22` (keepalive) e `PKG` parciais; F8.6 (overlay de região real, validação ao vivo KWin→PipeWire, cutover final).
+
+## F7.9 — I18N completo (catálogos runtime, pt_BR/en, menus/notificações/erros, RTL, acessibilidade, tema e troca de idioma)
+
+### Arquivos / mudanças (F7.9)
+
+- `crates/spectacle-qt/core_factory.cpp/.h` — runtime de tradução KI18n (domínio `spectacle`): `spectacle_qt_i18n_text(context,text)` / `_text_plural` (com `keepPlaceholders` para preservar `%1..%9` e evitar `(I18N_ARGUMENT_MISSING)`/`(I18N_EXCESS_ARGUMENTS_SUPPLIED)`), `_text_any` (fallback por contextos usuais), `_available_languages` (`availableDomainTranslations`), `_add_locale_dir` e `_apply_language` (`QLocale::setDefault` + `KLocalizedString::setLanguages` + `QEvent::LanguageChange`). `sharedQmlEngine()` registra `SPECTACLE_LOCALE_DIR` (separado por `:`) e `../share/locale` em `KLocalizedString::addDomainLocaleDir("spectacle", ...)`. `spectacle_qt_ensure_icon_theme()` define fallback Breeze e caminhos padrão de ícones (I18N-10).
+- `crates/spectacle-qt/src/i18n.rs` — ponte Rust ↔ KI18n (`tr`, `tr_plural`, `tr_any`, `available_languages`, `apply_language`), registrada em `build.rs`.
+- `crates/spectacle-qt/src/menus.rs`, `menu_shim.cpp`, `capture_mode_model.rs`, `recording_mode_model.rs`, `shortcuts_editor.rs` — menus (Options/Help/Export/Modos/Contexto), tooltips, label "Delay:"/"No Delay", rótulos de modos e nomes das 10 ações de atalho traduzidos com os contextos do catálogo (`@action`, `@action:menu`, `@option:check for screenshots`, `@info:tooltip`, `@action in capture mode section`, `@item recording mode`, `@action global shortcut`, `@title:menu`, etc.).
+- `crates/spectacle-qt/capture_window.cpp` — `setTextRenderType(QQuickWindow::NativeTextRendering)` (I18N-11), títulos `@title:window` (`%1 second(s)`, `Unsaved`), título "Configure Spectacle", diálogos de ajuda (Switch Language/About) e aplicação do idioma recarrega `QQmlEngine::retranslate()` (I18N-12).
+- `crates/spectacle-qt/src/export_manager.rs` — `set_error`/`push_inline`/`push_progress`/`push_success_message` traduzem mensagens e templates; `core.rs` traduz OCR inline/notificação, falha de gravação, título de gravação e subtítulos da bandeja; `export_shim.cpp`, `recording_shim.cpp` e `ocr_shim.cpp` traduzem notificações (textos/ações), títulos e tray com os mesmos contextos do upstream (I18N-03/13).
+- `packaging/locales/pt_BR.po` — +36 entradas novas (menus Help/Options/Export/contexto, textos de notificação HTML, About/idioma, Apply/OK/Defaults/Browse…, `%1pt %2`, etc.); `packaging/locales/en.po` — catálogo fonte completo (439 msgids, `msgstr = msgid`, plural forms); `msgattrib --untranslated` = **0** em ambos; 58 `.po` compilam com `msgfmt --check`.
+- QML: `TtToolButton.qml` (`Accessible.role: Button`, `Accessible.name: text`, `Accessible.description`), `InlineMessageList.qml` (`Accessible.role: AlertMessage`, `Accessible.name: model.text`), `DialogPage.qml` (`focus: true`, `Accessible.name` nos botões Configure/Help).
+- `crates/spectacle-qt/i18n_selftest.cpp/.h`, `examples/i18n_probe.rs`, `scripts/i18n_probe.sh` — probe pt_BR com staging dos 58 `.mo` via `SPECTACLE_LOCALE_DIR`; `qml_tooltips.rs` ampliado (RTL/elide/wrap/accessible/native metrics).
+
+### Evidências F7.9
+
+- `fixtures/spikes/spectacle-i18n-probe.log`: `i18n_catalogs compiled=58 bad=0 ... untranslated_pt_BR=0 untranslated_en=0`; `I18N_LANGUAGES count= 59 sample= ar,ast,az,bg,ca,ca@valencia`; **`I18N_TEST_RESULT pass= 27 fail= 0`**; `i18n_probe_exit=0`:
+  - `available_languages_58`, `rust_translate_new_f7_strings`, `plural_and_context_translations`
+  - `native_text_rendering_enabled`, `window_title_preset_translated`, `text_metrics_and_scalable_button_sizes`
+  - `qml_dialog_pt_BR_texts` ("Capturar imagem:", "Opções", "Atraso:", "Sem atraso", "Configurar Spectacle…", "Ajuda"), `locale_decimal_seconds_pt_BR` ("1,5 ... segundos"), `locale_date_token_pt_BR` ("janeiro")
+  - `rust_options_menu_pt_BR`, `rust_help_submenu_pt_BR`, `shortcut_labels_pt_BR`, `capture_mode_menu_pt_BR`, `recording_mode_menu_pt_BR`
+  - `recording_notification_pt_BR`, `recording_finishing_notification_pt_BR`, `screenshot_notification_pt_BR`, `ocr_notification_pt_BR`, `export_error_pt_BR`
+  - `rtl_layout_mirroring`, `accessibility_tool_button_role_name`, `accessibility_inline_message_alert`, `accessibility_dialog_root_focus`
+  - `theme_dark_palette_applied`, `theme_breeze_icons_available`, `runtime_language_switch_reloads_texts`
+- Regressões: `pages_probe` **113/0**, `export_probe` **138/0**, `settings_probe` **26/0**, `ocr_probe` **63/0**, `scripts/f82_main_probe.sh` verde (F8.2/F8.3).
+- `cargo test --workspace`: **448 testes**; `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
+- `MATRIZ-PARIDADE.md`: **353/495 verdes** (**I18N 13/13**).
+
+### Decisões e observações (F7.9)
+
+- **Placeholders:** KI18n marca `%n` como argumento faltante/sobrando em `toString()`; os helpers de tradução para Rust/C++ preservam `%1..%9` literais e deixam a formatação para `QString::arg`/`replace`, permitindo traduzir templates HTML/notificações e mensagens de erro sem alterar a API.
+- **Contextos:** as novas entradas foram adicionadas aos catálogos com os mesmos contextos usados pelo `tr`/`i18n*` (incluindo `@option:check for screenshots/recordings`, `@action in capture mode section`, `@item recording mode`, `@action global shortcut`, `%1 is the filename`); `tr_any` cobre mensagens antigas cujo chamador não carrega o contexto explícito.
+- **Runtime dos 58 catálogos:** `packaging/install.sh` continua compilando os `.po`→`.mo` no prefixo; em execuções fora do prefixo (probes/Flatpak) `SPECTACLE_LOCALE_DIR` adiciona o diretório explicitamente ao domínio `spectacle` do KI18n; `availableDomainTranslations` confirmou os 58 locales (+ `en_US` fonte) no probe.
+- **Troca de idioma:** o diálogo do Help aplica `QLocale::setDefault` + `KLocalizedString::setLanguages` + `LanguageChange` e chama `retranslate()` do engine; o probe confirma textos QML voltando de inglês para pt_BR em runtime.
+- **Restantes F7:** `SYS-15` (animação de atraso/Unity progress) e `SYS-22` (keepalive); F8.6 (PKG parciais, overlay de região real, validação KWin→PipeWire ao vivo, cutover).

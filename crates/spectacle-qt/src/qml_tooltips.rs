@@ -14,6 +14,12 @@ mod tests {
     const ANNOTATION_OPTIONS: &str = include_str!("../qml/AnnotationOptionsToolBarContents.qml");
     const VIEWER_PAGE: &str = include_str!("../qml/ViewerPage.qml");
     const TEXT_CONTEXT_MENU: &str = include_str!("../qml/TextContextMenuConnection.qml");
+    const DIALOG_PAGE: &str = include_str!("../qml/DialogPage.qml");
+    const INLINE_MESSAGE_LIST: &str = include_str!("../qml/InlineMessageList.qml");
+    const IMAGE_SAVE_PAGE: &str = include_str!("../qml/ImageSaveOptionsPage.qml");
+    const VIDEO_SAVE_PAGE: &str = include_str!("../qml/VideoSaveOptionsPage.qml");
+    const SHORTCUTS_OPTIONS: &str = include_str!("../qml/ShortcutsOptionsPage.qml");
+    const CAPTURE_OVERLAY: &str = include_str!("../qml/CaptureOverlay.qml");
 
     #[test]
     fn tool_buttons_and_mode_buttons_expose_tooltips() {
@@ -48,6 +54,31 @@ mod tests {
             "Spectacle will close after text extraction and automatic saving will be skipped."
         ));
         assert!(GENERAL_OPTIONS.contains("Please install the required packages:"));
+    }
+
+    #[test]
+    fn accessibility_and_native_text_rendering_contracts() {
+        for needle in [
+            "Accessible.role: Accessible.Button",
+            "Accessible.name: text",
+            "Accessible.description: QQC.ToolTip.text",
+        ] {
+            assert!(TT_TOOL_BUTTON.contains(needle), "missing {needle}");
+        }
+        assert!(INLINE_MESSAGE_LIST.contains("Accessible.role: Accessible.AlertMessage"));
+        assert!(INLINE_MESSAGE_LIST.contains("Accessible.name: model.text"));
+        assert!(DIALOG_PAGE.contains("focus: true"));
+        assert!(DIALOG_PAGE.contains("Accessible.role: Accessible.ButtonMenu"));
+        assert!(DIALOG_PAGE.contains("Accessible.name: text"));
+        assert!(DIALOG_PAGE.contains("LayoutMirroring.enabled"));
+        assert!(VIEWER_PAGE.contains("LayoutMirroring.enabled"));
+        assert!(CAPTURE_OVERLAY.contains("LayoutMirroring.enabled"));
+        assert!(IMAGE_SAVE_PAGE.contains("elide: Text.ElideRight"));
+        assert!(IMAGE_SAVE_PAGE.contains("elide: Text.ElideMiddle"));
+        assert!(VIDEO_SAVE_PAGE.contains("elide: Text.ElideMiddle"));
+        assert!(GENERAL_OPTIONS.contains("wrapMode: Text.WordWrap"));
+        assert!(SHORTCUTS_OPTIONS.contains("wrapMode: Text.WordWrap"));
+        assert!(TT_TOOL_BUTTON.contains("QmlUtils.iconTextButtonHeight"));
     }
 
     #[test]

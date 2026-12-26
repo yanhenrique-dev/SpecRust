@@ -143,6 +143,21 @@ QQmlEngine *sharedQmlEngine()
 #ifdef SPECTACLE_QT_KF6_I18N
         static const bool i18nDomainSet = [] {
             KLocalizedString::setApplicationDomain(QByteArrayLiteral("spectacle"));
+            const QByteArray localeDir = qgetenv("SPECTACLE_LOCALE_DIR");
+            if (!localeDir.isEmpty()) {
+                const QList<QByteArray> dirs = localeDir.split(':');
+                for (const QByteArray &dir : dirs) {
+                    if (!dir.isEmpty()) {
+                        KLocalizedString::addDomainLocaleDir(
+                            QByteArrayLiteral("spectacle"), QString::fromLocal8Bit(dir));
+                    }
+                }
+            }
+            const QString appLocale = QCoreApplication::applicationDirPath()
+                + QStringLiteral("/../share/locale");
+            if (QDir(appLocale).exists()) {
+                KLocalizedString::addDomainLocaleDir(QByteArrayLiteral("spectacle"), appLocale);
+            }
             return true;
         }();
         Q_UNUSED(i18nDomainSet);
@@ -176,6 +191,7 @@ CaptureWindow::CaptureWindow(QScreen *screen, QWindow *parent)
 {
     setFlags(Qt::Window);
     setColor(Qt::transparent);
+    setTextRenderType(QQuickWindow::NativeTextRendering);
 
     // Atalhos como em CaptureWindow/ViewerWindow do C++.
     new QShortcut(QKeySequence::Save, this, this, &CaptureWindow::save);
@@ -372,6 +388,7 @@ bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool an
         rootObject()->installEventFilter(this);
         rootObject()->setFocus(true);
     }
+    spectacle_qt_ensure_icon_theme();
 
     if (m_mode == Dialog) {
         updateColor();
@@ -486,10 +503,14 @@ QString CaptureWindow::titlePresetString(TitlePreset preset, const QString &file
             }
         }
         const int seconds = static_cast<int>(std::ceil(remaining / 1000.0));
-        return seconds == 1 ? QStringLiteral("1 second")
-                            : QStringLiteral("%1 seconds").arg(seconds);
+        return spectacle_qt_i18n_text_plural(QStringLiteral("@title:window"),
+                                            QStringLiteral("%1 second"),
+                                            QStringLiteral("%1 seconds"),
+                                            seconds);
     } else if (preset == TitlePreset::Unsaved) {
-        return QStringLiteral("Unsaved") + QStringLiteral("*");
+        return spectacle_qt_i18n_text(
+                   QStringLiteral("@title:window Unsaved Screenshot"), QStringLiteral("Unsaved"))
+            + QStringLiteral("*");
     } else if (preset == TitlePreset::Saved && !fileName.isEmpty()) {
         return fileName;
     } else if (preset == TitlePreset::Modified && !fileName.isEmpty()) {
@@ -706,7 +727,7 @@ void spectacle_qt_show_preferences_dialog()
     QQmlEngine *engine = sharedQmlEngine();
     auto *view = new QQuickView(engine, nullptr);
     view->setResizeMode(QQuickView::SizeRootObjectToView);
-    view->setTitle(QStringLiteral("Configure Spectacle"));
+    view->setTitle(spectacle_qt_i18n_text(QStringLiteral(""), QStringLiteral("Configure Spectacle")));
     view->setColor(QGuiApplication::palette().color(QPalette::Window));
     view->setSource(QUrl(QStringLiteral(
         "qrc:/qt/qml/org/kde/spectacle/private/qml/SettingsDialog.qml")));
@@ -805,10 +826,13 @@ void showSwitchLanguageDialog(QWindow *anchor)
 {
     auto *dialog = new QDialog(nullptr);
     dialog->setObjectName(QStringLiteral("spectacleSwitchLanguageDialog"));
-    dialog->setWindowTitle(QStringLiteral("Switch Application Language"));
+    dialog->setWindowTitle(spectacle_qt_i18n_text(
+        QStringLiteral(""), QStringLiteral("Switch Application Language")));
     auto *layout = new QVBoxLayout(dialog);
     auto *label = new QLabel(
-        QStringLiteral("Please choose the language which should be used for this application:"),
+        spectacle_qt_i18n_text(
+            QStringLiteral(""),
+            QStringLiteral("Please choose the language which should be used for this application:")),
         dialog);
     label->setWordWrap(true);
     layout->addWidget(label);
@@ -865,7 +889,10 @@ void showSwitchLanguageDialog(QWindow *anchor)
     layout->addWidget(buttons);
     QObject::connect(buttons, &QDialogButtonBox::accepted, dialog, [dialog, combo]() {
         const QString code = combo->currentData().toString();
-        QLocale::setDefault(QLocale(code));
+        spectacle_qt_i18n_apply_language(code);
+        if (QQmlEngine *engine = spectacle_qt_shared_qml_engine()) {
+            engine->retranslate();
+        }
         const QString configHome =
             QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
         if (!configHome.isEmpty()) {
@@ -887,14 +914,16 @@ void showAboutSpectacleDialog(QWindow *anchor)
 {
     auto *box = new QMessageBox(
         QMessageBox::Information,
-        QStringLiteral("About Spectacle"),
-        QStringLiteral("Spectacle 2.0.0 (base Spectacle 6.8.80)\n"
-                       "KDE Screenshot Utility\n\n"
-                       "Authors:\n"
-                       "    Boudhayan Gupta <bgupta@kde.org>\n"
-                       "    David Redondo <kde@david-redondo.de>\n"
-                       "    Noah Davis <noahadvs@gmail.com>\n\n"
-                       "License: GPL v2"),
+        spectacle_qt_i18n_text(QStringLiteral(""), QStringLiteral("About Spectacle")),
+        spectacle_qt_i18n_text(
+            QStringLiteral(""),
+            QStringLiteral("Spectacle 2.0.0 (base Spectacle 6.8.80)\n"
+                           "KDE Screenshot Utility\n\n"
+                           "Authors:\n"
+                           "    Boudhayan Gupta <bgupta@kde.org>\n"
+                           "    David Redondo <kde@david-redondo.de>\n"
+                           "    Noah Davis <noahadvs@gmail.com>\n\n"
+                           "License: GPL v2")),
         QMessageBox::Ok,
         nullptr);
     box->setObjectName(QStringLiteral("spectacleAboutSpectacleDialog"));
@@ -906,10 +935,12 @@ void showAboutKdeDialog(QWindow *anchor)
 {
     auto *box = new QMessageBox(
         QMessageBox::Information,
-        QStringLiteral("About KDE"),
-        QStringLiteral("KDE is a world-wide community of software engineers, artists, "
-                       "writers, translators and creators.\n\n"
-                       "https://www.kde.org/"),
+        spectacle_qt_i18n_text(QStringLiteral(""), QStringLiteral("About KDE")),
+        spectacle_qt_i18n_text(
+            QStringLiteral(""),
+            QStringLiteral("KDE is a world-wide community of software engineers, artists, "
+                           "writers, translators and creators.\n\n"
+                           "https://www.kde.org/")),
         QMessageBox::Ok,
         nullptr);
     box->setObjectName(QStringLiteral("spectacleAboutKdeDialog"));

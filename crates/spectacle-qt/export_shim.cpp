@@ -1,4 +1,5 @@
 #include "export_shim.h"
+#include "core_factory.h"
 
 #include <QBuffer>
 #include <QClipboard>
@@ -717,49 +718,52 @@ void notifySaved(bool recording,
         recording ? QStringLiteral("recordingSaved") : QStringLiteral("newScreenshotSaved");
 
     const int anySave = 1 | 2;
+    const auto trC = [](const char *context, const char *text) {
+        return spectacle_qt_i18n_text(QString::fromUtf8(context), QString::fromUtf8(text));
+    };
     QString text;
     if (recording) {
         if ((actions & anySave) && !saveFileName.isEmpty()) {
             if (actions & 8) { // CopyPath
-                text = QStringLiteral(
+                text = trC("%1 is the filename, %2 the path to the save location",
                            "A recording was saved as '%1' to '<a href='%2'>%3</a>' and the file path of the recording has been saved to your clipboard.")
                            .arg(saveFileName, saveHighlightHref, saveDirPath);
             } else if (saveDirPath
                        == QStandardPaths::writableLocation(QStandardPaths::MoviesLocation)) {
-                text = QStringLiteral(
+                text = trC("%1 is the filename",
                            "A recording was saved as '%1' to your <a href='%2'>Videos</a> folder.")
                            .arg(saveFileName, saveHighlightHref);
             } else if (saveDirUrl.matches(QUrl(defaultSaveUrl), QUrl::StripTrailingSlash)) {
-                text = QStringLiteral(
+                text = trC("%1 is the filename",
                            "A recording was saved as '%1' to your <a href='%2'>Screencasts</a> folder.")
                            .arg(saveFileName, saveHighlightHref);
             } else {
-                text = QStringLiteral(
+                text = trC("%1 is the filename, %2 the path to the save location",
                            "A recording was saved as '%1' to '<a href='%2'>%3</a>'.")
                            .arg(saveFileName, saveHighlightHref, saveDirPath);
             }
         }
     } else if ((actions & anySave) && !saveFileName.isEmpty()) {
         if (actions & 8) { // CopyPath
-            text = QStringLiteral(
+            text = trC("%1 is the filename, %2 the path to the save location",
                        "A screenshot was saved as '%1' to '<a href='%2'>%3</a>' and the file path of the screenshot has been saved to your clipboard.")
                        .arg(saveFileName, saveHighlightHref, saveDirPath);
         } else if (saveDirPath
                    == QStandardPaths::writableLocation(QStandardPaths::PicturesLocation)) {
-            text = QStringLiteral(
+            text = trC("%1 is the filename",
                        "A screenshot was saved as '%1' to your <a href='%2'>Pictures</a> folder.")
                        .arg(saveFileName, saveHighlightHref);
         } else if (saveDirUrl.matches(QUrl(defaultSaveUrl), QUrl::StripTrailingSlash)) {
-            text = QStringLiteral(
+            text = trC("%1 is the filename",
                        "A screenshot was saved as '%1' to your <a href='%2'>Screenshots</a> folder.")
                        .arg(saveFileName, saveHighlightHref);
         } else {
-            text = QStringLiteral(
+            text = trC("%1 is the filename, %2 the path to the save location",
                        "A screenshot was saved as '%1' to '<a href='%2'>%3</a>'.")
                        .arg(saveFileName, saveHighlightHref, saveDirPath);
         }
     } else if (!recording && (actions & 4)) { // CopyImage
-        text = QStringLiteral("A screenshot was saved to your clipboard.");
+        text = trC("", "A screenshot was saved to your clipboard.");
     }
 
     g_lastNotification.count += 1;
@@ -770,9 +774,10 @@ void notifySaved(bool recording,
     g_lastNotification.actions.clear();
     if (!saveUrlString.isEmpty()) {
         g_lastNotification.urls.append(saveUrlString);
-        g_lastNotification.actions.append(QStringLiteral("Open"));
+        g_lastNotification.actions.append(
+            trC("Open the screenshot we just saved", "Open"));
         if (!recording) {
-            g_lastNotification.actions.append(QStringLiteral("Annotate"));
+            g_lastNotification.actions.append(trC("", "Annotate"));
         }
     }
 
@@ -787,7 +792,8 @@ void notifySaved(bool recording,
         notification->setText(text);
         if (!saveUrlString.isEmpty()) {
             notification->setUrls({saveUrl});
-            auto *openAction = notification->addDefaultAction(QStringLiteral("Open"));
+            auto *openAction = notification->addDefaultAction(
+                trC("Open the screenshot we just saved", "Open"));
             QPointer<KNotification> guard(notification);
             QObject::connect(openAction, &KNotificationAction::activated, notification,
                              [saveUrl, guard]() {
@@ -801,7 +807,8 @@ void notifySaved(bool recording,
 #endif
                              });
             if (!recording) {
-                auto *annotateAction = notification->addAction(QStringLiteral("Annotate"));
+                auto *annotateAction =
+                    notification->addAction(trC("", "Annotate"));
                 QObject::connect(annotateAction, &KNotificationAction::activated, notification,
                                  [saveUrl]() {
                                      QProcess newInstance;

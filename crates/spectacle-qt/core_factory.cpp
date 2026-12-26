@@ -15,6 +15,16 @@
 #include "export_shim.h"
 #include "spectacle-qt/src/core.cxxqt.h"
 
+#ifdef SPECTACLE_QT_KF6_I18N
+#include <KLocalizedString>
+#include <QCoreApplication>
+#include <QEvent>
+#include <QLocale>
+#include <QIcon>
+#include <QSet>
+#include <QStandardPaths>
+#endif
+
 namespace {
 QList<QPointer<QObject>> g_captureModeModels;
 QList<QPointer<QObject>> g_recordingModeModels;
@@ -827,4 +837,204 @@ void spectacle_qt_core_show_error_message(const QString &message, int start_mode
         box->windowHandle()->requestActivate();
     }
     qInfo().noquote() << "SPECTACLE_ERROR_DIALOG shown=1 start_mode=" << start_mode;
+}
+
+
+namespace {
+void ensureI18nLocaleDirs()
+{
+#ifdef SPECTACLE_QT_KF6_I18N
+    static const bool configured = [] {
+        const QByteArray env = qgetenv("SPECTACLE_LOCALE_DIR");
+        if (!env.isEmpty()) {
+            const QList<QByteArray> dirs = env.split(':');
+            for (const QByteArray &dir : dirs) {
+                if (!dir.isEmpty()) {
+                    KLocalizedString::addDomainLocaleDir(QByteArrayLiteral("spectacle"),
+                                                         QString::fromLocal8Bit(dir));
+                }
+            }
+        }
+        const QString appLocale = QCoreApplication::applicationDirPath()
+            + QStringLiteral("/../share/locale");
+        if (QDir(appLocale).exists()) {
+            KLocalizedString::addDomainLocaleDir(QByteArrayLiteral("spectacle"), appLocale);
+        }
+        return true;
+    }();
+    Q_UNUSED(configured);
+#endif
+}
+#ifdef SPECTACLE_QT_KF6_I18N
+QString keepPlaceholders(KLocalizedString message, const QString &source)
+{
+    // KI18n substitui %1..%n por (I18N_ARGUMENT_MISSING) sem args e marca
+    // excesso se sobrarem args; nossos templates (C++/Rust) formatam os
+    // placeholders depois com QString::arg/replace, então passamos de volta
+    // apenas os %n presentes no msgid, preservando-os literalmente.
+    int maxPlaceholder = 0;
+    for (int i = 1; i <= 9; ++i) {
+        if (source.contains(QStringLiteral("%%1").arg(i))) {
+            maxPlaceholder = i;
+        }
+    }
+    for (int i = 1; i <= maxPlaceholder; ++i) {
+        message = message.subs(QStringLiteral("%%1").arg(i));
+    }
+    return message.toString();
+}
+#endif
+} // namespace
+
+void spectacle_qt_i18n_add_locale_dir(const QString &path)
+{
+#ifdef SPECTACLE_QT_KF6_I18N
+    if (!path.isEmpty()) {
+        KLocalizedString::addDomainLocaleDir(QByteArrayLiteral("spectacle"), path);
+    }
+#else
+    Q_UNUSED(path);
+#endif
+}
+
+QString spectacle_qt_i18n_text(const QString &context, const QString &text)
+{
+    ensureI18nLocaleDirs();
+#ifdef SPECTACLE_QT_KF6_I18N
+    const QByteArray src = text.toUtf8();
+    if (src.isEmpty()) {
+        return text;
+    }
+    if (context.isEmpty()) {
+        return keepPlaceholders(ki18nd("spectacle", src.constData()), text);
+    }
+    const QByteArray ctx = context.toUtf8();
+    return keepPlaceholders(ki18ndc("spectacle", ctx.constData(), src.constData()), text);
+#else
+    Q_UNUSED(context);
+    return text;
+#endif
+}
+
+QString spectacle_qt_i18n_text_plural(const QString &context,
+                                       const QString &singular,
+                                       const QString &plural,
+                                       int n)
+{
+    ensureI18nLocaleDirs();
+#ifdef SPECTACLE_QT_KF6_I18N
+    const QByteArray s = singular.toUtf8();
+    const QByteArray p = plural.toUtf8();
+    if (context.isEmpty()) {
+        return ki18ndp("spectacle", s.constData(), p.constData()).subs(n).toString();
+    }
+    const QByteArray ctx = context.toUtf8();
+    return ki18ndcp("spectacle", ctx.constData(), s.constData(), p.constData())
+        .subs(n)
+        .toString();
+#else
+    Q_UNUSED(context);
+    return (n == 1 ? singular : plural)
+        .replace(QStringLiteral("%1"), QString::number(n));
+#endif
+}
+
+QString spectacle_qt_i18n_text_any(const QString &text)
+{
+    ensureI18nLocaleDirs();
+#ifdef SPECTACLE_QT_KF6_I18N
+    const QByteArray src = text.toUtf8();
+    QString result = keepPlaceholders(ki18nd("spectacle", src.constData()), text);
+    if (result != text) {
+        return result;
+    }
+    static const char *const contexts[] = {
+        "@info",
+        "@info:shell",
+        "@info:notification title",
+        "@info:notification",
+        "@info:tooltip",
+        "@action:button",
+        "@action",
+        "%1 is an error message",
+        "%1 is the filename",
+        "%1 is the filename, %2 the path to the save location",
+        "recording notification title",
+        "recording notification message",
+        "recording notification message without shortcut",
+        "@info:tooltip title for recording tray icon",
+        "@info:tooltip title for rendering tray icon",
+        "@info:tooltip subtitle for recording tray icon",
+    };
+    for (const char *context : contexts) {
+        const QString candidate =
+            keepPlaceholders(ki18ndc("spectacle", context, src.constData()), text);
+        if (candidate != text) {
+            return candidate;
+        }
+    }
+    return text;
+#else
+    return text;
+#endif
+}
+
+QStringList spectacle_qt_i18n_available_languages()
+{
+    ensureI18nLocaleDirs();
+#ifdef SPECTACLE_QT_KF6_I18N
+    const QSet<QString> available =
+        KLocalizedString::availableDomainTranslations("spectacle");
+    QStringList languages;
+    for (const QString &language : available) {
+        languages.append(language);
+    }
+    languages.sort();
+    return languages;
+#else
+    return {};
+#endif
+}
+
+void spectacle_qt_i18n_apply_language(const QString &language)
+{
+#ifdef SPECTACLE_QT_KF6_I18N
+    ensureI18nLocaleDirs();
+    const QLocale locale(language);
+    QLocale::setDefault(locale);
+    KLocalizedString::clearLanguages();
+    if (!language.isEmpty()) {
+        KLocalizedString::setLanguages(QStringList{language});
+    }
+    if (QCoreApplication::instance()) {
+        QEvent event(QEvent::LanguageChange);
+        QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
+    }
+#else
+    Q_UNUSED(language);
+#endif
+}
+
+
+void spectacle_qt_ensure_icon_theme()
+{
+    QIcon::setFallbackThemeName(QStringLiteral("breeze"));
+    QStringList paths = QIcon::themeSearchPaths();
+    const QString genericIcons = QStandardPaths::writableLocation(
+                                     QStandardPaths::GenericDataLocation)
+        + QStringLiteral("/icons");
+    const QStringList extra = {
+        QStringLiteral("/usr/share/icons"),
+        QStringLiteral("/usr/local/share/icons"),
+        genericIcons,
+    };
+    for (const QString &path : extra) {
+        if (!path.isEmpty() && !paths.contains(path)) {
+            paths.append(path);
+        }
+    }
+    QIcon::setThemeSearchPaths(paths);
+    if (QIcon::themeName().isEmpty()) {
+        QIcon::setThemeName(QStringLiteral("breeze"));
+    }
 }

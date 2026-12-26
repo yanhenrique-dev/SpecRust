@@ -94,6 +94,7 @@ fn main() {
     .cpp_file("export_shim.cpp")
     .cpp_file("export_selftest.cpp")
     .cpp_file("settings_selftest.cpp")
+    .cpp_file("i18n_selftest.cpp")
     .cpp_file("main_runtime.cpp")
     .cpp_file("annotation_shim.cpp")
     .cpp_file("annotation_selftest.cpp")
@@ -109,6 +110,7 @@ fn main() {
         "src/capture_mode_model.rs",
         "src/recording_mode_model.rs",
         "src/inline_message_model.rs",
+        "src/i18n.rs",
         "src/menus.rs",
         "src/export_manager.rs",
         "src/ocr_preferences.rs",

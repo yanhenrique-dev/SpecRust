@@ -614,13 +614,15 @@ void spectacle_qt_ocr_notify_text_extracted(const QString &text,
 {
     ++g_notificationCount;
     g_lastNotificationEvent = QStringLiteral("ocrTextExtracted");
-    g_lastNotificationTitle = QStringLiteral("Text Extracted");
+    const QString notificationTitle = spectacle_qt_i18n_text(
+        QStringLiteral("@info:notification title"), QStringLiteral("Text Extracted"));
+    const QString actionLabel = spectacle_qt_i18n_text(
+        QStringLiteral("@action:button"), QStringLiteral("Open in Text Editor"));
+    g_lastNotificationTitle = notificationTitle;
     g_lastNotificationText = notificationText;
     g_lastNotificationSourceText = text;
     g_lastNotificationHasAction = !text.isEmpty();
-    g_lastNotificationActionLabel = g_lastNotificationHasAction
-        ? QStringLiteral("Open in Text Editor")
-        : QString();
+    g_lastNotificationActionLabel = g_lastNotificationHasAction ? actionLabel : QString();
 #ifdef SPECTACLE_QT_KF6_NOTIFICATIONS
     g_lastNotificationAction = nullptr;
 #endif
@@ -633,11 +635,11 @@ void spectacle_qt_ocr_notify_text_extracted(const QString &text,
                               KNotification::CloseOnTimeout,
                               nullptr);
         notification->setComponentName(QStringLiteral("spectacle"));
-        notification->setTitle(QStringLiteral("Text Extracted"));
+        notification->setTitle(notificationTitle);
         notification->setText(notificationText);
         notification->setIconName(QStringLiteral("document-scan"));
         if (!text.isEmpty()) {
-            auto *action = notification->addAction(QStringLiteral("Open in Text Editor"));
+            auto *action = notification->addAction(actionLabel);
             g_lastNotificationAction = action;
             QPointer<KNotification> guard(notification);
             QObject::connect(action, &KNotificationAction::activated, notification,

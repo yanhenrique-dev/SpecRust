@@ -1,4 +1,5 @@
 #include "menu_shim.h"
+#include "core_factory.h"
 
 #include <QAction>
 #include <QApplication>
@@ -199,13 +200,17 @@ void spectacle_qt_popup_menu(std::size_t ownerAddress,
             auto *container = new QWidget(menu);
             auto *layout = new QHBoxLayout(container);
             layout->setContentsMargins(8, 2, 8, 2);
-            auto *label = new QLabel(QStringLiteral("Delay:"), container);
+            auto *label = new QLabel(
+                spectacle_qt_i18n_text(QStringLiteral("@label:spinbox"),
+                                       QStringLiteral("Delay:")),
+                container);
             auto *spin = new QDoubleSpinBox(container);
             spin->setObjectName(QStringLiteral("spectacleDelaySpinBox"));
             spin->setDecimals(1);
             spin->setRange(0.0, 999.0);
             spin->setSingleStep(1.0);
-            spin->setSpecialValueText(QStringLiteral("No Delay"));
+            spin->setSpecialValueText(spectacle_qt_i18n_text(
+                QStringLiteral("@item 0 delay special value"), QStringLiteral("No Delay")));
             spin->setValue(text.mid(delayPrefix.size()).toDouble());
             label->setBuddy(spin);
             layout->addWidget(label);
@@ -360,6 +365,7 @@ std::size_t spectacle_qt_create_application()
         QGuiApplication::setApplicationDisplayName(QStringLiteral("Spectacle"));
         QGuiApplication::setApplicationName(QStringLiteral("spectacle"));
         QGuiApplication::setDesktopFileName(QStringLiteral("org.kde.spectacle"));
+        spectacle_qt_ensure_icon_theme();
     }
     return reinterpret_cast<std::size_t>(g_application);
 }
