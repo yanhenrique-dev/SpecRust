@@ -97,6 +97,18 @@ QString g_lastNotificationEvent;
 QString g_lastNotificationTitle;
 QString g_lastNotificationText;
 QString g_lastTempPath;
+bool g_fakeTextEditor = false;
+int g_textEditorLaunchCount = 0;
+QString g_lastTextEditorUrl;
+QString g_lastTextEditorText;
+QString g_lastTextEditorStartupId;
+bool g_lastTextEditorDeleteTemp = false;
+QString g_lastNotificationActionLabel;
+QString g_lastNotificationSourceText;
+bool g_lastNotificationHasAction = false;
+#ifdef SPECTACLE_QT_KF6_NOTIFICATIONS
+QPointer<KNotificationAction> g_lastNotificationAction;
+#endif
 
 QStringList normalizeAvailable(const QStringList &languages)
 {
@@ -571,6 +583,32 @@ QString spectacle_qt_ocr_write_temp_text(const QString &text, const QString &tim
     return path;
 }
 
+namespace {
+QString launchTextEditorImpl(const QString &text,
+                             const QString &timestamp,
+                             const QByteArray &startupId)
+{
+    const QString path = spectacle_qt_ocr_write_temp_text(text, timestamp);
+    if (path.isEmpty()) {
+        return QString();
+    }
+    ++g_textEditorLaunchCount;
+    g_lastTextEditorText = text;
+    g_lastTextEditorUrl = QUrl::fromLocalFile(path).toString();
+    g_lastTextEditorStartupId = QString::fromUtf8(startupId);
+    g_lastTextEditorDeleteTemp = true;
+    if (!g_fakeTextEditor) {
+#ifdef SPECTACLE_QT_KF6_KIO
+        auto *job = new KIO::OpenUrlJob(QUrl::fromLocalFile(path));
+        job->setStartupId(startupId);
+        job->setDeleteTemporaryFile(true);
+        job->start();
+#endif
+    }
+    return path;
+}
+}
+
 void spectacle_qt_ocr_notify_text_extracted(const QString &text,
                                             const QString &notificationText)
 {
@@ -578,6 +616,14 @@ void spectacle_qt_ocr_notify_text_extracted(const QString &text,
     g_lastNotificationEvent = QStringLiteral("ocrTextExtracted");
     g_lastNotificationTitle = QStringLiteral("Text Extracted");
     g_lastNotificationText = notificationText;
+    g_lastNotificationSourceText = text;
+    g_lastNotificationHasAction = !text.isEmpty();
+    g_lastNotificationActionLabel = g_lastNotificationHasAction
+        ? QStringLiteral("Open in Text Editor")
+        : QString();
+#ifdef SPECTACLE_QT_KF6_NOTIFICATIONS
+    g_lastNotificationAction = nullptr;
+#endif
     spectacle_qt_export_hold_event_loop();
 
 #ifdef SPECTACLE_QT_KF6_NOTIFICATIONS
@@ -592,23 +638,15 @@ void spectacle_qt_ocr_notify_text_extracted(const QString &text,
         notification->setIconName(QStringLiteral("document-scan"));
         if (!text.isEmpty()) {
             auto *action = notification->addAction(QStringLiteral("Open in Text Editor"));
+            g_lastNotificationAction = action;
             QPointer<KNotification> guard(notification);
             QObject::connect(action, &KNotificationAction::activated, notification,
                              [text, guard]() {
                                  const QString timestamp = QDateTime::currentDateTime().toString(
                                      QStringLiteral("yyyyMMdd_HHmmss"));
-                                 const QString path =
-                                     spectacle_qt_ocr_write_temp_text(text, timestamp);
-                                 if (path.isEmpty()) {
-                                     return;
-                                 }
-#ifdef SPECTACLE_QT_KF6_KIO
-                                 auto *job = new KIO::OpenUrlJob(QUrl::fromLocalFile(path));
-                                 job->setStartupId(guard ? guard->xdgActivationToken().toUtf8()
-                                                         : QByteArray());
-                                 job->setDeleteTemporaryFile(true);
-                                 job->start();
-#endif
+                                 const QByteArray startupId =
+                                     guard ? guard->xdgActivationToken().toUtf8() : QByteArray();
+                                 launchTextEditorImpl(text, timestamp, startupId);
                                  if (guard) {
                                      guard->close();
                                  }
@@ -616,8 +654,83 @@ void spectacle_qt_ocr_notify_text_extracted(const QString &text,
         }
         notification->sendEvent();
     }
+#endif
+}
+
+void spectacle_qt_ocr_set_fake_text_editor(bool enabled)
+{
+    g_fakeTextEditor = enabled;
+}
+
+QString spectacle_qt_ocr_launch_text_editor(const QString &text, const QString &timestamp)
+{
+    return launchTextEditorImpl(text, timestamp, QByteArray());
+}
+
+QString spectacle_qt_ocr_activate_last_text_action(const QString &timestampOverride)
+{
+    if (!g_lastNotificationHasAction) {
+        return QString();
+    }
+    if (timestampOverride.isEmpty()) {
+#ifdef SPECTACLE_QT_KF6_NOTIFICATIONS
+        if (g_lastNotificationAction) {
+            QMetaObject::invokeMethod(g_lastNotificationAction.data(),
+                                      "activated",
+                                      Qt::DirectConnection);
+            return g_lastTextEditorUrl;
+        }
+#endif
+        const QString timestamp =
+            QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss"));
+        return launchTextEditorImpl(g_lastNotificationSourceText, timestamp, QByteArray());
+    }
+    return launchTextEditorImpl(g_lastNotificationSourceText,
+                                timestampOverride,
+                                QByteArray());
+}
+
+int spectacle_qt_ocr_text_editor_launch_count()
+{
+    return g_textEditorLaunchCount;
+}
+
+QString spectacle_qt_ocr_last_text_editor_url()
+{
+    return g_lastTextEditorUrl;
+}
+
+QString spectacle_qt_ocr_last_text_editor_text()
+{
+    return g_lastTextEditorText;
+}
+
+bool spectacle_qt_ocr_last_text_editor_delete_temp()
+{
+    return g_lastTextEditorDeleteTemp;
+}
+
+QString spectacle_qt_ocr_last_text_editor_startup_id()
+{
+    return g_lastTextEditorStartupId;
+}
+
+QString spectacle_qt_ocr_last_notification_action_label()
+{
+    return g_lastNotificationActionLabel;
+}
+
+bool spectacle_qt_ocr_last_notification_has_action()
+{
+    return g_lastNotificationHasAction;
+}
+
+bool spectacle_qt_ocr_last_notification_action_live()
+{
+#ifdef SPECTACLE_QT_KF6_NOTIFICATIONS
+    return !g_lastNotificationAction.isNull();
 #else
-    Q_UNUSED(text);
+    return false;
 #endif
 }
 

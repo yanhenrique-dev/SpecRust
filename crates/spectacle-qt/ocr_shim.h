@@ -33,6 +33,22 @@ QVariant spectacle_qt_ocr_language_map(const QStringList &codes, const QStringLi
 void spectacle_qt_ocr_notify_text_extracted(const QString &text,
                                             const QString &notification_text);
 QString spectacle_qt_ocr_write_temp_text(const QString &text, const QString &timestamp);
+// Ativação da ação "Open in Text Editor" (OCR-17): grava o temp
+// spectacle_ocr_<timestamp>.txt (autoRemove=false) e abre via KIO::OpenUrlJob
+// com startup id da notificação e setDeleteTemporaryFile(true).
+void spectacle_qt_ocr_set_fake_text_editor(bool enabled);
+QString spectacle_qt_ocr_launch_text_editor(const QString &text, const QString &timestamp);
+QString spectacle_qt_ocr_activate_last_text_action(const QString &timestamp_override = QString());
+int spectacle_qt_ocr_text_editor_launch_count();
+QString spectacle_qt_ocr_last_text_editor_url();
+QString spectacle_qt_ocr_last_text_editor_text();
+bool spectacle_qt_ocr_last_text_editor_delete_temp();
+QString spectacle_qt_ocr_last_text_editor_startup_id();
+QString spectacle_qt_ocr_last_notification_action_label();
+bool spectacle_qt_ocr_last_notification_has_action();
+// True quando a ação KNotificationAction real está viva (KNotification +
+// sessão D-Bus); false no fallback sem barramento.
+bool spectacle_qt_ocr_last_notification_action_live();
 int spectacle_qt_ocr_notification_count();
 QString spectacle_qt_ocr_last_notification_event();
 QString spectacle_qt_ocr_last_notification_title();

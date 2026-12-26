@@ -36,6 +36,8 @@ void spectacle_qt_inline_message_push_spec(const QString &text,
                                            int controls,
                                            int behaviors);
 
+void spectacle_qt_inline_message_clear();
+
 // ExportManager real (singleton QML): registro para ações do ExportMenu.
 void spectacle_qt_register_export_manager(std::size_t manager);
 // SpectacleCore (singleton QML): atualização do tempo de gravação/vídeo atual.
@@ -87,8 +89,13 @@ void spectacle_qt_core_handle_selection_accepted(double x,
                                                  int actions);
 void spectacle_qt_core_show_viewer();
 bool spectacle_qt_core_viewer_visible();
+QString spectacle_qt_core_viewer_title();
+void spectacle_qt_core_set_viewer_title(int preset, const QString &fileName);
+void spectacle_qt_core_set_viewer_annotating(bool annotating);
+bool spectacle_qt_core_viewer_annotating();
 int spectacle_qt_core_visible_capture_windows();
 void spectacle_qt_core_close_capture_windows();
+QString spectacle_qt_config_path();
 int spectacle_qt_export_manager_auto_export_actions();
 bool spectacle_qt_export_manager_export_actions(int actions, const QString &url);
 void spectacle_qt_core_set_ocr_config_sync_suspended(bool suspended);

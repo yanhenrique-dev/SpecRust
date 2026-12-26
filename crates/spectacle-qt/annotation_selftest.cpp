@@ -6,6 +6,7 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QFont>
 #include <QFontDialog>
@@ -14,13 +15,16 @@
 #include <QObject>
 #include <QPainter>
 #include <QPointF>
+#include <QProcess>
 #include <QQuickItem>
+#include <QQmlComponent>
 #include <QQmlEngine>
 #include <QRectF>
 #include <QString>
 #include <QStringList>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QUrl>
 #include <QVariant>
 #include <QWidget>
 #include <cmath>
@@ -988,6 +992,286 @@ int spectacle_qt_annotation_selftest()
                        QColor(toolFontColorBeforeSelect).name(QColor::HexArgb)));
     }
 
+    // ---------------- F6.4: ANN-40 (-E), ANN-02, ANN-05, ANN-37 ----------------
+    {
+        QObject *settings = engine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("Settings"));
+        if (settings) {
+            settings->setProperty("autoSaveImage", false);
+            settings->setProperty("closeAfterOcr", false);
+            settings->setProperty("clipboardGroup", 0);
+            settings->setProperty("quitAfterSaveCopyExport", false);
+            pump(1);
+        }
+
+        // ANN-40: -E abre a imagem existente no viewer em modo anotação com o
+        // título do arquivo; arquivo inexistente é rejeitado.
+        const QString existingPath = makeTestImage(
+            tempDir.filePath(QStringLiteral("existing-photo.png")), 260, 180,
+            QColor(20, 120, 80));
+        bool edited = false;
+        QMetaObject::invokeMethod(core, "editExistingImage", Qt::DirectConnection,
+                                  Q_RETURN_ARG(bool, edited), Q_ARG(QString, existingPath));
+        pump(3);
+        QString editUrl;
+        QMetaObject::invokeMethod(core, "editExistingUrl", Qt::DirectConnection,
+                                  Q_RETURN_ARG(QString, editUrl));
+        const QImage editedExport = managerImage(manager);
+        const QRectF editedCanvas = document->canvasRect();
+        const bool viewerShown = spectacle_qt_core_viewer_visible();
+        const QString viewerTitle = spectacle_qt_core_viewer_title();
+        check("edit_existing_opens_viewer_annotating_with_file_title",
+              edited && viewerShown && viewerTitle == QStringLiteral("existing-photo.png")
+                  && editUrl == existingPath
+                  && spectacle_qt_core_viewer_annotating()
+                  && editedCanvas.width() == 260 && editedCanvas.height() == 180
+                  && editedExport.width() == 260 && editedExport.height() == 180
+                  && document->undoStackDepth() == 0,
+              QStringLiteral("edited=%1 viewer=%2 title=[%3] url=[%4] annotating=%5 canvas=%6x%7 export=%8x%9")
+                  .arg(edited).arg(viewerShown).arg(viewerTitle, editUrl)
+                  .arg(spectacle_qt_core_viewer_annotating())
+                  .arg(editedCanvas.width()).arg(editedCanvas.height())
+                  .arg(editedExport.width()).arg(editedExport.height()));
+
+        bool missingEdited = true;
+        QMetaObject::invokeMethod(core, "editExistingImage", Qt::DirectConnection,
+                                  Q_RETURN_ARG(bool, missingEdited),
+                                  Q_ARG(QString, tempDir.filePath(QStringLiteral("missing.png"))));
+        check("edit_existing_missing_file_rejected",
+              !missingEdited
+                  && spectacle_qt_core_viewer_title() == QStringLiteral("existing-photo.png")
+                  && editUrl == existingPath,
+              QStringLiteral("edited=%1 title=[%2] url=[%3]")
+                  .arg(missingEdited).arg(spectacle_qt_core_viewer_title(), editUrl));
+
+        // ANN-05/ANN-37: aceite da região no overlay (não-OCR) recorta o canvas
+        // com as anotações do mesmo documento e exporta via autoExportActions.
+        const QString capturePath = makeTestImage(
+            tempDir.filePath(QStringLiteral("accept-640x400.png")), 640, 400,
+            QColor(40, 90, 150));
+        bool captureOk = false;
+        QMetaObject::invokeMethod(core, "setCaptureImage", Qt::DirectConnection,
+                                  Q_RETURN_ARG(bool, captureOk), Q_ARG(QString, capturePath));
+        QString editUrlAfterCapture;
+        QMetaObject::invokeMethod(core, "editExistingUrl", Qt::DirectConnection,
+                                  Q_RETURN_ARG(QString, editUrlAfterCapture));
+        check("new_capture_clears_edit_existing_url",
+              captureOk && editUrlAfterCapture.isEmpty(),
+              QStringLiteral("ok=%1 url=[%2]").arg(captureOk).arg(editUrlAfterCapture));
+
+        if (settings) {
+            settings->setProperty("autoSaveImage", true);
+            settings->setProperty("closeAfterOcr", false);
+            settings->setProperty("clipboardGroup", 0);
+            pump(1);
+        }
+        CaptureWindow overlay;
+        const bool overlayLoaded = overlay.loadOverlay();
+        overlay.show();
+        pump(6);
+        QObject *overlayEditor = engine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("SelectionEditor"));
+        QMetaObject::invokeMethod(overlayEditor, "setSelectionRect", Qt::DirectConnection,
+                                  Q_ARG(double, 50.0), Q_ARG(double, 60.0),
+                                  Q_ARG(double, 200.0), Q_ARG(double, 150.0));
+        pump(2);
+        const QVariant overlayDocVariant =
+            overlayLoaded && overlay.overlayRoot()
+                ? overlay.overlayRoot()->property("document")
+                : QVariant();
+        const bool sharedDocument = overlayDocVariant.value<QObject *>() != nullptr
+            && overlayDocVariant.value<QObject *>() == docVariant.value<QObject *>();
+        document->tool()->setType(AnnotationTool::RectangleTool);
+        document->tool()->setStrokeWidth(2);
+        document->tool()->setStrokeColor(QColor(230, 30, 30, 255));
+        document->tool()->setFillColor(QColor(230, 30, 30, 255));
+        document->beginItem(QPointF(90, 100));
+        document->continueItem(QPointF(150, 140));
+        document->finishItem();
+        pump(1);
+        const int undoBeforeAccept = document->undoStackDepth();
+        const int exportCountBefore = manager->property("exportCount").toInt();
+        const QString lastUrlBefore = manager->property("lastExportedUrl").toString();
+        const bool accepted = overlay.accept();
+        pump(3);
+        const QImage acceptedImage = managerImage(manager);
+        const double logicalX =
+            spectacle_qt_export_image_logical_x(QVariant::fromValue(acceptedImage));
+        const double logicalY =
+            spectacle_qt_export_image_logical_y(QVariant::fromValue(acceptedImage));
+        const QColor annotatedPixel =
+            acceptedImage.size().width() > 60 && acceptedImage.size().height() > 60
+                ? QColor(acceptedImage.pixel(60, 60))
+                : QColor();
+        const int exportCountAfter = manager->property("exportCount").toInt();
+        const int acceptedActions = manager->property("lastExportedActions").toInt();
+        const QString savedUrl = manager->property("lastExportedUrl").toString();
+        QString savedPath;
+        bool savedFileOk = false;
+        bool savedAnnotated = false;
+        if (QUrl parsed(savedUrl); parsed.isLocalFile()) {
+            savedPath = parsed.toLocalFile();
+            QImage saved(savedPath);
+            savedFileOk = !saved.isNull() && saved.width() == 200 && saved.height() == 150;
+            savedAnnotated = savedFileOk
+                && colorNear(QColor(saved.pixel(60, 60)), QColor(230, 30, 30), 20);
+        }
+        check("accept_overlay_crops_shared_document_and_exports",
+              overlayLoaded && accepted && overlay.acceptedCount() == 1
+                  && overlay.lastAcceptedActions() == 0 && !overlay.isVisible()
+                  && sharedDocument && acceptedImage.width() == 200
+                  && acceptedImage.height() == 150 && std::abs(logicalX - 50.0) < 0.5
+                  && std::abs(logicalY - 60.0) < 0.5
+                  && colorNear(annotatedPixel, QColor(230, 30, 30), 20)
+                  && document->undoStackDepth() >= undoBeforeAccept
+                  && exportCountAfter == exportCountBefore + 1
+                  && (acceptedActions & 1) != 0 && (acceptedActions & 4) == 0
+                  && savedUrl != lastUrlBefore && savedFileOk && savedAnnotated
+                  && spectacle_qt_core_viewer_visible()
+                  && spectacle_qt_core_viewer_title() == QStringLiteral("Unsaved*")
+                  && !spectacle_qt_core_viewer_annotating(),
+              QStringLiteral("loaded=%1 accepted=%2 count=%3 actions=%4 visible=%5 shared=%6 crop=%7x%8 logical=%9,%10 pixel=%11 undo=%12->%13 exports=%14->%15 saved=%16 fileOk=%17 annotated=%18 viewer=%19 title=[%20] annotating=%21")
+                  .arg(overlayLoaded).arg(accepted).arg(overlay.acceptedCount())
+                  .arg(overlay.lastAcceptedActions()).arg(overlay.isVisible())
+                  .arg(sharedDocument).arg(acceptedImage.width())
+                  .arg(acceptedImage.height()).arg(logicalX).arg(logicalY)
+                  .arg(annotatedPixel.name()).arg(undoBeforeAccept)
+                  .arg(document->undoStackDepth()).arg(exportCountBefore)
+                  .arg(exportCountAfter).arg(savedUrl).arg(savedFileOk)
+                  .arg(savedAnnotated).arg(spectacle_qt_core_viewer_visible())
+                  .arg(spectacle_qt_core_viewer_title())
+                  .arg(spectacle_qt_core_viewer_annotating()));
+        if (!savedPath.isEmpty()) {
+            QFile::remove(savedPath);
+        }
+        spectacle_qt_core_close_capture_windows();
+        pump(3);
+        if (settings) {
+            settings->setProperty("autoSaveImage", false);
+            settings->setProperty("closeAfterOcr", false);
+            settings->setProperty("clipboardGroup", 0);
+            settings->setProperty("quitAfterSaveCopyExport", false);
+        }
+        viewer.show();
+        pump(4);
+    }
+
+    // ---------------- ANN-38: persistencia [Annotations] ----------------
+#ifdef SPECTACLE_QT_KQUICKIMAGEEDITOR
+    {
+        const QString configPath = qEnvironmentVariable("SPECTACLE_CONFIG");
+        auto readConfig = [&]() {
+            QFile file(configPath);
+            return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll())
+                                                  : QString();
+        };
+        auto *configTool = document->tool();
+        configTool->setType(AnnotationTool::FreehandTool);
+        configTool->setStrokeWidth(37);
+        configTool->setStrokeColor(QColor(17, 34, 51, 128));
+        configTool->setType(AnnotationTool::RectangleTool);
+        configTool->setFillColor(QColor(68, 85, 102, 128));
+        configTool->setShadow(false);
+        configTool->setType(AnnotationTool::BlurTool);
+        configTool->setStrength(0.5);
+        pump(2);
+        const bool configAvailable = spectacle_qt_annotation_config_available();
+        const bool configSaved = spectacle_qt_annotation_save_config();
+        const QString configText = readConfig();
+        check("annotations_config_saved_to_spectaclerc",
+              !configPath.isEmpty() && configAvailable && configSaved
+                  && configText.contains(QStringLiteral("annotationToolType=9"))
+                  && configText.contains(QStringLiteral("freehandStrokeWidth=37"))
+                  && configText.contains(QStringLiteral("freehandStrokeColor=17,34,51,128"))
+                  && configText.contains(QStringLiteral("rectangleFillColor=68,85,102,128"))
+                  && configText.contains(QStringLiteral("rectangleShadow=false"))
+                  && configText.contains(QStringLiteral("blurStrength=0.5")),
+              QStringLiteral("path=%1 available=%2 saved=%3 text=[%4]")
+                  .arg(configPath).arg(configAvailable).arg(configSaved)
+                  .arg(configText.left(600)));
+        check("annotations_config_values_readback",
+              spectacle_qt_annotation_config_value(QStringLiteral("freehandStrokeWidth"))
+                      == QStringLiteral("37")
+                  && spectacle_qt_annotation_config_value(
+                         QStringLiteral("rectangleFillColor"))
+                      == QStringLiteral("68,85,102,128")
+                  && spectacle_qt_annotation_config_value(QStringLiteral("blurStrength"))
+                      == QStringLiteral("0.5"),
+              QStringLiteral("width=[%1] fill=[%2] strength=[%3]")
+                  .arg(spectacle_qt_annotation_config_value(
+                      QStringLiteral("freehandStrokeWidth")))
+                  .arg(spectacle_qt_annotation_config_value(
+                      QStringLiteral("rectangleFillColor")))
+                  .arg(spectacle_qt_annotation_config_value(
+                      QStringLiteral("blurStrength"))));
+
+        // O save do SettingsStore (Rust) não pode apagar [Annotations].
+        QObject *settings = engine->singletonInstance<QObject *>(
+            QStringLiteral("org.kde.spectacle.private"), QStringLiteral("Settings"));
+        bool settingsSaved = false;
+        if (settings) {
+            settings->setProperty("closeAfterOcr", true);
+            QMetaObject::invokeMethod(settings, "saveNow", Qt::DirectConnection,
+                                      Q_RETURN_ARG(bool, settingsSaved));
+        }
+        const QString afterRustSave = readConfig();
+        check("annotations_config_preserved_after_rust_settings_save",
+              settingsSaved && afterRustSave.contains(QStringLiteral("closeAfterOcr=true"))
+                  && afterRustSave.contains(QStringLiteral("annotationToolType=9"))
+                  && afterRustSave.contains(QStringLiteral("freehandStrokeWidth=37"))
+                  && afterRustSave.contains(QStringLiteral("rectangleFillColor=68,85,102,128")),
+              QStringLiteral("saved=%1 text=[%2]")
+                  .arg(settingsSaved).arg(afterRustSave.left(600)));
+
+        // "Nova sessão": altera o [Annotations] em disco, recarrega o KConfig
+        // e lê o AnnotationConfig num engine QML novo.
+        QString nextSession = afterRustSave;
+        nextSession.replace(QStringLiteral("annotationToolType=9"),
+                            QStringLiteral("annotationToolType=7"));
+        nextSession.replace(QStringLiteral("freehandStrokeWidth=37"),
+                            QStringLiteral("freehandStrokeWidth=53"));
+        {
+            QFile rewrite(configPath);
+            if (rewrite.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                rewrite.write(nextSession.toUtf8());
+                rewrite.close();
+            }
+        }
+        const bool configReloaded = spectacle_qt_annotation_reload_config();
+        // Processo novo (nova "sessão"): o AnnotationConfig singleton do
+        // KQuickImageEditor é por processo/engine, então validamos a leitura
+        // do [Annotations] persistido com o binário do probe em modo check.
+        QString sessionOutput;
+        bool sessionOk = false;
+        {
+            QProcess process;
+            QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+            environment.insert(QStringLiteral("SPECTACLE_ANNOTATION_SESSION_CHECK"),
+                               QStringLiteral("1"));
+            environment.insert(QStringLiteral("SPECTACLE_CONFIG"), configPath);
+            process.setProcessEnvironment(environment);
+            process.setProcessChannelMode(QProcess::MergedChannels);
+            process.start(QCoreApplication::applicationFilePath());
+            if (process.waitForStarted(5000) && process.waitForFinished(15000)) {
+                sessionOutput = QString::fromUtf8(process.readAll());
+                sessionOk = process.exitStatus() == QProcess::NormalExit
+                    && process.exitCode() == 0
+                    && sessionOutput.contains(
+                        QStringLiteral("ANNOTATION_SESSION_CHECK PASS"));
+            } else {
+                sessionOutput = process.errorString();
+                process.kill();
+                process.waitForFinished(1000);
+            }
+        }
+        check("annotations_config_new_session_reads_persisted_values",
+              configReloaded && sessionOk,
+              QStringLiteral("reloaded=%1 ok=%2 output=[%3]")
+                  .arg(configReloaded).arg(sessionOk)
+                  .arg(sessionOutput.trimmed().left(400)));
+    }
+#endif
+
     viewer.setAnnotating(false);
     pump(4);
     check("viewer_normal_state_after_tests",
@@ -998,4 +1282,51 @@ int spectacle_qt_annotation_selftest()
 
     qInfo().noquote() << "ANNOTATION_TEST_RESULT pass=" << pass << "fail=" << fail;
     return fail;
+}
+
+int spectacle_qt_annotation_session_check()
+{
+    spectacle_qt_annotation_init_config(spectacle_qt_config_path());
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData(
+        "import QtQuick\n"
+        "import org.kde.kquickimageeditor\n"
+        "QtObject {\n"
+        "  property int toolType: AnnotationConfig.annotationToolType\n"
+        "  property int strokeWidth: AnnotationConfig.freehandStrokeWidth\n"
+        "  property color fillColor: AnnotationConfig.rectangleFillColor\n"
+        "  property real strength: AnnotationConfig.blurStrength\n"
+        "}\n",
+        QUrl(QStringLiteral("qrc:/spectacle-qt/AnnotationConfigSessionCheck.qml")));
+    QObject *object = component.create();
+    const bool ok = object
+        && object->property("toolType").toInt() == 7
+        && object->property("strokeWidth").toUInt() == 53
+        && object->property("fillColor").value<QColor>().rgba()
+            == QColor(68, 85, 102, 128).rgba()
+        && std::abs(object->property("strength").toDouble() - 0.5) < 0.001;
+    if (ok) {
+        qInfo().noquote() << "ANNOTATION_SESSION_CHECK PASS"
+                          << "toolType=" << object->property("toolType").toInt()
+                          << "strokeWidth=" << object->property("strokeWidth").toUInt()
+                          << "fill="
+                          << object->property("fillColor").value<QColor>().name(QColor::HexArgb)
+                          << "strength=" << object->property("strength").toDouble();
+    } else {
+        qInfo().noquote() << "ANNOTATION_SESSION_CHECK FAIL"
+                          << "fresh=" << (object != nullptr)
+                          << "toolType=" << (object ? object->property("toolType").toInt() : -1)
+                          << "strokeWidth="
+                          << (object ? object->property("strokeWidth").toUInt() : 0)
+                          << "fill="
+                          << (object ? object->property("fillColor").value<QColor>().name(
+                                           QColor::HexArgb)
+                                     : QStringLiteral("?"))
+                          << "strength="
+                          << (object ? object->property("strength").toDouble() : -1.0)
+                          << "err=" << component.errorString();
+    }
+    delete object;
+    return ok ? 0 : 1;
 }

@@ -51,6 +51,6 @@ qml: MODELS_TEST PASS inline_clear
 qml: MODELS_TEST PASS time_from_milliseconds
 qml: MODELS_TEST PASS core_fake_defaults
 qml: MODELS_TEST_RESULT pass=44 fail=0
-ObjectCache(0x7f043a1a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0410038b20 still has count 1 (id /usr/share/tessdata/afr.traineddatalstm-punc-dawg)
-ObjectCache(0x7f043a1a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f04104a5010 still has count 1 (id /usr/share/tessdata/afr.traineddatalstm-word-dawg)
-ObjectCache(0x7f043a1a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0410039ab0 still has count 1 (id /usr/share/tessdata/afr.traineddatalstm-number-dawg)
+ObjectCache(0x7f004aba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0020038b20 still has count 1 (id /usr/share/tessdata/afr.traineddatalstm-punc-dawg)
+ObjectCache(0x7f004aba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f00204a5010 still has count 1 (id /usr/share/tessdata/afr.traineddatalstm-word-dawg)
+ObjectCache(0x7f004aba0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0020039ab0 still has count 1 (id /usr/share/tessdata/afr.traineddatalstm-number-dawg)

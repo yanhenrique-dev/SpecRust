@@ -2,14 +2,14 @@ Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8
 Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
 If this causes problems, reconfigure your locale. See the locale(1) manual
 for more information.
+OCR_EVENT init success=true available=["afr"] active=["afr"] workerActive=["afr"]
+This plugin does not support propagateSizeHints()
 OCR_TEST PASS viewer_and_singletons
 OCR_TEST PASS tesseract_engine_compiled
 OCR_TEST PASS tesseract_datapath_available
-OCR_EVENT init success=true available=["afr"] active=["afr"] workerActive=["afr"]
 OCR_TEST PASS ocr_initializes_ready
 OCR_TEST PASS ocr_language_catalog_fallback
 OCR_TEST PASS ocr_fallback_persisted_in_config
-This plugin does not support propagateSizeHints()
 OCR_TEST PASS ocr_action_button_visible_in_viewer
 This plugin does not support raise()
 This plugin does not support grabbing the keyboard
@@ -71,6 +71,10 @@ OCR_TEST PASS ocr_real_recognizes_hello_world
 OCR_TEST PASS ocr_real_notification_payload
 OCR_TEST PASS ocr_action_enabled_after_completion
 OCR_TEST PASS ocr_temp_text_file_written
+OCR_TEST PASS ocr_notification_has_open_text_editor_action
+OCR_OPEN_TEXT_EDITOR live= false path= /tmp/spectacle_ocr_20260102_030406.txt startupId=[]
+OCR_TEST PASS ocr_open_in_text_editor_action_creates_temp_and_launches_kio
+OCR_TEST PASS ocr_notification_without_text_has_no_action
 OCR_TEST PASS ocr_notification_keepalive_released
 OCR_TEST PASS ocr_fake_success_flow
 OCR_TEST PASS ocr_fake_empty_text_flow
@@ -119,4 +123,4 @@ OCR_TEST PASS preferences_unavailable_suspends_sync
 OCR_EVENT configSyncSuspended=false
 OCR_PREFS cancel suspended=false
 OCR_TEST PASS preferences_unavailable_cancel_resumes_sync
-OCR_TEST_RESULT pass= 60 fail= 0
+OCR_TEST_RESULT pass= 63 fail= 0

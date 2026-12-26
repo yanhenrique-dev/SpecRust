@@ -725,6 +725,10 @@ void CaptureWindow::showColorDialog(int option)
                                               spectacle_qt_annotation_document_variant(),
                                               option);
 }
+void CaptureWindow::applyTitlePreset(TitlePreset preset, const QString &fileName)
+{
+    setTitle(titlePresetString(preset, fileName));
+}
 void CaptureWindow::showPrintDialog()
 {
     if (m_mode == Overlay) {
@@ -928,6 +932,10 @@ QString CaptureWindow::ensureFakeImage()
 
 void CaptureWindow::createPrelude()
 {
+    // ANN-38: antes de criar o AnnotationDocument (que instancia o
+    // AnnotationConfig do KQuickImageEditor), aponta o KConfig para o
+    // spectaclerc do Spectacle.
+    spectacle_qt_annotation_init_config(spectacle_qt_config_path());
     // No C++ o AnnotationDocument é único no SpectacleCore e compartilhado por
     // todas as CaptureWindows; com o engine QML compartilhado, criamos o
     // prelude uma única vez (o parent é o engine para sobreviver às janelas).

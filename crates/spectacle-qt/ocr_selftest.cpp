@@ -834,7 +834,78 @@ int spectacle_qt_ocr_selftest()
     tempFile.close();
     QFile::remove(tempPath);
     check("ocr_temp_text_file_written", tempOk, tempPath);
-    expireNotifications(1);
+
+    // OCR-17: ação "Open in Text Editor" da notificação: presente quando há
+    // texto; ativar o callback grava o temp spectacle_ocr_<timestamp>.txt e
+    // dispara o KIO::OpenUrlJob (startup id da notificação + remove temp).
+    check("ocr_notification_has_open_text_editor_action",
+          spectacle_qt_ocr_last_notification_has_action()
+              && spectacle_qt_ocr_last_notification_action_label()
+                  == QStringLiteral("Open in Text Editor"),
+          QStringLiteral("has=%1 label=[%2] live=%3")
+              .arg(spectacle_qt_ocr_last_notification_has_action())
+              .arg(spectacle_qt_ocr_last_notification_action_label())
+              .arg(spectacle_qt_ocr_last_notification_action_live()));
+    const int launchesBeforeAction = spectacle_qt_ocr_text_editor_launch_count();
+    spectacle_qt_ocr_set_fake_text_editor(true);
+    const QString activatedPath =
+        spectacle_qt_ocr_activate_last_text_action(QStringLiteral("20260102_030406"));
+    spectacle_qt_ocr_set_fake_text_editor(false);
+    const bool activatedFileExisted = QFile::exists(activatedPath);
+    QFile activatedFile(activatedPath);
+    const QString activatedContent =
+        activatedFile.open(QIODevice::ReadOnly) ? QString::fromUtf8(activatedFile.readAll())
+                                                : QString();
+    activatedFile.close();
+    if (!activatedPath.isEmpty()) {
+        QFile::remove(activatedPath);
+    }
+    qInfo().noquote() << "OCR_OPEN_TEXT_EDITOR"
+                      << "live=" << spectacle_qt_ocr_last_notification_action_live()
+                      << "path=" << activatedPath
+                      << QStringLiteral("startupId=[%1]")
+                             .arg(spectacle_qt_ocr_last_text_editor_startup_id());
+    check("ocr_open_in_text_editor_action_creates_temp_and_launches_kio",
+          activatedFileExisted
+              && activatedPath.endsWith(QStringLiteral("/spectacle_ocr_20260102_030406.txt"))
+              && spectacle_qt_ocr_text_editor_launch_count() == launchesBeforeAction + 1
+              && spectacle_qt_ocr_last_text_editor_url()
+                  == QUrl::fromLocalFile(activatedPath).toString()
+              && spectacle_qt_ocr_last_text_editor_text() == recognized
+              && activatedContent == recognized
+              && spectacle_qt_ocr_last_text_editor_delete_temp()
+              && !QFile::exists(activatedPath),
+          QStringLiteral("path=%1 existed=%2 launches=%3->%4 url=[%5] textLen=%6 contentMatch=%7 deleteTemp=%8 startup=[%9]")
+              .arg(activatedPath).arg(activatedFileExisted).arg(launchesBeforeAction)
+              .arg(spectacle_qt_ocr_text_editor_launch_count())
+              .arg(spectacle_qt_ocr_last_text_editor_url())
+              .arg(spectacle_qt_ocr_last_text_editor_text().size())
+              .arg(activatedContent == recognized)
+              .arg(spectacle_qt_ocr_last_text_editor_delete_temp())
+              .arg(spectacle_qt_ocr_last_text_editor_startup_id()));
+
+    // Sem texto reconhecido a notificação não oferece a ação e ativá-la é no-op.
+    const int launchesBeforeEmptyAction = spectacle_qt_ocr_text_editor_launch_count();
+    const int notificationsBeforeEmptyAction = spectacle_qt_ocr_notification_count();
+    spectacle_qt_ocr_notify_text_extracted(QString(), QStringLiteral("Text copied."));
+    const QString emptyActivated =
+        spectacle_qt_ocr_activate_last_text_action(QStringLiteral("20260102_030407"));
+    check("ocr_notification_without_text_has_no_action",
+          spectacle_qt_ocr_notification_count() == notificationsBeforeEmptyAction + 1
+              && !spectacle_qt_ocr_last_notification_has_action()
+              && spectacle_qt_ocr_last_notification_action_label().isEmpty()
+              && !spectacle_qt_ocr_last_notification_action_live()
+              && emptyActivated.isEmpty()
+              && spectacle_qt_ocr_text_editor_launch_count() == launchesBeforeEmptyAction,
+          QStringLiteral("count=%1 has=%2 label=[%3] live=%4 activated=[%5] launches=%6")
+              .arg(spectacle_qt_ocr_notification_count())
+              .arg(spectacle_qt_ocr_last_notification_has_action())
+              .arg(spectacle_qt_ocr_last_notification_action_label())
+              .arg(spectacle_qt_ocr_last_notification_action_live())
+              .arg(emptyActivated)
+              .arg(spectacle_qt_ocr_text_editor_launch_count()));
+
+    expireNotifications(2);
     check("ocr_notification_keepalive_released",
           !spectacle_qt_export_event_loop_held(), QStringLiteral("held=1"));
 

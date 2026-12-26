@@ -27,6 +27,14 @@ bool spectacle_qt_annotation_attach(const QVariant &document);
 bool spectacle_qt_annotation_attached();
 QVariant spectacle_qt_annotation_document_variant();
 
+// ANN-38: [Annotations] persistido pelo AnnotationConfig do KQuickImageEditor
+// no mesmo spectaclerc do Spectacle (KConfig main config name).
+void spectacle_qt_annotation_init_config(const QString &path);
+bool spectacle_qt_annotation_config_available();
+bool spectacle_qt_annotation_save_config();
+bool spectacle_qt_annotation_reload_config();
+QString spectacle_qt_annotation_config_value(const QString &key);
+
 // introspecção para probes
 bool spectacle_qt_annotation_timer_active();
 int spectacle_qt_annotation_sync_count();

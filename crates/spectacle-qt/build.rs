@@ -228,6 +228,29 @@ fn main() {
             "cargo:warning=spectacle-qt: KWaylandExtras nao encontrado; xdg_toplevel=region-editor sera no-op"
         );
     }
+    let kf6_config = [
+        "/usr/lib/libKF6ConfigCore.so",
+        "/usr/lib/x86_64-linux-gnu/libKF6ConfigCore.so",
+        "/usr/lib64/libKF6ConfigCore.so",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists())
+        && std::path::Path::new("/usr/include/KF6/KConfigCore/kconfig.h").exists();
+    if kf6_config {
+        println!("cargo:rustc-link-lib=KF6ConfigCore");
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.include("/usr/include/KF6");
+                cc.include("/usr/include/KF6/KConfigCore");
+                cc.include("/usr/include/KF6/KConfig");
+                cc.define("SPECTACLE_QT_KF6_CONFIG", None);
+            })
+        };
+    } else {
+        println!(
+            "cargo:warning=spectacle-qt: KConfigCore nao encontrado; persistencia [Annotations] do KQuickImageEditor sera no-op"
+        );
+    }
     let kf6_coreaddons = [
         "/usr/lib/libKF6CoreAddons.so",
         "/usr/lib/x86_64-linux-gnu/libKF6CoreAddons.so",

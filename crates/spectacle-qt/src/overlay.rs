@@ -10,6 +10,7 @@ pub mod qobject {
         fn spectacle_qt_pages_selftest() -> i32;
         include!("spectacle-qt/annotation_selftest.h");
         fn spectacle_qt_annotation_selftest() -> i32;
+        fn spectacle_qt_annotation_session_check() -> i32;
         include!("spectacle-qt/ocr_selftest.h");
         fn spectacle_qt_ocr_selftest() -> i32;
         include!("spectacle-qt/export_selftest.h");
@@ -69,6 +70,10 @@ pub fn run_export_selftest() -> i32 {
 
 pub fn run_annotation_selftest() -> i32 {
     qobject::spectacle_qt_annotation_selftest()
+}
+
+pub fn run_annotation_session_check() -> i32 {
+    qobject::spectacle_qt_annotation_session_check()
 }
 
 pub fn run_ocr_selftest() -> i32 {

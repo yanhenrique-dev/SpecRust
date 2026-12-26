@@ -92,6 +92,8 @@ pub mod qobject {
         fn export_manager_export_recording(input_url: &QString, mode_label: &QString) -> QString;
         #[cxx_name = "spectacle_qt_inline_message_push_text"]
         fn inline_message_push_text(text: &QString, message_type: i32, subtype: i32);
+        #[cxx_name = "spectacle_qt_inline_message_clear"]
+        fn inline_message_clear();
         #[cxx_name = "spectacle_qt_inline_message_push_spec"]
         fn inline_message_push_spec(
             text: &QString,
@@ -112,6 +114,10 @@ pub mod qobject {
         fn capture_windows_count() -> i32;
         #[cxx_name = "spectacle_qt_core_show_viewer"]
         fn show_ocr_viewer();
+        #[cxx_name = "spectacle_qt_core_set_viewer_title"]
+        fn set_viewer_title(preset: i32, file_name: &QString);
+        #[cxx_name = "spectacle_qt_core_set_viewer_annotating"]
+        fn set_viewer_annotating(annotating: bool);
         #[cxx_name = "spectacle_qt_core_close_capture_windows"]
         fn close_capture_windows();
         #[cxx_name = "spectacle_qt_export_manager_auto_export_actions"]
@@ -334,6 +340,14 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "setCaptureImage"]
         fn set_capture_image(self: Pin<&mut Self>, path: &QString) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "editExistingImage"]
+        fn edit_existing_image(self: Pin<&mut Self>, path: &QString) -> bool;
+
+        #[qinvokable]
+        #[cxx_name = "editExistingUrl"]
+        fn edit_existing_url(self: Pin<&mut Self>) -> QString;
 
         #[qinvokable]
         #[cxx_name = "cropAnnotationCanvas"]
@@ -694,6 +708,8 @@ pub struct SpectacleCoreRust {
     ocr_notification_pending: i32,
     ocr_export_in_progress: bool,
     quit_after_ocr: bool,
+    capture_session_active: bool,
+    edit_existing_url: QString,
 }
 
 impl Default for SpectacleCoreRust {
@@ -714,6 +730,8 @@ impl Default for SpectacleCoreRust {
             ocr_notification_pending: 0,
             ocr_export_in_progress: false,
             quit_after_ocr: false,
+            capture_session_active: false,
+            edit_existing_url: QString::from(""),
         }
     }
 }
@@ -1037,14 +1055,63 @@ impl qobject::SpectacleCore {
             return false;
         }
         qobject::export_manager_update_timestamp();
+        qobject::inline_message_clear();
         {
             let mut rust = self.as_mut().rust_mut();
             rust.videoMode = false;
             rust.currentVideo = QUrl::default();
+            rust.edit_existing_url = QString::from("");
+            rust.capture_session_active = true;
         }
         self.as_mut().videoMode_changed();
         self.as_mut().currentVideo_changed();
         true
+    }
+
+    pub fn edit_existing_image(mut self: Pin<&mut Self>, path: &QString) -> bool {
+        let raw = String::from(path);
+        let local_path = if raw.starts_with("file:") {
+            spectacle_config::settings::file_url_to_path(&raw)
+                .to_string_lossy()
+                .into_owned()
+        } else {
+            raw.clone()
+        };
+        if local_path.is_empty() || !std::path::Path::new(&local_path).is_file() {
+            return false;
+        }
+        let qpath = QString::from(local_path.as_str());
+        if !qobject::annotation_new_capture_from_file(&qpath) {
+            return false;
+        }
+        qobject::export_manager_update_timestamp();
+        qobject::inline_message_clear();
+        {
+            let mut rust = self.as_mut().rust_mut();
+            rust.videoMode = false;
+            rust.currentVideo = QUrl::default();
+            rust.edit_existing_url = qpath.clone();
+            rust.capture_session_active = true;
+        }
+        self.as_mut().videoMode_changed();
+        self.as_mut().currentVideo_changed();
+        qobject::show_ocr_viewer();
+        qobject::set_viewer_annotating(true);
+        let file_name = std::path::Path::new(&local_path)
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let title = QString::from(file_name.as_str());
+        qobject::set_viewer_title(3, &title);
+        eprintln!(
+            "CAPTURE_EVENT editExisting path={} title={}",
+            local_path, file_name
+        );
+        true
+    }
+
+    pub fn edit_existing_url(mut self: Pin<&mut Self>) -> QString {
+        self.as_mut().rust().edit_existing_url.clone()
     }
 
     pub fn crop_annotation_canvas(
@@ -1065,39 +1132,90 @@ impl qobject::SpectacleCore {
         height: f64,
         actions: i32,
     ) {
-        if !self.as_ref().rust().ocr_export_in_progress {
+        let ocr_in_progress = self.as_ref().rust().ocr_export_in_progress;
+        if ocr_in_progress {
+            self.as_mut().rust_mut().ocr_export_in_progress = false;
+            self.as_mut().rust_mut().capture_session_active = false;
+            let close_after_ocr = crate::config::load_settings().general.close_after_ocr;
+            qobject::close_capture_windows();
+            qobject::annotation_crop_canvas(x, y, width, height);
+            let base_actions = if (actions & ExportAction::ANY_ACTION.bits() as i32) != 0 {
+                actions
+            } else {
+                qobject::export_manager_auto_export_actions()
+            };
+            let adjusted = spectacle_export::adjust_actions_for_ocr_export(
+                ExportAction::from_bits((base_actions & 0xFF) as u8),
+                close_after_ocr,
+            );
+            qobject::show_ocr_viewer();
+            qobject::set_viewer_annotating(false);
+            let url = self.as_ref().rust().edit_existing_url.clone();
+            if adjusted.bits() != 0 {
+                let _ = qobject::export_manager_export_actions(adjusted.bits() as i32, &url);
+            }
+            if close_after_ocr {
+                self.as_mut().rust_mut().quit_after_ocr = true;
+            }
+            eprintln!(
+                "OCR_EVENT accepted rect={},{} {}x{} actions={} adjusted={} closeAfterOcr={}",
+                x,
+                y,
+                width,
+                height,
+                base_actions,
+                adjusted.bits(),
+                close_after_ocr
+            );
             return;
         }
-        self.as_mut().rust_mut().ocr_export_in_progress = false;
-        let close_after_ocr = crate::config::load_settings().general.close_after_ocr;
+        // Aceite de seleção fora do OCR (modo imagem): somente quando há uma
+        // sessão de captura ativa (setCaptureImage/editExistingImage/captura
+        // real). Em probes de overlay sem captura o sinal accepted é observado
+        // sem efeitos colaterais de exportação.
+        if !self.as_ref().rust().capture_session_active {
+            return;
+        }
+        self.as_mut().rust_mut().capture_session_active = false;
+        if self.as_ref().rust().videoMode {
+            eprintln!(
+                "CAPTURE_EVENT accepted video region rect={},{} {}x{} actions={}",
+                x, y, width, height, actions
+            );
+            return;
+        }
+        let settings = crate::config::load_settings();
         qobject::close_capture_windows();
-        qobject::annotation_crop_canvas(x, y, width, height);
+        let cropped = qobject::annotation_crop_canvas(x, y, width, height);
         let base_actions = if (actions & ExportAction::ANY_ACTION.bits() as i32) != 0 {
             actions
         } else {
             qobject::export_manager_auto_export_actions()
         };
-        let adjusted = spectacle_export::adjust_actions_for_ocr_export(
-            ExportAction::from_bits((base_actions & 0xFF) as u8),
-            close_after_ocr,
+        let export_actions = ExportAction::from_bits((base_actions & 0xFF) as u8);
+        let will_quit = spectacle_export::should_quit_after_export(
+            export_actions,
+            settings.gui.quit_after_save_copy_export,
         );
-        qobject::show_ocr_viewer();
-        if adjusted.bits() != 0 {
-            let url = QString::from("");
-            let _ = qobject::export_manager_export_actions(adjusted.bits() as i32, &url);
+        if !will_quit {
+            qobject::show_ocr_viewer();
+            qobject::set_viewer_annotating(false);
+            let no_name = QString::from("");
+            qobject::set_viewer_title(2, &no_name);
         }
-        if close_after_ocr {
-            self.as_mut().rust_mut().quit_after_ocr = true;
+        let url = self.as_ref().rust().edit_existing_url.clone();
+        if export_actions.bits() != 0 {
+            let _ = qobject::export_manager_export_actions(export_actions.bits() as i32, &url);
         }
         eprintln!(
-            "OCR_EVENT accepted rect={},{} {}x{} actions={} adjusted={} closeAfterOcr={}",
+            "CAPTURE_EVENT accepted rect={},{} {}x{} cropped={} actions={} willQuit={}",
             x,
             y,
             width,
             height,
-            base_actions,
-            adjusted.bits(),
-            close_after_ocr
+            cropped,
+            export_actions.bits(),
+            will_quit
         );
     }
 

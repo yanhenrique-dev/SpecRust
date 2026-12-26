@@ -180,6 +180,12 @@ public Q_SLOTS:
     void showColorDialog(int option);
     void showPrintDialog();
 
+public:
+    // Define o título da janela a partir de um preset (ex.: viewer "Unsaved*" ou
+    // nome do arquivo em `-E`). Diferente de setTitleForAll, vale também para
+    // janelas Viewer/Diálogo fora de s_captureWindows.
+    void applyTitlePreset(TitlePreset preset, const QString &fileName = QString());
+
 Q_SIGNALS:
     void annotatingChanged();
     void logicalXChanged();

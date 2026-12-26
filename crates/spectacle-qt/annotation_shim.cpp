@@ -8,12 +8,19 @@
 #include <QObject>
 #include <QPointF>
 #include <QPointer>
+#include <QQmlEngine>
 #include <QRectF>
 #include <QTimer>
 #include <QUrl>
 #include <QVariant>
 #include <QWindow>
 #include <memory>
+
+#ifdef SPECTACLE_QT_KF6_CONFIG
+#include <KConfig>
+#include <KConfigGroup>
+#include <KSharedConfig>
+#endif
 
 #include "core_factory.h"
 
@@ -29,11 +36,27 @@ QMetaObject::Connection g_repaintConnection;
 QMetaObject::Connection g_timerConnection;
 int g_syncCount = 0;
 int g_repaintCount = 0;
+#ifdef SPECTACLE_QT_KF6_CONFIG
+bool g_annotationConfigInitialized = false;
+QString g_annotationConfigPath;
+#endif
 
 #ifdef SPECTACLE_QT_KQUICKIMAGEEDITOR
 AnnotationDocument *annotationDocument()
 {
     return qobject_cast<AnnotationDocument *>(g_document.data());
+}
+#endif
+
+#ifdef SPECTACLE_QT_KF6_CONFIG
+QObject *annotationConfigObject()
+{
+    QQmlEngine *engine = g_document ? qmlEngine(g_document.data()) : nullptr;
+    if (!engine) {
+        return nullptr;
+    }
+    return engine->singletonInstance<QObject *>(QStringLiteral("org.kde.kquickimageeditor"),
+                                                QStringLiteral("AnnotationConfig"));
 }
 #endif
 
@@ -315,6 +338,90 @@ bool spectacle_qt_annotation_attached()
 QVariant spectacle_qt_annotation_document_variant()
 {
     return QVariant::fromValue<QObject *>(g_document.data());
+}
+
+void spectacle_qt_annotation_init_config(const QString &path)
+{
+#ifdef SPECTACLE_QT_KF6_CONFIG
+    if (path.isEmpty()) {
+        return;
+    }
+    if (g_annotationConfigInitialized && g_annotationConfigPath == path) {
+        return;
+    }
+    // O AnnotationConfig do KQuickImageEditor abre KSharedConfig::openConfig()
+    // sem caminho; setMainConfigName aponta esse KConfig para o mesmo
+    // spectaclerc usado pelo SettingsStore (SPECTACLE_CONFIG nos probes).
+    KConfig::setMainConfigName(path);
+    g_annotationConfigPath = path;
+    g_annotationConfigInitialized = true;
+#else
+    Q_UNUSED(path);
+#endif
+}
+
+bool spectacle_qt_annotation_config_available()
+{
+#ifdef SPECTACLE_QT_KF6_CONFIG
+    return annotationConfigObject() != nullptr;
+#else
+    return false;
+#endif
+}
+
+bool spectacle_qt_annotation_save_config()
+{
+#ifdef SPECTACLE_QT_KF6_CONFIG
+    QObject *config = annotationConfigObject();
+    if (!config) {
+        return false;
+    }
+    auto shared = KSharedConfig::openConfig();
+    if (shared) {
+        // Relê o disco antes de gravar para preservar grupos alterados pelo
+        // SettingsStore (ex.: [General]) desde a abertura do KConfig.
+        shared->reparseConfiguration();
+    }
+    bool saved = false;
+    const bool invoked = QMetaObject::invokeMethod(config,
+                                                   "save",
+                                                   Qt::DirectConnection,
+                                                   Q_RETURN_ARG(bool, saved));
+    if (shared) {
+        shared->syncNow();
+    }
+    return invoked && saved;
+#else
+    return false;
+#endif
+}
+
+bool spectacle_qt_annotation_reload_config()
+{
+#ifdef SPECTACLE_QT_KF6_CONFIG
+    auto shared = KSharedConfig::openConfig();
+    if (!shared) {
+        return false;
+    }
+    shared->reparseConfiguration();
+    return true;
+#else
+    return false;
+#endif
+}
+
+QString spectacle_qt_annotation_config_value(const QString &key)
+{
+#ifdef SPECTACLE_QT_KF6_CONFIG
+    auto shared = KSharedConfig::openConfig();
+    if (!shared) {
+        return QString();
+    }
+    return shared->group(QStringLiteral("Annotations")).readEntry(key, QString());
+#else
+    Q_UNUSED(key);
+    return QString();
+#endif
 }
 
 bool spectacle_qt_annotation_timer_active()

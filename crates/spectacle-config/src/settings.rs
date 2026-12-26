@@ -1019,6 +1019,18 @@ impl SettingsStore {
     /// Apply typed settings onto the preserved KConfig file and write atomically.
     pub fn save_to(&mut self, path: impl AsRef<Path>) -> Result<(), ConfigError> {
         let path = path.as_ref().to_path_buf();
+        // O KQuickImageEditor (`AnnotationConfig`) grava `[Annotations]`
+        // diretamente no mesmo `spectaclerc` via KConfig, fora do schema
+        // tipado. Preserva a versão mais recente do disco para que um save do
+        // Rust não sobrescreva preferências de ferramenta alteradas na sessão.
+        if let Ok(disk_text) = fs::read_to_string(&path) {
+            let disk = KConfigFile::parse(&disk_text);
+            if let Some(annotations) = disk.group("Annotations") {
+                let group = self.file.group_mut("Annotations");
+                group.clear();
+                group.extend(annotations.clone());
+            }
+        }
         self.settings.apply_to_kconfig(&mut self.file);
         let rendered = self.file.render();
         atomic_write(&path, rendered.as_bytes())?;
@@ -1419,6 +1431,32 @@ translatedScreenshotsFolder=Ignored
             reopened.file().get_raw("Annotations", "textFont"),
             Some("Noto Sans")
         );
+    }
+
+    #[test]
+    fn save_preserves_annotations_written_externally_by_kconfig() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("spectaclerc");
+        fs::write(
+            &path,
+            "[Annotations]\nfreehandStrokeWidth=37\nrectangleFillColor=17,34,51,128\n\n[General]\nautoSaveImage=false\n",
+        )
+        .unwrap();
+        // Store aberto antes da alteração externa (snapshot antigo em memória).
+        let mut store = SettingsStore::from_text("[Annotations]\nfreehandStrokeWidth=1\n", locs());
+        store.settings_mut().general.close_after_ocr = true;
+        store.save_to(&path).unwrap();
+        let saved = fs::read_to_string(&path).unwrap();
+        let reparsed = KConfigFile::parse(&saved);
+        assert_eq!(
+            reparsed.get_raw("Annotations", "freehandStrokeWidth"),
+            Some("37")
+        );
+        assert_eq!(
+            reparsed.get_raw("Annotations", "rectangleFillColor"),
+            Some("17,34,51,128")
+        );
+        assert_eq!(reparsed.get_raw("General", "closeAfterOcr"), Some("true"));
     }
 
     #[test]

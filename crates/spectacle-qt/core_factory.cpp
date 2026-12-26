@@ -1,5 +1,6 @@
 #include "core_factory.h"
 
+#include <QDir>
 #include <QGuiApplication>
 #include <QList>
 #include <QMetaObject>
@@ -183,6 +184,15 @@ void spectacle_qt_inline_message_push_text(const QString &text, int type, int su
                               Q_ARG(int, subtype),
                               Q_ARG(int, 0),
                               Q_ARG(int, 0));
+}
+
+void spectacle_qt_inline_message_clear()
+{
+    QObject *object = g_inlineMessageModel.data();
+    if (!object) {
+        return;
+    }
+    QMetaObject::invokeMethod(object, "clear", Qt::DirectConnection);
 }
 
 void spectacle_qt_register_export_manager(std::size_t manager)
@@ -538,6 +548,32 @@ bool spectacle_qt_core_viewer_visible()
     return g_ocrViewerWindow && g_ocrViewerWindow->isVisible();
 }
 
+QString spectacle_qt_core_viewer_title()
+{
+    return g_ocrViewerWindow ? g_ocrViewerWindow->title() : QString();
+}
+
+void spectacle_qt_core_set_viewer_title(int preset, const QString &fileName)
+{
+    if (!g_ocrViewerWindow) {
+        return;
+    }
+    g_ocrViewerWindow->applyTitlePreset(static_cast<CaptureWindow::TitlePreset>(preset),
+                                        fileName);
+}
+
+void spectacle_qt_core_set_viewer_annotating(bool annotating)
+{
+    if (g_ocrViewerWindow) {
+        g_ocrViewerWindow->setAnnotating(annotating);
+    }
+}
+
+bool spectacle_qt_core_viewer_annotating()
+{
+    return g_ocrViewerWindow && g_ocrViewerWindow->isAnnotating();
+}
+
 int spectacle_qt_core_visible_capture_windows()
 {
     int count = 0;
@@ -557,6 +593,26 @@ void spectacle_qt_core_close_capture_windows()
     if (g_ocrViewerWindow) {
         g_ocrViewerWindow->close();
     }
+}
+
+// Mesmo caminho de `spectacle-qt/src/config.rs::config_path`
+// (`SPECTACLE_CONFIG` ou `$XDG_CONFIG_HOME/spectaclerc` / `$HOME/.config/spectaclerc`).
+QString spectacle_qt_config_path()
+{
+    const QByteArray overridePath = qgetenv("SPECTACLE_CONFIG");
+    if (!overridePath.isEmpty()) {
+        return QString::fromLocal8Bit(overridePath);
+    }
+    const QByteArray configHome = qgetenv("XDG_CONFIG_HOME");
+    if (!configHome.isEmpty()) {
+        return QDir(QString::fromLocal8Bit(configHome)).filePath(QStringLiteral("spectaclerc"));
+    }
+    const QByteArray home = qgetenv("HOME");
+    if (!home.isEmpty()) {
+        return QDir(QString::fromLocal8Bit(home) + QStringLiteral("/.config"))
+            .filePath(QStringLiteral("spectaclerc"));
+    }
+    return QDir::current().filePath(QStringLiteral("spectaclerc"));
 }
 
 int spectacle_qt_export_manager_auto_export_actions()
