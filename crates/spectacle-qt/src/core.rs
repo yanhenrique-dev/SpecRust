@@ -124,6 +124,12 @@ pub mod qobject {
         fn set_viewer_annotating(annotating: bool);
         #[cxx_name = "spectacle_qt_core_close_capture_windows"]
         fn close_capture_windows();
+        #[cxx_name = "spectacle_qt_core_begin_recording_region"]
+        fn core_begin_recording_region();
+        #[cxx_name = "spectacle_qt_core_show_recording_overlays"]
+        fn show_recording_overlays();
+        #[cxx_name = "spectacle_qt_core_close_recording_overlays"]
+        fn close_recording_overlays();
         #[cxx_name = "spectacle_qt_export_manager_auto_export_actions"]
         fn export_manager_auto_export_actions() -> i32;
         #[cxx_name = "spectacle_qt_export_manager_export_actions"]
@@ -232,6 +238,15 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "startRecording"]
         fn start_recording(self: Pin<&mut Self>, mode: i32, withPointer: bool);
+
+        #[qinvokable]
+        #[cxx_name = "startRecordingWithOutput"]
+        fn start_recording_with_output(
+            self: Pin<&mut Self>,
+            mode: i32,
+            withPointer: bool,
+            outputUrl: &QString,
+        );
 
         #[qinvokable]
         #[cxx_name = "finishRecording"]
@@ -401,6 +416,19 @@ pub mod qobject {
         fn start_recording(self: Pin<&mut Self>, mode: i32, withPointer: bool);
 
         #[qinvokable]
+        #[cxx_name = "startRecordingWithOutput"]
+        fn start_recording_with_output(
+            self: Pin<&mut Self>,
+            mode: i32,
+            withPointer: bool,
+            outputUrl: &QString,
+        );
+
+        #[qinvokable]
+        #[cxx_name = "beginRecordingRegion"]
+        fn begin_recording_region(self: Pin<&mut Self>);
+
+        #[qinvokable]
         #[cxx_name = "finishRecording"]
         fn finish_recording(self: Pin<&mut Self>);
 
@@ -428,6 +456,14 @@ pub mod qobject {
     impl cxx_qt::Initialize for SpectacleCore {}
 }
 
+#[derive(Debug, Clone)]
+struct PendingRegionRecording {
+    mode_bits: i32,
+    with_pointer: bool,
+    settings: RecordingSettings,
+    output_url: Option<String>,
+}
+
 #[allow(non_snake_case)]
 pub struct VideoPlatformRust {
     pub isRecording: bool,
@@ -436,6 +472,8 @@ pub struct VideoPlatformRust {
     pub recordingState: i32,
     pub recordedTime: i64,
     runtime: RecordingRuntime,
+    pending_region: Option<PendingRegionRecording>,
+    locker_active: bool,
 }
 
 impl Default for VideoPlatformRust {
@@ -447,6 +485,8 @@ impl Default for VideoPlatformRust {
             recordingState: 0,
             recordedTime: 0,
             runtime: RecordingRuntime::new(),
+            pending_region: None,
+            locker_active: false,
         }
     }
 }
@@ -490,22 +530,100 @@ impl qobject::VideoPlatform {
     }
 
     pub fn start_recording(mut self: Pin<&mut Self>, mode: i32, with_pointer: bool) {
+        let empty = QString::from("");
+        self.as_mut()
+            .start_recording_with_output(mode, with_pointer, &empty);
+    }
+
+    pub fn start_recording_with_output(
+        mut self: Pin<&mut Self>,
+        mode: i32,
+        with_pointer: bool,
+        output_url: &QString,
+    ) {
         let owner = video_platform_owner(self.as_mut());
+        let output = String::from(output_url);
+        let output_opt = if output.trim().is_empty() {
+            None
+        } else {
+            Some(output)
+        };
         let settings = crate::config::load_settings();
         let recording_settings = RecordingSettings {
             format: settings.video_save.preferred_video_format,
             record_system_audio: settings.gui.video_record_system_audio,
             record_microphone: settings.gui.video_record_microphone,
         };
+        // REC-32: X11/Null falha com a mensagem do VideoPlatformNull antes de
+        // tocar no backend/recorder (o modo fake continua disponível p/ probes).
+        let platform = recording::platform_name();
+        if !self.as_ref().rust().runtime.is_fake()
+            && let Some(message) = recording::platform_recording_message(&platform)
+        {
+            let events = [RecordEvent::RecordingFailed(message.to_string())];
+            self.as_mut().apply_recording_events(owner, &events);
+            return;
+        }
+        let region_mode = spectacle_record::recording_mode_for_bit(mode as u8)
+            == Some(spectacle_record::RecordingMode::Region);
         let (events, starting) = {
             let mut rust = self.as_mut().rust_mut();
-            let events = rust.runtime.start(mode, with_pointer, recording_settings);
+            rust.pending_region = region_mode.then(|| PendingRegionRecording {
+                mode_bits: mode,
+                with_pointer,
+                settings: recording_settings,
+                output_url: output_opt.clone(),
+            });
+            let events = rust.runtime.start(
+                mode,
+                with_pointer,
+                recording_settings,
+                output_opt.as_deref(),
+                None,
+            );
             (events, rust.runtime.is_starting())
         };
         self.as_mut().apply_recording_events(owner, &events);
-        // O stream Wayland/PipeWire só entrega node/serial e muda o estado do
-        // recorder via `recordingTick`; agenda um tick curto até entrar em
-        // Recording (o timer é trocado para 1 s ao atingir esse estado).
+        if starting {
+            recording::timer_start(owner, 50);
+        }
+    }
+
+    pub fn start_region_recording(
+        mut self: Pin<&mut Self>,
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+    ) {
+        let owner = video_platform_owner(self.as_mut());
+        let pending = self.as_mut().rust_mut().pending_region.take();
+        let settings = pending.as_ref().map(|p| p.settings).unwrap_or_else(|| {
+            let settings = crate::config::load_settings();
+            RecordingSettings {
+                format: settings.video_save.preferred_video_format,
+                record_system_audio: settings.gui.video_record_system_audio,
+                record_microphone: settings.gui.video_record_microphone,
+            }
+        });
+        let mode_bits = pending
+            .as_ref()
+            .map(|p| p.mode_bits)
+            .unwrap_or(spectacle_record::RecordingMode::Region as i32);
+        let with_pointer = pending.as_ref().is_some_and(|p| p.with_pointer);
+        let output_url = pending.and_then(|p| p.output_url);
+        let (events, starting) = {
+            let mut rust = self.as_mut().rust_mut();
+            let events = rust.runtime.start(
+                mode_bits,
+                with_pointer,
+                settings,
+                output_url.as_deref(),
+                Some((x, y, width, height)),
+            );
+            (events, rust.runtime.is_starting())
+        };
+        self.as_mut().apply_recording_events(owner, &events);
         if starting {
             recording::timer_start(owner, 50);
         }
@@ -554,6 +672,16 @@ impl qobject::VideoPlatform {
         let owner = video_platform_owner(self.as_mut());
         recording::timer_stop(owner);
         recording::tray_update(owner, 0, false, "");
+        let release_locker = {
+            let mut rust = self.as_mut().rust_mut();
+            let held = rust.locker_active;
+            rust.locker_active = false;
+            rust.pending_region = None;
+            held
+        };
+        if release_locker {
+            recording::locker_set(false);
+        }
         {
             let mut rust = self.as_mut().rust_mut();
             rust.runtime.set_fake(enabled);
@@ -581,16 +709,46 @@ impl qobject::VideoPlatform {
     fn apply_recording_events(mut self: Pin<&mut Self>, owner: usize, events: &[RecordEvent]) {
         let mut new_state: Option<i32> = None;
         let mut new_time: Option<i64> = None;
+        let mut locker_change: Option<bool> = None;
         for event in events {
             match event {
                 RecordEvent::RegionRequested => {
                     eprintln!("RECORDING_EVENT region requested");
+                    qobject::core_begin_recording_region();
+                }
+                RecordEvent::MinimizeWindows {
+                    rect,
+                    caption,
+                    desktop_file,
+                    is_spectacle_target,
+                } => {
+                    if *is_spectacle_target {
+                        eprintln!(
+                            "RECORDING_EVENT minimize skipped target=spectacle caption={:?} desktop={:?}",
+                            caption, desktop_file
+                        );
+                    } else {
+                        let count = recording::minimize_intersecting(
+                            rect.x,
+                            rect.y,
+                            rect.width,
+                            rect.height,
+                        );
+                        eprintln!(
+                            "RECORDING_EVENT minimize rect={},{} {}x{} count={} caption={:?} desktop={:?}",
+                            rect.x, rect.y, rect.width, rect.height, count, caption, desktop_file
+                        );
+                    }
                 }
                 RecordEvent::RecordingCanceled(message) => {
                     eprintln!("RECORDING_EVENT canceled: {message}");
+                    crate::capture_flow::request_recording_finished();
+                    locker_change = Some(false);
                     new_state = Some(0);
                 }
                 RecordEvent::RecordingFailed(message) => {
+                    crate::capture_flow::request_recording_finished();
+                    locker_change = Some(false);
                     eprintln!("RECORDING_EVENT failed: {message}");
                     let translated = crate::i18n::tr_any(message);
                     let text = QString::from(translated.as_str());
@@ -602,6 +760,8 @@ impl qobject::VideoPlatform {
                     new_state = Some(0);
                 }
                 RecordEvent::RecordingSaved(path) => {
+                    crate::capture_flow::request_recording_finished();
+                    locker_change = Some(false);
                     let temp_text = path.to_string_lossy().into_owned();
                     let temp_q = QString::from(temp_text.as_str());
                     let mode_label = match self.as_ref().rust().runtime.mode() {
@@ -626,6 +786,9 @@ impl qobject::VideoPlatform {
                     }
                 }
                 RecordEvent::RecordingStateChanged(state) => {
+                    if *state == SessionState::Recording {
+                        locker_change = Some(true);
+                    }
                     new_state = Some(match state {
                         SessionState::NotRecording => 0,
                         SessionState::Recording => 1,
@@ -636,6 +799,27 @@ impl qobject::VideoPlatform {
                 RecordEvent::RecordedTimeChanged(ms) => {
                     new_time = Some(*ms);
                 }
+            }
+        }
+        if let Some(active) = locker_change {
+            let changed = {
+                let mut rust = self.as_mut().rust_mut();
+                if active {
+                    if rust.locker_active {
+                        false
+                    } else {
+                        rust.locker_active = true;
+                        true
+                    }
+                } else if rust.locker_active {
+                    rust.locker_active = false;
+                    true
+                } else {
+                    false
+                }
+            };
+            if changed {
+                recording::locker_set(active);
             }
         }
         if let Some(ms) = new_time {
@@ -751,6 +935,7 @@ pub struct SpectacleCoreRust {
     ocr_export_in_progress: bool,
     quit_after_ocr: bool,
     capture_session_active: bool,
+    recording_region_active: bool,
     edit_existing_url: QString,
 }
 
@@ -773,6 +958,7 @@ impl Default for SpectacleCoreRust {
             ocr_export_in_progress: false,
             quit_after_ocr: false,
             capture_session_active: false,
+            recording_region_active: false,
             edit_existing_url: QString::from(""),
         }
     }
@@ -1234,6 +1420,22 @@ impl qobject::SpectacleCore {
             );
             return;
         }
+        // REC-05: overlay em modo vídeo (Region sem rect) devolve o rect;
+        // inicia a gravação de região com o output pendente.
+        if self.as_ref().rust().recording_region_active {
+            self.as_mut().rust_mut().recording_region_active = false;
+            qobject::close_recording_overlays();
+            let pointer = self.as_ref().rust().videoPlatform;
+            if !pointer.is_null() {
+                let video_platform = unsafe { Pin::new_unchecked(&mut *pointer) };
+                video_platform.start_region_recording(x, y, width, height);
+            }
+            eprintln!(
+                "CAPTURE_EVENT accepted video recording region rect={},{} {}x{} actions={}",
+                x, y, width, height, actions
+            );
+            return;
+        }
         // Aceite de seleção fora do OCR (modo imagem): somente quando há uma
         // sessão de captura ativa (setCaptureImage/editExistingImage/captura
         // real). Em probes de overlay sem captura o sinal accepted é observado
@@ -1358,6 +1560,28 @@ impl qobject::SpectacleCore {
             let video_platform = unsafe { Pin::new_unchecked(&mut *pointer) };
             video_platform.start_recording(mode, with_pointer);
         }
+    }
+    pub fn start_recording_with_output(
+        self: Pin<&mut Self>,
+        mode: i32,
+        with_pointer: bool,
+        output_url: &QString,
+    ) {
+        let pointer = self.as_ref().rust().videoPlatform;
+        if !pointer.is_null() {
+            let video_platform = unsafe { Pin::new_unchecked(&mut *pointer) };
+            video_platform.start_recording_with_output(mode, with_pointer, output_url);
+        }
+    }
+    pub fn begin_recording_region(mut self: Pin<&mut Self>) {
+        {
+            let mut rust = self.as_mut().rust_mut();
+            rust.recording_region_active = true;
+            rust.videoMode = true;
+        }
+        self.as_mut().videoMode_changed();
+        qobject::show_recording_overlays();
+        eprintln!("RECORDING_EVENT region overlay");
     }
     pub fn finish_recording(self: Pin<&mut Self>) {
         let pointer = self.as_ref().rust().videoPlatform;

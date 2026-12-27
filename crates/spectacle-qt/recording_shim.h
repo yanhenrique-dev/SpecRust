@@ -47,3 +47,19 @@ void spectacle_qt_recording_tray_update(std::size_t ownerAddress,
 bool spectacle_qt_recording_tray_active();
 QString spectacle_qt_recording_tray_title();
 QString spectacle_qt_recording_tray_subtitle();
+QString spectacle_qt_recording_tray_icon_mode();
+QString spectacle_qt_recording_tray_icon_name();
+bool spectacle_qt_recording_tray_fallback_message();
+bool spectacle_qt_recording_webp_supported();
+void spectacle_qt_recording_tray_activate();
+
+// REC-08/10/17/32/38: ambiente da plataforma, minimização de janelas e
+// locker de event loop da gravação.
+QString spectacle_qt_recording_platform_name();
+QString spectacle_qt_recording_desktop_file();
+void spectacle_qt_recording_minimize_intersecting(int x, int y, int width, int height);
+int spectacle_qt_recording_minimized_count();
+QString spectacle_qt_recording_minimized_names();
+void spectacle_qt_recording_reset_minimized_log();
+void spectacle_qt_recording_locker_set(bool active);
+bool spectacle_qt_recording_locker_active();

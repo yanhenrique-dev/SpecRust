@@ -93,14 +93,17 @@ bool spectacle_qt_main_edit_existing(const QString &path)
     return ok;
 }
 
-bool spectacle_qt_main_start_recording(int mode, bool with_pointer)
+bool spectacle_qt_main_start_recording(int mode,
+                                       bool with_pointer,
+                                       const QString &output_url)
 {
     QObject *core = spectacleCoreObject();
     if (!core) {
         return false;
     }
-    return QMetaObject::invokeMethod(core, "startRecording", Qt::DirectConnection,
-                                     Q_ARG(int, mode), Q_ARG(bool, with_pointer));
+    return QMetaObject::invokeMethod(core, "startRecordingWithOutput", Qt::DirectConnection,
+                                     Q_ARG(int, mode), Q_ARG(bool, with_pointer),
+                                     Q_ARG(QString, output_url));
 }
 
 void spectacle_qt_main_finish_recording()

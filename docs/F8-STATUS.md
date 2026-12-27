@@ -34,6 +34,18 @@
   - **UIV:** `pages_probe` cobre header ButtonGrid/separador, Undo/Redo só em `annotating` (autoRepeat e profundidade via `annotation_probe`), visibilidade/habilitação de Save/SaveAs/Copy/OCR/Copy Location/Export/Edit conforme imagem/vídeo/OCR, Edit checkable alternando `annotating`, menus New Screenshot/New Recording/Options com `Accessible.role: ButtonMenu`/`down`, tooltip de gravação sem suporte, zoom (fit/min/max, SpinBox 25 com sufixo %, alinhamento à direita, tooltip “Image Zoom”, Ctrl+wheel 120, pinch, Ctrl+/- e clamp), CropTool/dica (via `annotation_probe`), drag/DnD e cursores mão aberta/fechada com/sem pan, mensagens inline ancoradas à direita da barra, Loader alternando ScreenshotView/RecordingView, barras ocultas em normal/vídeo, títulos Timer/Unsaved/Saved/Modified/Previous/default, atalhos Save/SaveAs/Copy/Print/Preferences/Ctrl+N/F1/Esc, resize refletindo no root, RTL do viewer/barras e erro de captura abrindo DialogPage com mensagem inline de erro.
   - **Correções de runtime:** `CaptureWindow` agora mantém registro de todas as janelas (`s_windows`) separado das janelas de captura overlay (`s_captureWindows`), permitindo `setTitleForAll`/`closeAll`/`instances` em viewer/diálogo sem afetar a sincronização multi-tela do overlay; `set_capture_delay`/`cancel_screenshot` expostos por `main_runtime`; campos de templates de imagem/vídeo e atalhos ganharam `TextContextMenuConnection`.
 
+- **Situação (F9.4 — REC 38/38):** fechamento dos 11 itens restantes de gravação:
+  - **REC-05:** `RecordEvent::RegionRequested` abre `CaptureOverlay` em modo vídeo via `spectacle_qt_core_show_recording_overlays` (suporte a `SPECTACLE_REGION_FAKE_RECT`); o aceite do overlay (`recording_region_active`) inicia a gravação Region com o rect selecionado e output pendente (`start_region_recording`), fechando os overlays com `deleteLater`.
+  - **REC-08/10:** `RecordingController` emite `RecordEvent::MinimizeWindows { rect, caption, desktop_file, is_spectacle_target }` para Screen/Window; `WindowInfo` (uuid/geometria/caption/desktopFile) é repassado e window do Spectacle não minimiza; `recording_shim` minimiza janelas visíveis intersectantes (fullscreen escondido antes, `CaptureWindow` preservado), testado com janelas reais.
+  - **REC-12:** streams Wayland reais validados no KWin 6.8.4 virtual para `stream_output` (Screen 320×200), `stream_region` (Region 120×80) e `stream_window` (Window 320×200, VP9 WebM).
+  - **REC-16:** áudio é filtrado por formato no controller e no core (`WebP` ignora `videoRecordSystemAudio`/`videoRecordMicrophone`, título/tray sem “with Sound”).
+  - **REC-17:** `startRecordingWithOutput`/`-o` aceita arquivo local (formato pela extensão), rejeita URL remota e extensão desconhecida; sem URL usa template `videoFilenameTemplate` dentro do workspace `Spectacle.XXXXXX`, depois movido/exportado.
+  - **REC-24:** ativação durante gravação finaliza (teste do `AppActor`, probe main com `RecordRegion` + segunda instância `-l`).
+  - **REC-26:** bandeja SNI anima `256-status-media-recording-started` → `pulse` com pausa estática, fallback `media-record` + aviso quando WebP não suportado, e clique em `activateRequested` finaliza a gravação.
+  - **REC-31:** aba Recording e menu New Recording já cobertos por UID/UIV (desabilitados sem suporte + tooltip).
+  - **REC-32:** `VideoPlatformNull` em X11 emite “Screen recording is not available on X11.” antes do backend (validado sob Xvfb/xcb) e o main limpa o keepalive de gravação.
+  - **REC-38:** locker de event loop da gravação (hold em Recording, release em salvo/cancelado/falha), limpeza de tray/timer e `AppActor::recording_finished()` consumido pelo loop principal.
+
 ## Implementado (F8.1)
 
 Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacle-ipc`, `spectacle-cli`, `spectacle-config`, `spectacle-capture`, `spectacle-domain`).
@@ -119,6 +131,17 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 - Arquivos: `crates/spectacle-qt/pages_selftest.cpp`, `crates/spectacle-qt/src/qml_tooltips.rs`, `crates/spectacle-qt/src/capture_flow.rs`, `crates/spectacle-qt/src/bin/spectacle.rs`, `crates/spectacle-qt/src/core.rs`, `crates/spectacle-qt/src/main_runtime.rs`, `crates/spectacle-qt/main_runtime.cpp/.h`, `crates/spectacle-qt/capture_window.cpp/.h`, `crates/spectacle-qt/qml/{DialogPage,ViewerPage,ScreenshotView,RecordingView,DelaySpinBox,ImageSaveOptionsPage,VideoSaveOptionsPage,ShortcutsOptionsPage,*MenuButton}.qml`, `scripts/f82_main_probe.sh`.
 - Matriz: **445/495 verdes** — UID **24/24** e UIV **36/36**; restantes: CAP 0/36, OVL 35/38 (OVL-01/28/29), REC 27/38.
 
+
+## Evidências F9.4
+
+- `fixtures/spikes/spectacle-qt-export.log`: **147/0** — `recording_locker_held_and_tray_icon_mode`, `recording_tray_click_finishes`, `recording_tray_fallback_without_webp`, `recording_audio_gated_by_format_in_core`, `recording_explicit_output_url_moves_and_formats`, `recording_output_url_errors`, `recording_minimize_intersecting_windows`, `recording_saved_sets_video_mode_and_tray_cleanup` (nome por template).
+- `fixtures/spikes/spectacle-main-probe.log`: REC-05/24 (`RECORDING_EVENT region overlay`, `CAPTURE_EVENT accepted video recording region rect=10,20 120x80`, `RECORDING_EVENT saved+exported`, `SPECTACLE_MAIN_RECORDING finished`, arquivo `fake-recording`) e REC-32 X11 (`RECORDING_EVENT failed: Screen recording is not available on X11.`, `keepalive=none`).
+- `fixtures/spikes/f84-kwin-live-probe.log`: KWin virtual headless com stream_output (Screen VP9 320×200), stream_region (Region VP9 120×80) e stream_window (Window VP9 320×200, minimize skipped para a própria janela Spectacle).
+- `fixtures/spikes/spectacle-record-kwin-crate.log` (**45 testes**), `fixtures/spikes/spectacle-app-crate.log` (**17 testes**), testes de `recording.rs`/`capture_flow.rs`.
+- Regressões: overlay **80/0**, pages **161/0**, annotation **72/0**, ocr **63/0**, settings **27/0**, i18n **28/0**, sys **7/0**, workspace **470 testes**, `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
+- Arquivos: `crates/spectacle-record-kwin/src/{types,controller}.rs`, `crates/spectacle-app/src/lib.rs`, `crates/spectacle-qt/src/{recording,core,capture_flow,main_runtime,bin/spectacle}.rs`, `crates/spectacle-qt/{recording_shim.cpp,recording_shim.h,core_factory.cpp,core_factory.h,main_runtime.cpp,export_selftest.cpp}`, `scripts/f82_main_probe.sh`, `scripts/kwin_live_probe.sh`.
+- Matriz: **456/495 verdes** — REC **38/38**; restantes: CAP 0/36, OVL 35/38 (OVL-01/28/29).
+
 ## Próximos passos (pós-F8)
 
 1. F8.6 fechada: PKG 14/14, overlay de região real e KWin→PipeWire ao vivo validados em KWin virtual headless. O cutover final (trocar o pacote `spectacle`/`replaces/conflicts`) continua restrito ao release final (F9/QA) e o workflow de release deve ser exercitado em CI real com tag.
@@ -132,5 +155,5 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 
 ## Próximos passos F9 (atualizado)
 
-1. UID/UIV fechadas (24/24 e 36/36); EXP 46/46. Restam REC 27/38 (REC-05/08/10/12/16/17/24/26/31/32/38), OVL-01/28/29 (multi-tela/recorte e overlay de gravação de região/LayerShell, integra REC-05) e CAP 0/36; matriz **445/495**.
+1. UID/UIV, EXP e REC fechadas (24/24, 36/36, 46/46, 38/38). Restam OVL-01/28/29 (multi-tela/recorte e overlay de gravação de região/LayerShell persistente/input transparente) e CAP 0/36; matriz **456/495**.
 2. QA final: CI real do workflow de release, build Flatpak real, teste em desktop Wayland/KWin físico e cutover final de pacote.

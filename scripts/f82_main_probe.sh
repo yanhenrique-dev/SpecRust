@@ -181,3 +181,48 @@ grep -E "SPECTACLE_MAIN_CMD capture|SPECTACLE_MAIN_CAPTURE_ERROR|SPECTACLE_ERROR
 ' 2>/dev/null
 )"
 echo "$errviewout"
+
+echo
+echo "## REC-05/24: gravação Region via overlay em modo vídeo + ativação durante gravação finaliza"
+recout="$(
+dbus-run-session -- bash -c '
+work="'"$tmp"'"
+mkdir -p "$work/rec-shots"
+cat > "$work/record.spectaclerc" <<RC
+[VideoSave]
+videoSaveLocation=file://$work/rec-shots/
+videoFilenameTemplate=Screencast_<yyyy><MM><dd>_<HH><mm><ss>
+RC
+export LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 SPECTACLE_CONFIG="$work/record.spectaclerc"
+export SPECTACLE_RECORD_FAKE=1 SPECTACLE_REGION_FAKE_RECT=10,20,120,80 SPECTACLE_MAIN_NO_KGLOBALACCEL=1
+export SPECTACLE_MAIN_PROBE_TIMEOUT_MS=1800
+'"$bin"' --dbus > "$work/record-region.log" 2>&1 &
+pid=$!
+sleep 0.4
+gdbus call --session --dest org.kde.Spectacle --object-path / \
+  --method org.kde.Spectacle.RecordRegion 0 >/dev/null 2>&1
+echo record_region_gdbus_exit=$?
+sleep 0.7
+timeout 5 '"$bin"' -l > "$work/record-activate.log" 2>&1
+echo record_activate_exit=$?
+wait "$pid"
+echo record_region_exit=$?
+grep -E "SPECTACLE_MAIN_CMD start_recording|SPECTACLE_MAIN_CMD finish_recording|RECORDING_EVENT (region requested|region overlay|output path|locker|tray_icon|saved)|CAPTURE_EVENT accepted video recording region|SPECTACLE_MAIN_RECORDING|SPECTACLE_MAIN_KEEPALIVE" "$work/record-region.log" || true
+shot="$(find "$work/rec-shots" -name "*.webm" | head -1 || true)"
+if [ -n "$shot" ]; then
+  echo "record_region_file=$(basename "$shot") size=$(stat -c%s "$shot")"
+  echo "record_region_content=$(cat "$shot")"
+fi
+' 2>/dev/null
+)"
+echo "$recout"
+
+echo
+echo "## REC-32: X11/Null informa que gravação não está disponível no X11"
+x11out="$(
+xvfb-run -a env LC_ALL=C LANG=C QT_QPA_PLATFORM=xcb QT_FORCE_STDERR_LOGGING=1 \
+  SPECTACLE_CONFIG="$tmp/x11-record.spectaclerc" SPECTACLE_MAIN_NO_KGLOBALACCEL=1 \
+  SPECTACLE_MAIN_PROBE_TIMEOUT_MS=700 timeout 10 "$bin" --new-instance -R screen 2>&1 \
+  | grep -E "RECORDING_EVENT failed|SPECTACLE_ERROR_MESSAGE|SPECTACLE_ERROR_DIALOG|SPECTACLE_MAIN_CMD start_recording|SPECTACLE_MAIN_RECORDING|SPECTACLE_MAIN_PROBE" || true
+)"
+echo "$x11out"

@@ -13,7 +13,9 @@ use spectacle_record::{
 use crate::error::RecordError;
 use crate::output::{ensure_output_directory, resolve_output_format};
 use crate::recorder::{Recorder, RecorderConfig, RecorderState};
-use crate::types::{CursorMode, RecordRequest, ScreenInfo, frame_bytes_for_region, round_region};
+use crate::types::{
+    CursorMode, RecordRequest, Rect, ScreenInfo, frame_bytes_for_region, round_region,
+};
 use crate::window_info::{Selection, WindowInfoProvider, query_selection};
 
 pub type StreamId = u32;
@@ -71,6 +73,16 @@ pub trait ScreencastBackend {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RecordEvent {
     RegionRequested,
+    /// REC-10: minimize visible windows intersecting the recording area (the
+    /// shell closes fullscreen windows first and never minimizes Spectacle's
+    /// own windows). REC-08: carries geometry/caption/desktopFile resolved
+    /// from `queryWindowInfo` for window recordings.
+    MinimizeWindows {
+        rect: Rect,
+        caption: Option<String>,
+        desktop_file: Option<String>,
+        is_spectacle_target: bool,
+    },
     RecordingCanceled(String),
     RecordingFailed(String),
     RecordingSaved(PathBuf),
@@ -254,6 +266,7 @@ impl<S: ScreencastBackend, R: Recorder, P: WindowInfoProvider> RecordingControll
 
         let mode = request.mode;
         let cursor = CursorMode::from_include_pointer(request.include_pointer);
+        let mut pre_events = Vec::new();
         let (stream_request, frame_bytes) = match mode {
             RecordingMode::Screen => {
                 let screen = match request.options.screen.clone() {
@@ -273,6 +286,12 @@ impl<S: ScreencastBackend, R: Recorder, P: WindowInfoProvider> RecordingControll
                         Err(error) => return Self::error_events(mode, error),
                     },
                 };
+                pre_events.push(RecordEvent::MinimizeWindows {
+                    rect: screen.geometry(),
+                    caption: None,
+                    desktop_file: None,
+                    is_spectacle_target: false,
+                });
                 let (w, h) = screen.scaled_size();
                 (
                     StreamRequest::Output {
@@ -307,6 +326,23 @@ impl<S: ScreencastBackend, R: Recorder, P: WindowInfoProvider> RecordingControll
                     .map(|screen| screen.device_pixel_ratio)
                     .unwrap_or(1.0);
                 let bytes = frame_bytes_for_region(window.geometry(), dpr);
+                let is_spectacle_target = match (
+                    request.own_desktop_file.as_deref(),
+                    window.desktop_file.as_deref(),
+                ) {
+                    (Some(own), Some(target)) if !own.is_empty() => {
+                        let own = own.strip_suffix(".desktop").unwrap_or(own);
+                        let target = target.strip_suffix(".desktop").unwrap_or(target);
+                        own == target
+                    }
+                    _ => false,
+                };
+                pre_events.push(RecordEvent::MinimizeWindows {
+                    rect: window.geometry(),
+                    caption: window.caption.clone(),
+                    desktop_file: window.desktop_file.clone(),
+                    is_spectacle_target,
+                });
                 (
                     StreamRequest::Window {
                         uuid: window.uuid_value().to_string(),
@@ -358,9 +394,12 @@ impl<S: ScreencastBackend, R: Recorder, P: WindowInfoProvider> RecordingControll
                     format,
                     frame_bytes,
                 });
-                Vec::new()
+                pre_events
             }
-            Err(error) => vec![RecordEvent::RecordingFailed(error.to_string())],
+            Err(error) => {
+                pre_events.push(RecordEvent::RecordingFailed(error.to_string()));
+                pre_events
+            }
         }
     }
 
@@ -925,7 +964,11 @@ mod tests {
         assert!(!c.is_starting());
         let mut req = request(RecordingMode::Screen, output("screen.webm"));
         req.options.screen = Some(screens()[0].clone());
-        assert!(c.start_recording(req).is_empty());
+        let events = c.start_recording(req);
+        assert!(matches!(
+            events.as_slice(),
+            [RecordEvent::MinimizeWindows { .. }]
+        ));
         assert!(c.is_starting());
         let created = created_event(&c);
         c.backend_mut().events.push_back(created);
@@ -945,7 +988,10 @@ mod tests {
         );
         c.set_environment((0, 0), screens()); // cursor null -> center of window (2200,250) = DP-1
         let events = c.start_recording(request(RecordingMode::Screen, output("screen.webm")));
-        assert!(events.is_empty());
+        assert!(matches!(
+            events.as_slice(),
+            [RecordEvent::MinimizeWindows { .. }]
+        ));
         assert_eq!(
             c.backend().requests[0],
             StreamRequest::Output {
@@ -977,6 +1023,75 @@ mod tests {
         let active = c.active_recording().unwrap();
         assert_eq!(active.format, VideoFormat::Mp4H264);
         assert_eq!(active.encoder, Encoder::H264Main);
+    }
+
+    #[test]
+    fn screen_recording_emits_minimize_event_for_selected_screen() {
+        let mut c = controller(
+            FakeBackend::available(),
+            FakeRecorder::default(),
+            Err(WindowInfoError::Cancelled),
+        );
+        let mut req = request(RecordingMode::Screen, output("screen.webm"));
+        req.options.screen = Some(screens()[1].clone());
+        let events = c.start_recording(req);
+        assert_eq!(
+            events,
+            vec![RecordEvent::MinimizeWindows {
+                rect: Rect::new(1920, 0, 2560, 1440),
+                caption: None,
+                desktop_file: None,
+                is_spectacle_target: false,
+            }]
+        );
+    }
+
+    #[test]
+    fn window_recording_forwards_geometry_caption_desktop_and_skips_own() {
+        let mut c = controller(
+            FakeBackend::available(),
+            FakeRecorder::default(),
+            Ok(window("{abc}")),
+        );
+        let mut req = request(RecordingMode::Window, output("window.webm"));
+        req.own_desktop_file = Some("org.kde.spectacle".into());
+        let events = c.start_recording(req);
+        assert_eq!(
+            events,
+            vec![RecordEvent::MinimizeWindows {
+                rect: Rect::new(2000, 100, 400, 300),
+                caption: Some("Janela".into()),
+                desktop_file: Some("org.kde.dolphin".into()),
+                is_spectacle_target: false,
+            }]
+        );
+        assert_eq!(
+            c.backend().requests[0],
+            StreamRequest::Window {
+                uuid: "{abc}".into(),
+                cursor: CursorMode::Hidden,
+            }
+        );
+
+        let mut own = controller(
+            FakeBackend::available(),
+            FakeRecorder::default(),
+            Ok(WindowInfo {
+                desktop_file: Some("org.kde.spectacle.desktop".into()),
+                ..window("{self}")
+            }),
+        );
+        let mut req = request(RecordingMode::Window, output("own.webm"));
+        req.own_desktop_file = Some("org.kde.spectacle".into());
+        assert_eq!(
+            own.start_recording(req),
+            vec![RecordEvent::MinimizeWindows {
+                rect: Rect::new(2000, 100, 400, 300),
+                caption: Some("Janela".into()),
+                desktop_file: Some("org.kde.spectacle.desktop".into()),
+                is_spectacle_target: true,
+            }]
+        );
     }
 
     #[test]
@@ -1126,7 +1241,10 @@ mod tests {
         let mut second = request(RecordingMode::Screen, output("second.webm"));
         second.options.screen = Some(screens()[1].clone());
         let first_events = c.start_recording(first);
-        assert!(first_events.is_empty());
+        assert!(matches!(
+            first_events.as_slice(),
+            [RecordEvent::MinimizeWindows { .. }]
+        ));
         assert_eq!(c.backend().requests.len(), 1);
         let second_events = c.start_recording(second);
         assert!(second_events.is_empty());

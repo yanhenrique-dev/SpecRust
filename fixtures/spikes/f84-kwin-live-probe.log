@@ -1,36 +1,36 @@
-F8.6 KWin→PipeWire live probe — 2026-12-26T20:42:59Z
+F8.6 KWin→PipeWire live probe — 2026-12-27T00:40:01Z
 kwin=kwin 6.8.4
 pipewire=pipewire wireplumber=wireplumber
-binary=ceb601d7d7cb5bc4a8534498a43a23508ed17ca785d79b669c5321345ef041c1
+binary=7bf29534c4e1c6fc66f1e88c2464595318ee8b5886f4d4038b656b807dddeaac
 kwin_virtual=ok wayland_socket=wayland-test output=320x200
-dbus-daemon[2751254]: [session uid=0 pid=2751254 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.3' (uid=0 pid=2752590 comm="/home/BaianoUser/Projetos/Open/spectacle-rust/targ")
-dbus-daemon[2751254]: [session uid=0 pid=2751254 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.4' (uid=0 pid=2752593 comm="/usr/lib/xdg-desktop-portal")
-dbus-daemon[2751254]: [session uid=0 pid=2751254 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
-dbus-daemon[2751254]: [session uid=0 pid=2751254 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.4' (uid=0 pid=2752593 comm="/usr/lib/xdg-desktop-portal")
-dbus-daemon[2751254]: [session uid=0 pid=2751254 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+dbus-daemon[3171376]: [session uid=0 pid=3171376 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.3' (uid=0 pid=3171450 comm="/home/BaianoUser/Projetos/Open/spectacle-rust/targ")
+dbus-daemon[3171376]: [session uid=0 pid=3171376 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.4' (uid=0 pid=3171453 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[3171376]: [session uid=0 pid=3171376 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[3171376]: [session uid=0 pid=3171376 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.4' (uid=0 pid=3171453 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[3171376]: [session uid=0 pid=3171376 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
 
-(/usr/lib/xdg-desktop-portal:2752593): xdg-desktop-portal-WARNING **: 20:43:03.168: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+(/usr/lib/xdg-desktop-portal:3171453): xdg-desktop-portal-WARNING **: 00:40:04.648: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
 
-(/usr/lib/xdg-desktop-portal:2752593): xdg-desktop-portal-WARNING **: 20:43:03.169: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+(/usr/lib/xdg-desktop-portal:3171453): xdg-desktop-portal-WARNING **: 00:40:04.648: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
 
-(/usr/lib/xdg-desktop-portal:2752593): xdg-desktop-portal-WARNING **: 20:43:03.169: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+(/usr/lib/xdg-desktop-portal:3171453): xdg-desktop-portal-WARNING **: 00:40:04.648: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
 
-(/usr/lib/xdg-desktop-portal:2752593): xdg-desktop-portal-WARNING **: 20:43:03.169: The location portal requires an access impl
+(/usr/lib/xdg-desktop-portal:3171453): xdg-desktop-portal-WARNING **: 00:40:04.648: The location portal requires an access impl
 
-(/usr/lib/xdg-desktop-portal:2752593): xdg-desktop-portal-WARNING **: 20:43:03.169: The camera portal requires an access impl
-dbus-daemon[2751254]: [session uid=0 pid=2751254 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
-SPECTACLE_MAIN_CAPTURE_RESULT backend=kwin ok=true width=320 height=200 viewer=false output=/tmp/opencode-kwin-live.Se9nFz/shots/kwin-real.png
+(/usr/lib/xdg-desktop-portal:3171453): xdg-desktop-portal-WARNING **: 00:40:04.648: The camera portal requires an access impl
+dbus-daemon[3171376]: [session uid=0 pid=3171376 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+SPECTACLE_MAIN_CAPTURE_RESULT backend=kwin ok=true width=320 height=200 viewer=false output=/tmp/opencode-kwin-live.HsYnhI/shots/kwin-real.png
 SPECTACLE_MAIN_PROBE result=background commands=1 windows=0 dialogs=false
 screenshot_export=PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
 spectacle: SPECTACLE_MAIN_REGION overlay shown 320 x 200 scale= 1 title= Spectacle auto_rect= 10,20,120,80
 SPECTACLE_MAIN_CAPTURE_RESULT backend=kwin ok=true width=320 height=200 region_overlay=true output=
 CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true actions=1 willQuit=false
-region_export=Screenshot_20261226_204303.png PNG image data, 120 x 80, 8-bit/color RGBA, non-interlaced
+region_export=Screenshot_20261227_004004.png PNG image data, 120 x 80, 8-bit/color RGBA, non-interlaced
 wl_fake_click: clicked 160,100
 SPECTACLE_MAIN_CMD start_recording mode=Screen pointer=false output=None
 SPECTACLE_MAIN_KEEPALIVE active=true kinds=recording
-RECORDING_EVENT saved+exported: file:///tmp/opencode-kwin-live.Se9nFz/videos/Screencast_1798317787826.webm
-video_file=Screencast_1798317787826.webm size=7724
+RECORDING_EVENT saved+exported: file:///tmp/opencode-kwin-live.HsYnhI/videos/KWinLive_20261227_004009.webm
+video_file=KWinLive_20261227_004009.webm size=7724
 codec_name=vp9
 width=320
 height=200
@@ -41,4 +41,26 @@ size=7724
 SPECTACLE_MAIN_CMD start_recording mode=Screen pointer=false output=None
 SPECTACLE_MAIN_CMD finish_recording
 kwin_screencast_pipewire=ok
+SPECTACLE_MAIN_CMD start_recording mode=Region pointer=false output=None
+RECORDING_EVENT region requested
+RECORDING_EVENT region overlay shown windows= 1
+RECORDING_EVENT region overlay
+CAPTURE_EVENT accepted video recording region rect=10,20 120x80 actions=0
+RECORDING_EVENT saved+exported: file:///tmp/opencode-kwin-live.HsYnhI/videos-region/KWinRegion_20261227_004014.webm
+region_recording_stream=RECORDING_EVENT saved+exported: file:///tmp/opencode-kwin-live.HsYnhI/videos-region/KWinRegion_20261227_004014.webm
+region_video_file=KWinRegion_20261227_004014.webm size=1404
+codec_name=vp9
+width=120
+height=80
+kwin_screencast_region=ok
+wl_fake_click: clicked 160,100
+SPECTACLE_MAIN_CMD start_recording mode=Window pointer=false output=None
+RECORDING_EVENT minimize skipped target=spectacle caption=Some("Spectacle") desktop=Some("org.kde.spectacle")
+RECORDING_EVENT saved+exported: file:///tmp/opencode-kwin-live.HsYnhI/videos-window/KWinWindow_20261227_004020.webm
+window_recording_stream=RECORDING_EVENT saved+exported: file:///tmp/opencode-kwin-live.HsYnhI/videos-window/KWinWindow_20261227_004020.webm
+window_video_file=KWinWindow_20261227_004020.webm size=7724
+codec_name=vp9
+width=320
+height=200
+kwin_screencast_window=ok
 kwin_live_probe_done

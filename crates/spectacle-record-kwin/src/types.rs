@@ -182,6 +182,9 @@ pub struct RecordRequest {
     pub record_system_audio: bool,
     pub record_microphone: bool,
     pub available_memory_bytes: Option<u64>,
+    /// Desktop file name of Spectacle itself, used to skip minimizing own
+    /// windows when recording a Spectacle window (REC-08/REC-10).
+    pub own_desktop_file: Option<String>,
 }
 
 impl RecordRequest {
@@ -199,6 +202,7 @@ impl RecordRequest {
             record_system_audio: false,
             record_microphone: false,
             available_memory_bytes: None,
+            own_desktop_file: None,
         }
     }
 }

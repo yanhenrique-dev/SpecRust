@@ -301,7 +301,11 @@ fn execute_commands(
                 eprintln!(
                     "SPECTACLE_MAIN_CMD start_recording mode={mode:?} pointer={include_pointer} output={output:?}"
                 );
-                spectacle_qt::main_runtime::start_recording(mode as u8 as i32, include_pointer);
+                spectacle_qt::main_runtime::start_recording(
+                    mode as u8 as i32,
+                    include_pointer,
+                    output.as_deref().unwrap_or(""),
+                );
                 let kinds: Vec<&str> = actor
                     .active_keepalive_kinds()
                     .into_iter()
@@ -539,6 +543,10 @@ fn main() -> ExitCode {
             }
         }
         spectacle_qt::main_runtime::process_events(10);
+        if capture_flow::take_recording_finished() {
+            actor.recording_finished();
+            eprintln!("SPECTACLE_MAIN_RECORDING finished");
+        }
         if let (Some(cancel_after), Some(pending)) =
             (cancel_delay_after_ms, pending_capture.as_ref())
             && pending.started.elapsed() >= Duration::from_millis(cancel_after)

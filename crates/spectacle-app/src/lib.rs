@@ -132,6 +132,14 @@ impl AppActor {
 
     /// Main loop exit decision: closes after the last window only when no
     /// AppActor/runtime keepalive is held (SYS-22).
+    /// REC-24/REC-38: o runtime avisou que a gravação terminou (salva,
+    /// cancelada ou falhou); libera o keepalive sem gerar comando.
+    pub fn recording_finished(&mut self) {
+        if self.recording.take().is_some() {
+            self.keepalive.release(KeepaliveKind::Recording);
+        }
+    }
+
     pub fn should_exit(
         &self,
         had_window: bool,
@@ -745,6 +753,31 @@ mod tests {
         let _ = actor.advance_launcher_delay(50);
         assert_eq!(actor.cancel_launcher_delay(), Some(LauncherUpdate::Stopped));
         assert_eq!(actor.cancel_launcher_delay(), None);
+    }
+
+    #[test]
+    fn recording_finished_clears_state_and_keepalive() {
+        let s = settings();
+        let mut actor = AppActor::with_common_capabilities();
+        let commands = actor
+            .handle_activation_args(
+                &["spectacle".into(), "-R".into(), "screen".into()],
+                "/tmp",
+                &s,
+            )
+            .unwrap();
+        assert!(matches!(
+            commands.as_slice(),
+            [AppCommand::StartRecording { .. }]
+        ));
+        assert!(actor.is_recording());
+        assert!(actor.keepalive_active());
+        actor.recording_finished();
+        assert!(!actor.is_recording());
+        assert!(actor.recording_mode().is_none());
+        assert!(!actor.keepalive_active());
+        actor.recording_finished();
+        assert!(!actor.is_recording());
     }
 
     #[test]

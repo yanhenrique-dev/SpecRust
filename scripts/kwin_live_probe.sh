@@ -151,4 +151,109 @@ grep -q '^width=320$' "$work/ffprobe.txt"
 grep -q '^height=200$' "$work/ffprobe.txt"
 grep -E "SPECTACLE_MAIN_PROBE|SPECTACLE_MAIN_CMD" "$work/spectacle.log" | tail -3 || true
 echo "kwin_screencast_pipewire=ok"
+
+# Finaliza o primário da gravação Screen antes dos cenários Region/Window.
+kill "$spid" 2>/dev/null || true
+wait "$spid" 2>/dev/null || true
+spid=""
+
+# 2b) REC-05/12: gravação real de Region via overlay em modo vídeo + stream_region.
+mkdir -p "$work/videos-region"
+cat > "$work/region-rec.rc" <<RC
+[VideoSave]
+videoSaveLocation=file://$work/videos-region
+videoFilenameTemplate=KWinRegion_<yyyy><MM><dd>_<HH><mm><ss>
+RC
+SPECTACLE_CONFIG="$work/region-rec.rc" SPECTACLE_MAIN_NO_KGLOBALACCEL=1 \
+    SPECTACLE_REGION_FAKE_RECT=10,20,120,80 SPECTACLE_MAIN_PROBE_TIMEOUT_MS=16000 \
+    "$bin" --dbus > "$work/region-rec.log" 2>&1 &
+spid=$!
+sleep 1.2
+gdbus call --session --dest org.kde.Spectacle --object-path / \
+    --method org.kde.Spectacle.RecordRegion 0 >/dev/null 2>&1
+for _ in $(seq 1 40); do
+    grep -q "CAPTURE_EVENT accepted video recording region" "$work/region-rec.log" && break
+    sleep 0.2
+done
+for _ in $(seq 1 40); do
+    grep -q "SPECTACLE_MAIN_KEEPALIVE active=true kinds=recording" "$work/region-rec.log" && break
+    sleep 0.2
+done
+sleep 2.2
+timeout 5 "$bin" -l > "$work/finish-region-rec.log" 2>&1 || true
+saved_region=""
+for _ in $(seq 1 100); do
+    if grep -q "RECORDING_EVENT saved+exported" "$work/region-rec.log"; then
+        saved_region="$(grep "RECORDING_EVENT saved+exported" "$work/region-rec.log" | tail -1)"
+        break
+    fi
+    sleep 0.25
+done
+if [ -z "$saved_region" ]; then
+    echo "kwin_live_probe=failed(region recording not saved)"
+    grep -E "SPECTACLE_|RECORDING|CAPTURE_EVENT|error|Error" "$work/region-rec.log" | tail -30 || true
+    exit 1
+fi
+grep -E "SPECTACLE_MAIN_CMD start_recording|RECORDING_EVENT (region|minimize|saved)|CAPTURE_EVENT accepted video recording region" "$work/region-rec.log" || true
+echo "region_recording_stream=$saved_region"
+region_video="$(find "$work/videos-region" -type f \( -name '*.webm' -o -name '*.mp4' \) | head -1)"
+[ -n "$region_video" ] || { echo "kwin_live_probe=failed(no region video)"; exit 1; }
+echo "region_video_file=$(basename "$region_video") size=$(stat -c %s "$region_video")"
+ffprobe -v error -show_entries stream=codec_name,width,height -of default=nw=1 "$region_video" | tee "$work/region-ffprobe.txt"
+grep -q '^codec_name=vp9$' "$work/region-ffprobe.txt"
+grep -q '^width=120$' "$work/region-ffprobe.txt"
+grep -q '^height=80$' "$work/region-ffprobe.txt"
+echo "kwin_screencast_region=ok"
+kill "$spid" 2>/dev/null || true
+wait "$spid" 2>/dev/null || true
+spid=""
+
+# 2c) REC-08/12: gravação real de Window via stream_window (queryWindowInfo + clique sintético).
+mkdir -p "$work/videos-window"
+cat > "$work/window-rec.rc" <<RC
+[VideoSave]
+videoSaveLocation=file://$work/videos-window
+videoFilenameTemplate=KWinWindow_<yyyy><MM><dd>_<HH><mm><ss>
+RC
+SPECTACLE_CONFIG="$work/empty.rc" SPECTACLE_MAIN_NO_KGLOBALACCEL=1 \
+    SPECTACLE_MAIN_PROBE_TIMEOUT_MS=16000 \
+    "$bin" --new-instance -l > "$work/window-target.log" 2>&1 &
+wid=$!
+sleep 2.0
+SPECTACLE_CONFIG="$work/window-rec.rc" SPECTACLE_MAIN_NO_KGLOBALACCEL=1 \
+    SPECTACLE_MAIN_PROBE_TIMEOUT_MS=16000 \
+    "$bin" --dbus > "$work/window-rec.log" 2>&1 &
+spid=$!
+sleep 1.0
+gdbus call --session --dest org.kde.Spectacle --object-path / \
+    --method org.kde.Spectacle.RecordWindow 0 >/dev/null 2>&1
+sleep 0.7
+"$work/fakein/wl_fake_click" 160 100 2>&1 || true
+for _ in $(seq 1 40); do
+    grep -q "SPECTACLE_MAIN_KEEPALIVE active=true kinds=recording" "$work/window-rec.log" && break
+    sleep 0.2
+done
+sleep 2.2
+timeout 5 "$bin" -l > "$work/finish-window-rec.log" 2>&1 || true
+saved_window=""
+for _ in $(seq 1 100); do
+    if grep -q "RECORDING_EVENT saved+exported" "$work/window-rec.log"; then
+        saved_window="$(grep "RECORDING_EVENT saved+exported" "$work/window-rec.log" | tail -1)"
+        break
+    fi
+    sleep 0.25
+done
+if [ -z "$saved_window" ]; then
+    echo "kwin_live_probe=failed(window recording not saved)"
+    grep -E "SPECTACLE_|RECORDING|queryWindow|error|Error" "$work/window-rec.log" | tail -30 || true
+    exit 1
+fi
+grep -E "SPECTACLE_MAIN_CMD start_recording|RECORDING_EVENT (minimize|saved)" "$work/window-rec.log" || true
+echo "window_recording_stream=$saved_window"
+window_video="$(find "$work/videos-window" -type f \( -name '*.webm' -o -name '*.mp4' \) | head -1)"
+[ -n "$window_video" ] || { echo "kwin_live_probe=failed(no window video)"; exit 1; }
+echo "window_video_file=$(basename "$window_video") size=$(stat -c %s "$window_video")"
+ffprobe -v error -show_entries stream=codec_name,width,height -of default=nw=1 "$window_video" | tee "$work/window-ffprobe.txt"
+grep -q '^codec_name=vp9$' "$work/window-ffprobe.txt"
+echo "kwin_screencast_window=ok"
 echo "kwin_live_probe_done"

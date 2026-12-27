@@ -1,13 +1,22 @@
 #include "recording_shim.h"
 #include "core_factory.h"
+#include "capture_window.h"
 
+#include <QCoreApplication>
 #include <QCursor>
+#include <QDir>
+#include <QFileInfo>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QMetaObject>
+#include <QMovie>
 #include <QObject>
+#include <QPixmap>
 #include <QPointer>
 #include <QScreen>
+#include <QStringList>
 #include <QTimer>
+#include <QWindow>
 #include <memory>
 
 #ifdef SPECTACLE_QT_KPIPEWIRE
@@ -40,6 +49,13 @@ thread_local QString g_recordingLastText;
 thread_local bool g_recordingTrayActive = false;
 thread_local QString g_recordingTrayTitle;
 thread_local QString g_recordingTraySubtitle;
+QString g_recordingTrayIconMode;
+QString g_recordingTrayIconName;
+bool g_recordingTrayFallbackMessage = false;
+int g_recordingTrayState = 0;
+int g_recordingMinimizedCount = 0;
+QStringList g_recordingMinimizedNames;
+bool g_recordingLockerActive = false;
 
 #ifdef SPECTACLE_QT_KPIPEWIRE
 struct KpipewireRecorderHolder {
@@ -143,7 +159,180 @@ void sendRecordingNotification(const QString &event,
 #ifdef SPECTACLE_QT_KF6_STATUSNOTIFIER
 std::unique_ptr<KStatusNotifierItem> g_recordingTray;
 QPointer<QObject> g_recordingTrayOwner;
+QMovie *g_recordingStartedMovie = nullptr;
+QMovie *g_recordingPulseMovie = nullptr;
 #endif
+
+QString recordingIconDir()
+{
+    const QByteArray envDir = qgetenv("SPECTACLE_RECORDING_ICON_DIR");
+    if (!envDir.isEmpty()) {
+        return QString::fromLocal8Bit(envDir);
+    }
+    QStringList candidates;
+    candidates << QStringLiteral("/usr/share/icons/hicolor/256x256/status");
+    candidates << QCoreApplication::applicationDirPath()
+                      + QStringLiteral("/../share/icons/hicolor/256x256/status");
+    QDir dir(QCoreApplication::applicationDirPath());
+    for (int i = 0; i < 6; ++i) {
+        candidates << dir.filePath(QStringLiteral("packaging/icons/hicolor/256x256/status"));
+        if (!dir.cdUp()) {
+            break;
+        }
+    }
+    dir = QDir::current();
+    for (int i = 0; i < 6; ++i) {
+        candidates << dir.filePath(QStringLiteral("packaging/icons/hicolor/256x256/status"));
+        if (!dir.cdUp()) {
+            break;
+        }
+    }
+    for (const QString &candidate : candidates) {
+        if (QFileInfo::exists(candidate + QStringLiteral("/256-status-media-recording.webp"))) {
+            return candidate;
+        }
+    }
+    return QString();
+}
+
+QString recordingIconPath(const QString &fileName)
+{
+    const QString dir = recordingIconDir();
+    if (dir.isEmpty()) {
+        return QString();
+    }
+    const QString path = QDir(dir).filePath(fileName);
+    return QFileInfo::exists(path) ? path : QString();
+}
+
+void stopTrayIconAnimation()
+{
+#ifdef SPECTACLE_QT_KF6_STATUSNOTIFIER
+    if (g_recordingStartedMovie) {
+        g_recordingStartedMovie->stop();
+        delete g_recordingStartedMovie;
+        g_recordingStartedMovie = nullptr;
+    }
+    if (g_recordingPulseMovie) {
+        g_recordingPulseMovie->stop();
+        delete g_recordingPulseMovie;
+        g_recordingPulseMovie = nullptr;
+    }
+#endif
+    g_recordingTrayIconMode.clear();
+    g_recordingTrayIconName.clear();
+    g_recordingTrayFallbackMessage = false;
+}
+
+void setupTrayIconAnimation()
+{
+    stopTrayIconAnimation();
+    const bool forceNoWebp = qEnvironmentVariableIsSet("SPECTACLE_RECORD_NO_WEBP_SUPPORT");
+    const bool supported = !forceNoWebp && QMovie::supportedFormats().contains(QStringLiteral("webp"));
+    const QString startedPath = recordingIconPath(QStringLiteral("256-status-media-recording-started.webp"));
+    const QString pulsePath = recordingIconPath(QStringLiteral("256-status-media-recording-pulse.webp"));
+    const QString staticPath = recordingIconPath(QStringLiteral("256-status-media-recording.webp"));
+    if (!supported || startedPath.isEmpty() || pulsePath.isEmpty() || staticPath.isEmpty()) {
+        g_recordingTrayIconMode = QStringLiteral("fallback");
+        g_recordingTrayIconName = QStringLiteral("media-record");
+        g_recordingTrayFallbackMessage = true;
+#ifdef SPECTACLE_QT_KF6_STATUSNOTIFIER
+        if (g_recordingTray) {
+            g_recordingTray->setIconByName(QStringLiteral("media-record"));
+            g_recordingTray->showMessage(
+                spectacle_qt_i18n_text(QStringLiteral("missing webp support notification title"),
+                                       QStringLiteral("WebP support is missing.")),
+                spectacle_qt_i18n_text(
+                    QStringLiteral("missing webp support notification message"),
+                    QStringLiteral("Please install Qt Image Formats to get animated system tray icons for Spectacle, and then report this packaging issue to your distributor.")),
+                QStringLiteral("dialog-warning"),
+                4000);
+        }
+#endif
+        qWarning().noquote() << "RECORDING_EVENT tray_icon mode=fallback name=media-record";
+        return;
+    }
+#ifdef SPECTACLE_QT_KF6_STATUSNOTIFIER
+    if (!g_recordingTray) {
+        return;
+    }
+    g_recordingTrayIconMode = QStringLiteral("started");
+    g_recordingTrayIconName = QStringLiteral("256-status-media-recording-started.webp");
+    g_recordingStartedMovie = new QMovie(startedPath, QByteArray(), g_recordingTray.get());
+    g_recordingStartedMovie->setCacheMode(QMovie::CacheAll);
+    QObject::connect(g_recordingStartedMovie,
+                     &QMovie::frameChanged,
+                     g_recordingTray.get(),
+                     [](int) {
+                         if (g_recordingStartedMovie && g_recordingTray) {
+                             g_recordingTray->setIconByPixmap(g_recordingStartedMovie->currentPixmap());
+                         }
+                     });
+    QObject::connect(g_recordingStartedMovie,
+                     &QMovie::finished,
+                     g_recordingTray.get(),
+                     [pulsePath, staticPath]() {
+                         if (g_recordingStartedMovie) {
+                             g_recordingStartedMovie->stop();
+                             g_recordingStartedMovie->deleteLater();
+                             g_recordingStartedMovie = nullptr;
+                         }
+                         if (!g_recordingTray || !g_recordingTrayActive) {
+                             return;
+                         }
+                         g_recordingTrayIconMode = QStringLiteral("pulse");
+                         g_recordingTrayIconName =
+                             QStringLiteral("256-status-media-recording-pulse.webp");
+                         g_recordingPulseMovie = new QMovie(pulsePath, QByteArray(), g_recordingTray.get());
+                         g_recordingPulseMovie->setCacheMode(QMovie::CacheAll);
+                         QObject::connect(g_recordingPulseMovie,
+                                          &QMovie::frameChanged,
+                                          g_recordingTray.get(),
+                                          [](int) {
+                                              if (g_recordingPulseMovie && g_recordingTray) {
+                                                  g_recordingTray->setIconByPixmap(
+                                                      g_recordingPulseMovie->currentPixmap());
+                                              }
+                                          });
+                         QObject::connect(g_recordingPulseMovie,
+                                          &QMovie::finished,
+                                          g_recordingTray.get(),
+                                          [staticPath]() {
+                                              if (!g_recordingPulseMovie || !g_recordingTray) {
+                                                  return;
+                                              }
+                                              const int frames = qMax(1, g_recordingPulseMovie->frameCount());
+                                              const int frameDelay =
+                                                  qMax(1, g_recordingPulseMovie->nextFrameDelay());
+                                              const double speed =
+                                                  qMax(1, g_recordingPulseMovie->speed()) / 100.0;
+                                              const int restartDelay =
+                                                  qMax(100, int(frameDelay * frames / speed / 2.0));
+                                              g_recordingPulseMovie->stop();
+                                              g_recordingTrayIconMode = QStringLiteral("static");
+                                              g_recordingTrayIconName =
+                                                  QStringLiteral("256-status-media-recording.webp");
+                                              g_recordingTray->setIconByPixmap(QPixmap(staticPath));
+                                              QTimer::singleShot(
+                                                  restartDelay,
+                                                  g_recordingTray.get(),
+                                                  []() {
+                                                      if (g_recordingTrayActive && g_recordingTray
+                                                          && g_recordingPulseMovie) {
+                                                          g_recordingTrayIconMode =
+                                                              QStringLiteral("pulse");
+                                                          g_recordingTrayIconName = QStringLiteral(
+                                                              "256-status-media-recording-pulse.webp");
+                                                          g_recordingPulseMovie->start();
+                                                      }
+                                                  });
+                                          });
+                         g_recordingPulseMovie->start();
+                     });
+    g_recordingStartedMovie->start();
+#endif
+    qInfo().noquote() << "RECORDING_EVENT tray_icon mode=started name=256-status-media-recording-started.webp";
+}
 
 void ensureTray()
 {
@@ -451,11 +640,19 @@ void spectacle_qt_recording_tray_update(std::size_t ownerAddress,
             g_recordingTray->setToolTipSubTitle(subtitle);
         }
 #endif
+        if (state == 1 && g_recordingTrayState != 1) {
+            setupTrayIconAnimation();
+        }
+        g_recordingTrayState = state;
     } else {
         g_recordingTrayActive = false;
         g_recordingTrayTitle.clear();
         g_recordingTraySubtitle.clear();
+        g_recordingTrayState = 0;
+        stopTrayIconAnimation();
 #ifdef SPECTACLE_QT_KF6_STATUSNOTIFIER
+        g_recordingStartedMovie = nullptr;
+        g_recordingPulseMovie = nullptr;
         g_recordingTray.reset();
         g_recordingTrayOwner = nullptr;
 #endif
@@ -475,4 +672,122 @@ QString spectacle_qt_recording_tray_title()
 QString spectacle_qt_recording_tray_subtitle()
 {
     return g_recordingTraySubtitle;
+}
+QString spectacle_qt_recording_tray_icon_mode()
+{
+    return g_recordingTrayIconMode;
+}
+
+QString spectacle_qt_recording_tray_icon_name()
+{
+    return g_recordingTrayIconName;
+}
+
+bool spectacle_qt_recording_tray_fallback_message()
+{
+    return g_recordingTrayFallbackMessage;
+}
+
+bool spectacle_qt_recording_webp_supported()
+{
+    return QMovie::supportedFormats().contains(QStringLiteral("webp"));
+}
+
+void spectacle_qt_recording_tray_activate()
+{
+#ifdef SPECTACLE_QT_KF6_STATUSNOTIFIER
+    if (g_recordingTray) {
+        qInfo().noquote() << "RECORDING_EVENT tray_activate";
+        QMetaObject::invokeMethod(g_recordingTray.get(),
+                                  "activateRequested",
+                                  Qt::DirectConnection,
+                                  Q_ARG(bool, false),
+                                  Q_ARG(QPoint, QPoint()));
+        return;
+    }
+#endif
+    if (g_recordingTrayOwner) {
+        qInfo().noquote() << "RECORDING_EVENT tray_activate owner";
+        QMetaObject::invokeMethod(g_recordingTrayOwner.data(),
+                                  "finishRecording",
+                                  Qt::DirectConnection);
+    }
+}
+
+QString spectacle_qt_recording_platform_name()
+{
+    return QGuiApplication::platformName();
+}
+
+QString spectacle_qt_recording_desktop_file()
+{
+    return QGuiApplication::desktopFileName();
+}
+
+void spectacle_qt_recording_minimize_intersecting(int x, int y, int width, int height)
+{
+    g_recordingMinimizedCount = 0;
+    g_recordingMinimizedNames.clear();
+    if (width <= 0 || height <= 0) {
+        return;
+    }
+    const QRect rect(x, y, width, height);
+    const auto windows = QGuiApplication::allWindows();
+    for (QWindow *window : windows) {
+        if (!window || !window->isVisible() || window->visibility() == QWindow::Minimized) {
+            continue;
+        }
+        // Nunca minimiza as próprias janelas do Spectacle (REC-10).
+        if (qobject_cast<CaptureWindow *>(window)) {
+            continue;
+        }
+        if (!rect.intersects(window->frameGeometry())) {
+            continue;
+        }
+        if (window->visibility() == QWindow::FullScreen) {
+            window->setVisible(false);
+        }
+        window->showMinimized();
+        ++g_recordingMinimizedCount;
+        g_recordingMinimizedNames.append(window->title());
+    }
+    qInfo().noquote() << "RECORDING_EVENT minimize rect="
+                      << QStringLiteral("%1,%2 %3x%4").arg(x).arg(y).arg(width).arg(height)
+                      << "count=" << g_recordingMinimizedCount
+                      << "names=" << g_recordingMinimizedNames.join(QStringLiteral("|"));
+}
+
+int spectacle_qt_recording_minimized_count()
+{
+    return g_recordingMinimizedCount;
+}
+
+QString spectacle_qt_recording_minimized_names()
+{
+    return g_recordingMinimizedNames.join(QStringLiteral("|"));
+}
+
+void spectacle_qt_recording_reset_minimized_log()
+{
+    g_recordingMinimizedCount = 0;
+    g_recordingMinimizedNames.clear();
+}
+
+void spectacle_qt_recording_locker_set(bool active)
+{
+    if (g_recordingLockerActive == active) {
+        return;
+    }
+    g_recordingLockerActive = active;
+    if (active) {
+        spectacle_qt_core_hold_event_loop();
+    } else {
+        spectacle_qt_core_release_event_loop();
+    }
+    qInfo().noquote() << "RECORDING_EVENT locker active=" << active;
+}
+
+bool spectacle_qt_recording_locker_active()
+{
+    return g_recordingLockerActive;
 }

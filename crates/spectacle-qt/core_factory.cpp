@@ -4,6 +4,8 @@
 #include <QDir>
 #include <QMessageBox>
 #include <QGuiApplication>
+#include <QScreen>
+#include <QTimer>
 #include <QList>
 #include <QMetaObject>
 #include <QObject>
@@ -38,6 +40,7 @@ QPointer<QObject> g_spectacleCore;
 QPointer<QObject> g_settings;
 QPointer<QObject> g_selectionEditor;
 QPointer<CaptureWindow> g_ocrViewerWindow;
+QList<QPointer<CaptureWindow>> g_recordingOverlays;
 
 void registerModel(QList<QPointer<QObject>> &registry, std::size_t address)
 {
@@ -661,6 +664,90 @@ void spectacle_qt_core_close_capture_windows()
     spectacle_qt_export_close_all_windows();
     if (g_ocrViewerWindow) {
         g_ocrViewerWindow->close();
+    }
+}
+
+void spectacle_qt_core_show_recording_overlays()
+{
+    if (!QGuiApplication::instance()) {
+        return;
+    }
+    CaptureWindow *acceptWindow = nullptr;
+    const auto screens = QGuiApplication::screens();
+    for (QScreen *screen : screens) {
+        auto *window = new CaptureWindow(screen);
+        if (!window->loadOverlay()) {
+            delete window;
+            continue;
+        }
+        window->show();
+        g_recordingOverlays.append(window);
+        if (!acceptWindow) {
+            acceptWindow = window;
+        }
+    }
+    if (!acceptWindow && screens.isEmpty()) {
+        auto *window = new CaptureWindow();
+        if (window->loadOverlay()) {
+            window->show();
+            g_recordingOverlays.append(window);
+            acceptWindow = window;
+        } else {
+            delete window;
+        }
+    }
+    CaptureWindow::setTitleForAll(CaptureWindow::Unsaved);
+    qInfo().noquote() << "RECORDING_EVENT region overlay shown windows="
+                      << spectacle_qt_capture_windows_count();
+    const QByteArray fakeRect = qgetenv("SPECTACLE_REGION_FAKE_RECT");
+    if (acceptWindow && !fakeRect.isEmpty()) {
+        const QList<QByteArray> parts = fakeRect.split(',');
+        if (parts.size() == 4) {
+            const double x = parts.at(0).toDouble();
+            const double y = parts.at(1).toDouble();
+            const double w = parts.at(2).toDouble();
+            const double h = parts.at(3).toDouble();
+            QPointer<CaptureWindow> guard(acceptWindow);
+            QTimer::singleShot(80, acceptWindow, [guard, x, y, w, h]() {
+                if (!guard) {
+                    return;
+                }
+                QQmlEngine *engine = spectacle_qt_shared_qml_engine();
+                QObject *editor = engine
+                    ? engine->singletonInstance<QObject *>(
+                          QStringLiteral("org.kde.spectacle.private"),
+                          QStringLiteral("SelectionEditor"))
+                    : nullptr;
+                if (editor) {
+                    QMetaObject::invokeMethod(editor, "setSelectionRect", Qt::DirectConnection,
+                                              Q_ARG(double, x), Q_ARG(double, y),
+                                              Q_ARG(double, w), Q_ARG(double, h));
+                }
+                spectacle_qt_selection_editor_accept(0);
+            });
+        }
+    }
+}
+
+void spectacle_qt_core_begin_recording_region()
+{
+    if (!g_spectacleCore) {
+        return;
+    }
+    QMetaObject::invokeMethod(g_spectacleCore.data(),
+                              "beginRecordingRegion",
+                              Qt::DirectConnection);
+}
+
+void spectacle_qt_core_close_recording_overlays()
+{
+    const auto windows = g_recordingOverlays;
+    g_recordingOverlays.clear();
+    for (const QPointer<CaptureWindow> &window : windows) {
+        if (window) {
+            window->close();
+            window->deleteLater();
+        }
     }
 }
 

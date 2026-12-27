@@ -113,6 +113,9 @@ void spectacle_qt_core_set_viewer_annotating(bool annotating);
 bool spectacle_qt_core_viewer_annotating();
 int spectacle_qt_core_visible_capture_windows();
 void spectacle_qt_core_close_capture_windows();
+void spectacle_qt_core_begin_recording_region();
+void spectacle_qt_core_show_recording_overlays();
+void spectacle_qt_core_close_recording_overlays();
 QString spectacle_qt_config_path();
 int spectacle_qt_export_manager_auto_export_actions();
 bool spectacle_qt_export_manager_export_actions(int actions, const QString &url);
@@ -161,7 +164,7 @@ bool spectacle_qt_main_dialog_visible();
 int spectacle_qt_main_window_count();
 void spectacle_qt_main_process_events(int max_ms);
 bool spectacle_qt_main_edit_existing(const QString &path);
-bool spectacle_qt_main_start_recording(int mode, bool with_pointer);
+bool spectacle_qt_main_start_recording(int mode, bool with_pointer, const QString &output_url);
 void spectacle_qt_main_finish_recording();
 void spectacle_qt_main_capture(int grab_mode,
                                std::int64_t delay_ms,

@@ -8,7 +8,6 @@
 use std::cell::Cell;
 use std::collections::VecDeque;
 use std::path::PathBuf;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use cxx_qt_lib::QString;
 use spectacle_domain::VideoFormat;
@@ -71,6 +70,20 @@ pub mod ffi {
         fn spectacle_qt_recording_tray_active() -> bool;
         fn spectacle_qt_recording_tray_title() -> QString;
         fn spectacle_qt_recording_tray_subtitle() -> QString;
+        fn spectacle_qt_recording_tray_icon_mode() -> QString;
+        fn spectacle_qt_recording_tray_icon_name() -> QString;
+        fn spectacle_qt_recording_tray_fallback_message() -> bool;
+        fn spectacle_qt_recording_webp_supported() -> bool;
+        fn spectacle_qt_recording_tray_activate();
+
+        fn spectacle_qt_recording_platform_name() -> QString;
+        fn spectacle_qt_recording_desktop_file() -> QString;
+        fn spectacle_qt_recording_minimize_intersecting(x: i32, y: i32, width: i32, height: i32);
+        fn spectacle_qt_recording_minimized_count() -> i32;
+        fn spectacle_qt_recording_minimized_names() -> QString;
+        fn spectacle_qt_recording_reset_minimized_log();
+        fn spectacle_qt_recording_locker_set(active: bool);
+        fn spectacle_qt_recording_locker_active() -> bool;
     }
 }
 
@@ -562,6 +575,74 @@ pub struct RecordingSettings {
     pub record_microphone: bool,
 }
 
+/// REC-32: X11/Null video platform error message. Under Wayland the runtime
+/// proceeds to KWin screencasting; under X11 the upstream VideoPlatformNull
+/// reports the localized message before trying any stream.
+pub fn platform_recording_message(platform_name: &str) -> Option<&'static str> {
+    let name = platform_name.to_ascii_lowercase();
+    if name.contains("wayland") {
+        None
+    } else if name.contains("xcb") || name.contains("x11") {
+        Some("Screen recording is not available on X11.")
+    } else {
+        None
+    }
+}
+
+/// REC-17: parse `-o`/D-Bus output URL. Empty means template/temp workspace;
+/// `file://` (optionally localhost) and plain paths are local files; other
+/// schemes are rejected with the upstream message.
+pub fn resolve_recording_output_url(output_url: &str) -> Result<PathBuf, String> {
+    let trimmed = output_url.trim();
+    if let Some(rest) = trimmed.strip_prefix("file://") {
+        let rest = rest.strip_prefix("localhost").unwrap_or(rest);
+        if rest.is_empty() {
+            return Err(format!(
+                "Failed to record: Output file URL is not a local file ({output_url})"
+            ));
+        }
+        return Ok(PathBuf::from(rest));
+    }
+    if trimmed.contains("://") {
+        return Err(format!(
+            "Failed to record: Output file URL is not a local file ({output_url})"
+        ));
+    }
+    if trimmed.is_empty() {
+        return Err("Failed to record: Output file URL is not a local file ()".to_string());
+    }
+    Ok(PathBuf::from(trimmed))
+}
+
+/// REC-17: template filename used when no output URL was given. The file is
+/// written inside the `Spectacle.XXXXXX` workspace and later moved to the
+/// configured videos folder by `ExportManager::exportRecordedVideo`.
+pub fn formatted_video_filename(
+    template: &str,
+    extension: &str,
+    title: Option<&str>,
+    timestamp: chrono::DateTime<chrono::Utc>,
+) -> String {
+    let formatted = if template.trim().is_empty() {
+        "Screencast".to_string()
+    } else {
+        let mut list_files = |_path: &std::path::Path| Vec::<String>::new();
+        spectacle_domain::filename_engine::format_filename(
+            template,
+            Some(timestamp),
+            title,
+            None,
+            &crate::settings::QtLocaleDateFormatter,
+            &mut list_files,
+        )
+    };
+    if formatted.ends_with(&format!(".{extension}")) {
+        formatted
+    } else {
+        format!("{formatted}.{extension}")
+    }
+}
+
 /// Owns the recording controller/workspace and exposes high-level operations.
 pub struct RecordingRuntime {
     controller: RecordingController<RecordingBackend, RecordingRecorder, RecordingProvider>,
@@ -626,6 +707,8 @@ impl RecordingRuntime {
         mode_bits: i32,
         with_pointer: bool,
         settings: RecordingSettings,
+        output_url: Option<&str>,
+        region: Option<(f64, f64, f64, f64)>,
     ) -> Vec<RecordEvent> {
         let Some(mode) = recording_mode_for_bit(mode_bits as u8) else {
             return vec![RecordEvent::RecordingCanceled(
@@ -633,24 +716,42 @@ impl RecordingRuntime {
             )];
         };
         let extension = settings.format.extension();
-        let now_ms = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|duration| duration.as_millis())
-            .unwrap_or(0);
-        let workspace = match &self.workspace {
-            Some(workspace) => workspace,
-            None => match TempWorkspace::create_in(&std::env::temp_dir()) {
-                Ok(workspace) => self.workspace.insert(workspace),
-                Err(error) => {
-                    return vec![RecordEvent::RecordingFailed(format!(
-                        "Failed to record: Could not create temporary directory ({error})"
-                    ))];
-                }
+        let output_path = match output_url.map(str::trim).filter(|value| !value.is_empty()) {
+            Some(url) => match resolve_recording_output_url(url) {
+                Ok(path) => path,
+                Err(message) => return vec![RecordEvent::RecordingFailed(message)],
             },
+            None => {
+                let workspace = match &self.workspace {
+                    Some(workspace) => workspace,
+                    None => match TempWorkspace::create_in(&std::env::temp_dir()) {
+                        Ok(workspace) => self.workspace.insert(workspace),
+                        Err(error) => {
+                            return vec![RecordEvent::RecordingFailed(format!(
+                                "Failed to record: Could not create temporary directory ({error})"
+                            ))];
+                        }
+                    },
+                };
+                let video_template = crate::config::load_settings()
+                    .video_save
+                    .video_filename_template;
+                let now_ms = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|duration| duration.as_millis() as i64)
+                    .unwrap_or(0);
+                let timestamp = chrono::TimeZone::timestamp_millis_opt(&chrono::Utc, now_ms)
+                    .single()
+                    .unwrap_or_else(|| {
+                        chrono::TimeZone::timestamp_millis_opt(&chrono::Utc, 0)
+                            .single()
+                            .expect("epoch")
+                    });
+                let filename =
+                    formatted_video_filename(&video_template, extension, None, timestamp);
+                workspace.path().join(filename)
+            }
         };
-        let output_path = workspace
-            .path()
-            .join(format!("Screencast_{now_ms}.{extension}"));
         let (cursor, screens) = load_environment();
         self.controller.set_environment(cursor, screens);
         let mut request =
@@ -658,6 +759,16 @@ impl RecordingRuntime {
         request.include_pointer = with_pointer;
         request.record_system_audio = settings.record_system_audio;
         request.record_microphone = settings.record_microphone;
+        request.own_desktop_file = Some(String::from(&ffi::spectacle_qt_recording_desktop_file()))
+            .filter(|value| !value.is_empty());
+        if let Some((x, y, width, height)) = region {
+            request.options.region =
+                Some(spectacle_domain::geometry::RectF::new(x, y, width, height));
+        }
+        eprintln!(
+            "RECORDING_EVENT output path={} mode={mode:?}",
+            output_path.display()
+        );
         self.output_path = Some(output_path);
         self.mode = Some(mode);
         self.controller.start_recording(request)
@@ -764,6 +875,59 @@ pub fn tray_subtitle() -> String {
     String::from(&ffi::spectacle_qt_recording_tray_subtitle())
 }
 
+pub fn tray_icon_mode() -> String {
+    String::from(&ffi::spectacle_qt_recording_tray_icon_mode())
+}
+
+pub fn tray_icon_name() -> String {
+    String::from(&ffi::spectacle_qt_recording_tray_icon_name())
+}
+
+pub fn tray_fallback_message() -> bool {
+    ffi::spectacle_qt_recording_tray_fallback_message()
+}
+
+pub fn webp_supported() -> bool {
+    ffi::spectacle_qt_recording_webp_supported()
+}
+
+pub fn tray_activate() {
+    ffi::spectacle_qt_recording_tray_activate();
+}
+
+pub fn platform_name() -> String {
+    String::from(&ffi::spectacle_qt_recording_platform_name())
+}
+
+pub fn desktop_file() -> String {
+    String::from(&ffi::spectacle_qt_recording_desktop_file())
+}
+
+pub fn minimize_intersecting(x: i32, y: i32, width: i32, height: i32) -> i32 {
+    ffi::spectacle_qt_recording_minimize_intersecting(x, y, width, height);
+    ffi::spectacle_qt_recording_minimized_count()
+}
+
+pub fn minimized_count() -> i32 {
+    ffi::spectacle_qt_recording_minimized_count()
+}
+
+pub fn minimized_names() -> String {
+    String::from(&ffi::spectacle_qt_recording_minimized_names())
+}
+
+pub fn reset_minimized_log() {
+    ffi::spectacle_qt_recording_reset_minimized_log();
+}
+
+pub fn locker_set(active: bool) {
+    ffi::spectacle_qt_recording_locker_set(active);
+}
+
+pub fn locker_active() -> bool {
+    ffi::spectacle_qt_recording_locker_active()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -786,6 +950,56 @@ mod tests {
             vec![Encoder::Vp9, Encoder::Webp]
         );
         assert_eq!(mask_to_encoders(0b11111).len(), 5);
+    }
+
+    #[test]
+    fn platform_recording_message_blocks_x11_only() {
+        assert_eq!(
+            platform_recording_message("xcb"),
+            Some("Screen recording is not available on X11.")
+        );
+        assert_eq!(
+            platform_recording_message("X11"),
+            Some("Screen recording is not available on X11.")
+        );
+        assert_eq!(platform_recording_message("wayland"), None);
+        assert_eq!(platform_recording_message("offscreen"), None);
+    }
+
+    #[test]
+    fn output_url_validation_accepts_local_and_rejects_remote() {
+        assert_eq!(
+            resolve_recording_output_url("file:///tmp/out.webm").unwrap(),
+            PathBuf::from("/tmp/out.webm")
+        );
+        assert_eq!(
+            resolve_recording_output_url("file://localhost/tmp/out.mp4").unwrap(),
+            PathBuf::from("/tmp/out.mp4")
+        );
+        assert_eq!(
+            resolve_recording_output_url("/tmp/raw.webm").unwrap(),
+            PathBuf::from("/tmp/raw.webm")
+        );
+        assert!(
+            resolve_recording_output_url("sftp://host/out.webm")
+                .unwrap_err()
+                .contains("Output file URL is not a local file")
+        );
+    }
+
+    #[test]
+    fn formatted_video_filename_uses_template_and_extension() {
+        let timestamp = chrono::TimeZone::with_ymd_and_hms(&chrono::Utc, 2026, 12, 27, 12, 0, 0)
+            .single()
+            .unwrap();
+        assert_eq!(
+            formatted_video_filename("Clip_<yyyy><MM><dd>_<HH><mm><ss>", "webm", None, timestamp),
+            "Clip_20261227_120000.webm"
+        );
+        assert_eq!(
+            formatted_video_filename("", "mp4", None, timestamp),
+            "Screencast.mp4"
+        );
     }
 
     #[test]

@@ -26,7 +26,7 @@ pub mod qobject {
         #[cxx_name = "spectacle_qt_main_edit_existing"]
         fn edit_existing(path: &QString) -> bool;
         #[cxx_name = "spectacle_qt_main_start_recording"]
-        fn start_recording(mode: i32, with_pointer: bool) -> bool;
+        fn start_recording(mode: i32, with_pointer: bool, output_url: &QString) -> bool;
         #[cxx_name = "spectacle_qt_main_finish_recording"]
         fn finish_recording();
         #[cxx_name = "spectacle_qt_main_set_fake_recording"]
@@ -98,8 +98,8 @@ pub fn edit_existing(path: &str) -> bool {
     qobject::edit_existing(&QString::from(path))
 }
 
-pub fn start_recording(mode: i32, with_pointer: bool) -> bool {
-    qobject::start_recording(mode, with_pointer)
+pub fn start_recording(mode: i32, with_pointer: bool, output_url: &str) -> bool {
+    qobject::start_recording(mode, with_pointer, &QString::from(output_url))
 }
 
 pub fn finish_recording() {

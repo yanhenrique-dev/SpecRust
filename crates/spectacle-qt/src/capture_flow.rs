@@ -41,6 +41,18 @@ pub fn take_cancel_request() -> bool {
     CANCEL_REQUESTED.swap(false, Ordering::SeqCst)
 }
 
+static RECORDING_FINISHED: AtomicBool = AtomicBool::new(false);
+
+/// REC-38: o core sinaliza que a gravação terminou (salva, cancelada ou
+/// falhou) para o loop principal liberar o keepalive do AppActor.
+pub fn request_recording_finished() {
+    RECORDING_FINISHED.store(true, Ordering::SeqCst);
+}
+
+pub fn take_recording_finished() -> bool {
+    RECORDING_FINISHED.swap(false, Ordering::SeqCst)
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct CaptureFrame {
     pub rgba: Vec<u8>,
@@ -119,6 +131,15 @@ pub fn capture(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn recording_finished_request_is_consumed_once() {
+        let _ = take_recording_finished();
+        assert!(!take_recording_finished());
+        request_recording_finished();
+        assert!(take_recording_finished());
+        assert!(!take_recording_finished());
+    }
 
     #[test]
     fn cancel_request_is_consumed_once() {

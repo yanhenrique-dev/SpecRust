@@ -1723,6 +1723,25 @@ int spectacle_qt_export_selftest()
                   .arg(spectacle_qt_recording_tray_active())
                   .arg(spectacle_qt_recording_tray_title())
                   .arg(spectacle_qt_recording_tray_subtitle()));
+        {
+            const QString iconMode = spectacle_qt_recording_tray_icon_mode();
+            const QString iconName = spectacle_qt_recording_tray_icon_name();
+            const bool webp = spectacle_qt_recording_webp_supported();
+            const bool animatedMode = iconMode == QStringLiteral("started")
+                || iconMode == QStringLiteral("pulse")
+                || iconMode == QStringLiteral("static");
+            const bool iconOk = spectacle_qt_recording_locker_active()
+                && !spectacle_qt_recording_tray_fallback_message()
+                && (webp ? animatedMode
+                             && iconName.contains(QStringLiteral("256-status-media-recording"))
+                         : iconMode == QStringLiteral("fallback")
+                             && iconName == QStringLiteral("media-record"));
+            check("recording_locker_held_and_tray_icon_mode", iconOk,
+                  QStringLiteral("locker=%1 webp=%2 mode=%3 name=%4 fallbackMsg=%5")
+                      .arg(spectacle_qt_recording_locker_active())
+                      .arg(webp).arg(iconMode, iconName)
+                      .arg(spectacle_qt_recording_tray_fallback_message()));
+        }
 
         waitMs(1100);
         QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
@@ -1765,6 +1784,17 @@ int spectacle_qt_export_selftest()
         const QUrl currentVideo = core->property("currentVideo").toUrl();
         const QString exportedRecordingUrl =
             manager->property("lastExportedUrl").toString();
+        const QString savedName = QFileInfo(currentVideo.toLocalFile()).fileName();
+        const QString savedStem = savedName.left(savedName.lastIndexOf(QLatin1Char('.')));
+        const QStringList stemParts = savedStem.split(QLatin1Char('_'));
+        bool templateNameOk = stemParts.size() == 3
+            && stemParts.at(0) == QStringLiteral("Screencast")
+            && stemParts.at(1).size() == 8 && stemParts.at(2).size() == 6;
+        for (const QString &part : {stemParts.value(1), stemParts.value(2)}) {
+            for (const QChar ch : part) {
+                templateNameOk = templateNameOk && ch.isDigit();
+            }
+        }
         check("recording_saved_sets_video_mode_and_tray_cleanup",
               videoPlatform->property("recordingState").toInt() == 3
                   && !videoPlatform->property("isRecording").toBool()
@@ -1773,16 +1803,19 @@ int spectacle_qt_export_selftest()
                   && QFileInfo(currentVideo.toLocalFile()).size() > 0
                   && QFileInfo(currentVideo.toLocalFile()).absolutePath() == shotsDir
                   && exportedRecordingUrl == currentVideo.toString()
+                  && templateNameOk
                   && inlineCount() == 1
                   && inlineText(0).startsWith(QStringLiteral("The video was saved as <link url=\""))
-                  && !spectacle_qt_recording_tray_active(),
-              QStringLiteral("state=%1 videoMode=%2 url=%3 exists=%4 exported=%5 inline=%6 text=%7 tray=%8")
+                  && !spectacle_qt_recording_tray_active()
+                  && !spectacle_qt_recording_locker_active(),
+              QStringLiteral("state=%1 videoMode=%2 url=%3 nameOk=%4 exists=%5 exported=%6 inline=%7 text=%8 tray=%9 locker=%10")
                   .arg(videoPlatform->property("recordingState").toInt())
                   .arg(core->property("videoMode").toBool())
-                  .arg(currentVideo.toString())
+                  .arg(currentVideo.toString()).arg(templateNameOk)
                   .arg(QFileInfo::exists(currentVideo.toLocalFile()))
                   .arg(exportedRecordingUrl).arg(inlineCount()).arg(inlineText(0))
-                  .arg(spectacle_qt_recording_tray_active()));
+                  .arg(spectacle_qt_recording_tray_active())
+                  .arg(spectacle_qt_recording_locker_active()));
 
         const int notifAfterSaved = spectacle_qt_recording_notification_count();
         QMetaObject::invokeMethod(core, "startRecording", Qt::DirectConnection,
@@ -1798,11 +1831,221 @@ int spectacle_qt_export_selftest()
                   .arg(spectacle_qt_recording_notification_count())
                   .arg(spectacle_qt_recording_tray_active()));
 
+        // REC-26: clique na bandeja finaliza; fallback sem WebP usa media-record.
+        {
+            QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
+                                      Q_ARG(bool, true));
+            core->setProperty("videoMode", false);
+            clearInline();
+            QMetaObject::invokeMethod(core, "startRecording", Qt::DirectConnection,
+                                      Q_ARG(int, 1), Q_ARG(bool, false));
+            QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+            const int beforeClickNotif = spectacle_qt_recording_notification_count();
+            spectacle_qt_recording_tray_activate();
+            const int afterClickState = videoPlatform->property("recordingState").toInt();
+            const bool clickOk = afterClickState == 2
+                && spectacle_qt_recording_last_notification_event()
+                    == QStringLiteral("recordingSaveInProgress")
+                && spectacle_qt_recording_notification_count() == beforeClickNotif + 1;
+            QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+            const bool finishedOk = videoPlatform->property("recordingState").toInt() == 3
+                && !spectacle_qt_recording_locker_active()
+                && !spectacle_qt_recording_tray_active();
+            check("recording_tray_click_finishes", clickOk && finishedOk,
+                  QStringLiteral("state=%1 click=%2 finished=%3 locker=%4 tray=%5")
+                      .arg(videoPlatform->property("recordingState").toInt())
+                      .arg(clickOk).arg(finishedOk)
+                      .arg(spectacle_qt_recording_locker_active())
+                      .arg(spectacle_qt_recording_tray_active()));
+            clearInline();
+            core->setProperty("videoMode", false);
+            core->setProperty("currentVideo", QUrl());
+            QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
+                                      Q_ARG(bool, false));
+            pump(2);
+        }
+        {
+            qputenv("SPECTACLE_RECORD_NO_WEBP_SUPPORT", QByteArrayLiteral("1"));
+            QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
+                                      Q_ARG(bool, true));
+            core->setProperty("videoMode", false);
+            QMetaObject::invokeMethod(core, "startRecording", Qt::DirectConnection,
+                                      Q_ARG(int, 1), Q_ARG(bool, false));
+            QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+            const QString mode = spectacle_qt_recording_tray_icon_mode();
+            const QString icon = spectacle_qt_recording_tray_icon_name();
+            check("recording_tray_fallback_without_webp",
+                  spectacle_qt_recording_tray_active()
+                      && mode == QStringLiteral("fallback")
+                      && icon == QStringLiteral("media-record")
+                      && spectacle_qt_recording_tray_fallback_message(),
+                  QStringLiteral("mode=%1 icon=%2 fallbackMsg=%3")
+                      .arg(mode, icon)
+                      .arg(spectacle_qt_recording_tray_fallback_message()));
+            qunsetenv("SPECTACLE_RECORD_NO_WEBP_SUPPORT");
+            QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
+                                      Q_ARG(bool, false));
+            pump(2);
+        }
+
+        // REC-16: settings de áudio não vazam para formato sem suporte (WebP).
+        {
+            const QVariant originalFormat = settings->property("preferredVideoFormat");
+            const QVariant originalSystemAudio =
+                settings->property("videoRecordSystemAudio");
+            const QVariant originalMicrophone =
+                settings->property("videoRecordMicrophone");
+            settings->setProperty("preferredVideoFormat", 4); // WebP
+            settings->setProperty("videoRecordSystemAudio", true);
+            settings->setProperty("videoRecordMicrophone", true);
+            pump(3);
+            QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
+                                      Q_ARG(bool, true));
+            core->setProperty("videoMode", false);
+            clearInline();
+            QMetaObject::invokeMethod(core, "startRecording", Qt::DirectConnection,
+                                      Q_ARG(int, 1), Q_ARG(bool, false));
+            QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+            check("recording_audio_gated_by_format_in_core",
+                  videoPlatform->property("recordingState").toInt() == 1
+                      && spectacle_qt_recording_last_notification_title()
+                          == QStringLiteral("Spectacle is Recording")
+                      && spectacle_qt_recording_tray_title()
+                          == QStringLiteral("Spectacle is Recording")
+                      && spectacle_qt_recording_locker_active(),
+                  QStringLiteral("state=%1 notif=[%2] tray=[%3]")
+                      .arg(videoPlatform->property("recordingState").toInt())
+                      .arg(spectacle_qt_recording_last_notification_title(),
+                           spectacle_qt_recording_tray_title()));
+            settings->setProperty("preferredVideoFormat", originalFormat);
+            settings->setProperty("videoRecordSystemAudio", originalSystemAudio);
+            settings->setProperty("videoRecordMicrophone", originalMicrophone);
+            QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
+                                      Q_ARG(bool, false));
+            pump(2);
+        }
+
+        // REC-17: output URL local explícito (extensão escolhe formato) e erros.
+        {
+            QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
+                                      Q_ARG(bool, true));
+            core->setProperty("videoMode", false);
+            clearInline();
+            const QString explicitPath = root + QStringLiteral("/explicit-recording.mp4");
+            const QString explicitUrl = QUrl::fromLocalFile(explicitPath).toString();
+            const bool startOk = QMetaObject::invokeMethod(
+                core, "startRecordingWithOutput", Qt::DirectConnection,
+                Q_ARG(int, 1), Q_ARG(bool, false), Q_ARG(QString, explicitUrl));
+            QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+            const bool recording = videoPlatform->property("recordingState").toInt() == 1;
+            QMetaObject::invokeMethod(core, "finishRecording", Qt::DirectConnection);
+            QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+            QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+            const QByteArray explicitBytes = [&]() {
+                QFile file(explicitPath);
+                return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+            }();
+            check("recording_explicit_output_url_moves_and_formats",
+                  startOk && recording && explicitBytes == QByteArrayLiteral("fake-recording")
+                      && videoPlatform->property("recordingState").toInt() == 3
+                      && core->property("currentVideo").toUrl().toLocalFile() == explicitPath
+                      && manager->property("lastExportedUrl").toString() == explicitUrl
+                      && !spectacle_qt_recording_locker_active(),
+                  QStringLiteral("start=%1 rec=%2 bytes=%3 state=%4 url=%5 exported=%6 locker=%7")
+                      .arg(startOk).arg(recording).arg(explicitBytes.size())
+                      .arg(videoPlatform->property("recordingState").toInt())
+                      .arg(core->property("currentVideo").toUrl().toString())
+                      .arg(manager->property("lastExportedUrl").toString())
+                      .arg(spectacle_qt_recording_locker_active()));
+            clearInline();
+            core->setProperty("videoMode", false);
+            core->setProperty("currentVideo", QUrl());
+
+            manager->setProperty("startMode", 0);
+            clearInline();
+            QMetaObject::invokeMethod(core, "startRecordingWithOutput", Qt::DirectConnection,
+                                      Q_ARG(int, 1), Q_ARG(bool, false),
+                                      Q_ARG(QString, QStringLiteral("sftp://host/out.webm")));
+            QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+            pump(3);
+            const bool remoteOk = videoPlatform->property("recordingState").toInt() == 0
+                && inlineText(0).contains(QStringLiteral("Output file URL is not a local file"))
+                && !spectacle_qt_recording_locker_active()
+                && !spectacle_qt_recording_tray_active();
+            closeErrorDialogs();
+            clearInline();
+            const QString badExtPath = root + QStringLiteral("/bad-extension.mkv");
+            QMetaObject::invokeMethod(
+                core, "startRecordingWithOutput", Qt::DirectConnection,
+                Q_ARG(int, 1), Q_ARG(bool, false),
+                Q_ARG(QString, QUrl::fromLocalFile(badExtPath).toString()));
+            QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+            pump(3);
+            const bool extOk = videoPlatform->property("recordingState").toInt() == 0
+                && inlineText(0).contains(QStringLiteral("Unsupported video format"))
+                && !spectacle_qt_recording_locker_active();
+            closeErrorDialogs();
+            clearInline();
+            manager->setProperty("startMode", 0);
+            check("recording_output_url_errors", remoteOk && extOk,
+                  QStringLiteral("remote=%1 ext=%2 state=%3")
+                      .arg(remoteOk).arg(extOk)
+                      .arg(videoPlatform->property("recordingState").toInt()));
+            QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
+                                      Q_ARG(bool, false));
+            pump(2);
+        }
+
         QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
                                   Q_ARG(bool, false));
         core->setProperty("videoMode", false);
         core->setProperty("currentVideo", QUrl());
         pump(2);
+    }
+
+    // REC-10: minimização de janelas visíveis que intersectam a área, sem
+    // tocar nas janelas do Spectacle nem em janelas de fora; fullscreen
+    // esconde antes de minimizar.
+    {
+        QWindow outside;
+        outside.setTitle(QStringLiteral("ProbeOutside"));
+        outside.setGeometry(2000, 2000, 120, 120);
+        outside.show();
+        QWindow intersect;
+        intersect.setTitle(QStringLiteral("ProbeIntersect"));
+        intersect.setGeometry(20, 20, 120, 120);
+        intersect.show();
+        QWindow fullscreen;
+        fullscreen.setTitle(QStringLiteral("ProbeFullscreen"));
+        fullscreen.showFullScreen();
+        CaptureWindow own;
+        own.setTitle(QStringLiteral("ProbeOwn"));
+        own.resize(120, 120);
+        own.show();
+        pump(6);
+        spectacle_qt_recording_reset_minimized_log();
+        spectacle_qt_recording_minimize_intersecting(0, 0, 400, 400);
+        pump(4);
+        const QString names = spectacle_qt_recording_minimized_names();
+        const bool fullMinimized = fullscreen.visibility() == QWindow::Minimized;
+        const bool ok = spectacle_qt_recording_minimized_count() >= 2
+            && names.contains(QStringLiteral("ProbeIntersect"))
+            && names.contains(QStringLiteral("ProbeFullscreen"))
+            && !names.contains(QStringLiteral("ProbeOwn"))
+            && !names.contains(QStringLiteral("ProbeOutside"))
+            && fullMinimized
+            && outside.isVisible() && own.isVisible()
+            && own.visibility() != QWindow::Minimized;
+        check("recording_minimize_intersecting_windows", ok,
+              QStringLiteral("count=%1 names=[%2] fullMin=%3 outsideVis=%4 ownVis=%5")
+                  .arg(spectacle_qt_recording_minimized_count())
+                  .arg(names).arg(fullMinimized)
+                  .arg(outside.isVisible()).arg(own.isVisible()));
+        intersect.close();
+        fullscreen.close();
+        own.close();
+        outside.close();
+        pump(3);
     }
 
     // 19m. F5.3: exportVideo/tempVideoUrl (salvar, mover de temp, CopyPath,
