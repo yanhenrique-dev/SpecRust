@@ -23,6 +23,9 @@ jobs:
           docker run --rm --privileged \
             -v "$PWD":/src -w /src \
             -e SOURCE_DATE_EPOCH=1767225600 \
+            -e GIT_CONFIG_COUNT=1 \
+            -e GIT_CONFIG_KEY_0=safe.directory \
+            -e GIT_CONFIG_VALUE_0='*' \
             archlinux:latest bash -euo pipefail -c '
               scripts/arch_deps.sh
               export PATH="/root/.cargo/bin:$PATH"
