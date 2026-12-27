@@ -11,6 +11,7 @@ OVERLAY_TEST PASS screens_rect_configured
 OVERLAY_TEST PASS viewport_rect_matches_screen
 OVERLAY_TEST PASS initial_selection_empty
 OVERLAY_TEST PASS initial_raw_selection_size
+OVERLAY_TEST PASS overlay_window_frameless_fullscreen_flags
 OVERLAY_TEST PASS annotation_document_bound
 OVERLAY_TEST PASS annotation_editor_loaded
 OVERLAY_TEST PASS annotation_editor_viewport_type
@@ -66,6 +67,13 @@ qrc:/qt/qml/org/kde/spectacle/private/qml/AnnotationOptionsToolBarContents.qml:1
 OVERLAY_TEST PASS overlay_annotations_toolbar_and_options_anchor
 OVERLAY_TEST PASS overlay_main_toolbar_image_actions
 OVERLAY_TEST PASS overlay_video_toolbar_record_cancel
+RECORDING_EVENT output path=/tmp/Spectacle.Vz6gdR/Screencast_20261227_011630.webm mode=Screen
+RECORDING_EVENT minimize rect= 0,0 800x800 count= 0 names=
+RECORDING_EVENT minimize rect=0,0 800x800 count=0 caption=None desktop=None
+RECORDING_EVENT locker active= true
+RECORDING_EVENT tray_icon mode=started name=256-status-media-recording-started.webp
+OVERLAY_TEST PASS overlay_recording_dashed_outline_and_bars_hidden
+RECORDING_EVENT locker active= false
 OVERLAY_TEST PASS overlay_toolbar_actions_trigger
 OVERLAY_TEST PASS overlay_toolbar_drag_remembers_position_and_z
 OVERLAY_TEST PASS overlay_rtl_mirroring
@@ -99,9 +107,17 @@ OVERLAY_TEST PASS multi_visibility_for_all_fullscreen
 OVERLAY_TEST PASS multi_instance_unregistered_on_destroy
 This plugin does not support raise()
 OVERLAY_TEST PASS screen_removed_unregisters_capture_window
-OVERLAY_TEST_RESULT pass= 80 fail= 0
-ObjectCache(0x7f8ddc7a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f8db10cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7f8ddc7a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f8db10ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7f8ddc7a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f8db10cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7f8ddc7a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f8db10cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7f8ddc7a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f8db10cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+OVERLAY_TEST PASS overlay_screen_filter_image_and_video
+This plugin does not support raise()
+This plugin does not support raise()
+layershellqt: CaptureWindow(0x7ffd19e39090) is not a wayland window. Not creating zwlr_layer_surface
+layershellqt: CaptureWindow(0x7ffd19e392d0) is not a wayland window. Not creating zwlr_layer_surface
+This plugin does not support raise()
+This plugin does not support raise()
+OVERLAY_TEST PASS overlay_recording_prepare_transparent_layer_config
+OVERLAY_TEST_RESULT pass= 84 fail= 0
+ObjectCache(0x7f01e4da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f01b90cddb0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f01e4da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f01b90cd150 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f01e4da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f01b90cd4a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f01e4da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f01b90cd7e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f01e4da0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f01b90cd890 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

@@ -52,6 +52,9 @@
 #ifdef SPECTACLE_QT_KF6_WINDOWSYSTEM
 #include <KWaylandExtras>
 #endif
+#ifdef SPECTACLE_QT_LAYERSHELLQT
+#include <LayerShellQt/Window>
+#endif
 
 namespace {
 bool platformIsX11()
@@ -182,6 +185,7 @@ QByteArray CaptureWindow::s_activationToken;
 QByteArray CaptureWindow::s_lastAppliedActivationToken;
 CaptureWindow::TitlePreset CaptureWindow::s_lastTitlePreset = CaptureWindow::Default;
 QString CaptureWindow::s_previousTitle;
+QString CaptureWindow::s_lastXdgToplevelTag;
 
 CaptureWindow::CaptureWindow(QWindow *parent)
     : CaptureWindow(QGuiApplication::primaryScreen(), parent)
@@ -319,8 +323,9 @@ bool CaptureWindow::loadPage(const QString &qmlFile, bool captureEvents, bool an
         setFlags(windowFlags);
         setWindowStates(Qt::WindowFullScreen);
         setColor(Qt::transparent);
+        s_lastXdgToplevelTag = QStringLiteral("region-editor");
 #ifdef SPECTACLE_QT_KF6_WINDOWSYSTEM
-        KWaylandExtras::setXdgToplevelTag(this, QStringLiteral("region-editor"));
+        KWaylandExtras::setXdgToplevelTag(this, s_lastXdgToplevelTag);
 #endif
         syncGeometryWithScreen();
         registerCaptureWindow();
@@ -501,6 +506,98 @@ QVariantList CaptureWindow::captureWindows() const
         list.append(QVariant::fromValue<QObject *>(window));
     }
     return list;
+}
+
+QRectF CaptureWindow::logicalScreenGeometry(const QScreen *screen)
+{
+    if (!screen) {
+        return QRectF();
+    }
+    QRectF logical = QRectF(screen->geometry());
+    const QString qpa = QGuiApplication::platformName();
+    const bool platformWayland = qpa.contains(QStringLiteral("wayland"))
+        || qpa.contains(QStringLiteral("offscreen")) || qpa.contains(QStringLiteral("minimal"));
+    const qreal dpr = screen->devicePixelRatio();
+    if (!platformWayland && !logical.isEmpty() && dpr > 0.0) {
+        logical = QRectF(logical.x() / dpr, logical.y() / dpr, logical.width(), logical.height());
+    }
+    return logical;
+}
+
+QList<int> CaptureWindow::screenIndexesForCapture(const QList<QRectF> &logicalScreens,
+                                                  const QRectF &imageLogicalRect,
+                                                  bool videoMode)
+{
+    QList<int> indexes;
+    for (int i = 0; i < logicalScreens.size(); ++i) {
+        if (videoMode || imageLogicalRect.isNull() || imageLogicalRect.isEmpty()
+            || logicalScreens.at(i).intersects(imageLogicalRect)) {
+            indexes.append(i);
+        }
+    }
+    return indexes;
+}
+
+int CaptureWindow::prepareRecordingOverlays()
+{
+    QList<CaptureWindow *> overlays;
+    for (CaptureWindow *window : s_captureWindows) {
+        if (window && window->mode() == Overlay) {
+            overlays.append(window);
+        }
+    }
+    if (overlays.isEmpty()) {
+        return 0;
+    }
+    setVisibilityForAll(QWindow::Hidden);
+    for (CaptureWindow *window : overlays) {
+        window->prepareRecordingOverlay();
+    }
+    setVisibilityForAll(QWindow::FullScreen);
+    for (CaptureWindow *window : overlays) {
+        window->raise();
+    }
+    return overlays.size();
+}
+
+QString CaptureWindow::lastXdgToplevelTag()
+{
+    return s_lastXdgToplevelTag;
+}
+
+void CaptureWindow::prepareRecordingOverlay()
+{
+    if (m_mode != Overlay) {
+        return;
+    }
+    m_recordingOverlay = true;
+    m_recordingOverlayCloseOnDismissed = true;
+    // LayerShellQt::Window::LayerOverlay == 3
+    m_recordingOverlayLayer = 3;
+    // AnchorTop|AnchorBottom|AnchorLeft|AnchorRight == 1|2|4|8
+    m_recordingOverlayAnchors = 1 | 2 | 4 | 8;
+    m_recordingOverlayExclusiveZone = -1;
+    // KeyboardInteractivityNone == 0
+    m_recordingOverlayKeyboardInteractivity = 0;
+
+    // Necessário antes de recriar a QPlatformWindow no Wayland.
+    destroy();
+    setFlag(Qt::WindowTransparentForInput, true);
+    setFlag(Qt::WindowStaysOnTopHint, true);
+#ifdef SPECTACLE_QT_LAYERSHELLQT
+    if (auto *layerWindow = LayerShellQt::Window::get(this)) {
+        layerWindow->setCloseOnDismissed(m_recordingOverlayCloseOnDismissed);
+        layerWindow->setLayer(LayerShellQt::Window::LayerOverlay);
+        layerWindow->setAnchors(LayerShellQt::Window::Anchors(
+            LayerShellQt::Window::AnchorTop | LayerShellQt::Window::AnchorBottom
+            | LayerShellQt::Window::AnchorLeft | LayerShellQt::Window::AnchorRight));
+        layerWindow->setExclusiveZone(m_recordingOverlayExclusiveZone);
+        layerWindow->setKeyboardInteractivity(
+            LayerShellQt::Window::KeyboardInteractivityNone);
+        layerWindow->setScreen(m_screenToFollow.data());
+    }
+#endif
+    setWindowStates(Qt::WindowFullScreen);
 }
 
 QString CaptureWindow::titlePresetString(TitlePreset preset, const QString &fileName)

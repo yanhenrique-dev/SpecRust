@@ -231,9 +231,35 @@ bool spectacle_qt_main_show_region_overlay(const QByteArray &rgba,
     if (!title.isEmpty()) {
         image.setText(QStringLiteral("title"), title);
     }
-    auto *window = new CaptureWindow();
-    if (!window->loadOverlay()) {
-        delete window;
+    const QPointF logicalPos(image.text(QStringLiteral("logicalX")).toDouble(),
+                             image.text(QStringLiteral("logicalY")).toDouble());
+    const QRectF imageRect(logicalPos, image.deviceIndependentSize());
+    const auto screens = QGuiApplication::screens();
+    QList<QRectF> logicalScreens;
+    for (QScreen *screen : screens) {
+        logicalScreens.append(CaptureWindow::logicalScreenGeometry(screen));
+    }
+    const QList<int> indexes =
+        CaptureWindow::screenIndexesForCapture(logicalScreens, imageRect, false);
+    QList<CaptureWindow *> createdWindows;
+    for (int index : indexes) {
+        auto *candidate = new CaptureWindow(screens.at(index));
+        if (!candidate->loadOverlay()) {
+            delete candidate;
+            continue;
+        }
+        createdWindows.append(candidate);
+    }
+    if (createdWindows.isEmpty() && screens.isEmpty()) {
+        auto *candidate = new CaptureWindow();
+        if (candidate->loadOverlay()) {
+            createdWindows.append(candidate);
+        } else {
+            delete candidate;
+        }
+    }
+    if (createdWindows.isEmpty()) {
+        qCWarning(SPECTACLE_LOG).noquote() << "SPECTACLE_MAIN_REGION no overlay window created";
         return false;
     }
     bool captureOk = false;
@@ -242,12 +268,17 @@ bool spectacle_qt_main_show_region_overlay(const QByteArray &rgba,
                               Q_ARG(QVariant, QVariant::fromValue(image)));
     if (!captureOk) {
         qCWarning(SPECTACLE_LOG).noquote() << "SPECTACLE_MAIN_REGION overlay capture image failed";
-        delete window;
+        for (CaptureWindow *candidate : createdWindows) {
+            delete candidate;
+        }
         return false;
     }
-    window->applyTitlePreset(CaptureWindow::Unsaved);
-    window->show();
-    window->setWindowStates(Qt::WindowFullScreen);
+    for (CaptureWindow *candidate : createdWindows) {
+        candidate->applyTitlePreset(CaptureWindow::Unsaved);
+        candidate->show();
+        candidate->setWindowStates(Qt::WindowFullScreen);
+    }
+    CaptureWindow *window = createdWindows.constFirst();
     window->requestActivate();
     const QByteArray fakeRect = qgetenv("SPECTACLE_REGION_FAKE_RECT");
     if (!fakeRect.isEmpty()) {
@@ -275,6 +306,9 @@ bool spectacle_qt_main_show_region_overlay(const QByteArray &rgba,
     }
     qCInfo(SPECTACLE_LOG).noquote() << "SPECTACLE_MAIN_REGION overlay shown" << width << "x"
                                     << height << "scale=" << scale << "title=" << title
+                                    << "overlays=" << createdWindows.size()
+                                    << "screens=" << screens.size()
+                                    << "image_rect=" << imageRect
                                     << "auto_rect=" << fakeRect;
     return true;
 }

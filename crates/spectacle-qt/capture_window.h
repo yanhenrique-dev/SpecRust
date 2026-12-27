@@ -145,6 +145,28 @@ public:
     static void setVisibilityForAll(QWindow::Visibility visibility);
     static void setTitleForAll(TitlePreset preset, const QString &fileName = QString());
     static void closeAll();
+    // OVL-01: telas cuja geometria lógica intersecta a imagem (ou todas em
+    // modo vídeo / imagem vazia).
+    static QRectF logicalScreenGeometry(const QScreen *screen);
+    static QList<int> screenIndexesForCapture(const QList<QRectF> &logicalScreens,
+                                              const QRectF &imageLogicalRect,
+                                              bool videoMode);
+    // OVL-28: prepara todas as CaptureWindows overlay para a gravação de
+    // região (hidden -> transparent input/stays on top/LayerShell overlay ->
+    // fullscreen) e retorna quantas foram configuradas.
+    static int prepareRecordingOverlays();
+    static QString lastXdgToplevelTag();
+
+    // OVL-28: configura esta janela como overlay de gravação (input
+    // transparente, always-on-top, LayerShell overlay em todas as âncoras,
+    // exclusiveZone -1, keyboard none, closeOnDismissed).
+    void prepareRecordingOverlay();
+    bool isRecordingOverlay() const { return m_recordingOverlay; }
+    bool recordingOverlayCloseOnDismissed() const { return m_recordingOverlayCloseOnDismissed; }
+    int recordingOverlayLayer() const { return m_recordingOverlayLayer; }
+    int recordingOverlayAnchors() const { return m_recordingOverlayAnchors; }
+    int recordingOverlayExclusiveZone() const { return m_recordingOverlayExclusiveZone; }
+    int recordingOverlayKeyboardInteractivity() const { return m_recordingOverlayKeyboardInteractivity; }
     // SYS-17: XDG_ACTIVATION_TOKEN reaplicado ao mostrar e limpo após uso.
     static void setActivationToken(const QByteArray &token);
     static bool hasActivationToken();
@@ -245,6 +267,12 @@ private:
     QRectF m_lastAcceptedRect;
     int m_lastAcceptedActions = 0;
     int m_pressedKeys = 0;
+    bool m_recordingOverlay = false;
+    bool m_recordingOverlayCloseOnDismissed = false;
+    int m_recordingOverlayLayer = 0;
+    int m_recordingOverlayAnchors = 0;
+    int m_recordingOverlayExclusiveZone = 0;
+    int m_recordingOverlayKeyboardInteractivity = 0;
 
     static QList<CaptureWindow *> s_captureWindows;
     static QList<CaptureWindow *> s_windows;
@@ -256,4 +284,5 @@ private:
     static QByteArray s_lastAppliedActivationToken;
     static TitlePreset s_lastTitlePreset;
     static QString s_previousTitle;
+    static QString s_lastXdgToplevelTag;
 };

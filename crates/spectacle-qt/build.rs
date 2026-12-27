@@ -243,6 +243,26 @@ fn main() {
             "cargo:warning=spectacle-qt: KWaylandExtras nao encontrado; xdg_toplevel=region-editor sera no-op"
         );
     }
+    let layershellqt = [
+        "/usr/lib/libLayerShellQtInterface.so",
+        "/usr/lib/x86_64-linux-gnu/libLayerShellQtInterface.so",
+        "/usr/lib64/libLayerShellQtInterface.so",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists())
+        && std::path::Path::new("/usr/include/LayerShellQt/window.h").exists();
+    if layershellqt {
+        println!("cargo:rustc-link-lib=LayerShellQtInterface");
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.define("SPECTACLE_QT_LAYERSHELLQT", None);
+            })
+        };
+    } else {
+        println!(
+            "cargo:warning=spectacle-qt: LayerShellQt nao encontrado; layer overlay sera no-op"
+        );
+    }
     let kf6_config = [
         "/usr/lib/libKF6ConfigCore.so",
         "/usr/lib/x86_64-linux-gnu/libKF6ConfigCore.so",

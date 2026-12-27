@@ -46,6 +46,11 @@
   - **REC-32:** `VideoPlatformNull` em X11 emite “Screen recording is not available on X11.” antes do backend (validado sob Xvfb/xcb) e o main limpa o keepalive de gravação.
   - **REC-38:** locker de event loop da gravação (hold em Recording, release em salvo/cancelado/falha), limpeza de tray/timer e `AppActor::recording_finished()` consumido pelo loop principal.
 
+- **Situação (F9.5 — OVL 38/38):** fechamento dos 3 itens restantes do overlay:
+  - **OVL-01:** `CaptureWindow::logicalScreenGeometry`/`screenIndexesForCapture` filtram telas por interseção com a imagem no modo imagem (todas as telas em modo vídeo/imagem vazia); `show_region_overlay` cria uma `CaptureWindow` por tela selecionada (com prelude compartilhado antes de `setCaptureImageFromVariant`) e `show_recording_overlays` usa o mesmo filtro; flags frameless/no-shadow/`ExpandedClientAreaHint` (valor de `MaximizeUsingFullscreenGeometryHint`), `xdg_toplevel` rastreado como `region-editor` e geometria sincronizada à tela.
+  - **OVL-28:** `prepareRecordingOverlay()` destrói a QPlatformWindow, seta `WindowTransparentForInput` e `WindowStaysOnTopHint`, configura `LayerShellQt::Window` (`closeOnDismissed`, `LayerOverlay`, âncoras top/bottom/left/right, `exclusiveZone=-1`, `KeyboardInteractivityNone`, tela) e fullscreen; `prepareRecordingOverlays()` aplica a todas as overlays, mantendo-as visíveis durante a gravação e fechando-as com `deleteLater` ao sair de Recording/Rendering; `build.rs` detecta e linka `LayerShellQtInterface` (`SPECTACLE_QT_LAYERSHELLQT`).
+  - **OVL-29:** QML do overlay já escondia barras/máscaras durante `isRecording`; o probe offscreen passou a validar contorno tracejado (`dashSvgPath`/`dashColor` base), `allowToolbars=false`, barras principal/finalizadora/anotações/dica ocultas, máscaras transparentes e `root.enabled=false` durante gravação fake.
+
 ## Implementado (F8.1)
 
 Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacle-ipc`, `spectacle-cli`, `spectacle-config`, `spectacle-capture`, `spectacle-domain`).
@@ -142,6 +147,16 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 - Arquivos: `crates/spectacle-record-kwin/src/{types,controller}.rs`, `crates/spectacle-app/src/lib.rs`, `crates/spectacle-qt/src/{recording,core,capture_flow,main_runtime,bin/spectacle}.rs`, `crates/spectacle-qt/{recording_shim.cpp,recording_shim.h,core_factory.cpp,core_factory.h,main_runtime.cpp,export_selftest.cpp}`, `scripts/f82_main_probe.sh`, `scripts/kwin_live_probe.sh`.
 - Matriz: **456/495 verdes** — REC **38/38**; restantes: CAP 0/36, OVL 35/38 (OVL-01/28/29).
 
+
+## Evidências F9.5
+
+- `fixtures/spikes/spectacle-qt-overlay.log`: **84/0** — `overlay_window_frameless_fullscreen_flags`, `overlay_screen_filter_image_and_video`, `overlay_recording_prepare_transparent_layer_config` (com propriedades reais de `LayerShellQt::Window::get`), `overlay_recording_dashed_outline_and_bars_hidden`.
+- `fixtures/spikes/spectacle-main-probe.log`: `SPECTACLE_MAIN_REGION overlay shown ... overlays=1 screens=1 image_rect=QRectF(0,0 320x200)`; Region recording com `region overlay shown/prepared/closed windows=1` e `CAPTURE_EVENT accepted video recording region`.
+- `fixtures/spikes/f84-kwin-live-probe.log`: KWin virtual com LayerShellQt real: `overlays=1 screens=1`, `region overlay shown/prepared/closed`, `kwin_screencast_region=ok`.
+- Regressões: pages **161/0**, export **147/0**, annotation **72/0**, ocr **63/0**, workspace **470 testes**, `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` limpos.
+- Arquivos: `crates/spectacle-qt/build.rs`, `capture_window.cpp/.h`, `core_factory.cpp/.h`, `main_runtime.cpp`, `src/core.rs`, `overlay_selftest.cpp`, `scripts/f82_main_probe.sh`, `scripts/kwin_live_probe.sh`.
+- Matriz: **459/495 verdes** — OVL **38/38**; resta apenas CAP 0/36 (+ QA/CI/Flatpak/cutover final).
+
 ## Próximos passos (pós-F8)
 
 1. F8.6 fechada: PKG 14/14, overlay de região real e KWin→PipeWire ao vivo validados em KWin virtual headless. O cutover final (trocar o pacote `spectacle`/`replaces/conflicts`) continua restrito ao release final (F9/QA) e o workflow de release deve ser exercitado em CI real com tag.
@@ -155,5 +170,5 @@ Arquivo: `crates/spectacle-app/src/lib.rs` (`spectacle-app` depende de `spectacl
 
 ## Próximos passos F9 (atualizado)
 
-1. UID/UIV, EXP e REC fechadas (24/24, 36/36, 46/46, 38/38). Restam OVL-01/28/29 (multi-tela/recorte e overlay de gravação de região/LayerShell persistente/input transparente) e CAP 0/36; matriz **456/495**.
+1. OVL fechada (38/38) junto com UID/UIV/EXP/REC. Resta CAP 0/36 (36 itens); matriz **459/495**.
 2. QA final: CI real do workflow de release, build Flatpak real, teste em desktop Wayland/KWin físico e cutover final de pacote.

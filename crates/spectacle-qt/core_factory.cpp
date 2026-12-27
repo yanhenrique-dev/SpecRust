@@ -674,7 +674,13 @@ void spectacle_qt_core_show_recording_overlays()
     }
     CaptureWindow *acceptWindow = nullptr;
     const auto screens = QGuiApplication::screens();
+    QList<QRectF> logicalScreens;
     for (QScreen *screen : screens) {
+        logicalScreens.append(CaptureWindow::logicalScreenGeometry(screen));
+    }
+    const QList<int> indexes = CaptureWindow::screenIndexesForCapture(logicalScreens, QRectF(), true);
+    for (int index : indexes) {
+        QScreen *screen = screens.at(index);
         auto *window = new CaptureWindow(screen);
         if (!window->loadOverlay()) {
             delete window;
@@ -698,7 +704,7 @@ void spectacle_qt_core_show_recording_overlays()
     }
     CaptureWindow::setTitleForAll(CaptureWindow::Unsaved);
     qInfo().noquote() << "RECORDING_EVENT region overlay shown windows="
-                      << spectacle_qt_capture_windows_count();
+                      << spectacle_qt_capture_windows_count() << "screens=" << screens.size();
     const QByteArray fakeRect = qgetenv("SPECTACLE_REGION_FAKE_RECT");
     if (acceptWindow && !fakeRect.isEmpty()) {
         const QList<QByteArray> parts = fakeRect.split(',');
@@ -739,15 +745,26 @@ void spectacle_qt_core_begin_recording_region()
                               Qt::DirectConnection);
 }
 
+void spectacle_qt_core_prepare_recording_overlays()
+{
+    const int count = CaptureWindow::prepareRecordingOverlays();
+    qInfo().noquote() << "RECORDING_EVENT region overlay prepared windows=" << count;
+}
+
 void spectacle_qt_core_close_recording_overlays()
 {
     const auto windows = g_recordingOverlays;
     g_recordingOverlays.clear();
+    int closed = 0;
     for (const QPointer<CaptureWindow> &window : windows) {
         if (window) {
             window->close();
             window->deleteLater();
+            ++closed;
         }
+    }
+    if (closed > 0) {
+        qInfo().noquote() << "RECORDING_EVENT region overlay closed windows=" << closed;
     }
 }
 

@@ -128,6 +128,8 @@ pub mod qobject {
         fn core_begin_recording_region();
         #[cxx_name = "spectacle_qt_core_show_recording_overlays"]
         fn show_recording_overlays();
+        #[cxx_name = "spectacle_qt_core_prepare_recording_overlays"]
+        fn prepare_recording_overlays();
         #[cxx_name = "spectacle_qt_core_close_recording_overlays"]
         fn close_recording_overlays();
         #[cxx_name = "spectacle_qt_export_manager_auto_export_actions"]
@@ -870,6 +872,7 @@ impl qobject::VideoPlatform {
                         recording::timer_stop(owner);
                         recording::tray_update(owner, 0, false, "");
                     }
+                    qobject::close_recording_overlays();
                 }
             }
         } else if let Some(ms) = new_time
@@ -1424,7 +1427,7 @@ impl qobject::SpectacleCore {
         // inicia a gravação de região com o output pendente.
         if self.as_ref().rust().recording_region_active {
             self.as_mut().rust_mut().recording_region_active = false;
-            qobject::close_recording_overlays();
+            qobject::prepare_recording_overlays();
             let pointer = self.as_ref().rust().videoPlatform;
             if !pointer.is_null() {
                 let video_platform = unsafe { Pin::new_unchecked(&mut *pointer) };

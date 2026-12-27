@@ -122,7 +122,7 @@ echo "## F8.6 overlay de região com imagem real (captura fake + auto-aceite) e 
 regionout="$(
 dbus-run-session -- bash -c '
 work="'"$tmp"'"
-export LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen SPECTACLE_CONFIG="$work/region.spectaclerc"
+export LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 SPECTACLE_CONFIG="$work/region.spectaclerc"
 export SPECTACLE_CAPTURE_FAKE=1 SPECTACLE_MAIN_NO_KGLOBALACCEL=1
 export SPECTACLE_REGION_FAKE_RECT=10,20,120,80 SPECTACLE_MAIN_PROBE_TIMEOUT_MS=900
 mkdir -p "$work/region-shots"

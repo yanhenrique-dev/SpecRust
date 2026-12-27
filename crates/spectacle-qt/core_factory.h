@@ -115,6 +115,7 @@ int spectacle_qt_core_visible_capture_windows();
 void spectacle_qt_core_close_capture_windows();
 void spectacle_qt_core_begin_recording_region();
 void spectacle_qt_core_show_recording_overlays();
+void spectacle_qt_core_prepare_recording_overlays();
 void spectacle_qt_core_close_recording_overlays();
 QString spectacle_qt_config_path();
 int spectacle_qt_export_manager_auto_export_actions();

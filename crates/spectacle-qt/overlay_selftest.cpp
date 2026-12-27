@@ -15,6 +15,7 @@
 #include <QGuiApplication>
 #include <QMetaObject>
 #include <QObject>
+#include <QPalette>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QShortcut>
@@ -28,6 +29,10 @@
 
 #include "capture_window.h"
 #include "spectacle-qt/src/selection.cxxqt.h"
+
+#ifdef SPECTACLE_QT_LAYERSHELLQT
+#include <LayerShellQt/Window>
+#endif
 
 namespace {
 bool near(qreal a, qreal b)
@@ -277,6 +282,28 @@ int spectacle_qt_overlay_selftest()
           initialRawSize.width() == int(std::round(screensRect.width()))
               && initialRawSize.height() == int(std::round(screensRect.height())),
           QStringLiteral("%1x%2").arg(initialRawSize.width()).arg(initialRawSize.height()));
+    check("overlay_window_frameless_fullscreen_flags",
+          window.flags().testFlag(Qt::FramelessWindowHint)
+              && window.flags().testFlag(Qt::NoDropShadowWindowHint)
+              && window.flags().testFlag(Qt::ExpandedClientAreaHint)
+              && !window.flags().testFlag(Qt::WindowTransparentForInput)
+              && CaptureWindow::lastXdgToplevelTag() == QStringLiteral("region-editor")
+              && window.screenToFollow() != nullptr
+              && window.geometry() == window.screenToFollow()->geometry()
+              && window.isVisible(),
+          QStringLiteral("flags=%1 geometry=%2 screenRect=%3 tag=%4 screen=%5")
+              .arg(int(window.flags()))
+              .arg(QStringLiteral("%1,%2 %3x%4").arg(window.geometry().x()).arg(window.geometry().y())
+                   .arg(window.geometry().width()).arg(window.geometry().height()))
+              .arg(window.screenToFollow()
+                       ? QStringLiteral("%1,%2 %3x%4")
+                             .arg(window.screenToFollow()->geometry().x())
+                             .arg(window.screenToFollow()->geometry().y())
+                             .arg(window.screenToFollow()->geometry().width())
+                             .arg(window.screenToFollow()->geometry().height())
+                       : QStringLiteral("none"))
+              .arg(CaptureWindow::lastXdgToplevelTag())
+              .arg(window.screenToFollow() != nullptr));
 
     // AnnotationDocument criado no prelude e ligado ao AnnotationEditor real.
     const QVariant document = root->property("document");
@@ -858,6 +885,75 @@ int spectacle_qt_overlay_selftest()
             core->setProperty("videoMode", false);
             pump(5);
             check("overlay_video_toolbar_record_cancel", videoToolbarOk, videoDetail);
+            // OVL-29: durante gravação de região o contorno tracejado permanece,
+            // as barras somem, a máscara fica transparente e o overlay não
+            // recebe input (root.enabled=false + videoPlatform.isRecording).
+            {
+                QObject *videoPlatform = core->property("videoPlatform").value<QObject *>();
+                QObject *ftbLoader = findByName(root, QStringLiteral("finalizerToolBarLoader"));
+                QObject *atbLoader = findByName(root, QStringLiteral("annotationsToolBarLoader"));
+                QObject *atb = findByName(root, QStringLiteral("annotationsToolBar"));
+                editor->setSelectionRect(100, 100, 201, 151);
+                core->setProperty("videoMode", true);
+                QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
+                                          Q_ARG(bool, true));
+                const bool startInvoked = QMetaObject::invokeMethod(
+                    core, "startRecording", Qt::DirectConnection,
+                    Q_ARG(int, 1), Q_ARG(bool, false));
+                QMetaObject::invokeMethod(core, "recordingTick", Qt::DirectConnection);
+                const bool recordingStarted = startInvoked && waitFor([&]() {
+                    return videoPlatform && videoPlatform->property("isRecording").toBool();
+                });
+                pump(8);
+                const bool masksTransparent = waitFor([&]() {
+                    return near(topOverlay->property("opacity").toDouble(), 0.0)
+                        && near(bottomOverlay->property("opacity").toDouble(), 0.0)
+                        && near(leftOverlay->property("opacity").toDouble(), 0.0)
+                        && near(rightOverlay->property("opacity").toDouble(), 0.0);
+                });
+                const bool barsHidden = waitFor([&]() {
+                    return !screensRectItem->property("allowToolbars").toBool()
+                        && mainToolBar && !mainToolBar->property("visible").toBool()
+                        && ftbLoader && !ftbLoader->property("visible").toBool()
+                        && atbLoader && (!atb || !atb->property("visible").toBool()
+                                         || near(atb->property("opacity").toDouble(), 0.0))
+                        && hintLoader && !hintLoader->property("visible").toBool();
+                });
+                const QString dashPath =
+                    selectionRectangle ? selectionRectangle->property("dashSvgPath").toString()
+                                       : QString();
+                const QColor dashColor =
+                    selectionRectangle
+                        ? selectionRectangle->property("dashColor").value<QColor>()
+                        : QColor();
+                const QColor expectedBase =
+                    QGuiApplication::palette().color(QPalette::Active, QPalette::Base);
+                check("overlay_recording_dashed_outline_and_bars_hidden",
+                      recordingStarted && masksTransparent && barsHidden
+                          && !root->property("enabled").toBool()
+                          && selectionRectangle
+                          && selectionRectangle->property("visible").toBool()
+                          && !dashPath.isEmpty()
+                          && dashColor == expectedBase
+                          && selectionRectangle->property("width").toDouble() > 0
+                          && selectionRectangle->property("height").toDouble() > 0,
+                      QStringLiteral("rec=%1 masks=%2 bars=%3 enabled=%4 dashed=%5 dashLen=%6 color=%7/%8 w=%9")
+                          .arg(recordingStarted).arg(masksTransparent).arg(barsHidden)
+                          .arg(root->property("enabled").toBool())
+                          .arg(selectionRectangle
+                                   ? selectionRectangle->property("visible").toBool()
+                                   : false)
+                          .arg(dashPath.size())
+                          .arg(dashColor.name(), expectedBase.name())
+                          .arg(selectionRectangle
+                                   ? selectionRectangle->property("width").toDouble()
+                                   : -1.0));
+                QMetaObject::invokeMethod(core, "setFakeRecording", Qt::DirectConnection,
+                                          Q_ARG(bool, false));
+                core->setProperty("videoMode", false);
+                editor->setSelectionRect(0, 0, 0, 0);
+                pump(6);
+            }
 
             auto triggerOverlayAction = [&](const QString &text, int expectedActions) {
                 editor->setSelectionRect(100, 100, 201, 151);
@@ -1098,6 +1194,97 @@ int spectacle_qt_overlay_selftest()
                   && !removed.isVisible(),
               QStringLiteral("before=%1 after=%2 visible=%3")
                   .arg(before).arg(CaptureWindow::instances().size()).arg(removed.isVisible()));
+    }
+    // OVL-01: filtro de telas por interseção com a imagem (modo imagem) e
+    // todas as telas em modo vídeo; OVL-28: preparação das overlays para
+    // gravação (input transparente, always-on-top, LayerShell overlay).
+    {
+        const QList<QRectF> logicalScreens = {
+            QRectF(0, 0, 1280, 720),
+            QRectF(1280, 0, 1280, 720),
+            QRectF(2560, 0, 1280, 720),
+        };
+        const QList<int> allScreens =
+            CaptureWindow::screenIndexesForCapture(logicalScreens, QRectF(), false);
+        const QList<int> partial =
+            CaptureWindow::screenIndexesForCapture(logicalScreens, QRectF(1000, 0, 1500, 720), false);
+        const QList<int> onlyFirst =
+            CaptureWindow::screenIndexesForCapture(logicalScreens, QRectF(0, 0, 1280, 720), false);
+        const QList<int> videoAll =
+            CaptureWindow::screenIndexesForCapture(logicalScreens, QRectF(0, 0, 1280, 720), true);
+        const QList<int> expectedAll = {0, 1, 2};
+        const QList<int> expectedPartial = {0, 1};
+        const QList<int> expectedFirst = {0};
+        check("overlay_screen_filter_image_and_video",
+              allScreens == expectedAll && partial == expectedPartial
+                  && onlyFirst == expectedFirst && videoAll == expectedAll
+                  && !CaptureWindow::logicalScreenGeometry(window.screenToFollow()).isEmpty(),
+              QStringLiteral("all=%1 partial=%2 first=%3 video=%4")
+                  .arg(allScreens.size()).arg(partial.size())
+                  .arg(onlyFirst.size()).arg(videoAll.size()));
+
+        int prepared = 0;
+        bool preparedVisible = false;
+        bool preparedFlags = false;
+        bool preparedLayer = false;
+        {
+            CaptureWindow recordingOverlay;
+            const bool secondLoaded = recordingOverlay.loadOverlay();
+            recordingOverlay.show();
+            pump(5);
+            CaptureWindow::setVisibilityForAll(QWindow::FullScreen);
+            pump(5);
+            prepared = CaptureWindow::prepareRecordingOverlays();
+            pump(8);
+            preparedVisible = window.isVisible() && recordingOverlay.isVisible()
+                && window.windowStates().testFlag(Qt::WindowFullScreen)
+                && recordingOverlay.windowStates().testFlag(Qt::WindowFullScreen);
+            auto flagsOk = [](CaptureWindow *w) {
+                return w->flags().testFlag(Qt::WindowTransparentForInput)
+                    && w->flags().testFlag(Qt::WindowStaysOnTopHint)
+                    && w->flags().testFlag(Qt::FramelessWindowHint)
+                    && w->flags().testFlag(Qt::NoDropShadowWindowHint)
+                    && w->flags().testFlag(Qt::ExpandedClientAreaHint);
+            };
+            preparedFlags = secondLoaded && window.isRecordingOverlay()
+                && recordingOverlay.isRecordingOverlay()
+                && flagsOk(&window) && flagsOk(&recordingOverlay);
+            auto layerOk = [](CaptureWindow *w) {
+                return w->recordingOverlayCloseOnDismissed()
+                    && w->recordingOverlayLayer() == 3
+                    && w->recordingOverlayAnchors() == (1 | 2 | 4 | 8)
+                    && w->recordingOverlayExclusiveZone() == -1
+                    && w->recordingOverlayKeyboardInteractivity() == 0
+                    && w->screenToFollow() != nullptr;
+            };
+            preparedLayer = layerOk(&window) && layerOk(&recordingOverlay)
+                && window.screenToFollow() == recordingOverlay.screenToFollow();
+#ifdef SPECTACLE_QT_LAYERSHELLQT
+            auto actualLayerOk = [](CaptureWindow *w) {
+                auto *layerWindow = LayerShellQt::Window::get(w);
+                return layerWindow
+                    && layerWindow->closeOnDismissed()
+                    && layerWindow->layer() == LayerShellQt::Window::LayerOverlay
+                    && layerWindow->anchors()
+                        == (LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorTop)
+                            | LayerShellQt::Window::AnchorBottom
+                            | LayerShellQt::Window::AnchorLeft
+                            | LayerShellQt::Window::AnchorRight)
+                    && layerWindow->exclusionZone() == -1
+                    && layerWindow->keyboardInteractivity()
+                        == LayerShellQt::Window::KeyboardInteractivityNone
+                    && layerWindow->screen() == w->screenToFollow();
+            };
+            preparedLayer = preparedLayer && actualLayerOk(&window)
+                && actualLayerOk(&recordingOverlay);
+#endif
+            recordingOverlay.close();
+            pump(4);
+        }
+        check("overlay_recording_prepare_transparent_layer_config",
+              prepared == 2 && preparedVisible && preparedFlags && preparedLayer,
+              QStringLiteral("prepared=%1 visible=%2 flags=%3 layer=%4")
+                  .arg(prepared).arg(preparedVisible).arg(preparedFlags).arg(preparedLayer));
     }
     if (QObject *settings = window.engine()->singletonInstance<QObject *>(
             QStringLiteral("org.kde.spectacle.private"), QStringLiteral("Settings"))) {
