@@ -104,6 +104,18 @@
   concluído com sucesso; artefato `spectacle-rs-2.0.0` baixado e verificado
   localmente (`SHA256SUMS` OK para tarball, `.deb` e SBOM de 164 componentes;
   log `fixtures/spikes/f9-release-github.log`).
+- **Publicação oficial `v2.0.0` (GitHub Release):** tag anotada `v2.0.0`
+  (commit `c2fbd48`) publicada em `main`; o release workflow rodou em
+  `52068283609` (`push` de tag, `conclusion=success`) e criou o GitHub Release
+  `https://github.com/yanhenrique-dev/spectacle-rust/releases/tag/v2.0.0`
+  (`draft=false`, `prerelease=false`) com 9 assets: tarball, `.deb`, SBOM,
+  pacote Arch `spectacle-rs-2_2.0.0-1-x86_64.pkg.tar.zst` (o `:` do epoch é
+  renomeado para `_` porque GitHub rejeita `:` em asset; o `.PKGINFO` mantém
+  `pkgver = 2:2.0.0-1`), `SHA256SUMS`, bundle Flatpak e checksums. Todos os
+  assets foram baixados com `gh release download` e passaram em `sha256sum -c`
+  (`fixtures/spikes/f9-release-published.log`, `release_assets_verified=ok`).
+  O workflow agora cria GitHub Release automaticamente em push de tags `v*`
+  (`gh release create`); CI do commit `c2fbd48` verde no run `52068280737`.
 - **Flatpak real:** `fixtures/spikes/f9-flatpak-probe.log` —
   `flatpak_stubs_present=0`, `flatpak_qml_imports=ok`, `OCR_EVENT init
   success=true available=["ara","chi_sim","deu","eng","fra","jpn","nld","rus","spa","tur"]
