@@ -1,4 +1,4 @@
-F9.7 Flatpak probe — 2026-12-27T04:24:00Z
+F9.7 Flatpak probe — 2026-12-27T05:17:11Z
 flatpak=Flatpak 1.14.6 flatpak_builder=flatpak-builder-1.4.2
 cargo_sources_sha256=7d3f3408514d4c708a73c5fc64db65c6ba157d5269f027568e869d3984412a11
 manifest_sha256=269a96bb1fe79bb972f5c5cdbe885cb8371c0c3b6335bbebf90f252f343b17de
@@ -17,6 +17,12 @@ OCR_EVENT init success=true available=["ara", "chi_sim", "deu", "eng", "fra", "j
 SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=false windows=1 primary=false recording=none keepalive=none
 flatpak_qml_imports=ok
 -- bundle .flatpak + sha256
-flatpak_bundle_bytes=97892648
-flatpak_bundle_sha256=4de4d859bd64d90afc676ac7c274da5691b55748b65c97e877f6b3d97067ffdf
+flatpak_bundle_bytes=97891648
+flatpak_bundle_sha256=8723d9a1e4289c0b54aaec316d2ac21773f0fe28f112dd1c7c0e0bdc96c617d9
+-- instalação a partir do bundle .flatpak (sem repo local)
+flatpak_bundle_version=spectacle 2.0.0 (base Spectacle 6.8.80)
+SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=true output=
+OCR_EVENT init success=true available=["ara", "chi_sim", "deu", "eng", "fra", "jpn", "nld", "rus", "spa", "tur"] active=["eng"] workerActive=["eng"]
+SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=false windows=1 primary=false recording=none keepalive=none
+flatpak_bundle_install=ok
 flatpak_probe=ok

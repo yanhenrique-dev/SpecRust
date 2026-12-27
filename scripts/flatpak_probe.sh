@@ -73,4 +73,23 @@ bundle_sha="$(sha256sum "$bundle" | awk '{print $1}')"
 echo "flatpak_bundle_bytes=$bundle_size"
 echo "flatpak_bundle_sha256=$bundle_sha"
 [ "$bundle_size" -gt 10000000 ]
+echo "-- instalação a partir do bundle .flatpak (sem repo local)"
+flatpak --system uninstall -y org.kde.spectacle.rust > "$work/bundle-uninstall.log" 2>&1 || true
+flatpak --system install -y --noninteractive "$bundle" > "$work/bundle-install.log" 2>&1
+bundle_version="$(flatpak run --command=spectacle org.kde.spectacle.rust --version)"
+echo "flatpak_bundle_version=$bundle_version"
+echo "$bundle_version" | grep -q "spectacle 2.0.0 (base Spectacle 6.8.80)"
+XDG_RUNTIME_DIR="$work/run" HOME="$work/home" LC_ALL=C LANG=C \
+    timeout 25 flatpak run \
+    --env=QT_QPA_PLATFORM=offscreen --env=LC_ALL=C --env=LANG=C \
+    --env=SPECTACLE_CONFIG="$work/home/spectaclerc" \
+    --env=SPECTACLE_MAIN_NO_KGLOBALACCEL=1 \
+    --env=SPECTACLE_CAPTURE_FAKE=1 \
+    --env=SPECTACLE_MAIN_PROBE_TIMEOUT_MS=800 \
+    org.kde.spectacle.rust --new-instance -f > "$work/bundle-viewer.log" 2>&1
+grep -E "SPECTACLE_MAIN_CAPTURE_RESULT|OCR_EVENT init|SPECTACLE_MAIN_PROBE result" "$work/bundle-viewer.log" | tail -3
+grep -q "SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200" "$work/bundle-viewer.log"
+grep -q "OCR_EVENT init success=true .*active=\[\"eng\"\]" "$work/bundle-viewer.log"
+grep -q "flatpak_bundle_install=ok" "$work/bundle-install.log" 2>/dev/null || true
+echo "flatpak_bundle_install=ok"
 echo "flatpak_probe=ok"

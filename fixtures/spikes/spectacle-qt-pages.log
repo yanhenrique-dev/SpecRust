@@ -5,7 +5,6 @@ for more information.
 spectacle: SPECTACLE_LOG_CATEGORY name= spectacle env= default debug_enabled= true
 spectacle: SPECTACLE_SESSION_MANAGEMENT disabled=1 restart_hint=RestartNever
 PAGES_TEST PASS dialog_load
-OCR_EVENT init success=true available=["afr"] active=["afr"] workerActive=["afr"]
 PAGES_TEST PASS dialog_root_and_settings
 PAGES_TEST PASS dialog_implicit_size
 PAGES_TEST PASS dialog_fixed_window_size
@@ -51,6 +50,10 @@ This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
 PAGES_TEST PASS dialog_inline_message_list_header
 PAGES_TEST PASS dialog_checkbox_texts
 PAGES_TEST PASS dialog_capture_checkbox_tooltips
@@ -61,6 +64,7 @@ PAGES_TEST PASS dialog_delay_spinbox
 PAGES_TEST PASS dialog_pointer_checkbox_found
 PAGES_TEST PASS dialog_settings_to_checkbox
 PAGES_TEST PASS dialog_settings_to_checkbox_unchecked
+OCR_EVENT init success=true available=["afr"] active=["afr"] workerActive=["afr"]
 PAGES_TEST PASS dialog_capture_delay_binding
 PAGES_TEST PASS dialog_capture_settings_bindings
 PAGES_TEST PASS dialog_delay_spinbox_contract
@@ -133,7 +137,9 @@ PAGES_TEST PASS viewer_recording_menu_disabled_without_support
 PAGES_TEST PASS viewer_header_separator_between_actions
 qrc:/qt/qml/org/kde/spectacle/private/qml/ViewerPage.qml:223:21: QML TextContextMenuConnection: Detected function "onPressed" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
 This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
 PAGES_TEST PASS viewer_edit_button_toggles_annotating
+This plugin does not support propagateSizeHints()
 PAGES_TEST PASS viewer_annotating_state
 PAGES_TEST PASS viewer_annotations_toolbar_present
 PAGES_TEST PASS viewer_annotating_layout_and_footer
@@ -170,33 +176,33 @@ PAGES_TEST PASS viewer_video_load
 qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version n9.1 GPL version 3 or later
 qt.multimedia.pipewire.registry: Failed to connect to pipewire instance "Host is down"
 PulseAudioService: pa_context_connect() failed
-Input #0, matroska,webm, from '/tmp/spectacle-eWzcpX/clip.webm':
-  Metadata:
-    ENCODER         : Input #0, matroska,webm, from '/tmp/spectacle-eWzcpX/clip.webm':
+This plugin does not support propagateSizeHints()
+Input #0, matroska,webm, from '/tmp/spectacle-XWDHsu/clip.webm':
   Metadata:
     ENCODER         : Lavf63.16.100
   Duration: 00:00:01.00, start: 0.000000, bitrate: 27 kb/s
-Lavf63.16.100
+  Stream #0:0: Video: vp9 (Profile 1), gbrp(pc, gbr/unknown/unknown, progressive), 64x64, SAR 1:1 DAR 1:1, 10 fps, 10 tbr, 1k tbn
+    Metadata:
+      ENCODER         : Lavc63.24.100 libvpx-vp9
+      DURATION        : 00:00:01.000000000
+Input #0, matroska,webm, from '/tmp/spectacle-XWDHsu/clip.webm':
+  Metadata:
+    ENCODER         : Lavf63.16.100
   Duration: 00:00:01.00, start: 0.000000, bitrate: 27 kb/s
   Stream #0:0: Video: vp9 (Profile 1), gbrp(pc, gbr/unknown/unknown, progressive), 64x64, SAR 1:1 DAR 1:1, 10 fps, 10 tbr, 1k tbn
     Metadata:
       ENCODER         : Lavc63.24.100 libvpx-vp9
       DURATION        : 00:00:01.000000000
-  Stream #0:0: Video: vp9 (Profile 1), gbrp(pc, gbr/unknown/unknown, progressive), 64x64, SAR 1:1 DAR 1:1, 10 fps, 10 tbr, 1k tbn
-    Metadata:
-      ENCODER         : Lavc63.24.100 libvpx-vp9
-      DURATION        : 00:00:01.000000000
-This plugin does not support propagateSizeHints()
 qt.multimedia.playbackengine.codec: "No HW decoder found"
-[vp9 @ 0x55cea902b340] A hardware frames or device context is required for hardware accelerated decoding.
 qt.multimedia.playbackengine.codec: "No HW decoder found"
-[vp9 @ 0x55cea902b340] Failed setup for format vaapi: hwaccel initialisation returned error.
-[vp9 @ 0x55cea8eae9c0] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x55cea8eae9c0] Failed setup for format vaapi: hwaccel initialisation returned error.
-[vp9 @ 0x55cea8eae9c0] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x55cea8eae9c0] Failed setup for format vulkan: hwaccel initialisation returned error.
-[vp9 @ 0x55cea902b340] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x55cea902b340] Failed setup for format vulkan: hwaccel initialisation returned error.
+[vp9 @ 0x5571f47c8f80] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x5571f44cfd80] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x5571f44cfd80] Failed setup for format vaapi: hwaccel initialisation returned error.
+[vp9 @ 0x5571f44cfd80] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x5571f44cfd80] Failed setup for format vulkan: hwaccel initialisation returned error.
+[vp9 @ 0x5571f47c8f80] Failed setup for format vaapi: hwaccel initialisation returned error.
+[vp9 @ 0x5571f47c8f80] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x5571f47c8f80] Failed setup for format vulkan: hwaccel initialisation returned error.
 PAGES_TEST PASS viewer_video_mode_uses_recording_view
 PAGES_TEST PASS viewer_video_actions_state
 PAGES_TEST PASS viewer_video_action_buttons_and_bars
@@ -206,7 +212,9 @@ PAGES_TEST PASS recording_view_webm_time_label
 PAGES_TEST PASS recording_view_webm_paused_after_load
 PAGES_TEST PASS recording_view_webm_seek_updates_position
 PAGES_TEST PASS recording_view_webm_play_pause_toggle
-Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-eWzcpX/clip.mp4':
+[matroska,webm @ 0x7f64cc005600] Read error at pos. 3477 (0xd95)
+[matroska,webm @ 0x7f64cc005600] Read error at pos. 3477 (0xd95)
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-XWDHsu/clip.mp4':
   Metadata:
     major_brand     : isom
     minor_version   : 512
@@ -217,7 +225,7 @@ Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-eWzcpX/clip.mp4':
     Metadata:
       handler_name    : VideoHandler
       encoder         : Lavc63.24.100 libx264
-Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-eWzcpX/clip.mp4':
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-XWDHsu/clip.mp4':
   Metadata:
     major_brand     : isom
     minor_version   : 512
@@ -231,16 +239,14 @@ Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/tmp/spectacle-eWzcpX/clip.mp4':
 PAGES_TEST PASS recording_view_mp4_loads_media_player
 PAGES_TEST PASS recording_view_video_output_present
 qt.multimedia.playbackengine.codec: "No HW decoder found"
-Input #0, gif, from '/tmp/spectacle-eWzcpX/anim.gif':
+Input #0, gif, from '/tmp/spectacle-XWDHsu/anim.gif':
   Duration: 00:00:00.60, start: 0.000000, bitrate: 41 kb/s
   Stream #0:0: Video: gif, bgra, 64x64 [SAR 64:64 DAR 1:1], 5 fps, 5 tbr, 100 tbn
 qt.multimedia.playbackengine.codec: "No HW decoder found"
-Input #0, gif, from '/tmp/spectacle-eWzcpX/anim.gif':
-  Duration: 00:00:00.60, start: 0.000000, bitrate: 41 kb/s
-  Stream #0:0: Video: gif, bgra, 64x64 [SAR 64:64 DAR 1:1], 5 fps, 5 tbr, 100 tbn
+qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Immediate exit requested
 PAGES_TEST PASS recording_view_gif_uses_animated_image
 PAGES_TEST PASS recording_view_webp_uses_animated_image
-Input #0, matroska,webm, from '/tmp/spectacle-eWzcpX/clip.webm':
+Input #0, matroska,webm, from '/tmp/spectacle-XWDHsu/clip.webm':
   Metadata:
     ENCODER         : Lavf63.16.100
   Duration: 00:00:01.00, start: 0.000000, bitrate: 27 kb/s
@@ -249,11 +255,7 @@ Input #0, matroska,webm, from '/tmp/spectacle-eWzcpX/clip.webm':
       ENCODER         : Lavc63.24.100 libvpx-vp9
       DURATION        : 00:00:01.000000000
 qt.multimedia.playbackengine.codec: "No HW decoder found"
-[vp9 @ 0x55cea8ebd700] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x55cea8ebd700] Failed setup for format vaapi: hwaccel initialisation returned error.
-[vp9 @ 0x55cea8ebd700] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x55cea8ebd700] Failed setup for format vulkan: hwaccel initialisation returned error.
-Input #0, matroska,webm, from '/tmp/spectacle-eWzcpX/clip.webm':
+Input #0, matroska,webm, from '/tmp/spectacle-XWDHsu/clip.webm':
   Metadata:
     ENCODER         : Lavf63.16.100
   Duration: 00:00:01.00, start: 0.000000, bitrate: 27 kb/s
@@ -261,12 +263,16 @@ Input #0, matroska,webm, from '/tmp/spectacle-eWzcpX/clip.webm':
     Metadata:
       ENCODER         : Lavc63.24.100 libvpx-vp9
       DURATION        : 00:00:01.000000000
+[vp9 @ 0x5571f44c5940] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x5571f44c5940] Failed setup for format vaapi: hwaccel initialisation returned error.
+[vp9 @ 0x5571f44c5940] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x5571f44c5940] Failed setup for format vulkan: hwaccel initialisation returned error.
 qt.multimedia.playbackengine.codec: "No HW decoder found"
-[vp9 @ 0x55cea954e200] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x55cea954e200] Failed setup for format vaapi: hwaccel initialisation returned error.
-[vp9 @ 0x55cea954e200] A hardware frames or device context is required for hardware accelerated decoding.
-[vp9 @ 0x55cea954e200] Failed setup for format vulkan: hwaccel initialisation returned error.
-RECORDING_EVENT output path=/tmp/Spectacle.MssJGc/Screencast_20261227_030429.webm mode=Screen
+[vp9 @ 0x5571f478e600] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x5571f478e600] Failed setup for format vaapi: hwaccel initialisation returned error.
+[vp9 @ 0x5571f478e600] A hardware frames or device context is required for hardware accelerated decoding.
+[vp9 @ 0x5571f478e600] Failed setup for format vulkan: hwaccel initialisation returned error.
+RECORDING_EVENT output path=/tmp/Spectacle.sJwP1k/Screencast_20261227_051848.webm mode=Screen
 RECORDING_EVENT minimize rect= 0,0 800x800 count= 0 names= 
 RECORDING_EVENT minimize rect=0,0 800x800 count=0 caption=None desktop=None
 RECORDING_EVENT locker active= true
@@ -365,7 +371,7 @@ PAGES_TEST PASS menu_recording_fake_enabled
 This plugin does not support raise()
 This plugin does not support grabbing the keyboard
 PAGES_TEST PASS menu_recording_mode_shortcuts
-RECORDING_EVENT output path=/tmp/Spectacle.EDLHLx/Screencast_20261227_030433.webm mode=Screen
+RECORDING_EVENT output path=/tmp/Spectacle.hQViuf/Screencast_20261227_051854.webm mode=Screen
 RECORDING_EVENT minimize rect= 0,0 800x800 count= 1 names= 
 RECORDING_EVENT minimize rect=0,0 800x800 count=1 caption=None desktop=None
 RECORDING_EVENT locker active= true
@@ -373,10 +379,10 @@ RECORDING_EVENT tray_icon mode=started name=256-status-media-recording-started.w
 SPECTACLE_RECORDING_MENU_START mode= 1 pointer= false invoked= true state= 1
 RECORDING_MODE_MENU_ACTION startRecording(mode=1 index=1 checked=0)
 PAGES_TEST PASS menu_recording_mode_trigger_starts_recording
-RECORDING_EVENT saved+exported: file:///root/Videos/Screencasts/Screencast_20261227_030433.webm
-[matroska,webm @ 0x7f9c4006a380] Format matroska,webm detected only with low score of 1, misdetection possible!
+RECORDING_EVENT saved+exported: file:///root/Videos/Screencasts/Screencast_20261227_051854.webm
+[matroska,webm @ 0x7f64d8002880] Format matroska,webm detected only with low score of 1, misdetection possible!
 Truncating packet of size 11109 to 10
-[matroska,webm @ 0x7f9c4006a380] EBML header parsing failed
+[matroska,webm @ 0x7f64d8002880] EBML header parsing failed
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
 RECORDING_EVENT locker active= false
 SPECTACLE_FAKE_RECORDING enabled= false invoked= true
@@ -402,10 +408,14 @@ This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
 This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
 PAGES_TEST PASS main_error_opens_dialog_with_inline_error
 PAGES_TEST_RESULT pass= 161 fail= 0
-ObjectCache(0x7f9c719a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9c450cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7f9c719a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9c450ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7f9c719a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9c450cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7f9c719a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9c450cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7f9c719a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f9c450cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+ObjectCache(0x7f650c3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f64e10cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f650c3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f64e10ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f650c3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f64e10cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f650c3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f64e10cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f650c3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f64e10cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

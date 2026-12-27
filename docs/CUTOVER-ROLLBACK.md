@@ -29,7 +29,7 @@
     `flatpak-builder`, instala o repositório local e valida `--version`, viewer
     offscreen com captura fake, imports QML (`org.kde.kquickimageeditor`) e OCR
     (`active=["eng"]`) + bundle `.flatpak`; log `fixtures/spikes/f9-flatpak-probe.log`
-    (`flatpak_probe=ok`, bundle 97.892.648 bytes, SHA-256 `4de4d859…`).
+    (`flatpak_probe=ok`, bundle 97.891.648 bytes, SHA-256 `8723d9a1…`).
 - **Release (PKG-10):** `.github/workflows/release.yml` roda fmt/clippy/test,
   `scripts/reproducible_build.sh`, gera tarball + `.deb` + SBOM CycloneDX 1.4
   (164 componentes) + `SHA256SUMS`, executa `scripts/release_probe.sh`
@@ -94,20 +94,22 @@
 - **CI GitHub Actions (real):** `.github/workflows/ci.yml` passou a rodar
   fmt/clippy/test (`--all-targets`) em container Arch Linux (Qt 6.12/KF6 6.33,
   `scripts/arch_deps.sh`, `lld` para link cxx-qt) porque Ubuntu 24.04 não tem
-  KF6/Qt>=6.5. Runs verdes: `52053792457` (commit `0092045`) e `52058251515`
-  (commit `a2eb872`); log `fixtures/spikes/f9-ci-github.log`.
+  KF6/Qt>=6.5. Runs verdes: `52053792457` (commit `0092045`), `52058251515`
+  (commit `a2eb872`) e `52061301742` (commit `f6bfbfa`); log `fixtures/spikes/f9-ci-github.log`.
 - **Release workflow (real dispatch):** `.github/workflows/release.yml` executa
   no container Arch: fmt/clippy/test, `reproducible_build.sh`, tarball + `.deb`
   + SBOM e `SHA256SUMS`, `release_probe.sh`, `package_probe.sh`,
   `kwin_live_probe.sh`, `kwin_multioutput_probe.sh` e `cap_probe.sh`, com
-  upload de artefato. Run `52058259732` em `rewrite/rust` (commit `a2eb872`);
-  log `fixtures/spikes/f9-release-github.log`.
+  upload de artefato. Run `52061310559` em `rewrite/rust`/`main` (commit `f6bfbfa`)
+  concluído com sucesso; artefato `spectacle-rs-2.0.0` baixado e verificado
+  localmente (`SHA256SUMS` OK para tarball, `.deb` e SBOM de 164 componentes;
+  log `fixtures/spikes/f9-release-github.log`).
 - **Flatpak real:** `fixtures/spikes/f9-flatpak-probe.log` —
   `flatpak_stubs_present=0`, `flatpak_qml_imports=ok`, `OCR_EVENT init
   success=true available=["ara","chi_sim","deu","eng","fra","jpn","nld","rus","spa","tur"]
   active=["eng"]`, viewer fake `backend=fake width=320 height=200 viewer=true
-  windows=1`, bundle `org.kde.spectacle.rust.flatpak` 97.892.648 bytes
-  SHA-256 `4de4d859bd64d90afc676ac7c274da5691b55748b65c97e877f6b3d97067ffdf`.
+  windows=1`, bundle `org.kde.spectacle.rust.flatpak` 97.891.648 bytes
+  SHA-256 `8723d9a1e4289c0b54aaec316d2ac21773f0fe28f112dd1c7c0e0bdc96c617d9`.
 - **KWin multi-output:** `fixtures/spikes/f9-kwin-multioutput.log` —
   `screens=2 screen_names=Virtual-0,Virtual-1 grab_bits=111 shutter_bits=1`;
   `AllScreens` 640×200 com `sub_geometries=0,0,320,200,1;320,0,320,200,1`;
@@ -126,4 +128,6 @@
 - **Limitação de hardware:** este ambiente não tem desktop físico/GPU/áudio
   (`/dev/dri` ausente, sem sessão Wayland/X11 física); QA em desktop Wayland/X11
   físico multi-monitor/DPR fracionário/áudio real e KWin ScreenShot3 E2E
-  continuam como validação manual/hardware fora da matriz.
+  continuam como validação manual/hardware fora da matriz; checagem de ambiente
+  em `fixtures/spikes/f9-hardware-blocked.log` (`dri=absent`, sem DISPLAY/WAYLAND_DISPLAY,
+  `snd` somente sequencer/timer, KWin 6.8.4 só ScreenShot2).
