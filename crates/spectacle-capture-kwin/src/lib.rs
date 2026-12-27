@@ -6,12 +6,15 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::io::Read;
 use std::os::fd::OwnedFd as StdOwnedFd;
+use std::time::Duration;
 
+use spectacle_capture::orchestration::{GrabModeSet, ShutterModes};
 use spectacle_capture::{
     CaptureArea, CaptureBackend, CaptureError, CaptureOptions, CapturedImage, InteractiveKind,
     PixelFormat,
 };
 use zbus::blocking::Connection;
+use zbus::blocking::connection::Builder as BlockingConnectionBuilder;
 use zbus::zvariant::{OwnedFd as ZOwnedFd, Value};
 
 const KWIN_SERVICE: &str = "org.kde.KWin";
@@ -47,26 +50,74 @@ enum ShotRequest<'a> {
 }
 
 /// Blocking KWin D-Bus capture backend. Clone is cheap (zbus Connection is shared).
+pub const NORMAL_CALL_TIMEOUT_MS: u64 = 4_000;
+pub const INTERACTIVE_CALL_TIMEOUT_MS: u64 = 60_000;
+
+/// CAP-11: timeout dos métodos KWin (4 s normais; 60 s no CaptureInteractive).
+pub const fn method_timeout_ms(method_name: &str) -> u64 {
+    if matches!(method_name.as_bytes(), b"CaptureInteractive") {
+        INTERACTIVE_CALL_TIMEOUT_MS
+    } else {
+        NORMAL_CALL_TIMEOUT_MS
+    }
+}
+
 #[derive(Clone)]
 pub struct KWinBackend {
     conn: Connection,
+    conn_interactive: Connection,
     version: ScreenShotVersion,
 }
 
 impl KWinBackend {
     /// Connect to the session bus and detect which ScreenShot interface KWin exposes.
     pub fn connect() -> Result<Self, CaptureError> {
-        let conn = Connection::session().map_err(|e| CaptureError::Dbus(e.to_string()))?;
-        Self::with_connection(conn)
+        let conn = BlockingConnectionBuilder::session()
+            .map_err(|e| CaptureError::Dbus(e.to_string()))?
+            .method_timeout(Duration::from_millis(NORMAL_CALL_TIMEOUT_MS))
+            .build()
+            .map_err(|e| CaptureError::Dbus(e.to_string()))?;
+        let conn_interactive = BlockingConnectionBuilder::session()
+            .map_err(|e| CaptureError::Dbus(e.to_string()))?
+            .method_timeout(Duration::from_millis(INTERACTIVE_CALL_TIMEOUT_MS))
+            .build()
+            .map_err(|e| CaptureError::Dbus(e.to_string()))?;
+        let version = detect_version(&conn)?;
+        Ok(Self {
+            conn,
+            conn_interactive,
+            version,
+        })
     }
 
     pub fn with_connection(conn: Connection) -> Result<Self, CaptureError> {
         let version = detect_version(&conn)?;
-        Ok(Self { conn, version })
+        Ok(Self {
+            conn: conn.clone(),
+            conn_interactive: conn,
+            version,
+        })
     }
 
     pub const fn version(&self) -> ScreenShotVersion {
         self.version
+    }
+
+    /// CAP-11: timeouts efetivos das conexões normal (4 s) e interativa (60 s).
+    pub fn call_timeouts(&self) -> (Option<Duration>, Option<Duration>) {
+        (
+            self.conn.method_timeout(),
+            self.conn_interactive.method_timeout(),
+        )
+    }
+
+    /// CAP-26: ImagePlatformKWin::updateSupportedGrabModes / supportedShutterModes.
+    pub const fn supported_grab_modes(&self, screen_count: usize) -> GrabModeSet {
+        GrabModeSet::kwin(screen_count)
+    }
+
+    pub const fn supported_shutter_modes(&self) -> ShutterModes {
+        ShutterModes::kwin()
     }
 
     fn capture(
@@ -88,7 +139,12 @@ impl KWinBackend {
         let opts = options_v2(options);
         let (mut reader, writer) = std::io::pipe().map_err(|e| CaptureError::Io(e.to_string()))?;
         let writer_fd: ZOwnedFd = StdOwnedFd::from(writer).into();
-        let conn = &self.conn;
+        let interactive = matches!(&request, ShotRequest::Interactive(_));
+        let conn = if interactive {
+            &self.conn_interactive
+        } else {
+            &self.conn
+        };
 
         let reply = match request {
             ShotRequest::Workspace => conn.call_method(
@@ -155,7 +211,12 @@ impl KWinBackend {
         options: &CaptureOptions,
     ) -> Result<CapturedImage, CaptureError> {
         let opts = options_v3(options);
-        let conn = &self.conn;
+        let interactive = matches!(&request, ShotRequest::Interactive(_));
+        let conn = if interactive {
+            &self.conn_interactive
+        } else {
+            &self.conn
+        };
 
         let reply = match request {
             ShotRequest::Workspace => conn.call_method(
@@ -267,20 +328,15 @@ impl CaptureBackend for KWinBackend {
     }
 }
 
-/// Detect ScreenShot3 first, then ScreenShot2, by D-Bus introspection.
-pub fn detect_version(conn: &Connection) -> Result<ScreenShotVersion, CaptureError> {
+/// CAP-03/16: detect ScreenShot3 first, then ScreenShot2, using a path probe.
+pub fn detect_version_from(
+    mut available: impl FnMut(&str) -> bool,
+) -> Result<ScreenShotVersion, CaptureError> {
     for (path, version) in [
         (SHOT3_PATH, ScreenShotVersion::V3),
         (SHOT2_PATH, ScreenShotVersion::V2),
     ] {
-        let result = conn.call_method(
-            Some(KWIN_SERVICE),
-            path,
-            Some("org.freedesktop.DBus.Introspectable"),
-            "Introspect",
-            &(),
-        );
-        if result.is_ok() {
+        if available(path) {
             return Ok(version);
         }
     }
@@ -289,19 +345,33 @@ pub fn detect_version(conn: &Connection) -> Result<ScreenShotVersion, CaptureErr
     ))
 }
 
+/// Detect ScreenShot3 first, then ScreenShot2, by D-Bus introspection.
+pub fn detect_version(conn: &Connection) -> Result<ScreenShotVersion, CaptureError> {
+    detect_version_from(|path| {
+        conn.call_method(
+            Some(KWIN_SERVICE),
+            path,
+            Some("org.freedesktop.DBus.Introspectable"),
+            "Introspect",
+            &(),
+        )
+        .is_ok()
+    })
+}
+
+fn map_error_name(name: &str, detail: Option<&str>) -> CaptureError {
+    if name == "org.kde.KWin.ScreenShot3.Error.Cancelled"
+        || name == "org.kde.KWin.ScreenShot2.Error.Cancelled"
+        || name == "org.kde.KWin.Error.UserCancel"
+    {
+        return CaptureError::Cancelled;
+    }
+    CaptureError::Dbus(format!("{name}: {}", detail.unwrap_or("sem detalhe")))
+}
+
 fn map_dbus_error(error: zbus::Error) -> CaptureError {
     if let zbus::Error::MethodError(name, detail, _) = &error {
-        let name = name.as_str();
-        if name == "org.kde.KWin.ScreenShot3.Error.Cancelled"
-            || name == "org.kde.KWin.ScreenShot2.Error.Cancelled"
-            || name == "org.kde.KWin.Error.UserCancel"
-        {
-            return CaptureError::Cancelled;
-        }
-        return CaptureError::Dbus(format!(
-            "{name}: {}",
-            detail.as_deref().unwrap_or("sem detalhe")
-        ));
+        return map_error_name(name.as_str(), detail.as_deref());
     }
     CaptureError::Dbus(error.to_string())
 }
@@ -375,6 +445,14 @@ pub fn parse_captured(
         .ok_or_else(|| CaptureError::InvalidMetadata("stride ausente/invalido".into()))?;
     let format_raw = meta_u32(meta, "format")
         .ok_or_else(|| CaptureError::InvalidMetadata("format ausente/invalido".into()))?;
+    let capture_type = meta_string(meta, "type");
+    if let Some(kind) = capture_type.as_deref()
+        && kind != "raw"
+    {
+        return Err(CaptureError::InvalidMetadata(format!(
+            "Unsupported KWin screenshot type metadata: {kind}"
+        )));
+    }
     let image = CapturedImage {
         data,
         width,
@@ -382,9 +460,12 @@ pub fn parse_captured(
         stride,
         format: PixelFormat::from_qimage_format(format_raw),
         scale: meta_f64(meta, "scale").unwrap_or(1.0),
-        capture_type: meta_string(meta, "type"),
+        capture_type,
         screen: meta_string(meta, "screen"),
         caption: meta_string(meta, "caption"),
+        logical_x: 0.0,
+        logical_y: 0.0,
+        sub_geometries: Vec::new(),
     };
     image.validate()?;
     Ok(image)
@@ -478,6 +559,52 @@ mod tests {
     }
 
     #[test]
+    fn version_detection_prefers_screenshot3_and_falls_back_to_2() {
+        assert_eq!(
+            detect_version_from(|path| path == "/org/kde/KWin/ScreenShot3").unwrap(),
+            ScreenShotVersion::V3
+        );
+        assert_eq!(
+            detect_version_from(|_| true).unwrap(),
+            ScreenShotVersion::V3
+        );
+        assert_eq!(
+            detect_version_from(|path| path == "/org/kde/KWin/ScreenShot2").unwrap(),
+            ScreenShotVersion::V2
+        );
+        assert!(matches!(
+            detect_version_from(|_| false),
+            Err(CaptureError::BackendUnavailable(_))
+        ));
+    }
+
+    #[test]
+    fn timeouts_and_error_mapping_match_cpp() {
+        assert_eq!(method_timeout_ms("CaptureWorkspace"), 4_000);
+        assert_eq!(method_timeout_ms("CaptureInteractive"), 60_000);
+        assert_eq!(
+            map_error_name("org.kde.KWin.ScreenShot3.Error.Cancelled", None),
+            CaptureError::Cancelled
+        );
+        assert_eq!(
+            map_error_name("org.kde.KWin.ScreenShot2.Error.Cancelled", None),
+            CaptureError::Cancelled
+        );
+        assert_eq!(
+            map_error_name("org.kde.KWin.Error.UserCancel", None),
+            CaptureError::Cancelled
+        );
+        assert_eq!(
+            map_error_name("org.kde.KWin.Error.Failed", Some("boom")),
+            CaptureError::Dbus("org.kde.KWin.Error.Failed: boom".into())
+        );
+        assert_eq!(
+            map_error_name("org.kde.KWin.Error.Failed", None),
+            CaptureError::Dbus("org.kde.KWin.Error.Failed: sem detalhe".into())
+        );
+    }
+
+    #[test]
     fn parse_captured_rejects_missing_metadata_or_short_buffer() {
         let missing = meta(&[("width", Value::from(64u32))]);
         assert!(matches!(
@@ -495,5 +622,19 @@ mod tests {
             parse_captured(vec![0u8; 100], &short),
             Err(CaptureError::InvalidPixelBuffer(_))
         ));
+
+        let mut wrong_type = meta(&[
+            ("width", Value::from(2u32)),
+            ("height", Value::from(1u32)),
+            ("stride", Value::from(8u32)),
+            ("format", Value::from(16u32)),
+            ("type", Value::Str("png".into())),
+        ]);
+        assert!(matches!(
+            parse_captured(vec![0u8; 8], &wrong_type),
+            Err(CaptureError::InvalidMetadata(_))
+        ));
+        wrong_type.insert("type".to_string(), Value::Str("raw".into()));
+        assert!(parse_captured(vec![0u8; 8], &wrong_type).is_ok());
     }
 }

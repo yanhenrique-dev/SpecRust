@@ -153,15 +153,45 @@ pub fn x11_data_to_rgba(
         return Err(CaptureError::InvalidMetadata("dimensoes X11 vazias".into()));
     }
     let bpp = bits_per_pixel as usize;
-    if bpp == 0 || !bpp.is_multiple_of(8) {
+    if bpp == 0 {
         return Err(CaptureError::UnsupportedFormat(depth as u32));
     }
-    let bytes_pp = bpp / 8;
     let pad_bits = if scanline_pad_bits == 0 {
         bpp
     } else {
         scanline_pad_bits as usize
     };
+    // CAP-25: profundidade 1 (MonoLSB empacotado em bits).
+    if bpp == 1 {
+        if depth != 1 {
+            return Err(CaptureError::UnsupportedFormat(depth as u32));
+        }
+        let row_bits = width;
+        let stride = row_bits.div_ceil(pad_bits) * pad_bits / 8;
+        let needed = stride * height;
+        if data.len() < needed {
+            return Err(CaptureError::InvalidPixelBuffer(format!(
+                "buffer X11 1-bit tem {} bytes, esperado >= {}",
+                data.len(),
+                needed
+            )));
+        }
+        let mut out = Vec::with_capacity(width * height * 4);
+        for y in 0..height {
+            let row = &data[y * stride..y * stride + stride];
+            for x in 0..width {
+                // QImage::Format_MonoLSB do upstream: color0=branco, color1=preto.
+                let bit = (row[x / 8] >> (x % 8)) & 1;
+                let value = if bit == 0 { 255 } else { 0 };
+                out.extend_from_slice(&[value, value, value, 255]);
+            }
+        }
+        return Ok(out);
+    }
+    if !bpp.is_multiple_of(8) {
+        return Err(CaptureError::UnsupportedFormat(depth as u32));
+    }
+    let bytes_pp = bpp / 8;
     let row_bits = width * bpp;
     let stride_bits = row_bits.div_ceil(pad_bits) * pad_bits;
     let stride = stride_bits / 8;
@@ -177,6 +207,18 @@ pub fn x11_data_to_rgba(
     for y in 0..height {
         let row = &data[y * stride..y * stride + width * bytes_pp];
         match (depth, bpp) {
+            (30, 32) => {
+                // CAP-25: RGB30 (10-bit por canal em 32bpp, little-endian;
+                // máscaras padrão R=0x3ff00000 G=0x000ffc00 B=0x000003ff).
+                for px in row.as_chunks::<4>().0 {
+                    let v = u32::from_le_bytes(*px);
+                    let r10 = (v >> 20) & 0x3ff;
+                    let g10 = (v >> 10) & 0x3ff;
+                    let b10 = v & 0x3ff;
+                    let to8 = |c: u32| -> u8 { ((c * 255 + 511) / 1023) as u8 };
+                    out.extend_from_slice(&[to8(r10), to8(g10), to8(b10), 255]);
+                }
+            }
             (24 | 32, 32) => {
                 for px in row.as_chunks::<4>().0 {
                     // ZPixmap truecolor little-endian: B,G,R,X.
@@ -222,6 +264,9 @@ fn rgba_image(
         capture_type: Some("raw".into()),
         screen: None,
         caption,
+        logical_x: 0.0,
+        logical_y: 0.0,
+        sub_geometries: Vec::new(),
     };
     image.validate()?;
     Ok(image)
@@ -260,6 +305,11 @@ impl XcbBackend {
             geo.width as u32,
             geo.height as u32,
         );
+        // CAP-22: negocia XFixes antes de GetCursorImage (Xvfb/Xorg exigem).
+        let _ = conn
+            .xfixes_query_version(5, 0)
+            .ok()
+            .and_then(|cookie| cookie.reply().ok());
         let monitors = query_monitors(&conn, root, root_geometry);
         Ok(Self {
             conn: Mutex::new(conn),
@@ -500,18 +550,18 @@ impl XcbBackend {
         })
     }
 
-    /// C++ grabTransientWithParent (approximation): collects the WM_TRANSIENT_FOR
-    /// chain of the window under the cursor, clips/crops the bounding box from
-    /// the root image, optionally applies a soft drop shadow (40px margin) and
-    /// blends the cursor. Exact region-clipping of sibling transients is TODO F2.
+    /// C++ grabTransientWithParent: junta a cadeia WM_TRANSIENT_FOR da janela
+    /// sob o cursor + demais transient children presentes na stacking order da
+    /// raiz, recorta a região unida (pixels fora ficam transparentes), aplica
+    /// sombra suave (margem 40, blur ~20) e cursor XFixes opcionais.
     pub fn capture_transient_with_parent(
         &self,
         options: &CaptureOptions,
     ) -> Result<CapturedImage, CaptureError> {
         let start = self.window_under_cursor()?;
-        let (rects, captions) = self.with_conn(|conn| {
+        let rects = self.with_conn(|conn| {
             let mut rects: Vec<(i32, i32, u32, u32)> = Vec::new();
-            let mut captions: Vec<String> = Vec::new();
+            let mut included: Vec<u32> = Vec::new();
             let mut current = Some(start);
             let mut guard = 0;
             while let Some(win) = current {
@@ -519,85 +569,110 @@ impl XcbBackend {
                     break;
                 }
                 guard += 1;
-                let geo = match conn.get_geometry(win) {
-                    Ok(cookie) => cookie.reply().ok(),
-                    Err(_) => None,
-                };
-                let tr = match conn.translate_coordinates(win, self.root, 0, 0) {
-                    Ok(cookie) => cookie.reply().ok(),
-                    Err(_) => None,
-                };
-                if let (Some(geo), Some(tr)) = (geo, tr) {
-                    let extents = if options.include_decorations {
-                        frame_extents(conn, win)
-                    } else {
-                        None
-                    };
-                    let (fx, fy, fw, fh) = frame_geometry(
-                        tr.dst_x as i32,
-                        tr.dst_y as i32,
-                        geo.width as u32,
-                        geo.height as u32,
-                        extents,
-                    );
-                    if !(fx == 0 && fy == 0 && fw == 1 && fh == 1) {
-                        rects.push((fx, fy, fw, fh));
+                included.push(win);
+                let info =
+                    window_rect_and_parent(conn, self.root, win, options.include_decorations);
+                if let Some(rect) = info.rect
+                    && rect != (0, 0, 1, 1)
+                {
+                    rects.push(rect);
+                }
+                current = info.parent;
+            }
+            // C++ percorre KX11Extras::stackingOrder() incluindo os transients
+            // cujo parent já está no conjunto (ex.: popup irmão fora do ponteiro).
+            if let Ok(cookie) = conn.query_tree(self.root)
+                && let Ok(tree) = cookie.reply()
+            {
+                for win in tree.children {
+                    if win == 0 || included.contains(&win) {
+                        continue;
                     }
-                    if let Some(title) = window_title(conn, win) {
-                        captions.push(title);
+                    let parent = transient_parent(conn, win);
+                    if let Some(parent) = parent
+                        && included.contains(&parent)
+                    {
+                        included.push(win);
+                        let info = window_rect_and_parent(
+                            conn,
+                            self.root,
+                            win,
+                            options.include_decorations,
+                        );
+                        if let Some(rect) = info.rect
+                            && rect != (0, 0, 1, 1)
+                        {
+                            rects.push(rect);
+                        }
                     }
                 }
-                // Follow WM_TRANSIENT_FOR.
-                let atom = intern_atom(conn, WM_TRANSIENT_FOR)?;
-                let next = conn
-                    .get_property(false, win, atom, AtomEnum::WINDOW, 0, 1)
-                    .ok()
-                    .and_then(|c| c.reply().ok())
-                    .and_then(|r| r.value32().and_then(|mut it| it.next()));
-                current = next;
             }
-            Ok((rects, captions))
+            Ok(rects)
         })?;
         if rects.is_empty() {
             return self.capture_window(start, options);
         }
-        let x0 = rects.iter().map(|r| r.0).min().unwrap_or(0);
-        let y0 = rects.iter().map(|r| r.1).min().unwrap_or(0);
-        let x1 = rects.iter().map(|r| r.0 + r.2 as i32).max().unwrap_or(0);
-        let y1 = rects.iter().map(|r| r.1 + r.3 as i32).max().unwrap_or(0);
-        let bw = (x1 - x0).max(1) as u32;
-        let bh = (y1 - y0).max(1) as u32;
+        let (rx, ry, rw, rh) = self.root_geometry;
+        let mut x0 = rects.iter().map(|r| r.0).min().unwrap_or(0);
+        let mut y0 = rects.iter().map(|r| r.1).min().unwrap_or(0);
+        let mut x1 = rects.iter().map(|r| r.0 + r.2 as i32).max().unwrap_or(0);
+        let mut y1 = rects.iter().map(|r| r.1 + r.3 as i32).max().unwrap_or(0);
+        x0 = x0.max(rx);
+        y0 = y0.max(ry);
+        x1 = x1.min(rx + rw as i32);
+        y1 = y1.min(ry + rh as i32);
+        if x1 <= x0 || y1 <= y0 {
+            return Err(CaptureError::CaptureFailed(
+                "transients fora da raiz X11".into(),
+            ));
+        }
+        let bw = (x1 - x0) as u32;
+        let bh = (y1 - y0) as u32;
         let mut inner_opts = *options;
         inner_opts.include_cursor = false;
-        let base = {
+        inner_opts.include_shadow = false;
+        let mut base = {
             let conn = self
                 .conn
                 .lock()
                 .map_err(|_| CaptureError::Io("lock XCB".into()))?;
-            self.capture_root_region(
-                &conn,
-                x0,
-                y0,
-                bw,
-                bh,
-                &inner_opts,
-                captions.into_iter().next(),
-            )?
+            self.capture_root_region(&conn, x0, y0, bw, bh, &inner_opts, None)?
         };
-        let mut out = base;
-        if options.include_shadow {
-            out.data = add_soft_shadow_rgba(&out.data, bw, bh, 20)?;
-            out.width = bw + 40;
-            out.height = bh + 40;
-            out.stride = (bw + 40) * 4;
+        let base_w = base.width as usize;
+        let base_h = base.height as usize;
+        // Máscara de clip region (união dos retângulos dos transients).
+        let mut mask = vec![false; base_w * base_h];
+        for &(wx, wy, ww, wh) in &rects {
+            let ix0 = (wx - x0).max(0) as usize;
+            let iy0 = (wy - y0).max(0) as usize;
+            let ix1 = ((wx - x0) + ww as i32).clamp(0, base_w as i32) as usize;
+            let iy1 = ((wy - y0) + wh as i32).clamp(0, base_h as i32) as usize;
+            for py in iy0..iy1 {
+                for px in ix0..ix1 {
+                    mask[py * base_w + px] = true;
+                }
+            }
         }
+        for (idx, &inside) in mask.iter().enumerate() {
+            if !inside {
+                let di = idx * 4;
+                base.data[di..di + 4].fill(0);
+            }
+        }
+        let (final_w, final_h, final_data, origin) = if options.include_shadow {
+            let shadowed = add_soft_shadow_rgba(&base.data, base_w as u32, base_h as u32, 20)?;
+            (
+                base_w as u32 + 40,
+                base_h as u32 + 40,
+                shadowed,
+                (x0 - 20, y0 - 20),
+            )
+        } else {
+            (base_w as u32, base_h as u32, base.data, (x0, y0))
+        };
+        let mut out = rgba_image(final_data, final_w, final_h, None)?;
         if options.include_cursor {
             let cursor_pos = self.with_conn(|conn| pointer_position(conn, self.root))?;
-            let origin = if options.include_shadow {
-                (x0 - 20, y0 - 20)
-            } else {
-                (x0, y0)
-            };
             if let Some(cursor) = self.with_conn(|conn| Ok(fetch_cursor(conn)))? {
                 blend_cursor_rgba(
                     &mut out.data,
@@ -761,7 +836,10 @@ fn add_soft_shadow_rgba(
     let mut alpha = vec![0u8; out_w * out_h];
     for y in 0..h {
         for x in 0..w {
-            alpha[(y + m) * out_w + (x + m)] = 200;
+            let src_alpha = data[(y * w + x) * 4 + 3];
+            if src_alpha > 0 {
+                alpha[(y + m) * out_w + (x + m)] = 200;
+            }
         }
     }
     // Separable box blur, radius = margin/2 (10 for margin 20) twice for softness.
@@ -915,6 +993,56 @@ fn fetch_cursor(conn: &RustConnection) -> Option<CursorImage> {
         yhot: reply.yhot,
         pixels: reply.cursor_image,
     })
+}
+
+fn transient_parent(conn: &RustConnection, window: Window) -> Option<u32> {
+    let atom = intern_atom(conn, WM_TRANSIENT_FOR).ok()?;
+    let reply = conn
+        .get_property(false, window, atom, AtomEnum::WINDOW, 0, 1)
+        .ok()?
+        .reply()
+        .ok()?;
+    reply
+        .value32()
+        .and_then(|mut it| it.next())
+        .filter(|&w| w != 0)
+}
+
+struct TransientWindowInfo {
+    parent: Option<u32>,
+    rect: Option<(i32, i32, u32, u32)>,
+}
+
+fn window_rect_and_parent(
+    conn: &RustConnection,
+    root: Window,
+    win: Window,
+    include_decorations: bool,
+) -> TransientWindowInfo {
+    let parent = transient_parent(conn, win);
+    let geo = conn.get_geometry(win).ok().and_then(|c| c.reply().ok());
+    let tr = conn
+        .translate_coordinates(win, root, 0, 0)
+        .ok()
+        .and_then(|c| c.reply().ok());
+    let rect = match (geo, tr) {
+        (Some(geo), Some(tr)) => {
+            let extents = if include_decorations {
+                frame_extents(conn, win)
+            } else {
+                None
+            };
+            Some(frame_geometry(
+                tr.dst_x as i32,
+                tr.dst_y as i32,
+                geo.width as u32,
+                geo.height as u32,
+                extents,
+            ))
+        }
+        _ => None,
+    };
+    TransientWindowInfo { parent, rect }
 }
 
 fn window_title(conn: &RustConnection, window: Window) -> Option<String> {
@@ -1218,6 +1346,30 @@ mod tests {
         // 8-bit gray.
         let rgba = x11_data_to_rgba(&[0, 128, 255, 0], 2, 1, 8, 8, 32).unwrap();
         assert_eq!(rgba, vec![0, 0, 0, 255, 128, 128, 128, 255]);
+    }
+
+    #[test]
+    fn depth1_and_depth30_native_conversions() {
+        // 10 pixels de profundidade 1, scanline_pad 32 => 4 bytes por linha.
+        // bits: 0,1,0,0,1,1,1,0,1,0 (LSB primeiro) => branco,preto,branco,branco,preto,preto,preto,branco,preto,branco
+        let row = [0b0111_0010u8, 0b0000_0001u8, 0, 0];
+        let rgba = x11_data_to_rgba(&row, 10, 1, 1, 1, 32).unwrap();
+        assert_eq!(rgba.len(), 40);
+        assert_eq!(&rgba[0..4], &[255, 255, 255, 255]);
+        assert_eq!(&rgba[4..8], &[0, 0, 0, 255]);
+        assert_eq!(&rgba[8..12], &[255, 255, 255, 255]);
+        assert_eq!(&rgba[32..36], &[0, 0, 0, 255]);
+        assert_eq!(&rgba[36..40], &[255, 255, 255, 255]);
+
+        // 1 pixel RGB30: R=1023, G=512, B=0 => 255,128,0.
+        let v: u32 = (1023u32 << 20) | (512u32 << 10);
+        let data = v.to_le_bytes();
+        let rgba30 = x11_data_to_rgba(&data, 1, 1, 30, 32, 32).unwrap();
+        assert_eq!(rgba30, vec![255, 128, 0, 255]);
+        assert_eq!(
+            x11_data_to_rgba(&data, 1, 1, 30, 24, 32).unwrap_err(),
+            CaptureError::UnsupportedFormat(30)
+        );
     }
 
     #[test]

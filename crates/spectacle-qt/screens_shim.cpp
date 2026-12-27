@@ -23,3 +23,29 @@ QRectF spectacle_qt_screens_rect(bool logical)
     }
     return rect;
 }
+
+QStringList spectacle_qt_screen_entries()
+{
+    QStringList entries;
+    for (QScreen *screen : QGuiApplication::screens()) {
+        const QRect g = screen->geometry();
+        entries.append(QStringLiteral("%1\t%2\t%3\t%4\t%5\t%6")
+                           .arg(screen->name())
+                           .arg(g.x())
+                           .arg(g.y())
+                           .arg(g.width())
+                           .arg(g.height())
+                           .arg(QString::number(screen->devicePixelRatio(), 'g', 17)));
+    }
+    return entries;
+}
+
+bool spectacle_qt_platform_is_wayland()
+{
+    return platformIsWayland();
+}
+
+double spectacle_qt_device_pixel_ratio()
+{
+    return qGuiApp ? qGuiApp->devicePixelRatio() : 1.0;
+}

@@ -299,6 +299,36 @@ int spectacle_qt_export_selftest()
               QStringLiteral("size=%1x%2 dpr=%3").arg(decodedScaled.width()).arg(decodedScaled.height())
                   .arg(spectacle_qt_export_image_dpr(metadata)));
 
+        // CAP-33: subgeometrias fora do canvas são ignoradas; DPR fracionário único
+        // usa SmoothTransformation (scale 1.5/2 = 0.75 => 48x36); DPRs mistos
+        // fracionários sem fastScale mantêm a imagem sem reescalar.
+        QList<double> nonIntersecting{200.0, 200.0, 10.0, 10.0, 3.0};
+        const QVariant ignored = spectacle_qt_export_with_metadata(
+            sourceVariant, 2.0, 0.0, 0.0, nonIntersecting, QStringLiteral("Ignored"));
+        const QImage decodedIgnored =
+            QImage::fromData(spectacle_qt_export_encode_image(ignored, QStringLiteral("png"), -1, 50), "PNG");
+        check("shim_scaled_image_ignores_non_intersecting_subgeometry",
+              decodedIgnored.size() == QSize(32, 24),
+              QStringLiteral("size=%1x%2").arg(decodedIgnored.width()).arg(decodedIgnored.height()));
+
+        QList<double> smoothSingle{0.0, 0.0, 100.0, 50.0, 1.5};
+        const QVariant smooth = spectacle_qt_export_with_metadata(
+            sourceVariant, 2.0, 0.0, 0.0, smoothSingle, QStringLiteral("Smooth"));
+        const QImage decodedSmooth =
+            QImage::fromData(spectacle_qt_export_encode_image(smooth, QStringLiteral("png"), -1, 50), "PNG");
+        check("shim_scaled_image_fractional_dpr_smooth",
+              decodedSmooth.size() == QSize(48, 36),
+              QStringLiteral("size=%1x%2").arg(decodedSmooth.width()).arg(decodedSmooth.height()));
+
+        QList<double> mixedFractional{0.0, 0.0, 100.0, 50.0, 1.0, 0.0, 0.0, 100.0, 50.0, 2.5};
+        const QVariant mixed = spectacle_qt_export_with_metadata(
+            sourceVariant, 2.0, 0.0, 0.0, mixedFractional, QStringLiteral("Mixed"));
+        const QImage decodedMixed =
+            QImage::fromData(spectacle_qt_export_encode_image(mixed, QStringLiteral("png"), -1, 50), "PNG");
+        check("shim_scaled_image_mixed_dpr_unscaled",
+              decodedMixed.size() == QSize(64, 48),
+              QStringLiteral("size=%1x%2").arg(decodedMixed.width()).arg(decodedMixed.height()));
+
         const QByteArray lowJpeg = spectacle_qt_export_encode_image(sourceVariant, QStringLiteral("jpeg"), 10, -1);
         const QByteArray highJpeg = spectacle_qt_export_encode_image(sourceVariant, QStringLiteral("jpeg"), 95, -1);
         const QImage decodedJpeg = QImage::fromData(highJpeg, "JPEG");

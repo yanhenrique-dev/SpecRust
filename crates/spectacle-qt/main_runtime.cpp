@@ -140,6 +140,13 @@ QObject *exportManagerObject()
 }
 }
 
+void spectacle_qt_main_set_no_notify(bool no_notify)
+{
+    if (QObject *manager = exportManagerObject()) {
+        manager->setProperty("noNotify", no_notify);
+    }
+}
+
 void spectacle_qt_main_show_error_message(const QString &message, int start_mode)
 {
     if (start_mode != 0) {
@@ -207,10 +214,33 @@ void spectacle_qt_main_cancel_screenshot()
     }
 }
 
+int spectacle_qt_main_capture_delay_begin()
+{
+    return CaptureWindow::beginCaptureDelay();
+}
+
+void spectacle_qt_main_capture_delay_hide()
+{
+    CaptureWindow::hideCaptureDelayWindows();
+}
+
+void spectacle_qt_main_capture_delay_restore()
+{
+    CaptureWindow::restoreCaptureDelayWindows();
+}
+
+bool spectacle_qt_main_has_viewer_window()
+{
+    return CaptureWindow::hasVisibleViewerWindow();
+}
+
 bool spectacle_qt_main_show_region_overlay(const QByteArray &rgba,
                                         int width,
                                         int height,
                                         double scale,
+                                        double logicalX,
+                                        double logicalY,
+                                        const QString &subGeometries,
                                         const QString &title)
 {
     if (width <= 0 || height <= 0 || rgba.size() < width * height * 4) {
@@ -227,6 +257,27 @@ bool spectacle_qt_main_show_region_overlay(const QByteArray &rgba,
     }
     if (scale > 0.0) {
         image.setDevicePixelRatio(scale);
+    }
+    QList<double> flatSubGeometries;
+    const QStringList entries =
+        subGeometries.split(QLatin1Char(';'), Qt::SkipEmptyParts);
+    for (const QString &entry : entries) {
+        const QStringList parts = entry.split(QLatin1Char(','));
+        if (parts.size() != 5) {
+            continue;
+        }
+        for (const QString &part : parts) {
+            bool ok = false;
+            const double value = part.toDouble(&ok);
+            if (ok) {
+                flatSubGeometries.append(value);
+            }
+        }
+    }
+    const QVariant metadataImage = spectacle_qt_export_with_metadata(
+        QVariant::fromValue(image), scale, logicalX, logicalY, flatSubGeometries, title);
+    if (metadataImage.canConvert<QImage>()) {
+        image = metadataImage.value<QImage>();
     }
     if (!title.isEmpty()) {
         image.setText(QStringLiteral("title"), title);
@@ -305,7 +356,8 @@ bool spectacle_qt_main_show_region_overlay(const QByteArray &rgba,
         }
     }
     qCInfo(SPECTACLE_LOG).noquote() << "SPECTACLE_MAIN_REGION overlay shown" << width << "x"
-                                    << height << "scale=" << scale << "title=" << title
+                                    << height << "scale=" << scale << "sub_geometries="
+                                    << subGeometries << "title=" << title
                                     << "overlays=" << createdWindows.size()
                                     << "screens=" << screens.size()
                                     << "image_rect=" << imageRect
@@ -317,6 +369,10 @@ bool spectacle_qt_main_present_capture(const QByteArray &rgba,
                                        int width,
                                        int height,
                                        double scale,
+                                       double logicalX,
+                                       double logicalY,
+                                       const QString &subGeometries,
+                                       const QString &screen,
                                        const QString &title,
                                        bool show_viewer,
                                        const QString &output_url,
@@ -329,8 +385,27 @@ bool spectacle_qt_main_present_capture(const QByteArray &rgba,
     for (int y = 0; y < height; ++y) {
         memcpy(image.scanLine(y), rgba.constData() + y * width * 4, width * 4);
     }
-    const QVariant metadataImage =
-        spectacle_qt_export_with_metadata(QVariant::fromValue(image), scale, 0.0, 0.0, {}, title);
+    if (!screen.isEmpty()) {
+        image.setText(QStringLiteral("screen"), screen);
+    }
+    QList<double> flatSubGeometries;
+    const QStringList entries =
+        subGeometries.split(QLatin1Char(';'), Qt::SkipEmptyParts);
+    for (const QString &entry : entries) {
+        const QStringList parts = entry.split(QLatin1Char(','));
+        if (parts.size() != 5) {
+            continue;
+        }
+        for (const QString &part : parts) {
+            bool ok = false;
+            const double value = part.toDouble(&ok);
+            if (ok) {
+                flatSubGeometries.append(value);
+            }
+        }
+    }
+    const QVariant metadataImage = spectacle_qt_export_with_metadata(
+        QVariant::fromValue(image), scale, logicalX, logicalY, flatSubGeometries, title);
     QObject *manager = exportManagerObject();
     if (!manager) {
         return false;
@@ -343,7 +418,9 @@ bool spectacle_qt_main_present_capture(const QByteArray &rgba,
         spectacle_qt_capture_activation_token();
         spectacle_qt_core_show_viewer();
         qInfo().noquote() << "SPECTACLE_MAIN_CAPTURE applied" << width << "x" << height
-                          << "scale=" << scale << "show_viewer=true" << title;
+                          << "scale=" << scale << "logical=" << logicalX << logicalY
+                          << "sub_geometries=" << subGeometries << "screen=" << screen
+                          << "show_viewer=true" << title;
         return true;
     }
     int actions = 0;
@@ -356,7 +433,9 @@ bool spectacle_qt_main_present_capture(const QByteArray &rgba,
                               Q_RETURN_ARG(bool, exported),
                               Q_ARG(int, actions), Q_ARG(QString, output_url));
     qInfo().noquote() << "SPECTACLE_MAIN_CAPTURE applied" << width << "x" << height
-                      << "scale=" << scale << "show_viewer=false actions=" << actions
+                      << "scale=" << scale << "logical=" << logicalX << logicalY
+                      << "sub_geometries=" << subGeometries << "screen=" << screen
+                      << "show_viewer=false actions=" << actions
                       << "exported=" << exported << "url=" << output_url;
     return exported;
 }

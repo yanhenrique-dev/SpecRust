@@ -6,6 +6,8 @@ pub mod orchestration;
 
 use thiserror::Error;
 
+pub use composition::SubGeometry;
+
 /// QImage::Format values that can come from KWin metadata (Qt 6 enum numbers).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PixelFormat {
@@ -127,6 +129,11 @@ pub struct CapturedImage {
     pub capture_type: Option<String>,
     pub screen: Option<String>,
     pub caption: Option<String>,
+    /// Logical position (ImageMetaData::logicalX/Y) after screen mapping.
+    pub logical_x: f64,
+    pub logical_y: f64,
+    /// Multi-monitor sub-geometry metadata (combinedImage); empty for single screen.
+    pub sub_geometries: Vec<SubGeometry>,
 }
 
 impl CapturedImage {
@@ -270,6 +277,9 @@ mod tests {
             capture_type: Some("raw".into()),
             screen: None,
             caption: None,
+            logical_x: 0.0,
+            logical_y: 0.0,
+            sub_geometries: Vec::new(),
         }
     }
 

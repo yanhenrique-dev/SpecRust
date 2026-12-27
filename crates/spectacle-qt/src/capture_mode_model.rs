@@ -29,6 +29,16 @@ pub fn build_capture_items_with_shortcuts(
     modes: i32,
     shortcuts: &HashMap<spectacle_ipc::ShortcutActionId, String>,
 ) -> Vec<CaptureModeItem> {
+    build_capture_items_with_shortcuts_for_platform(modes, shortcuts, false)
+}
+
+/// CAP-27: em Wayland o label é "Select Window"; em X11/outros,
+/// "Window Under Cursor" (CaptureModeModel::captureModeLabel).
+pub fn build_capture_items_with_shortcuts_for_platform(
+    modes: i32,
+    shortcuts: &HashMap<spectacle_ipc::ShortcutActionId, String>,
+    is_wayland: bool,
+) -> Vec<CaptureModeItem> {
     let has_current_screen = modes & 2 != 0;
     let shortcut = |mode: i32| crate::shortcuts_bridge::capture_mode_shortcut(shortcuts, mode);
     let mut items = Vec::new();
@@ -74,7 +84,11 @@ pub fn build_capture_items_with_shortcuts(
     if modes & 8 != 0 {
         items.push(CaptureModeItem {
             mode: 5,
-            label: "Window Under Cursor",
+            label: if is_wayland {
+                "Select Window"
+            } else {
+                "Window Under Cursor"
+            },
             shortcuts: shortcut(5),
         });
     }
@@ -167,9 +181,10 @@ pub struct CaptureModeModelRust {
 impl Default for CaptureModeModelRust {
     fn default() -> Self {
         let modes = crate::core::current_grab_modes();
-        let items = build_capture_items_with_shortcuts(
+        let items = build_capture_items_with_shortcuts_for_platform(
             modes,
             &crate::shortcuts_bridge::active_shortcut_texts(),
+            crate::main_runtime::platform_is_wayland(),
         );
         Self {
             count: items.len() as i32,
@@ -280,6 +295,24 @@ impl qobject::CaptureModeModel {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn window_under_cursor_label_depends_on_wayland() {
+        let x11 = build_capture_items_with_shortcuts_for_platform(
+            79,
+            &crate::shortcuts_bridge::default_shortcut_texts(),
+            false,
+        );
+        let item = x11.iter().find(|i| i.mode == 5).unwrap();
+        assert_eq!(item.label, "Window Under Cursor");
+        let wayland = build_capture_items_with_shortcuts_for_platform(
+            79,
+            &crate::shortcuts_bridge::default_shortcut_texts(),
+            true,
+        );
+        let item = wayland.iter().find(|i| i.mode == 5).unwrap();
+        assert_eq!(item.label, "Select Window");
+    }
 
     #[test]
     fn default_modes_produce_expected_rows() {

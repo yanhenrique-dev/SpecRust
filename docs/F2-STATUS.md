@@ -1,3 +1,5 @@
+> **Atualização F9.6 (fechamento CAP 36/36):** as pendências desta foto foram fechadas/encaminhadas: XCB E2E validado em Xvfb (pixels, janela/decoração, cursor XFixes, transient com clip por stacking order e sombra, clique real com `xdotool`), ScreenShot3 coberto por mock D-Bus `org.kde.KWin` (V3 16/0) e KWin 6.8.4 live segue com ScreenShot2, orquestração/atraso/metadados/composição multi-monitor fiados ao binário. Detalhes em `docs/F8-STATUS.md` (F9.6) e `fixtures/spikes/cap-probe.log`; limitações de ambiente (ScreenShot3 real, hardware 1/30-bit, multi-monitor físico) permanecem listadas no fechamento F9.6.
+
 # F2 — Status (início): captura de imagem
 
 - **Data:** 2026-12-25

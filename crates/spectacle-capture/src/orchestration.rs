@@ -65,6 +65,16 @@ impl GrabModeSet {
         modes
     }
 
+    /// ImagePlatformNull::supportedGrabModes (CAP-02/26).
+    pub const fn null() -> Self {
+        Self::ALL_SCREENS
+            .union(Self::CURRENT_SCREEN)
+            .union(Self::ACTIVE_WINDOW)
+            .union(Self::WINDOW_UNDER_CURSOR)
+            .union(Self::TRANSIENT_WITH_PARENT)
+            .union(Self::ALL_SCREENS_SCALED)
+    }
+
     /// Mirror of ImagePlatformXcb::updateSupportedGrabModes.
     pub const fn xcb(screen_count: usize) -> Self {
         let mut modes = Self::ALL_SCREENS
@@ -100,6 +110,10 @@ impl ShutterModes {
     }
     /// ImagePlatformXcb::supportedShutterModes.
     pub const fn xcb() -> Self {
+        Self::BOTH
+    }
+    /// ImagePlatformNull::supportedShutterModes.
+    pub const fn null() -> Self {
         Self::BOTH
     }
     /// ImagePlatformKWin::supportedShutterModes (only Immediate).
@@ -201,6 +215,23 @@ pub fn resolve_capture_timeout(
         capture_delay_ms.max(0)
     } else {
         requested_timeout_ms
+    }
+}
+
+/// CAP-31: atrasos mínimos de 50 ms no XCB e 200 ms em Plasma antigo com
+/// compositing ativo (SpectacleCore::takeNewScreenshot).
+pub fn effective_capture_delay_ms(
+    requested_timeout_ms: i64,
+    is_xcb: bool,
+    old_plasma_compositing: bool,
+) -> i64 {
+    let timeout = requested_timeout_ms.max(0);
+    if old_plasma_compositing {
+        timeout.max(200)
+    } else if is_xcb {
+        timeout.max(50)
+    } else {
+        timeout
     }
 }
 
@@ -456,6 +487,30 @@ mod tests {
         assert_eq!(resolve_capture_timeout(-1, 2500, true), -1);
         assert_eq!(resolve_capture_timeout(750, 2500, false), 750);
         assert_eq!(resolve_capture_timeout(-1, -50, false), 0);
+    }
+
+    #[test]
+    fn null_platform_modes_match_upstream() {
+        assert_eq!(GrabModeSet::null().bits(), 63);
+        assert_eq!(ShutterModes::null().bits(), 3);
+        assert_eq!(GrabModeSet::xcb(1).bits(), 93);
+        assert_eq!(GrabModeSet::xcb(2).bits(), 95);
+        assert_eq!(GrabModeSet::kwin(1).bits(), 77);
+        assert_eq!(GrabModeSet::kwin(2).bits(), 111);
+        assert_eq!(ShutterModes::kwin().bits(), 1);
+        assert_eq!(ShutterModes::xcb().bits(), 3);
+    }
+
+    #[test]
+    fn minimum_capture_delays_match_cpp() {
+        assert_eq!(effective_capture_delay_ms(0, false, false), 0);
+        assert_eq!(effective_capture_delay_ms(0, true, false), 50);
+        assert_eq!(effective_capture_delay_ms(20, true, false), 50);
+        assert_eq!(effective_capture_delay_ms(1500, true, false), 1500);
+        assert_eq!(effective_capture_delay_ms(-1, true, false), 50);
+        assert_eq!(effective_capture_delay_ms(0, true, true), 200);
+        assert_eq!(effective_capture_delay_ms(100, false, true), 200);
+        assert_eq!(effective_capture_delay_ms(500, false, true), 500);
     }
 
     #[test]

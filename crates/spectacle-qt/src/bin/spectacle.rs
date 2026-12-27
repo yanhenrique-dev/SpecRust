@@ -6,7 +6,8 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use spectacle_app::{AppActor, AppCommand, LauncherUpdate};
-use spectacle_capture::orchestration::{GrabModeSet, resolve_grab_mode};
+use spectacle_capture::CaptureError;
+use spectacle_capture::orchestration::resolve_grab_mode;
 use spectacle_cli::{ParsedAction, StartMode, parse_argv};
 use spectacle_config::Settings;
 use spectacle_domain::GrabMode;
@@ -30,6 +31,7 @@ struct PendingCapture {
     started: Instant,
     last_tick: Instant,
     delay_ms: i64,
+    windows_hidden: bool,
 }
 
 fn emit_launcher_update(update: &LauncherUpdate, service: Option<&ServiceHandle>) {
@@ -73,14 +75,18 @@ fn schedule_or_run_capture(
     start_mode: StartMode,
     output: Option<String>,
     service: Option<&ServiceHandle>,
-) {
-    if pending_capture.take().is_some()
-        && let Some(update) = actor.cancel_launcher_delay()
-    {
-        emit_launcher_update(&update, service);
+) -> bool {
+    let delay_ms = capture_flow::effective_capture_delay(delay_ms);
+    if pending_capture.take().is_some() {
+        if let Some(update) = actor.cancel_launcher_delay() {
+            emit_launcher_update(&update, service);
+        }
+        spectacle_qt::main_runtime::capture_delay_restore();
     }
     if delay_ms > 0 {
         eprintln!("SPECTACLE_MAIN_DELAY start ms={delay_ms}");
+        let minimized = spectacle_qt::main_runtime::capture_delay_begin();
+        eprintln!("SPECTACLE_MAIN_DELAY windows_minimized={minimized}");
         for update in actor.begin_launcher_delay(delay_ms) {
             emit_launcher_update(&update, service);
         }
@@ -95,7 +101,9 @@ fn schedule_or_run_capture(
             started: Instant::now(),
             last_tick: Instant::now(),
             delay_ms,
+            windows_hidden: false,
         });
+        false
     } else {
         perform_capture(
             grab_bits,
@@ -105,7 +113,7 @@ fn schedule_or_run_capture(
             start_mode,
             output,
             service,
-        );
+        )
     }
 }
 
@@ -113,27 +121,52 @@ fn advance_pending_capture(
     actor: &mut AppActor,
     pending_capture: &mut Option<PendingCapture>,
     service: Option<&ServiceHandle>,
-) {
+) -> bool {
     if capture_flow::take_cancel_request() {
         if let Some(canceled) = pending_capture.take() {
             if let Some(update) = actor.cancel_launcher_delay() {
                 emit_launcher_update(&update, service);
             }
             spectacle_qt::main_runtime::set_capture_delay(0, 0.0);
+            spectacle_qt::main_runtime::capture_delay_restore();
             eprintln!("SPECTACLE_MAIN_DELAY canceled ms={}", canceled.delay_ms);
+            eprintln!("SPECTACLE_MAIN_DELAY restore_windows=1");
+            let has_viewer = spectacle_qt::main_runtime::has_viewer_window();
+            let (action, exit_now) = match canceled.start_mode {
+                StartMode::Background => ("background", false),
+                StartMode::Dbus => ("quit", true),
+                StartMode::Gui => {
+                    if has_viewer {
+                        ("viewer", false)
+                    } else {
+                        ("quit", true)
+                    }
+                }
+            };
+            eprintln!(
+                "SPECTACLE_MAIN_CANCELED start_mode={:?} action={} viewer={}",
+                canceled.start_mode, action, has_viewer
+            );
+            return exit_now;
         }
-        return;
+        return false;
     }
-    let Some((started, delay_ms, last_tick)) = pending_capture
-        .as_ref()
-        .map(|pending| (pending.started, pending.delay_ms, pending.last_tick))
+    let Some((started, delay_ms, last_tick, windows_hidden)) =
+        pending_capture.as_ref().map(|pending| {
+            (
+                pending.started,
+                pending.delay_ms,
+                pending.last_tick,
+                pending.windows_hidden,
+            )
+        })
     else {
-        return;
+        return false;
     };
     let now = Instant::now();
     let elapsed_ms = started.elapsed().as_millis() as i64;
     if elapsed_ms < delay_ms && now.duration_since(last_tick) < Duration::from_millis(16) {
-        return;
+        return false;
     }
     if let Some(pending) = pending_capture.as_mut() {
         pending.last_tick = now;
@@ -145,6 +178,13 @@ fn advance_pending_capture(
     } else {
         1.0
     };
+    if remaining_ms > 0 && remaining_ms <= 500 && !windows_hidden {
+        spectacle_qt::main_runtime::capture_delay_hide();
+        if let Some(pending) = pending_capture.as_mut() {
+            pending.windows_hidden = true;
+        }
+        eprintln!("SPECTACLE_MAIN_DELAY hide_windows=1 remaining_ms={remaining_ms}");
+    }
     if !tick.finished {
         spectacle_qt::main_runtime::set_capture_delay(remaining_ms, progress);
     }
@@ -156,7 +196,7 @@ fn advance_pending_capture(
     {
         spectacle_qt::main_runtime::set_capture_delay(0, 0.0);
         eprintln!("SPECTACLE_MAIN_DELAY done ms={}", done.delay_ms);
-        perform_capture(
+        return perform_capture(
             done.grab_bits,
             done.include_pointer,
             done.include_decorations,
@@ -166,6 +206,7 @@ fn advance_pending_capture(
             service,
         );
     }
+    false
 }
 
 fn start_mode_i32(mode: StartMode) -> i32 {
@@ -184,7 +225,7 @@ fn perform_capture(
     start_mode: StartMode,
     output: Option<String>,
     service: Option<&ServiceHandle>,
-) {
+) -> bool {
     match capture_flow::capture(
         grab_bits,
         include_pointer,
@@ -194,17 +235,30 @@ fn perform_capture(
         Ok(frame) => {
             let show_viewer = matches!(start_mode, StartMode::Gui);
             let output_url = output.clone().unwrap_or_default();
+            let sub_geometries = frame.sub_geometries_string();
+            let screen = frame.screen.as_deref().unwrap_or("");
             if grab_bits == 64 && show_viewer {
                 let ok = spectacle_qt::main_runtime::show_region_overlay(
                     &frame.rgba,
                     frame.width,
                     frame.height,
                     frame.scale,
+                    frame.logical_x,
+                    frame.logical_y,
+                    &sub_geometries,
                     &frame.title,
                 );
                 eprintln!(
-                    "SPECTACLE_MAIN_CAPTURE_RESULT backend={} ok={} width={} height={} region_overlay=true output={}",
-                    frame.backend, ok, frame.width, frame.height, output_url
+                    "SPECTACLE_MAIN_CAPTURE_RESULT backend={} ok={} width={} height={} scale={} logical={},{} screen={} region_overlay=true output={}",
+                    frame.backend,
+                    ok,
+                    frame.width,
+                    frame.height,
+                    frame.scale,
+                    frame.logical_x,
+                    frame.logical_y,
+                    screen,
+                    output_url
                 );
             } else {
                 let ok = spectacle_qt::main_runtime::present_capture(
@@ -212,6 +266,10 @@ fn perform_capture(
                     frame.width,
                     frame.height,
                     frame.scale,
+                    frame.logical_x,
+                    frame.logical_y,
+                    &sub_geometries,
+                    screen,
                     &frame.title,
                     show_viewer,
                     &output_url,
@@ -221,17 +279,44 @@ fn perform_capture(
                     let _ = handle.emit_screenshot_taken(path);
                 }
                 eprintln!(
-                    "SPECTACLE_MAIN_CAPTURE_RESULT backend={} ok={} width={} height={} viewer={} output={}",
-                    frame.backend, ok, frame.width, frame.height, show_viewer, output_url
+                    "SPECTACLE_MAIN_CAPTURE_RESULT backend={} ok={} width={} height={} scale={} logical={},{} sub_geometries={} screen={} viewer={} output={}",
+                    frame.backend,
+                    ok,
+                    frame.width,
+                    frame.height,
+                    frame.scale,
+                    frame.logical_x,
+                    frame.logical_y,
+                    sub_geometries,
+                    screen,
+                    show_viewer,
+                    output_url
                 );
+            }
+            false
+        }
+        Err(CaptureError::Cancelled) => {
+            eprintln!("SPECTACLE_MAIN_CAPTURE_CANCELED start_mode={start_mode:?}");
+            match start_mode {
+                StartMode::Gui => {
+                    let has_viewer = spectacle_qt::main_runtime::has_viewer_window();
+                    eprintln!("SPECTACLE_MAIN_CAPTURE_CANCELED_ACTION viewer={has_viewer}");
+                    !has_viewer
+                }
+                StartMode::Background | StartMode::Dbus => true,
             }
         }
         Err(error) => {
+            let error = error.to_string();
             eprintln!("SPECTACLE_MAIN_CAPTURE_ERROR {error}");
+            if matches!(start_mode, StartMode::Gui) {
+                spectacle_qt::main_runtime::capture_delay_restore();
+            }
             spectacle_qt::main_runtime::show_error_message(&error, start_mode_i32(start_mode));
             if let Some(handle) = service.filter(|_| matches!(start_mode, StartMode::Dbus)) {
                 let _ = handle.emit_screenshot_failed(&error);
             }
+            false
         }
     }
 }
@@ -280,7 +365,7 @@ fn execute_commands(
                     include_shadow,
                     start_mode_i32(start_mode),
                 );
-                schedule_or_run_capture(
+                if schedule_or_run_capture(
                     actor,
                     pending_capture,
                     grab_mode as u8 as i32,
@@ -291,7 +376,9 @@ fn execute_commands(
                     start_mode,
                     output.clone(),
                     service,
-                );
+                ) {
+                    return Some(0);
+                }
             }
             AppCommand::StartRecording {
                 mode,
@@ -403,6 +490,53 @@ fn main() -> ExitCode {
         spectacle_qt::main_runtime::set_desktop_file(desktop_file);
     }
     spectacle_qt::init_qml_module();
+    if cli.no_notify {
+        spectacle_qt::main_runtime::set_no_notify(true);
+    }
+
+    // CAP-01/02: plataforma real (override → KWin → XCB → Null) e guarda
+    // Wayland/KWin (código 1 em background/DBus; diálogo em GUI).
+    let runtime_platform = capture_flow::detect_runtime_platform();
+    if let Some(warning) = &runtime_platform.warning {
+        eprintln!("{warning}");
+    }
+    let wayland_guard = spectacle_cli::wayland_kwin_guard(
+        runtime_platform.is_wayland,
+        runtime_platform.kwin_available,
+        cli.background || cli.dbus,
+    );
+    if let Some(message) = wayland_guard.message {
+        eprintln!("{message}");
+        if let Some(code) = wayland_guard.exit_code {
+            return ExitCode::from(code as u8);
+        }
+        spectacle_qt::main_runtime::show_error_message(message, 2);
+    }
+    let (grab_modes, shutter_modes) = capture_flow::platform_modes(&runtime_platform);
+    spectacle_qt::main_runtime::apply_platform_modes(
+        grab_modes.bits() as i32,
+        shutter_modes.bits() as i32,
+    );
+    let screens_info = capture_flow::runtime_screens();
+    let screen_count = screens_info.len();
+    let screen_names = screens_info
+        .iter()
+        .map(|screen| screen.name.as_str())
+        .collect::<Vec<_>>()
+        .join(",");
+    eprintln!(
+        "SPECTACLE_MAIN_PLATFORM platform={} wayland={} x11={} kwin={} screens={} screen_names={} grab_bits={} shutter_bits={} qml_grab_bits={} qml_shutter_bits={}",
+        runtime_platform.platform.class_name(),
+        runtime_platform.is_wayland,
+        runtime_platform.is_x11,
+        runtime_platform.kwin_available,
+        screen_count,
+        screen_names,
+        grab_modes.bits(),
+        shutter_modes.bits(),
+        spectacle_qt::core::current_grab_modes(),
+        spectacle_qt::core::current_shutter_modes()
+    );
 
     // Instância única / D-Bus (`--new-instance` não registra no barramento).
     let names = ServiceNames::default();
@@ -471,7 +605,7 @@ fn main() -> ExitCode {
     if std::env::var_os("SPECTACLE_RECORD_FAKE").is_some() {
         spectacle_qt::main_runtime::set_fake_recording(true);
     }
-    let mut actor = AppActor::with_common_capabilities();
+    let mut actor = AppActor::new(grab_modes, shutter_modes);
     let mut stats = MainStats::default();
 
     // Ativação inicial (CLI/flags) via AppActor.
@@ -520,6 +654,10 @@ fn main() -> ExitCode {
     let cancel_delay_after_ms = std::env::var("SPECTACLE_MAIN_CANCEL_DELAY_MS")
         .ok()
         .and_then(|value| value.parse::<u64>().ok());
+    let request_capture_after_ms = std::env::var("SPECTACLE_MAIN_REQUEST_CAPTURE_MS")
+        .ok()
+        .and_then(|value| value.parse::<u64>().ok());
+    let mut requested_probe_capture = false;
     let started = Instant::now();
     let mut had_window = spectacle_qt::main_runtime::window_count() > 0;
     let mut keepalive_logged = false;
@@ -554,7 +692,9 @@ fn main() -> ExitCode {
             eprintln!("SPECTACLE_MAIN_CANCEL_TRIGGER after_ms={cancel_after}");
             spectacle_qt::main_runtime::cancel_screenshot();
         }
-        advance_pending_capture(&mut actor, &mut pending_capture, service.as_ref());
+        if advance_pending_capture(&mut actor, &mut pending_capture, service.as_ref()) {
+            return ExitCode::SUCCESS;
+        }
         if background_capture
             && pending_capture.is_none()
             && !actor.keepalive_active()
@@ -571,15 +711,23 @@ fn main() -> ExitCode {
             );
             return ExitCode::SUCCESS;
         }
+        if let Some(after_ms) = request_capture_after_ms
+            && !requested_probe_capture
+            && started.elapsed() >= Duration::from_millis(after_ms)
+        {
+            requested_probe_capture = true;
+            let mode = spectacle_qt::config::capture_mode_to_i32(settings.gui.capture_mode);
+            eprintln!("SPECTACLE_MAIN_PROBE_REQUEST_CAPTURE after_ms={after_ms} mode={mode}");
+            capture_flow::request_capture(mode);
+        }
         while let Some(mode) = capture_flow::take_pending_capture() {
             let capture_mode = spectacle_qt::config::capture_mode_from_i32(mode)
                 .unwrap_or(spectacle_config::CaptureMode::AllScreens);
-            let grab = resolve_grab_mode(capture_mode, GrabModeSet::xcb(2))
-                .unwrap_or(GrabMode::AllScreens);
+            let grab = resolve_grab_mode(capture_mode, grab_modes).unwrap_or(GrabMode::AllScreens);
             let settings = spectacle_qt::config::load_settings();
             eprintln!("SPECTACLE_MAIN_CMD capture_from_qml mode={mode} grab={grab:?}");
             stats.commands += 1;
-            schedule_or_run_capture(
+            if schedule_or_run_capture(
                 &mut actor,
                 &mut pending_capture,
                 grab as u8 as i32,
@@ -590,7 +738,9 @@ fn main() -> ExitCode {
                 StartMode::Gui,
                 None,
                 service.as_ref(),
-            );
+            ) {
+                return ExitCode::SUCCESS;
+            }
         }
         let windows = spectacle_qt::main_runtime::window_count();
         if windows > 0 {

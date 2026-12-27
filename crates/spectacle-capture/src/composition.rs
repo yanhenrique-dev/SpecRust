@@ -634,6 +634,9 @@ mod tests {
             capture_type: Some("raw".into()),
             screen: None,
             caption: None,
+            logical_x,
+            logical_y,
+            sub_geometries: Vec::new(),
         };
         ScreenCapture {
             image,

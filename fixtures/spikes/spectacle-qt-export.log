@@ -7,11 +7,14 @@ spectacle: SPECTACLE_SESSION_MANAGEMENT disabled=1 restart_hint=RestartNever
 EXPORT_TEST PASS temp_dir_valid
 EXPORT_TEST PASS source_image_saved
 EXPORT_TEST PASS kio_shim_available
-kf.kio.workers.file: copy() QUrl("file:///tmp/spectacle.uwNDqh") to QUrl("file:///root/spectacle-export-selftest-3170450/kio-remote/nested/remote.png") mode= -1
+kf.kio.workers.file: copy() QUrl("file:///tmp/spectacle.LlckPX") to QUrl("file:///root/spectacle-export-selftest-3460590/kio-remote/nested/remote.png") mode= -1
 EXPORT_TEST PASS kio_remote_save_list_mkpath_filecopy
 EXPORT_TEST PASS kio_remote_save_mkpath_error
 EXPORT_TEST PASS shim_plain_png_roundtrip
 EXPORT_TEST PASS shim_scaled_image_from_sub_geometry
+EXPORT_TEST PASS shim_scaled_image_ignores_non_intersecting_subgeometry
+EXPORT_TEST PASS shim_scaled_image_fractional_dpr_smooth
+EXPORT_TEST PASS shim_scaled_image_mixed_dpr_unscaled
 EXPORT_TEST PASS shim_qimagewriter_quality_option
 EXPORT_TEST PASS shim_qimagewriter_supported_formats
 EXPORT_TEST PASS viewer_engine_loaded
@@ -57,7 +60,7 @@ EXPORT_TEST PASS copy_path_with_save_clipboard
 EXPORT_TEST PASS inline_message_saved_and_copied_location
 EXPORT_TEST PASS copy_path_remote_url
 spectacle: SPECTACLE_ERROR_MESSAGE start_mode= 0 message= Cannot save screenshot because creating the directory failed:
-/root/spectacle-export-selftest-3170450/source.png
+/root/spectacle-export-selftest-3460590/source.png
 This plugin does not support propagateSizeHints()
 spectacle: SPECTACLE_ERROR_DIALOG shown=1 start_mode= 0
 EXPORT_TEST PASS inline_message_save_error
@@ -116,9 +119,9 @@ EXPORT_TEST PASS viewer_drag_image_pixmap_scaled_to_256
 qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version n9.1 GPL version 3 or later
 qt.multimedia.pipewire.registry: Failed to connect to pipewire instance "Host is down"
 PulseAudioService: pa_context_connect() failed
-[matroska,webm @ 0x7fcf7400ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
+[matroska,webm @ 0x7f3e6000ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
 Truncating packet of size 11109 to 5
-[matroska,webm @ 0x7fcf7400ea40] EBML header parsing failed
+[matroska,webm @ 0x7f3e6000ea40] EBML header parsing failed
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
 EXPORT_TEST PASS viewer_drag_video_url_suggested_and_pixmap
 EXPORT_TEST PASS qr_prison_available
@@ -148,7 +151,7 @@ EXPORT_TEST PASS kpipewire_recorder_shim_available
 kpipewire_vaapi_logging: VAAPI: could not resolve the current session render node; hardware encoding will not be auto-selected
 EXPORT_TEST PASS kpipewire_suggested_encoders_mask
 EXPORT_TEST PASS video_platform_object_from_core
-RECORDING_EVENT output path=/tmp/Spectacle.FTp0tl/Screencast_20261227_003924.webm mode=Screen
+RECORDING_EVENT output path=/tmp/Spectacle.udFnZz/Screencast_20261227_030429.webm mode=Screen
 RECORDING_EVENT minimize rect= 0,0 800x800 count= 4 names= Spectacle|Choose Application|Spectacle|Spectacle
 RECORDING_EVENT minimize rect=0,0 800x800 count=4 caption=None desktop=None
 RECORDING_EVENT locker active= true
@@ -158,50 +161,50 @@ EXPORT_TEST PASS recording_started_notification_and_tray
 EXPORT_TEST PASS recording_locker_held_and_tray_icon_mode
 EXPORT_TEST PASS recording_time_ticks_update_platform_and_core
 EXPORT_TEST PASS recording_finish_enters_rendering
-RECORDING_EVENT saved+exported: file:///root/spectacle-export-selftest-3170450/shots/Screencast_20261227_003924.webm
-[matroska,webm @ 0x7fcf7400ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
+RECORDING_EVENT saved+exported: file:///root/spectacle-export-selftest-3460590/shots/Screencast_20261227_030429.webm
+[matroska,webm @ 0x7f3e6000ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
 Truncating packet of size 11109 to 10
-[matroska,webm @ 0x7fcf7400ea40] EBML header parsing failed
+[matroska,webm @ 0x7f3e6000ea40] EBML header parsing failed
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
 RECORDING_EVENT locker active= false
 EXPORT_TEST PASS recording_saved_sets_video_mode_and_tray_cleanup
 RECORDING_EVENT canceled: Recording canceled: No recording mode
 EXPORT_TEST PASS recording_no_mode_resets_without_notification
-RECORDING_EVENT output path=/tmp/Spectacle.FTp0tl/Screencast_20261227_003925.webm mode=Screen
-RECORDING_EVENT minimize rect= 0,0 800x800 count= 0 names=
+RECORDING_EVENT output path=/tmp/Spectacle.udFnZz/Screencast_20261227_030430.webm mode=Screen
+RECORDING_EVENT minimize rect= 0,0 800x800 count= 0 names= 
 RECORDING_EVENT minimize rect=0,0 800x800 count=0 caption=None desktop=None
 RECORDING_EVENT locker active= true
 RECORDING_EVENT tray_icon mode=started name=256-status-media-recording-started.webp
 RECORDING_EVENT tray_activate
-RECORDING_EVENT saved+exported: file:///root/spectacle-export-selftest-3170450/shots/Screencast_20261227_003925.webm
-[matroska,webm @ 0x7fcf7400ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
+RECORDING_EVENT saved+exported: file:///root/spectacle-export-selftest-3460590/shots/Screencast_20261227_030430.webm
+[matroska,webm @ 0x7f3e6000ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
 Truncating packet of size 11109 to 10
-[matroska,webm @ 0x7fcf7400ea40] EBML header parsing failed
+[matroska,webm @ 0x7f3e6000ea40] EBML header parsing failed
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
 RECORDING_EVENT locker active= false
 EXPORT_TEST PASS recording_tray_click_finishes
-RECORDING_EVENT output path=/tmp/Spectacle.riECXo/Screencast_20261227_003925.webm mode=Screen
-RECORDING_EVENT minimize rect= 0,0 800x800 count= 0 names=
+RECORDING_EVENT output path=/tmp/Spectacle.JHh8hH/Screencast_20261227_030431.webm mode=Screen
+RECORDING_EVENT minimize rect= 0,0 800x800 count= 0 names= 
 RECORDING_EVENT minimize rect=0,0 800x800 count=0 caption=None desktop=None
 RECORDING_EVENT locker active= true
 RECORDING_EVENT tray_icon mode=fallback name=media-record
 EXPORT_TEST PASS recording_tray_fallback_without_webp
 RECORDING_EVENT locker active= false
-RECORDING_EVENT output path=/tmp/Spectacle.JYJ2Of/Screencast_20261227_003925.webp mode=Screen
-RECORDING_EVENT minimize rect= 0,0 800x800 count= 0 names=
+RECORDING_EVENT output path=/tmp/Spectacle.UPCEUX/Screencast_20261227_030431.webp mode=Screen
+RECORDING_EVENT minimize rect= 0,0 800x800 count= 0 names= 
 RECORDING_EVENT minimize rect=0,0 800x800 count=0 caption=None desktop=None
 RECORDING_EVENT locker active= true
 RECORDING_EVENT tray_icon mode=started name=256-status-media-recording-started.webp
 EXPORT_TEST PASS recording_audio_gated_by_format_in_core
 RECORDING_EVENT locker active= false
-RECORDING_EVENT output path=/root/spectacle-export-selftest-3170450/explicit-recording.mp4 mode=Screen
-RECORDING_EVENT minimize rect= 0,0 800x800 count= 0 names=
+RECORDING_EVENT output path=/root/spectacle-export-selftest-3460590/explicit-recording.mp4 mode=Screen
+RECORDING_EVENT minimize rect= 0,0 800x800 count= 0 names= 
 RECORDING_EVENT minimize rect=0,0 800x800 count=0 caption=None desktop=None
 RECORDING_EVENT locker active= true
 RECORDING_EVENT tray_icon mode=started name=256-status-media-recording-started.webp
-RECORDING_EVENT saved+exported: file:///root/spectacle-export-selftest-3170450/explicit-recording.mp4
-[mov,mp4,m4a,3gp,3g2,mj2 @ 0x7fcf7400ea40] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
-[mov,mp4,m4a,3gp,3g2,mj2 @ 0x7fcf7400ea40] moov atom not found
+RECORDING_EVENT saved+exported: file:///root/spectacle-export-selftest-3460590/explicit-recording.mp4
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x7f3e6000ea40] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x7f3e6000ea40] moov atom not found
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
 RECORDING_EVENT locker active= false
 EXPORT_TEST PASS recording_explicit_output_url_moves_and_formats
@@ -209,9 +212,9 @@ RECORDING_EVENT failed: Failed to record: Output file URL is not a local file (s
 spectacle: SPECTACLE_ERROR_MESSAGE start_mode= 0 message= Failed to record: Output file URL is not a local file (sftp://host/out.webm)
 This plugin does not support propagateSizeHints()
 spectacle: SPECTACLE_ERROR_DIALOG shown=1 start_mode= 0
-RECORDING_EVENT output path=/root/spectacle-export-selftest-3170450/bad-extension.mkv mode=Screen
-RECORDING_EVENT failed: Failed to record: Unsupported video format (/root/spectacle-export-selftest-3170450/bad-extension.mkv)
-spectacle: SPECTACLE_ERROR_MESSAGE start_mode= 0 message= Failed to record: Unsupported video format (/root/spectacle-export-selftest-3170450/bad-extension.mkv)
+RECORDING_EVENT output path=/root/spectacle-export-selftest-3460590/bad-extension.mkv mode=Screen
+RECORDING_EVENT failed: Failed to record: Unsupported video format (/root/spectacle-export-selftest-3460590/bad-extension.mkv)
+spectacle: SPECTACLE_ERROR_MESSAGE start_mode= 0 message= Failed to record: Unsupported video format (/root/spectacle-export-selftest-3460590/bad-extension.mkv)
 This plugin does not support propagateSizeHints()
 spectacle: SPECTACLE_ERROR_DIALOG shown=1 start_mode= 0
 EXPORT_TEST PASS recording_output_url_errors
@@ -237,9 +240,9 @@ This plugin does not support propagateSizeHints()
 EXPORT_TEST PASS export_video_save_as_cancelled
 EXPORT_TEST PASS export_recorded_video_auto_export_actions_gui
 EXPORT_TEST PASS export_recorded_video_auto_export_actions_background_notify
-[matroska,webm @ 0x7fcf7400ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
+[matroska,webm @ 0x7f3e6000ea40] Format matroska,webm detected only with low score of 1, misdetection possible!
 Truncating packet of size 11109 to 14
-[matroska,webm @ 0x7fcf7400ea40] EBML header parsing failed
+[matroska,webm @ 0x7f3e6000ea40] EBML header parsing failed
 qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
 EXPORT_TEST PASS viewer_video_copy_location_uses_export_video
 This plugin does not support propagateSizeHints()
@@ -263,9 +266,9 @@ spectacle: SPECTACLE_ERROR_DIALOG shown=1 start_mode= 2
 EXPORT_TEST PASS error_message_dbus_dialog
 spectacle: SPECTACLE_ERROR_MESSAGE start_mode= 1 message= Cannot save an empty screenshot image.
 EXPORT_TEST PASS error_message_background_stderr_only
-EXPORT_TEST_RESULT pass= 147 fail= 0
-ObjectCache(0x7fcfb85a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fcf850cd9b0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7fcfb85a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fcf850ccd50 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7fcfb85a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fcf850cd0a0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7fcfb85a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fcf850cd3e0 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7fcfb85a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fcf850cd490 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+EXPORT_TEST_RESULT pass= 150 fail= 0
+ObjectCache(0x7f3e9d9a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f3e695fac30 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f3e9d9a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f3e695f9fd0 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f3e9d9a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f3e695fa320 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f3e9d9a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f3e695fa660 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f3e9d9a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f3e695fa710 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

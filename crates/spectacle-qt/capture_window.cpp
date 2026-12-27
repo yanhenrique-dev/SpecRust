@@ -524,6 +524,64 @@ QRectF CaptureWindow::logicalScreenGeometry(const QScreen *screen)
     return logical;
 }
 
+namespace {
+QList<QPointer<CaptureWindow>> g_delayWindows;
+QList<Qt::WindowStates> g_delayWindowStates;
+}
+
+int CaptureWindow::beginCaptureDelay()
+{
+    g_delayWindows.clear();
+    g_delayWindowStates.clear();
+    const auto windows = s_windows;
+    for (CaptureWindow *window : windows) {
+        if (!window || !window->isVisible()) {
+            continue;
+        }
+        g_delayWindows.append(window);
+        g_delayWindowStates.append(window->windowStates());
+        window->setWindowStates(window->windowStates() | Qt::WindowMinimized);
+        window->hide();
+    }
+    return g_delayWindows.size();
+}
+
+void CaptureWindow::hideCaptureDelayWindows()
+{
+    for (const QPointer<CaptureWindow> &window : g_delayWindows) {
+        if (window) {
+            window->hide();
+        }
+    }
+}
+
+void CaptureWindow::restoreCaptureDelayWindows()
+{
+    for (int i = 0; i < g_delayWindows.size(); ++i) {
+        CaptureWindow *window = g_delayWindows.at(i).data();
+        if (!window) {
+            continue;
+        }
+        if (i < g_delayWindowStates.size()) {
+            window->setWindowStates(g_delayWindowStates.at(i));
+        }
+        window->show();
+        window->raise();
+    }
+    g_delayWindows.clear();
+    g_delayWindowStates.clear();
+}
+
+bool CaptureWindow::hasVisibleViewerWindow()
+{
+    for (CaptureWindow *window : s_windows) {
+        if (window && window->mode() == Viewer && window->isVisible()) {
+            return true;
+        }
+    }
+    return false;
+}
+
 QList<int> CaptureWindow::screenIndexesForCapture(const QList<QRectF> &logicalScreens,
                                                   const QRectF &imageLogicalRect,
                                                   bool videoMode)

@@ -64,8 +64,8 @@ HELP_MENU_ACTION kind=5 dialog=about_spectacle
 HELP_MENU_ACTION kind=5 index=5 checked=0
 SETTINGS_DIALOG_TEST PASS help_menu_about_opens_dialog
 SETTINGS_DIALOG_TEST_RESULT pass= 27 fail= 0
-ObjectCache(0x7fdb829a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdb598313e0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
-ObjectCache(0x7fdb829a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdb59830780 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
-ObjectCache(0x7fdb829a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdb59830ad0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
-ObjectCache(0x7fdb829a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdb59830e10 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
-ObjectCache(0x7fdb829a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7fdb59830ec0 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)
+ObjectCache(0x7f0f3a3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0f118313e0 still has count 1 (id /usr/share/tessdata/afr.traineddatapunc-dawg)
+ObjectCache(0x7f0f3a3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0f11830780 still has count 1 (id /usr/share/tessdata/afr.traineddataword-dawg)
+ObjectCache(0x7f0f3a3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0f11830ad0 still has count 1 (id /usr/share/tessdata/afr.traineddatanumber-dawg)
+ObjectCache(0x7f0f3a3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0f11830e10 still has count 1 (id /usr/share/tessdata/afr.traineddatabigram-dawg)
+ObjectCache(0x7f0f3a3a0aa0)::~ObjectCache(): WARNING! LEAK! object 0x7f0f11830ec0 still has count 1 (id /usr/share/tessdata/afr.traineddatafreq-dawg)

@@ -4,11 +4,11 @@ If this causes problems, reconfigure your locale. See the locale(1) manual
 for more information.
 spectacle: SPECTACLE_LOG_CATEGORY name= spectacle env= default debug_enabled= true
 spectacle: SPECTACLE_SESSION_MANAGEMENT disabled=1 restart_hint=RestartNever
-OCR_EVENT init success=true available=["afr"] active=["afr"] workerActive=["afr"]
-This plugin does not support propagateSizeHints()
 OCR_TEST PASS viewer_and_singletons
 OCR_TEST PASS tesseract_engine_compiled
 OCR_TEST PASS tesseract_datapath_available
+OCR_EVENT init success=true available=["afr"] active=["afr"] workerActive=["afr"]
+This plugin does not support propagateSizeHints()
 OCR_TEST PASS ocr_initializes_ready
 OCR_TEST PASS ocr_language_catalog_fallback
 OCR_TEST PASS ocr_fallback_persisted_in_config
@@ -101,8 +101,11 @@ This plugin does not support propagateSizeHints()
 OCR_TEST PASS ocr_disabled_in_video_mode
 kf.windowsystem: Could not find any platform plugin
 OCR_TEST PASS ocr_action_button_visible_in_overlay
+OCR_EVENT accepted rect=0,0 800x800 actions=0 adjusted=0 closeAfterOcr=true
+OCR_EVENT quitAfterOcr closing windows
 OCR_TEST PASS ocr_syncs_annotated_image_before_recognition
 OCR_TEST PASS ocr_annotated_flow_completes
+This plugin does not support raise()
 OCR_EVENT accepted rect=50,60 200x150 actions=1 adjusted=1 closeAfterOcr=false
 OCR_TEST PASS ocr_overlay_auto_accepts_selection_and_crops
 OCR_TEST PASS ocr_normal_flow_auto_exports_without_copy_image_and_shows_viewer
@@ -117,12 +120,19 @@ This plugin does not support raise()
 This plugin does not support grabbing the keyboard
 This plugin does not support propagateSizeHints()
 OCR_TEST PASS export_menu_ocr_submenu_unavailable_message
+This plugin does not support raise()
+OCR_EVENT accepted rect=40,50 160x120 actions=0 adjusted=0 closeAfterOcr=false
 OCR_TEST PASS ocr_unavailable_message
 OCR_EVENT configSyncSuspended=true
 OCR_PREFS begin available=false processing=false suspended=true
+This plugin does not support propagateSizeHints()
 OCR_TEST PASS preferences_unavailable_hides_selector_and_shows_message
 OCR_TEST PASS preferences_unavailable_suspends_sync
 OCR_EVENT configSyncSuspended=false
 OCR_PREFS cancel suspended=false
 OCR_TEST PASS preferences_unavailable_cancel_resumes_sync
 OCR_TEST_RESULT pass= 63 fail= 0
+QQmlComponent: Cannot create a component in an invalid context
+QQmlComponent: Cannot create a component in an invalid context
+QQmlComponent: Cannot create a component in an invalid context
+QQmlComponent: Cannot create a component in an invalid context

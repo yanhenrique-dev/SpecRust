@@ -75,9 +75,16 @@ echo "kwin_virtual=ok wayland_socket=$WAYLAND_DISPLAY output=320x200"
 # 1) Captura real KWin ScreenShot2 (sem fake).
 SPECTACLE_CONFIG="$work/c.rc" SPECTACLE_MAIN_NO_KGLOBALACCEL=1 \
     timeout 15 "$bin" --background -f -o "$work/shots/kwin-real.png" > "$work/screenshot.log" 2>&1
-grep -E "SPECTACLE_MAIN_CAPTURE_RESULT|SPECTACLE_MAIN_PROBE" "$work/screenshot.log" || true
+grep -E "SPECTACLE_MAIN_PLATFORM|SPECTACLE_MAIN_CAPTURE_RESULT|SPECTACLE_MAIN_PROBE" "$work/screenshot.log" || true
 grep -q "SPECTACLE_MAIN_CAPTURE_RESULT backend=kwin ok=true width=320 height=200" "$work/screenshot.log"
 echo "screenshot_export=$(file -b "$work/shots/kwin-real.png")"
+
+# 1a) CAP-34: -f --scaled (AllScreensScaled -> CaptureScreen sem native-resolution).
+SPECTACLE_CONFIG="$work/c.rc" SPECTACLE_MAIN_NO_KGLOBALACCEL=1 \
+    timeout 15 "$bin" --background -f --scaled -o "$work/shots/kwin-scaled.png" > "$work/scaled.log" 2>&1
+grep -E "SPECTACLE_MAIN_CMD capture|SPECTACLE_MAIN_CAPTURE_RESULT" "$work/scaled.log" || true
+grep -q "SPECTACLE_MAIN_CAPTURE_RESULT backend=kwin ok=true width=320 height=200" "$work/scaled.log"
+echo "scaled_export=$(file -b "$work/shots/kwin-scaled.png")"
 
 # 1b) Overlay de região real (pixels do KWin) com auto-aceite e recorte 120x80.
 mkdir -p "$work/region-shots"

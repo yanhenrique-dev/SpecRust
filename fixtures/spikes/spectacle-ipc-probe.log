@@ -1,7 +1,3 @@
-F7.3 IPC probe — 2026-12-26T11:03:35Z
-$ cargo build -p spectacle-ipc --examples
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
-$ dbus-run-session -- target/debug/examples/ipc_probe
 IPC_TEST PASS primary_owns_unique_and_public_names
 IPC_TEST PASS introspection_root_matches_adapter_plus_startagent
 IPC_TEST PASS introspection_main_application_has_kdbus_and_fdo

@@ -10,9 +10,22 @@ pub mod qobject {
         type QString = cxx_qt_lib::QString;
         include!("cxx-qt-lib/qbytearray.h");
         type QByteArray = cxx_qt_lib::QByteArray;
+        include!("cxx-qt-lib/qstringlist.h");
+        type QStringList = cxx_qt_lib::QStringList;
     }
     unsafe extern "C++" {
         include!("spectacle-qt/core_factory.h");
+        include!("spectacle-qt/screens_shim.h");
+        #[cxx_name = "spectacle_qt_main_apply_platform_modes"]
+        fn apply_platform_modes_raw(grab_modes: i32, shutter_modes: i32);
+        #[cxx_name = "spectacle_qt_platform_is_wayland"]
+        fn platform_is_wayland() -> bool;
+        #[cxx_name = "spectacle_qt_screen_entries"]
+        fn screen_entries_raw() -> QStringList;
+        #[cxx_name = "spectacle_qt_device_pixel_ratio"]
+        fn device_pixel_ratio_raw() -> f64;
+        #[cxx_name = "spectacle_qt_main_set_no_notify"]
+        fn set_no_notify_raw(no_notify: bool);
         #[cxx_name = "spectacle_qt_main_set_desktop_file"]
         fn set_desktop_file(desktop_file: &QString);
         #[cxx_name = "spectacle_qt_main_show_dialog"]
@@ -33,6 +46,14 @@ pub mod qobject {
         fn set_fake_recording(enabled: bool);
         #[cxx_name = "spectacle_qt_main_set_capture_delay"]
         fn set_capture_delay(remaining_ms: i32, progress: f64);
+        #[cxx_name = "spectacle_qt_main_capture_delay_begin"]
+        fn capture_delay_begin() -> i32;
+        #[cxx_name = "spectacle_qt_main_capture_delay_hide"]
+        fn capture_delay_hide();
+        #[cxx_name = "spectacle_qt_main_capture_delay_restore"]
+        fn capture_delay_restore();
+        #[cxx_name = "spectacle_qt_main_has_viewer_window"]
+        fn has_viewer_window() -> bool;
         #[cxx_name = "spectacle_qt_main_cancel_screenshot"]
         fn cancel_screenshot();
         #[cxx_name = "spectacle_qt_main_keepalive_active"]
@@ -48,6 +69,9 @@ pub mod qobject {
             width: i32,
             height: i32,
             scale: f64,
+            logical_x: f64,
+            logical_y: f64,
+            sub_geometries: &QString,
             title: &QString,
         ) -> bool;
         #[cxx_name = "spectacle_qt_main_present_capture"]
@@ -57,6 +81,10 @@ pub mod qobject {
             width: i32,
             height: i32,
             scale: f64,
+            logical_x: f64,
+            logical_y: f64,
+            sub_geometries: &QString,
+            screen: &QString,
             title: &QString,
             show_viewer: bool,
             output_url: &QString,
@@ -72,6 +100,10 @@ pub mod qobject {
             start_mode: i32,
         );
     }
+}
+
+pub fn set_no_notify(no_notify: bool) {
+    qobject::set_no_notify_raw(no_notify);
 }
 
 pub fn set_desktop_file(name: &str) {
@@ -124,12 +156,45 @@ pub fn capture(
     );
 }
 
+pub fn apply_platform_modes(grab_modes: i32, shutter_modes: i32) {
+    qobject::apply_platform_modes_raw(grab_modes, shutter_modes);
+}
+
+pub fn platform_is_wayland() -> bool {
+    qobject::platform_is_wayland()
+}
+
+pub fn screen_entries() -> Vec<String> {
+    let list = qobject::screen_entries_raw();
+    list.iter().map(|s| s.to_string()).collect()
+}
+
+pub fn device_pixel_ratio() -> f64 {
+    qobject::device_pixel_ratio_raw()
+}
+
 pub fn set_fake_recording(enabled: bool) {
     qobject::set_fake_recording(enabled);
 }
 
 pub fn set_capture_delay(remaining_ms: i32, progress: f64) {
     qobject::set_capture_delay(remaining_ms, progress);
+}
+
+pub fn capture_delay_begin() -> i32 {
+    qobject::capture_delay_begin()
+}
+
+pub fn capture_delay_hide() {
+    qobject::capture_delay_hide();
+}
+
+pub fn capture_delay_restore() {
+    qobject::capture_delay_restore();
+}
+
+pub fn has_viewer_window() -> bool {
+    qobject::has_viewer_window()
 }
 
 pub fn cancel_screenshot() {
@@ -150,13 +215,25 @@ pub fn show_error_message(message: &str, start_mode: i32) {
 }
 
 #[allow(clippy::too_many_arguments)]
-pub fn show_region_overlay(rgba: &[u8], width: u32, height: u32, scale: f64, title: &str) -> bool {
+pub fn show_region_overlay(
+    rgba: &[u8],
+    width: u32,
+    height: u32,
+    scale: f64,
+    logical_x: f64,
+    logical_y: f64,
+    sub_geometries: &str,
+    title: &str,
+) -> bool {
     let bytes = QByteArray::from(rgba);
     qobject::show_region_overlay(
         &bytes,
         width as i32,
         height as i32,
         scale,
+        logical_x,
+        logical_y,
+        &QString::from(sub_geometries),
         &QString::from(title),
     )
 }
@@ -167,6 +244,10 @@ pub fn present_capture(
     width: u32,
     height: u32,
     scale: f64,
+    logical_x: f64,
+    logical_y: f64,
+    sub_geometries: &str,
+    screen: &str,
     title: &str,
     show_viewer: bool,
     output_url: &str,
@@ -178,6 +259,10 @@ pub fn present_capture(
         width as i32,
         height as i32,
         scale,
+        logical_x,
+        logical_y,
+        &QString::from(sub_geometries),
+        &QString::from(screen),
         &QString::from(title),
         show_viewer,
         &QString::from(output_url),

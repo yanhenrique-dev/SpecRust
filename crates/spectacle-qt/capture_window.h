@@ -157,6 +157,13 @@ public:
     static int prepareRecordingOverlays();
     static QString lastXdgToplevelTag();
 
+    // CAP-30: durante o atraso da captura, esconde/minimiza as janelas do
+    // Spectacle sem animação, oculta aos <=500 ms e restaura no cancelamento.
+    static int beginCaptureDelay();
+    static void hideCaptureDelayWindows();
+    static void restoreCaptureDelayWindows();
+    static bool hasVisibleViewerWindow();
+
     // OVL-28: configura esta janela como overlay de gravação (input
     // transparente, always-on-top, LayerShell overlay em todas as âncoras,
     // exclusiveZone -1, keyboard none, closeOnDismissed).

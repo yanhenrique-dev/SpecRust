@@ -31,6 +31,12 @@ void spectacle_qt_register_capture_mode_model(std::size_t model);
 void spectacle_qt_register_recording_mode_model(std::size_t model);
 void spectacle_qt_register_video_format_model(std::size_t model);
 void spectacle_qt_broadcast_capture_modes(int modes);
+// CAP-01/26/27: aplica modos reais do backend ao singleton ImagePlatform QML e
+// republica para os CaptureModeModels registrados.
+void spectacle_qt_main_apply_platform_modes(int grab_modes, int shutter_modes);
+// CLI --nonotify: suprime notificações do ExportManager (mantém o processo
+// sem wait de notificação em background, como no C++).
+void spectacle_qt_main_set_no_notify(bool no_notify);
 void spectacle_qt_broadcast_recording_modes(int modes);
 void spectacle_qt_broadcast_video_formats(int formats);
 
@@ -175,6 +181,10 @@ void spectacle_qt_main_capture(int grab_mode,
                                int start_mode);
 void spectacle_qt_main_set_fake_recording(bool enabled);
 void spectacle_qt_main_set_capture_delay(int remaining_ms, double progress);
+int spectacle_qt_main_capture_delay_begin();
+void spectacle_qt_main_capture_delay_hide();
+void spectacle_qt_main_capture_delay_restore();
+bool spectacle_qt_main_has_viewer_window();
 void spectacle_qt_main_cancel_screenshot();
 bool spectacle_qt_main_keepalive_active();
 void spectacle_qt_main_show_error_message(const QString &message, int start_mode);
@@ -182,11 +192,18 @@ bool spectacle_qt_main_show_region_overlay(const QByteArray &rgba,
                                         int width,
                                         int height,
                                         double scale,
+                                        double logicalX,
+                                        double logicalY,
+                                        const QString &subGeometries,
                                         const QString &title);
 bool spectacle_qt_main_present_capture(const QByteArray &rgba,
                                        int width,
                                        int height,
                                        double scale,
+                                       double logicalX,
+                                       double logicalY,
+                                       const QString &subGeometries,
+                                       const QString &screen,
                                        const QString &title,
                                        bool show_viewer,
                                        const QString &output_url,

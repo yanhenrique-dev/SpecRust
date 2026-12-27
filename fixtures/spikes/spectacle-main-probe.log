@@ -1,4 +1,4 @@
-F8.2 main probe — 2026-12-27T01:16:30Z
+F8.2 main probe — 2026-12-27T03:03:03Z
 $ target/debug/spectacle --version
 spectacle 2.0.0 (base Spectacle 6.8.80)
 exit=0
@@ -15,97 +15,108 @@ gdbus_exit=0
 second_exit=0
 primary_exit=0
 --- primary log (SPECTACLE_*)
+SPECTACLE_MAIN_PLATFORM platform=ImagePlatformNull wayland=false x11=false kwin=false screens=1 screen_names= grab_bits=63 shutter_bits=3 qml_grab_bits=63 qml_shutter_bits=3
 SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle
 SPECTACLE_MAIN_KGLOBALACCEL unavailable=D-Bus error: org.freedesktop.DBus.Error.ServiceUnknown: The name org.kde.kglobalaccel was not provided by any .service files
 SPECTACLE_MAIN_CMD open_dialog start_mode=Gui
 SPECTACLE_MAIN_CMD open_dialog start_mode=Gui
 SPECTACLE_MAIN_PROBE result=timeout commands=2 events=2 dialogs=true windows=1 primary=true recording=none keepalive=none
 --- second log
+SPECTACLE_MAIN_PLATFORM platform=ImagePlatformNull wayland=false x11=false kwin=false screens=1 screen_names= grab_bits=63 shutter_bits=3 qml_grab_bits=63 qml_shutter_bits=3
 
 ## --new-instance independente (sem D-Bus, primary=false)
 new_instance_exit=0
+SPECTACLE_MAIN_PLATFORM platform=ImagePlatformNull wayland=false x11=false kwin=false screens=1 screen_names= grab_bits=63 shutter_bits=3 qml_grab_bits=63 qml_shutter_bits=3
 SPECTACLE_MAIN_READY primary=false new_instance=true
 SPECTACLE_MAIN_CMD open_dialog start_mode=Gui
 SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=true windows=1 primary=false recording=none keepalive=none
 
 ## F8.3 captura real->viewer (fake capture), export background e gravação fake
 capture_gui_exit=0
+SPECTACLE_MAIN_PLATFORM platform=ImagePlatformNull wayland=false x11=false kwin=false screens=1 screen_names= grab_bits=63 shutter_bits=3 qml_grab_bits=63 qml_shutter_bits=3
 SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle
 SPECTACLE_MAIN_CMD capture grab_mode=AllScreens delay_ms=0 start_mode=Gui
-SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 viewer=true output=
+SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=true output=
 SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=false windows=1 primary=true recording=none keepalive=none
 capture_bg_exit=0
+SPECTACLE_MAIN_PLATFORM platform=ImagePlatformNull wayland=false x11=false kwin=false screens=1 screen_names= grab_bits=63 shutter_bits=3 qml_grab_bits=63 qml_shutter_bits=3
 SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle
 SPECTACLE_MAIN_CMD capture grab_mode=AllScreens delay_ms=0 start_mode=Background
-SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 viewer=false output=/tmp/tmp.SuMtBJiJEl/capture-bg.png
+SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=false output=/tmp/tmp.us1pUDwlv9/capture-bg.png
 SPECTACLE_MAIN_PROBE result=background commands=1 windows=0 dialogs=false
-/tmp/tmp.SuMtBJiJEl/capture-bg.png: PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
+/tmp/tmp.us1pUDwlv9/capture-bg.png: PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
 record_gdbus_exit=0
 record_primary_exit=0
+SPECTACLE_MAIN_PLATFORM platform=ImagePlatformNull wayland=false x11=false kwin=false screens=1 screen_names= grab_bits=63 shutter_bits=3 qml_grab_bits=63 qml_shutter_bits=3
 SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle
 SPECTACLE_MAIN_CMD start_recording mode=Screen pointer=false output=None
-RECORDING_EVENT output path=/tmp/Spectacle.j7hLLg/Screencast_20261227_011632.webm mode=Screen
+RECORDING_EVENT output path=/tmp/Spectacle.ex5box/Screencast_20261227_030306.webm mode=Screen
 RECORDING_EVENT minimize rect=0,0 800x800 count=0 caption=None desktop=None
 SPECTACLE_MAIN_KEEPALIVE active=true kinds=recording
 SPECTACLE_MAIN_PROBE result=timeout commands=1 events=1 dialogs=false windows=0 primary=true recording=screen keepalive=recording
 
 ## SYS-15 Unity Launcher progress no atraso (-d) + SYS-22 keepalive
 delay_exit=0
+SPECTACLE_MAIN_PLATFORM platform=ImagePlatformNull wayland=false x11=false kwin=false screens=1 screen_names= grab_bits=63 shutter_bits=3 qml_grab_bits=63 qml_shutter_bits=3
 SPECTACLE_MAIN_READY primary=true unique=org.kde.spectacle public=org.kde.Spectacle
 SPECTACLE_MAIN_CMD capture grab_mode=AllScreens delay_ms=300 start_mode=Background
 SPECTACLE_MAIN_DELAY start ms=300
+SPECTACLE_MAIN_DELAY windows_minimized=0
 SPECTACLE_LAUNCHER_UPDATE kind=started value=
+SPECTACLE_MAIN_DELAY hide_windows=1 remaining_ms=280
 SPECTACLE_LAUNCHER_UPDATE kind=stopped value=
 SPECTACLE_MAIN_DELAY done ms=300
-SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 viewer=false output=/tmp/tmp.SuMtBJiJEl/delayed.png
+SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=false output=/tmp/tmp.us1pUDwlv9/delayed.png
 SPECTACLE_MAIN_PROBE result=background commands=1 windows=0 dialogs=false
 launcher_progress_updates=17
 SPECTACLE_LAUNCHER_UPDATE kind=progress value=0.0000
 SPECTACLE_LAUNCHER_UPDATE kind=progress value=0.0667
 SPECTACLE_LAUNCHER_UPDATE kind=progress value=0.1367
 SPECTACLE_LAUNCHER_UPDATE kind=progress value=0.1900
-/tmp/tmp.SuMtBJiJEl/delayed.png: PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
+/tmp/tmp.us1pUDwlv9/delayed.png: PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
 unity_update_signals=20
 unity_visible_false=2 visible_true=1 progress_max=1
-signal time=1798334193.862008 sender=:1.1 -> destination=(null destination) serial=8 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798340587.092751 sender=:1.3 -> destination=(null destination) serial=12 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          string "progress-visible"
          variant             boolean false
          variant             double 0
-signal time=1798334193.864468 sender=:1.1 -> destination=(null destination) serial=9 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798340587.096196 sender=:1.3 -> destination=(null destination) serial=17 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          string "progress-visible"
          variant             boolean true
-signal time=1798334193.864484 sender=:1.1 -> destination=(null destination) serial=10 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798340587.096304 sender=:1.3 -> destination=(null destination) serial=18 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          variant             double 0
-signal time=1798334193.889773 sender=:1.1 -> destination=(null destination) serial=11 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798340587.117479 sender=:1.3 -> destination=(null destination) serial=19 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          variant             double 0.0666667
-signal time=1798334193.910895 sender=:1.1 -> destination=(null destination) serial=12 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798340587.138766 sender=:1.3 -> destination=(null destination) serial=20 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          variant             double 0.136667
-signal time=1798334193.927209 sender=:1.1 -> destination=(null destination) serial=13 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798340587.154713 sender=:1.3 -> destination=(null destination) serial=21 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
          variant             double 0.19
-signal time=1798334193.943154 sender=:1.1 -> destination=(null destination) serial=14 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
-         variant             double 0.246667
-signal time=1798334193.964113 sender=:1.1 -> destination=(null destination) serial=15 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
-         variant             double 0.316667
-signal time=1798334193.985193 sender=:1.1 -> destination=(null destination) serial=16 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
-         variant             double 0.386667
-signal time=1798334194.006163 sender=:1.1 -> destination=(null destination) serial=17 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+signal time=1798340587.175748 sender=:1.3 -> destination=(null destination) serial=22 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+         variant             double 0.26
+signal time=1798340587.196688 sender=:1.3 -> destination=(null destination) serial=23 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+         variant             double 0.33
+signal time=1798340587.212820 sender=:1.3 -> destination=(null destination) serial=24 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
+         variant             double 0.383333
+signal time=1798340587.233852 sender=:1.3 -> destination=(null destination) serial=25 path=/org/kde/Spectacle; interface=com.canonical.Unity.LauncherEntry; member=Update
 
 ## F8.6 overlay de região com imagem real (captura fake + auto-aceite) e crop/export
 region_exit=0
 SPECTACLE_MAIN_CMD capture grab_mode=PerScreenImageNative delay_ms=0 start_mode=Gui
-spectacle: SPECTACLE_MAIN_REGION overlay shown 320 x 200 scale= 1 title= Spectacle overlays= 1 screens= 1 image_rect= QRectF(0,0 320x200) auto_rect= 10,20,120,80
-SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 region_overlay=true output=
+spectacle: SPECTACLE_MAIN_REGION overlay shown 320 x 200 scale= 1 sub_geometries=  title= Spectacle overlays= 1 screens= 1 image_rect= QRectF(0,0 320x200) auto_rect= 10,20,120,80
+SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 screen= region_overlay=true output=
 CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true actions=1 willQuit=false
 SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=false windows=1 primary=true recording=none keepalive=none
-region_export=Screenshot_20261227_011644.png PNG image data, 120 x 80, 8-bit/color RGBA, non-interlaced
+region_export=Screenshot_20261227_030318.png PNG image data, 120 x 80, 8-bit/color RGBA, non-interlaced
 
 ## UID-08 cancelamento do atraso (cancelScreenshot -> main) e UID-24 launchAction=DoNotTakeScreenshot
 cancel_exit=0
 SPECTACLE_MAIN_DELAY start ms=3000
+SPECTACLE_MAIN_DELAY windows_minimized=0
 SPECTACLE_MAIN_CANCEL_TRIGGER after_ms=150
 SPECTACLE_CAPTURE_CANCEL requested=1
 SPECTACLE_LAUNCHER_UPDATE kind=stopped value=
 SPECTACLE_MAIN_DELAY canceled ms=3000
+SPECTACLE_MAIN_DELAY restore_windows=1
 SPECTACLE_MAIN_PROBE result=background commands=1 windows=0 dialogs=false
 cancel_output_exists=0
 launch_action_exit=0
@@ -115,9 +126,9 @@ SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=true windows=1 p
 ## UIV-36 erro de captura em GUI abre DialogPage com mensagem inline
 error_view_exit=0
 SPECTACLE_MAIN_CMD capture grab_mode=AllScreens delay_ms=0 start_mode=Gui
-SPECTACLE_MAIN_CAPTURE_ERROR capture backend unavailable: org.kde.KWin.ScreenShot3/ScreenShot2 não encontrados
-spectacle: SPECTACLE_ERROR_MESSAGE start_mode= 0 message= capture backend unavailable: org.kde.KWin.ScreenShot3/ScreenShot2 não encontrados
-spectacle: SPECTACLE_ERROR_VIEWER shown=1 inline=1 message= capture backend unavailable: org.kde.KWin.ScreenShot3/ScreenShot2 não encontrados
+SPECTACLE_MAIN_CAPTURE_ERROR capture failed: No capture backend available
+spectacle: SPECTACLE_ERROR_MESSAGE start_mode= 0 message= capture failed: No capture backend available
+spectacle: SPECTACLE_ERROR_VIEWER shown=1 inline=1 message= capture failed: No capture backend available
 SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=true windows=1 primary=false recording=none keepalive=none
 
 ## REC-05/24: gravação Region via overlay em modo vídeo + ativação durante gravação finaliza
@@ -125,23 +136,23 @@ record_region_gdbus_exit=0
 record_activate_exit=0
 record_region_exit=0
 SPECTACLE_MAIN_CMD start_recording mode=Region pointer=false output=None
-RECORDING_EVENT output path=/tmp/Spectacle.UmONL6/Screencast_20261227_011647.webm mode=Region
+RECORDING_EVENT output path=/tmp/Spectacle.ulI4ko/Screencast_20261227_030321.webm mode=Region
 RECORDING_EVENT region requested
 RECORDING_EVENT region overlay shown windows= 1 screens= 1
 RECORDING_EVENT region overlay
 SPECTACLE_MAIN_KEEPALIVE active=true kinds=recording
 RECORDING_EVENT region overlay prepared windows= 1
-RECORDING_EVENT output path=/tmp/Spectacle.UmONL6/Screencast_20261227_011647.webm mode=Region
+RECORDING_EVENT output path=/tmp/Spectacle.ulI4ko/Screencast_20261227_030322.webm mode=Region
 CAPTURE_EVENT accepted video recording region rect=10,20 120x80 actions=0
 RECORDING_EVENT locker active= true
 RECORDING_EVENT tray_icon mode=started name=256-status-media-recording-started.webp
 SPECTACLE_MAIN_CMD finish_recording
 SPECTACLE_MAIN_KEEPALIVE active=false kinds=
-RECORDING_EVENT saved+exported: file:///tmp/tmp.SuMtBJiJEl/rec-shots/Screencast_20261227_011647.webm
+RECORDING_EVENT saved+exported: file:///tmp/tmp.us1pUDwlv9/rec-shots/Screencast_20261227_030322.webm
 RECORDING_EVENT locker active= false
 RECORDING_EVENT region overlay closed windows= 1
 SPECTACLE_MAIN_RECORDING finished
-record_region_file=Screencast_20261227_011647.webm size=14
+record_region_file=Screencast_20261227_030322.webm size=14
 record_region_content=fake-recording
 
 ## REC-32: X11/Null informa que gravação não está disponível no X11

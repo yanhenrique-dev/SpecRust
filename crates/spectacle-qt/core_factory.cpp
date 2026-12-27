@@ -97,6 +97,18 @@ void spectacle_qt_broadcast_capture_modes(int modes)
     broadcastModes(g_captureModeModels, "setGrabModes", modes);
 }
 
+void spectacle_qt_main_apply_platform_modes(int grab_modes, int shutter_modes)
+{
+    if (QQmlEngine *engine = spectacle_qt_shared_qml_engine()) {
+        if (QObject *platform = engine->singletonInstance<QObject *>(
+                QStringLiteral("org.kde.spectacle.private"), QStringLiteral("ImagePlatform"))) {
+            QMetaObject::invokeMethod(platform, "setFakeModes", Qt::DirectConnection,
+                                      Q_ARG(int, grab_modes), Q_ARG(int, shutter_modes));
+        }
+    }
+    broadcastModes(g_captureModeModels, "setGrabModes", grab_modes);
+}
+
 void spectacle_qt_broadcast_recording_modes(int modes)
 {
     broadcastModes(g_recordingModeModels, "setRecordingModes", modes);
