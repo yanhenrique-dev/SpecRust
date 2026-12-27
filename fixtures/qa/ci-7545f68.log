@@ -1,0 +1,41 @@
+CI evidence — 2026-12-27T23:49:11Z
+run=52188765150 conclusion=success sha=7545f6889b02c18ad4cefa683caed0ec0c3a255c event=push url=https://github.com/yanhenrique-dev/spectacle-rust/actions/runs/52188765150 created=2026-12-27T23:33:32Z updated=2026-12-27T23:48:44Z
+job=cargo audit (informativo) conclusion=failure
+job=probes Qt + CLI + scripts (Arch Qt6/KF6) conclusion=success
+job=fmt + clippy + test (Arch Qt6/KF6) conclusion=success
+job=Security audit conclusion=failure
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:34:46.4525023Z arch_deps=ok rustc=rustc 1.100.0 (0ef1bc386 2026-11-09) cargo=cargo 1.100.0 (3acc79c0c 2026-11-05) qt=6.12.1
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3699702Z PASS  qt-harness-settings   1s
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3700301Z PASS  qt-harness-selection  0s TEST_RESULT pass=32 fail=0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3700931Z PASS  qt-harness-geometry   0s TEST_RESULT pass=33 fail=0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3701599Z PASS  qt-harness-models     0s TEST_RESULT pass=44 fail=0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3702290Z PASS  qt-settings-dialog    15s TEST_RESULT pass= 27 fail= 0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3702966Z PASS  qt-export             12s TEST_RESULT pass= 150 fail= 0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3703584Z PASS  qt-pages              12s TEST_RESULT pass= 161 fail= 0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3704044Z PASS  qt-annotation         12s TEST_RESULT pass= 72 fail= 0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3704420Z PASS  qt-ocr                7s TEST_RESULT pass= 63 fail= 0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3704806Z PASS  qt-overlay            166s TEST_RESULT pass= 84 fail= 0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3705180Z PASS  qt-i18n               2s TEST_RESULT pass= 28 fail= 0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3705551Z PASS  qt-sys                1s TEST_RESULT pass= 7 fail= 0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3705920Z PASS  cli-probe             0s TEST_RESULT pass=20 fail=0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3706292Z PASS  ipc-probe             0s TEST_RESULT pass=18 fail=0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3706655Z PASS  dual-run              8s TEST_RESULT pass=20 fail=0
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3706974Z PASS  main-probe            24s
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3707247Z PASS  cap-probe             113s _probe=ok
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3707850Z test_all total=18 pass=18 fail=0 skip=0 groups=qt,cli,scripts
+probes Qt + CLI + scripts (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:48:32.3708340Z test_all=ok
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:34:33.6321878Z arch_deps=ok rustc=rustc 1.100.0 (0ef1bc386 2026-11-09) cargo=cargo 1.100.0 (3acc79c0c 2026-11-05) qt=6.12.1
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:26.8462380Z test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:26.8505126Z test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:26.8530080Z test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:26.8542201Z test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:26.8658523Z test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:26.8764167Z test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:27.0154389Z test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:27.4647755Z test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:27.5647630Z test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:27.5968507Z test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:27.6026890Z test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:27.7093139Z test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:28.5938178Z test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+fmt + clippy + test (Arch Qt6/KF6)	UNKNOWN STEP	2026-12-27T23:43:28.5981189Z test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
