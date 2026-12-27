@@ -76,8 +76,11 @@ if command -v makepkg >/dev/null 2>&1 && command -v runuser >/dev/null 2>&1; the
         bsdtar -tf "$pkg" | grep -E '^usr/(bin/spectacle|share/applications/org.kde.spectacle.desktop|share/knotifications6/spectacle.notifyrc|lib/systemd/user/app-org.kde.spectacle.service)$'
         if [ -n "${PACKAGE_PROBE_OUT:-}" ]; then
             mkdir -p "$PACKAGE_PROBE_OUT"
-            cp "$pkg" "$PACKAGE_PROBE_OUT/"
-            echo "arch_pkg_exported=$PACKAGE_PROBE_OUT/$(basename "$pkg")"
+            # GitHub Actions artifacts/Releases rejeitam ':' no nome do arquivo;
+            # o epoch continua no metadata (.PKGINFO pkgver = 2:2.0.0-1).
+            export_name="$(basename "$pkg" | tr ':' '_')"
+            cp "$pkg" "$PACKAGE_PROBE_OUT/$export_name"
+            echo "arch_pkg_exported=$PACKAGE_PROBE_OUT/$export_name"
         fi
     fi
 else
