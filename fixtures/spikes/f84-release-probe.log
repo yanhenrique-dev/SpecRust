@@ -1,9 +1,9 @@
-F8.6 release probe — 2026-12-26T20:51:32Z
+F8.6 release probe — 2026-12-27T04:43:53Z
 rustc=rustc 1.100.0 (0ef1bc386 2026-11-09) cargo=cargo 1.100.0 (3acc79c0c 2026-11-05)
 qt=6.12.1 kf6_coreaddons=6.33.0-1
-cargo_lock_sha256=7c8725f63130bbe4b898f6bd21e9c3fe050b15c5734323572e07b20d3f7631da
-binary_sha256=ceb601d7d7cb5bc4a8534498a43a23508ed17ca785d79b669c5321345ef041c1
-sbom=/tmp/tmp.h5JD6Pr28P/dist/spectacle-rs-2.0.0-sbom.cdx.json components=164
+cargo_lock_sha256=9997f26b75c9209b0efbd4864e5b71de061fa46180ff7eeff567ec16a203cba8
+binary_sha256=3d5c7ff2813920340edb1b40edbaed514eb0bf657325f89a14a2760d44f7695c
+sbom=/tmp/tmp.bjbQ5oN6MR/dist/spectacle-rs-2.0.0-sbom.cdx.json components=164
 sbom_format=CycloneDX spec=1.4 components=164
 spectacle-rs-2.0.0-x86_64.tar.gz: OK
 spectacle-rs_2.0.0_amd64.deb: OK

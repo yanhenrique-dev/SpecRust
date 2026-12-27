@@ -73,7 +73,7 @@ grep -E "SPECTACLE_MAIN_REGION overlay shown|SPECTACLE_MAIN_CAPTURE_RESULT|CAPTU
 [ "$region_exit" -eq 0 ] || { echo "kwin_multioutput_probe=failed(region exit $region_exit)"; tail -20 "$work/region.log"; exit 1; }
 grep -q "SPECTACLE_MAIN_REGION overlay shown 640 x 200 scale= 1 sub_geometries= 0,0,320,200,1;320,0,320,200,1 .*overlays= 2 screens= 2 image_rect= QRectF(0,0 640x200)" "$work/region.log"
 grep -q "CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true" "$work/region.log"
-region_shot="$(find "$work/shots" -name '*.png' | head -1 || true)"
+region_shot="$(find "$work/shots" -name 'Screenshot_*.png' | head -1 || true)"
 [ -n "$region_shot" ] || { echo "kwin_multioutput_probe=failed(no region export)"; exit 1; }
 echo "multi_region_export=$(basename "$region_shot") $(file -b "$region_shot")"
 echo "$(file -b "$region_shot")" | grep -q "120 x 80"

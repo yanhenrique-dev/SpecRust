@@ -22,8 +22,14 @@
     (`ar`: `debian-binary`, `control.tar.gz`, `data.tar.gz`; `control` com
     `Package: spectacle-rs`, `Version: 1:2.0.0-1`, `Architecture: amd64`;
     83 arquivos, 58 locales, 10 licenças, binário executa `--version`).
-  - **Flatpak:** `packaging/flatpak/org.kde.spectacle.rust.yml` (manifesto
-    YAML validado; build real do Flatpak fica para QA com `flatpak-builder`).
+  - **Flatpak:** `packaging/flatpak/org.kde.spectacle.rust.yml` + `cargo-sources.json`
+    (runtime `org.kde.Platform/Sdk//6.12` + `rust-stable//26.08`; módulos reais
+    `kColorPicker`, `KPipeWire`, `layer-shell-qt`, `kquickimageeditor`, `leptonica`
+    e `tesseract`; build offline de crates). `scripts/flatpak_probe.sh` executa
+    `flatpak-builder`, instala o repositório local e valida `--version`, viewer
+    offscreen com captura fake, imports QML (`org.kde.kquickimageeditor`) e OCR
+    (`active=["eng"]`) + bundle `.flatpak`; log `fixtures/spikes/f9-flatpak-probe.log`
+    (`flatpak_probe=ok`, bundle 97.892.648 bytes, SHA-256 `4de4d859…`).
 - **Release (PKG-10):** `.github/workflows/release.yml` roda fmt/clippy/test,
   `scripts/reproducible_build.sh`, gera tarball + `.deb` + SBOM CycloneDX 1.4
   (164 componentes) + `SHA256SUMS`, executa `scripts/release_probe.sh`
@@ -31,9 +37,20 @@
   `scripts/package_probe.sh` (install/uninstall, tarball, `.deb`, Arch se
   disponível). Em host com KWin, `scripts/kwin_live_probe.sh` valida captura
   KWin real, overlay de região e gravação KWin→PipeWire.
-- **Cutover final (F9/release):** só no release final trocar o pacote `spectacle`
-  ou usar `replaces/conflicts` no gerenciador; antes disso manter `spectacle-rs`
-  separado. O `PKGBUILD` já traz o comentário para o release final.
+- **Cutover final (F9.7):** `packaging/arch/PKGBUILD` declara
+  `provides=('spectacle') conflicts=('spectacle') replaces=('spectacle')` e
+  `epoch=2` (o C++ é `1:6.8.4-1`; o pacote Rust é `2:2.0.0-1`, upgrade válido
+  para `pacman -Su`). O binário continua instalado em `/usr/bin/spectacle`; em
+  transação interativa `pacman -U` pergunta “Remove spectacle? [y/N]” (aceite
+  `y`); em automação o probe remove o C++ com `pacman -R spectacle` e instala
+  `pacman -U spectacle-rs-2:2.0.0-1-x86_64.pkg.tar.zst`.
+  Evidência real em container Arch (`fixtures/spikes/f9-cutover-probe.log`,
+  `scripts/cutover_probe.sh`): C++ `1:6.8.4-1` (SHA-256 `44384a3e…`) →
+  `spectacle-rs 2:2.0.0-1` com `/usr/bin/spectacle` pertencendo a
+  `spectacle-rs`, `pacman -Q spectacle` resolvendo `spectacle-rs`, versão
+  `spectacle 2.0.0 (base Spectacle 6.8.80)` e `spectaclerc` preservado →
+  rollback `pacman -R spectacle-rs && pacman -S spectacle` restaurando o C++
+  `6.8.4` com o mesmo SHA-256 e o `spectaclerc` intacto (`cutover_probe=ok`).
 - **Rollback:** desinstale `spectacle-rs` (ou restaure o pacote C++
   `spectacle` 6.8.x do gerenciador da distro), mantenha o `spectaclerc` intacto
   — o C++ 6.8.x lê o mesmo arquivo, já que o Rust preserva grupos/chaves
@@ -71,3 +88,42 @@
   (WebM VP9 320×200, `RECORDING_EVENT saved+exported`).
 - `fixtures/spikes/f84-reproducible-build.log`: binário e tarball
   reproduzíveis (`reproducible_result binary=1 tarball=1`).
+
+## Evidências F9.7 (QA/cutover)
+
+- **CI GitHub Actions (real):** `.github/workflows/ci.yml` passou a rodar
+  fmt/clippy/test (`--all-targets`) em container Arch Linux (Qt 6.12/KF6 6.33,
+  `scripts/arch_deps.sh`, `lld` para link cxx-qt) porque Ubuntu 24.04 não tem
+  KF6/Qt>=6.5. Runs verdes: `52053792457` (commit `0092045`) e `52058251515`
+  (commit `a2eb872`); log `fixtures/spikes/f9-ci-github.log`.
+- **Release workflow (real dispatch):** `.github/workflows/release.yml` executa
+  no container Arch: fmt/clippy/test, `reproducible_build.sh`, tarball + `.deb`
+  + SBOM e `SHA256SUMS`, `release_probe.sh`, `package_probe.sh`,
+  `kwin_live_probe.sh`, `kwin_multioutput_probe.sh` e `cap_probe.sh`, com
+  upload de artefato. Run `52058259732` em `rewrite/rust` (commit `a2eb872`);
+  log `fixtures/spikes/f9-release-github.log`.
+- **Flatpak real:** `fixtures/spikes/f9-flatpak-probe.log` —
+  `flatpak_stubs_present=0`, `flatpak_qml_imports=ok`, `OCR_EVENT init
+  success=true available=["ara","chi_sim","deu","eng","fra","jpn","nld","rus","spa","tur"]
+  active=["eng"]`, viewer fake `backend=fake width=320 height=200 viewer=true
+  windows=1`, bundle `org.kde.spectacle.rust.flatpak` 97.892.648 bytes
+  SHA-256 `4de4d859bd64d90afc676ac7c274da5691b55748b65c97e877f6b3d97067ffdf`.
+- **KWin multi-output:** `fixtures/spikes/f9-kwin-multioutput.log` —
+  `screens=2 screen_names=Virtual-0,Virtual-1 grab_bits=111 shutter_bits=1`;
+  `AllScreens` 640×200 com `sub_geometries=0,0,320,200,1;320,0,320,200,1`;
+  `AllScreensScaled` 640×200; overlay de região em 2 telas (`overlays=2
+  screens=2 image_rect=QRectF(0,0 640x200)`), crop 120×80, exit 0
+  (`kwin_multioutput_probe=ok`, após `spectacle_qt_main_shutdown` fechar as
+  CaptureWindows antes do retorno do main).
+- **Cutover/rollback Arch real:** `fixtures/spikes/f9-cutover-probe.log` —
+  `cutover_probe=ok` (detalhes na seção Cutover final acima).
+- **Regressões de empacotamento:** `fixtures/spikes/f84-package-probe.log`
+  (83 arquivos, 58 locales, 10 licenças, smoke QML ok, tarball reprodutível,
+  `.deb`, `makepkg_exit=0` com `spectacle-rs-2:2.0.0-1-x86_64.pkg.tar.zst`
+  225 entradas), `fixtures/spikes/f84-release-probe.log` (SBOM CycloneDX 1.4
+  164 componentes, SHA-256 ok, offscreen/X11 smoke ok, 0 arquivos restantes),
+  `fixtures/spikes/f84-rollback-probe.log` (rollback C++ 6.8.4 + config).
+- **Limitação de hardware:** este ambiente não tem desktop físico/GPU/áudio
+  (`/dev/dri` ausente, sem sessão Wayland/X11 física); QA em desktop Wayland/X11
+  físico multi-monitor/DPR fracionário/áudio real e KWin ScreenShot3 E2E
+  continuam como validação manual/hardware fora da matriz.
