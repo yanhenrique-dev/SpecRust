@@ -45,7 +45,12 @@ jobs:
                 spectacle-rs-2.0.0-sbom.cdx.json > SHA256SUMS && sha256sum -c SHA256SUMS)
               ls -la "$dist"
               scripts/release_probe.sh target/repro/debug/spectacle
-              scripts/package_probe.sh target/repro/debug/spectacle
+              PACKAGE_PROBE_OUT="$dist" scripts/package_probe.sh target/repro/debug/spectacle
+              (cd "$dist" && sha256sum \
+                spectacle-rs-2.0.0-x86_64.tar.gz \
+                spectacle-rs_2.0.0_amd64.deb \
+                spectacle-rs-2.0.0-sbom.cdx.json \
+                spectacle-rs-*.pkg.tar.zst > SHA256SUMS && sha256sum -c SHA256SUMS)
               scripts/kwin_live_probe.sh target/repro/debug/spectacle
               scripts/kwin_multioutput_probe.sh target/repro/debug/spectacle
               scripts/cap_probe.sh
@@ -57,3 +62,11 @@ jobs:
         with:
           name: spectacle-rs-2.0.0
           path: target/dist/*
+      - name: Create GitHub Release (tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" target/dist/* \
+            --title "spectacle-rs ${GITHUB_REF_NAME}" \
+            --generate-notes
