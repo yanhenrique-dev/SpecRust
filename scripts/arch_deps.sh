@@ -11,7 +11,7 @@ if ! command -v pacman >/dev/null 2>&1; then
     exit 1
 fi
 packages=(
-    base-devel git rustup pkgconf cmake ninja file gettext glib2
+    base-devel git lld rustup pkgconf cmake ninja file gettext glib2
     dbus dbus-broker fontconfig ttf-dejavu
     xorg-server-xvfb xorg-xprop xdotool weston kwin
     pipewire wireplumber ffmpeg wayland wayland-protocols

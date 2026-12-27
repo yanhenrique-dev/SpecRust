@@ -42,8 +42,21 @@
 #ifdef SPECTACLE_QT_KQUICKIMAGEEDITOR
 #include <kquickimageeditor/annotationdocument.h>
 #include <kquickimageeditor/annotationtool.h>
+#else
+int spectacle_qt_annotation_selftest()
+{
+    qInfo().noquote() << "ANNOTATION_TEST_RESULT pass=0 fail=1 detail=KQuickImageEditor indisponivel";
+    return 1;
+}
+
+int spectacle_qt_annotation_session_check()
+{
+    qInfo().noquote() << "ANNOTATION_SESSION_CHECK FAIL kquickimageeditor_unavailable";
+    return 1;
+}
 #endif
 
+#ifdef SPECTACLE_QT_KQUICKIMAGEEDITOR
 namespace {
 
 void pump(int iterations = 8)
@@ -2500,3 +2513,4 @@ int spectacle_qt_annotation_session_check()
     delete object;
     return ok ? 0 : 1;
 }
+#endif // SPECTACLE_QT_KQUICKIMAGEEDITOR

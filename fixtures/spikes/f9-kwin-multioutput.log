@@ -1,0 +1,37 @@
+F9.7 KWin multi-output probe — 2026-12-27T03:58:55Z
+kwin=kwin 6.8.4
+binary=ee45d4980bb70118607644766a8801dd0ca3436fdbd461be2bc158f5aaaa67d7
+kwin_virtual=ok outputs=2 wayland_socket=wayland-multi
+-- AllScreens (2 outputs, composição + subGeometryList)
+dbus-daemon[3577510]: [session uid=0 pid=3577510 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.1' (uid=0 pid=3577582 comm="/home/BaianoUser/Projetos/Open/spectacle-rust/targ")
+dbus-daemon[3577510]: [session uid=0 pid=3577510 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.2' (uid=0 pid=3577587 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[3577510]: [session uid=0 pid=3577510 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[3577510]: [session uid=0 pid=3577510 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.2' (uid=0 pid=3577587 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[3577510]: [session uid=0 pid=3577510 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+
+(/usr/lib/xdg-desktop-portal:3577587): xdg-desktop-portal-WARNING **: 03:58:58.278: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+
+(/usr/lib/xdg-desktop-portal:3577587): xdg-desktop-portal-WARNING **: 03:58:58.278: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+
+(/usr/lib/xdg-desktop-portal:3577587): xdg-desktop-portal-WARNING **: 03:58:58.279: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+
+(/usr/lib/xdg-desktop-portal:3577587): xdg-desktop-portal-WARNING **: 03:58:58.279: The location portal requires an access impl
+
+(/usr/lib/xdg-desktop-portal:3577587): xdg-desktop-portal-WARNING **: 03:58:58.279: The camera portal requires an access impl
+dbus-daemon[3577510]: [session uid=0 pid=3577510 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+SPECTACLE_MAIN_PLATFORM platform=ImagePlatformKWin wayland=true x11=false kwin=true screens=2 screen_names=Virtual-0,Virtual-1 grab_bits=111 shutter_bits=1 qml_grab_bits=111 qml_shutter_bits=1
+SPECTACLE_MAIN_CMD capture grab_mode=AllScreens delay_ms=0 start_mode=Background
+SPECTACLE_MAIN_CAPTURE_RESULT backend=kwin ok=true width=640 height=200 scale=1 logical=0,0 sub_geometries=0,0,320,200,1;320,0,320,200,1 screen= viewer=false output=/tmp/opencode-kwin-multi.5AjhQA/shots/multi-full.png
+multi_full=PNG image data, 640 x 200, 8-bit/color RGBA, non-interlaced
+-- AllScreensScaled (-f --scaled)
+SPECTACLE_MAIN_CMD capture grab_mode=AllScreensScaled delay_ms=0 start_mode=Background
+SPECTACLE_MAIN_CAPTURE_RESULT backend=kwin ok=true width=640 height=200 scale=1 logical=0,0 sub_geometries=0,0,320,200,1;320,0,320,200,1 screen= viewer=false output=/tmp/opencode-kwin-multi.5AjhQA/shots/multi-scaled.png
+multi_scaled=PNG image data, 640 x 200, 8-bit/color RGBA, non-interlaced
+-- Region overlay em 2 telas (OVL-01/32) + crop 120x80
+multi_region_exit=0
+spectacle: SPECTACLE_MAIN_REGION overlay shown 640 x 200 scale= 1 sub_geometries= 0,0,320,200,1;320,0,320,200,1 title= Spectacle overlays= 2 screens= 2 image_rect= QRectF(0,0 640x200) auto_rect= 10,20,120,80
+SPECTACLE_MAIN_CAPTURE_RESULT backend=kwin ok=true width=640 height=200 scale=1 logical=0,0 screen= region_overlay=true output=
+CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true actions=1 willQuit=false
+SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=false windows=1 primary=false recording=none keepalive=none
+multi_region_export=Screenshot_20261227_035859.png PNG image data, 120 x 80, 8-bit/color RGBA, non-interlaced
+kwin_multioutput_probe=ok

@@ -54,6 +54,8 @@ pub mod qobject {
         fn capture_delay_restore();
         #[cxx_name = "spectacle_qt_main_has_viewer_window"]
         fn has_viewer_window() -> bool;
+        #[cxx_name = "spectacle_qt_main_shutdown"]
+        fn shutdown_raw();
         #[cxx_name = "spectacle_qt_main_cancel_screenshot"]
         fn cancel_screenshot();
         #[cxx_name = "spectacle_qt_main_keepalive_active"]
@@ -195,6 +197,10 @@ pub fn capture_delay_restore() {
 
 pub fn has_viewer_window() -> bool {
     qobject::has_viewer_window()
+}
+
+pub fn shutdown() {
+    qobject::shutdown_raw();
 }
 
 pub fn cancel_screenshot() {

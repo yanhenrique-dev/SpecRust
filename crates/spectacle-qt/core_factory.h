@@ -186,6 +186,9 @@ void spectacle_qt_main_capture_delay_hide();
 void spectacle_qt_main_capture_delay_restore();
 bool spectacle_qt_main_has_viewer_window();
 void spectacle_qt_main_cancel_screenshot();
+// Fecha e processa a deleção das CaptureWindows antes do retorno do main
+// (evita crash intermitente de teardown QML/QSG em probes multi-overlay).
+void spectacle_qt_main_shutdown();
 bool spectacle_qt_main_keepalive_active();
 void spectacle_qt_main_show_error_message(const QString &message, int start_mode);
 bool spectacle_qt_main_show_region_overlay(const QByteArray &rgba,

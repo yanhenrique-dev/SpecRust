@@ -768,6 +768,7 @@ fn main() -> ExitCode {
                     keepalive_kinds.join(",")
                 },
             );
+            spectacle_qt::main_runtime::shutdown();
             return ExitCode::SUCCESS;
         }
         let runtime_keepalive = spectacle_qt::main_runtime::keepalive_active();

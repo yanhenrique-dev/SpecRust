@@ -344,6 +344,8 @@ fn main() {
                 for mkspecs in [
                     "/usr/lib/qt6/mkspecs/linux-g++",
                     "/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++",
+                    "/usr/mkspecs/linux-g++",
+                    "/usr/share/qt6/mkspecs/linux-g++",
                 ] {
                     if std::path::Path::new(mkspecs).exists() {
                         cc.include(mkspecs);
@@ -419,12 +421,26 @@ fn main() {
     ]
     .iter()
     .any(|path| std::path::Path::new(path).exists())
-        && std::path::Path::new("/usr/include/qt6/QtPrintSupport/QPrintDialog").exists();
+        && [
+            "/usr/include/qt6/QtPrintSupport/QPrintDialog",
+            "/usr/include/QtPrintSupport/QPrintDialog",
+            "/usr/include/x86_64-linux-gnu/qt6/QtPrintSupport/QPrintDialog",
+        ]
+        .iter()
+        .any(|path| std::path::Path::new(path).exists());
     if kf6_print_support {
         println!("cargo:rustc-link-lib=Qt6PrintSupport");
         builder = unsafe {
             builder.cc_builder(|cc| {
-                cc.include("/usr/include/qt6/QtPrintSupport");
+                for include in [
+                    "/usr/include/qt6/QtPrintSupport",
+                    "/usr/include/QtPrintSupport",
+                    "/usr/include/x86_64-linux-gnu/qt6/QtPrintSupport",
+                ] {
+                    if std::path::Path::new(include).exists() {
+                        cc.include(include);
+                    }
+                }
                 cc.define("SPECTACLE_QT_PRINTSUPPORT", None);
             })
         };
@@ -491,7 +507,15 @@ fn main() {
                 cc.include("/usr/include/KF6");
                 cc.include("/usr/include/KF6/KI18nQml");
                 cc.include("/usr/include/KF6/KI18n");
-                cc.include("/usr/include/qt6/QtQmlIntegration");
+                for include in [
+                    "/usr/include/qt6/QtQmlIntegration",
+                    "/usr/include/QtQmlIntegration",
+                    "/usr/include/x86_64-linux-gnu/qt6/QtQmlIntegration",
+                ] {
+                    if std::path::Path::new(include).exists() {
+                        cc.include(include);
+                    }
+                }
                 cc.define("SPECTACLE_QT_KF6_I18N", None);
             })
         };

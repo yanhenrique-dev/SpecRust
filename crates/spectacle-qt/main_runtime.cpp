@@ -234,6 +234,25 @@ bool spectacle_qt_main_has_viewer_window()
     return CaptureWindow::hasVisibleViewerWindow();
 }
 
+void spectacle_qt_main_shutdown()
+{
+    if (!QGuiApplication::instance()) {
+        return;
+    }
+    const auto windows = QGuiApplication::topLevelWindows();
+    for (QWindow *window : windows) {
+        auto *captureWindow = qobject_cast<CaptureWindow *>(window);
+        if (!captureWindow) {
+            continue;
+        }
+        captureWindow->close();
+        captureWindow->deleteLater();
+    }
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+}
+
 bool spectacle_qt_main_show_region_overlay(const QByteArray &rgba,
                                         int width,
                                         int height,
