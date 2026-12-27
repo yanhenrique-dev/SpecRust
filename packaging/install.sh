@@ -42,13 +42,14 @@ sed "s|@BINDIR@|$prefix/bin|g" \
     > "$render_tmp/app-org.kde.spectacle.service"
 install_file "$render_tmp/app-org.kde.spectacle.service" "lib/systemd/user/app-org.kde.spectacle.service"
 install_file "$repo_root/README.md" "share/doc/spectacle-rust/README.md"
-install_file "$repo_root/docs/F8-STATUS.md" "share/doc/spectacle-rust/F8-STATUS.md"
-install_file "$repo_root/docs/CUTOVER-ROLLBACK.md" "share/doc/spectacle-rust/CUTOVER-ROLLBACK.md"
 install_file "$repo_root/CHANGELOG.md" "share/doc/spectacle-rust/CHANGELOG.md"
 for license in "$repo_root"/LICENSES/*; do
     install_file "$license" "share/licenses/spectacle-rs/$(basename "$license")"
 done
-install_file "$repo_root/packaging/icons/hicolor/scalable/apps/spectacle.svg" "share/icons/hicolor/scalable/apps/spectacle.svg"
+for icon in "$repo_root"/packaging/icons/hicolor/*/apps/spectacle.png; do
+    rel="${icon#"$repo_root/packaging/icons/"}"
+    install_file "$icon" "share/icons/$rel"
+done
 for icon in "$repo_root"/packaging/icons/hicolor/256x256/status/*.webp; do
     install_file "$icon" "share/icons/hicolor/256x256/status/$(basename "$icon")"
 done
@@ -61,5 +62,5 @@ for po in "$repo_root"/packaging/locales/*.po; do
     rm -f "$mo"
     locale_count=$((locale_count + 1))
 done
-printf 'package=spectacle-rs\nversion=2.0.0 (base Spectacle 6.8.80)\nprefix=%s\nlocales=%s\n' "$prefix" "$locale_count" >> "$manifest"
+printf 'package=spectacle-rs\nversion=2.1.0 (base Spectacle 6.8.80)\nprefix=%s\nlocales=%s\n' "$prefix" "$locale_count" >> "$manifest"
 echo "installed prefix=$prefix root=$root locales=$locale_count files=$(wc -l < "$manifest")"

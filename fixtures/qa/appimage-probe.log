@@ -1,0 +1,17 @@
+AppImage probe — 2026-12-27T16:46:39Z
+binary=c95910232cf9bd2669d22fb70473f583d931c270f4c5f8d779f4c6011510a2bc
+appimage=/home/BaianoUser/Projetos/Open/spectacle-rust/target/tmp/appimage-probe-out/spectacle-rs-2.1.0-x86_64.AppImage bytes=140827128 sha256=7d4fe73ea4927fa2f3e95ea588aea12779d3bff046933dfe0c25c428886d47e6
+spectacle-rs-2.1.0-x86_64.AppImage: OK
+appimage_version=spectacle 2.1.0 (base Spectacle 6.8.80)
+SPECTACLE_MAIN_PLATFORM platform=ImagePlatformNull wayland=false x11=false kwin=false kwin_backend=none screens=1 screen_names= grab_bits=63 shutter_bits=3 qml_grab_bits=63 qml_shutter_bits=3
+SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=true output=
+OCR_EVENT init success=true available=["eng", "por"] active=["eng"] workerActive=["eng"]
+SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=false windows=1 primary=false recording=none keepalive=none
+appimage_offscreen_viewer=ok ocr_languages=eng,por
+container_qt_libs=0 container_pipewire_libs=0
+SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=true output=
+OCR_EVENT init success=true available=["eng", "por"] active=["eng"] workerActive=["eng"]
+SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=false windows=1 primary=false recording=none keepalive=none
+container_clean_smoke=ok
+appimage_container_clean=ok
+appimage_probe=ok

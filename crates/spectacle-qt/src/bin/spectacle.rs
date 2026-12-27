@@ -525,11 +525,12 @@ fn main() -> ExitCode {
         .collect::<Vec<_>>()
         .join(",");
     eprintln!(
-        "SPECTACLE_MAIN_PLATFORM platform={} wayland={} x11={} kwin={} screens={} screen_names={} grab_bits={} shutter_bits={} qml_grab_bits={} qml_shutter_bits={}",
+        "SPECTACLE_MAIN_PLATFORM platform={} wayland={} x11={} kwin={} kwin_backend={} screens={} screen_names={} grab_bits={} shutter_bits={} qml_grab_bits={} qml_shutter_bits={}",
         runtime_platform.platform.class_name(),
         runtime_platform.is_wayland,
         runtime_platform.is_x11,
         runtime_platform.kwin_available,
+        runtime_platform.kwin_backend.unwrap_or("none"),
         screen_count,
         screen_names,
         grab_modes.bits(),

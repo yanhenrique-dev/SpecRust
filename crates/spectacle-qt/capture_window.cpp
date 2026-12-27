@@ -1123,7 +1123,7 @@ void showAboutSpectacleDialog(QWindow *anchor)
         spectacle_qt_i18n_text(QStringLiteral(""), QStringLiteral("About Spectacle")),
         spectacle_qt_i18n_text(
             QStringLiteral(""),
-            QStringLiteral("Spectacle 2.0.0 (base Spectacle 6.8.80)\n"
+            QStringLiteral("Spectacle 2.1.0 (base Spectacle 6.8.80)\n"
                            "KDE Screenshot Utility\n\n"
                            "Authors:\n"
                            "    Boudhayan Gupta <bgupta@kde.org>\n"

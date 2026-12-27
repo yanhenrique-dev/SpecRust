@@ -11,12 +11,21 @@ fi
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 bin="${1:-$repo_root/target/debug/spectacle}"
-for tool in kwin_wayland pipewire wireplumber wayland-scanner gcc pkg-config ffprobe gdbus file; do
+kwin_bin="${KWIN_WAYLAND_BIN:-$(command -v kwin_wayland || true)}"
+[ -n "$kwin_bin" ] || { echo "kwin_live_probe=blocked(missing kwin_wayland)"; exit 0; }
+for tool in pipewire wireplumber wayland-scanner gcc pkg-config ffprobe gdbus file; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "kwin_live_probe=blocked(missing $tool)"
         exit 0
     fi
 done
+run_kwin() {
+    if [ -n "${KWIN_PLUGIN_PATH:-}" ]; then
+        QT_PLUGIN_PATH="$KWIN_PLUGIN_PATH" "$kwin_bin" "$@"
+    else
+        "$kwin_bin" "$@"
+    fi
+}
 work="$(mktemp -d /tmp/opencode-kwin-live.XXXXXX 2>/dev/null || mktemp -d)"
 run_dir="$work/run"
 mkdir -p "$run_dir" "$work/home" "$work/videos" "$work/shots" "$work/fakein" "$work/share/knotifications6"
@@ -53,7 +62,7 @@ imageSaveLocation=file://$work/shots
 RC
 
 echo "F8.6 KWin→PipeWire live probe — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-echo "kwin=$(kwin_wayland --version 2>/dev/null | head -1)"
+echo "kwin=$("$kwin_bin" --version 2>/dev/null | head -1) kwin_bin=$kwin_bin"
 echo "pipewire=$(pipewire --version 2>/dev/null | head -1) wireplumber=$(wireplumber --version 2>/dev/null | head -1)"
 echo "binary=$(sha256sum "$bin" | awk '{print $1}')"
 
@@ -64,7 +73,7 @@ for _ in $(seq 1 30); do [ -S "$run_dir/pipewire-0" ] && break; sleep 0.2; done
 wireplumber > "$work/wireplumber.log" 2>&1 &
 wppid=$!
 sleep 1
-kwin_wayland --virtual --socket wayland-test --no-lockscreen --no-global-shortcuts \
+run_kwin --virtual --socket wayland-test --no-lockscreen --no-global-shortcuts \
     --no-kactivities --width 320 --height 200 > "$work/kwin.log" 2>&1 &
 kpid=$!
 for _ in $(seq 1 40); do [ -S "$run_dir/wayland-test" ] && break; sleep 0.2; done

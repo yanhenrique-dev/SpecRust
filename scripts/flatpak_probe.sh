@@ -45,7 +45,7 @@ flatpak --system install -y --noninteractive --reinstall "$repo" org.kde.spectac
 flatpak list --app --columns=application,version,branch | grep org.kde.spectacle.rust || true
 version="$(flatpak run --command=spectacle org.kde.spectacle.rust --version)"
 echo "flatpak_version=$version"
-echo "$version" | grep -q "spectacle 2.0.0 (base Spectacle 6.8.80)"
+echo "$version" | grep -q "spectacle 2.1.0 (base Spectacle 6.8.80)"
 echo "-- smoke viewer offscreen com captura fake + OCR (sem erros de módulo QML)"
 XDG_RUNTIME_DIR="$work/run" HOME="$work/home" LC_ALL=C LANG=C \
     timeout 25 flatpak run \
@@ -78,7 +78,7 @@ flatpak --system uninstall -y org.kde.spectacle.rust > "$work/bundle-uninstall.l
 flatpak --system install -y --noninteractive "$bundle" > "$work/bundle-install.log" 2>&1
 bundle_version="$(flatpak run --command=spectacle org.kde.spectacle.rust --version)"
 echo "flatpak_bundle_version=$bundle_version"
-echo "$bundle_version" | grep -q "spectacle 2.0.0 (base Spectacle 6.8.80)"
+echo "$bundle_version" | grep -q "spectacle 2.1.0 (base Spectacle 6.8.80)"
 XDG_RUNTIME_DIR="$work/run" HOME="$work/home" LC_ALL=C LANG=C \
     timeout 25 flatpak run \
     --env=QT_QPA_PLATFORM=offscreen --env=LC_ALL=C --env=LANG=C \

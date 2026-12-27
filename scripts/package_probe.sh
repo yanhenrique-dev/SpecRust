@@ -33,16 +33,16 @@ echo "remaining_files=$(find "$dest" -type f | wc -l)"
 packaging/build_tarball.sh "$work/dist1" "$binary" >/dev/null
 sleep 0.1
 packaging/build_tarball.sh "$work/dist2" "$binary" >/dev/null
-tar1="$(sha256sum "$work/dist1"/spectacle-rs-2.0.0-*.tar.gz | awk '{print $1}')"
-tar2="$(sha256sum "$work/dist2"/spectacle-rs-2.0.0-*.tar.gz | awk '{print $1}')"
+tar1="$(sha256sum "$work/dist1"/spectacle-rs-2.1.0-*.tar.gz | awk '{print $1}')"
+tar2="$(sha256sum "$work/dist2"/spectacle-rs-2.1.0-*.tar.gz | awk '{print $1}')"
 echo "tarball_1=$tar1"
 echo "tarball_2=$tar2"
 echo "tarball_reproducible=$([ "$tar1" = "$tar2" ] && echo 1 || echo 0)"
-( cd "$work/dist1" && sha256sum -c spectacle-rs-2.0.0-*.tar.gz.sha256 )
+( cd "$work/dist1" && sha256sum -c spectacle-rs-2.1.0-*.tar.gz.sha256 )
 
 # PKG-08: .deb real via ar.
 packaging/build_deb.sh "$work/deb" "$binary"
-deb="$work/deb/spectacle-rs_2.0.0_amd64.deb"
+deb="$work/deb/spectacle-rs_2.1.0_amd64.deb"
 echo "deb_members=$(ar t "$deb" | tr '\n' ',' )"
 mkdir -p "$work/deb_x"
 ( cd "$work/deb_x" && ar x "$deb" && tar -xzf control.tar.gz && tar -xzf data.tar.gz )
@@ -55,7 +55,7 @@ arch="$work/arch"
 mkdir -p "$arch/home"
 chmod 755 "$arch" "$arch/home"
 cp packaging/arch/PKGBUILD "$arch/"
-cp "$work/dist1"/spectacle-rs-2.0.0-x86_64.tar.gz "$arch/"
+cp "$work/dist1"/spectacle-rs-2.1.0-x86_64.tar.gz "$arch/"
 chown -R nobody:nobody "$arch"
 if command -v makepkg >/dev/null 2>&1 && command -v runuser >/dev/null 2>&1; then
     set +e
@@ -77,7 +77,7 @@ if command -v makepkg >/dev/null 2>&1 && command -v runuser >/dev/null 2>&1; the
         if [ -n "${PACKAGE_PROBE_OUT:-}" ]; then
             mkdir -p "$PACKAGE_PROBE_OUT"
             # GitHub Actions artifacts/Releases rejeitam ':' no nome do arquivo;
-            # o epoch continua no metadata (.PKGINFO pkgver = 2:2.0.0-1).
+            # o epoch continua no metadata (.PKGINFO pkgver = 2:2.1.0-1).
             export_name="$(basename "$pkg" | tr ':' '_')"
             cp "$pkg" "$PACKAGE_PROBE_OUT/$export_name"
             echo "arch_pkg_exported=$PACKAGE_PROBE_OUT/$export_name"

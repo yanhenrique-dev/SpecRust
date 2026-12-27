@@ -1,7 +1,7 @@
 //! Real Wayland client for `zkde_screencast_unstable_v1` (binds v3–v5 to
 //! receive the deprecated `created(node)` event, matching Spectacle 6.8.80).
 //! The protocol XML bundled in `protocol/` is v6, generated into safe
-//! wayland-client wrappers (same generation approach as `spikes/screencast-probe`).
+//! wayland-client wrappers for the screencast protocol.
 
 use std::collections::HashMap;
 

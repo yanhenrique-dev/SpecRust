@@ -16,7 +16,7 @@ bom = {
     "specVersion": "1.4",
     "version": 1,
     "metadata": {
-        "component": {"type": "application", "name": "spectacle-rs", "version": "2.0.0"},
+        "component": {"type": "application", "name": "spectacle-rs", "version": "2.1.0"},
         "tools": [{"vendor": "spectacle-rust", "name": "generate_sbom.py", "version": "1"}],
     },
     "components": components,

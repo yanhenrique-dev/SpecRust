@@ -2,7 +2,7 @@
 //! - real `WaylandScreencast::connect()` path (Wayland display / global check);
 //! - real `KWinWindowInfoClient::query_window_info()` path over the session bus.
 //!
-//! It prints deterministic lines consumed by `fixtures/spikes/spectacle-record-kwin-probe.log`.
+//! It prints deterministic lines consumed by the QA scripts.
 //! Unit tests cover parsing/selection, output helpers and the recording controller
 //! (start queue, stream lifecycle and recorder state mapping).
 

@@ -166,7 +166,7 @@ fn main() {
     );
     check(
         "version_clear_about_rust_version_and_base",
-        version_text().starts_with("spectacle 2.0.0")
+        version_text().starts_with("spectacle 2.1.0")
             && version_text().contains("base Spectacle 6.8.80"),
         version_text(),
     );

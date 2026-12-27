@@ -1,8 +1,0 @@
-QML_STATUS 1 errors= 0
-QML_SHOWN root= true
-qml: QML_MENU_SPIKE click
-This plugin does not support raise()
-This plugin does not support grabbing the keyboard
-MENU_POPUP anchor= 114 124 visible= true actions= 4
-MENU_AFTER_150 visible= true
-MENU_ACTION triggered=Salvar

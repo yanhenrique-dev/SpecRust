@@ -98,19 +98,25 @@ pub struct RuntimePlatform {
     pub is_wayland: bool,
     pub is_x11: bool,
     pub kwin_available: bool,
+    /// Interface KWin exposta (ScreenShot3/ScreenShot2), quando disponível.
+    pub kwin_backend: Option<&'static str>,
     pub warning: Option<String>,
 }
 
 pub fn detect_runtime_platform() -> RuntimePlatform {
     let (is_wayland, is_x11, xdg) = platform_environment();
     let env_override = std::env::var("SPECTACLE_IMAGE_PLATFORM").ok();
-    let kwin_available = KWinBackend::connect().is_ok();
+    let kwin_backend = KWinBackend::connect()
+        .ok()
+        .map(|backend| backend.version().as_str());
+    let kwin_available = kwin_backend.is_some();
     let choice = select_image_platform(env_override.as_deref(), kwin_available, is_x11, &xdg);
     RuntimePlatform {
         platform: choice.platform,
         is_wayland,
         is_x11,
         kwin_available,
+        kwin_backend,
         warning: choice.warning,
     }
 }

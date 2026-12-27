@@ -113,7 +113,15 @@ work="'"$work"'"
 export XDG_RUNTIME_DIR="$work/run" HOME="$work/home" LC_ALL=C LANG=C
 export XDG_SESSION_TYPE=wayland WAYLAND_DISPLAY=wayland-test QT_QPA_PLATFORM=wayland
 export QT_FORCE_STDERR_LOGGING=1 SPECTACLE_CONFIG="'"$tmp"'/empty.rc" SPECTACLE_MAIN_NO_KGLOBALACCEL=1
-weston --backend=headless-backend.so --socket=wayland-test --no-config > "$work/weston.log" 2>&1 &
+# alias da libdisplay-info antiga (.so.4 -> instalada) quando o host so tem
+# a .so.3 (travada pelo wlroots0.20); inofensivo quando o oeste ja funciona
+mkdir -p "$work/libcompat"
+avail="$(ls /usr/lib/libdisplay-info.so.* 2>/dev/null | tail -1 || true)"
+if [ -n "$avail" ] && [ ! -e "/usr/lib/libdisplay-info.so.4" ]; then
+    ln -sf "$avail" "$work/libcompat/libdisplay-info.so.4"
+fi
+LD_LIBRARY_PATH="$work/libcompat${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+    weston --backend=headless-backend.so --socket=wayland-test --no-config > "$work/weston.log" 2>&1 &
 wpid=$!
 trap "kill $wpid 2>/dev/null || true" EXIT
 for _ in $(seq 1 30); do [ -S "$work/run/wayland-test" ] && break; sleep 0.2; done

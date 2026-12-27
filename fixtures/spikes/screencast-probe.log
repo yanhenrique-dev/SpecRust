@@ -1,4 +1,0 @@
-BOUND zkde_screencast_unstable_v1 version=5
-REQUEST stream_region 0,0 64x64 scale=1 pointer=2
-EVENT created node=77
-SCREENCAST_OK node=77 serial=None closed=false

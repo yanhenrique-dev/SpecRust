@@ -11,10 +11,10 @@ if ! command -v pacman >/dev/null 2>&1; then
     exit 1
 fi
 packages=(
-    base-devel git lld rustup pkgconf cmake ninja file gettext glib2
+    base-devel git curl lld rustup pkgconf cmake ninja file gettext glib2 desktop-file-utils
     dbus dbus-broker fontconfig ttf-dejavu
     xorg-server-xvfb xorg-xprop xdotool weston kwin
-    pipewire wireplumber ffmpeg wayland wayland-protocols
+    pipewire pipewire-pulse wireplumber ffmpeg wayland wayland-protocols
     qt6-base qt6-declarative qt6-tools qt6-multimedia qt6-svg qt6-5compat qt6-imageformats
     tesseract tesseract-data-eng tesseract-data-afr
     kconfig ki18n kio knotifications kstatusnotifieritem kglobalaccel kwindowsystem

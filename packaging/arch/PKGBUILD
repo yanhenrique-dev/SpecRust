@@ -1,8 +1,8 @@
 # Maintainer: spectacle-rust
 pkgname=spectacle-rs
-pkgver=2.0.0
+pkgver=2.1.0
 pkgrel=1
-# Upstream C++ e 1:6.8.4-1; epoch 2 garante que 2:2.0.0-1 seja upgrade no
+# Upstream C++ e 1:6.8.4-1; epoch 2 garante que 2:2.1.0-1 seja upgrade no
 # cutover via pacman -Su / replaces.
 epoch=2
 pkgdesc="KDE Spectacle screenshot utility (Rust migration, base 6.8.80)"

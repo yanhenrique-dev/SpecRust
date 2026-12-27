@@ -4,9 +4,9 @@ use crate::options::{
     HelpOption, SNAPSHOT_HELP_OPTIONS, STANDARD_HELP_OPTIONS, TRANSIENT_ONLY_HELP_OPTION,
 };
 
-/// Rust application version (does not pretend to be 6.8.80; see PLANO §5).
-pub const APP_VERSION: &str = "2.0.0";
-/// Upstream Spectacle version this migration is based on.
+/// Rust application version (independente do 6.8.80 do upstream).
+pub const APP_VERSION: &str = "2.1.0";
+/// Versão do Spectacle upstream usada como base de compatibilidade.
 pub const BASE_VERSION: &str = "6.8.80";
 
 /// Binary help description (`KAboutData::shortDescription`).
@@ -307,7 +307,7 @@ mod tests {
         let about = AboutData::default();
         assert_eq!(about.component_name, "spectacle");
         assert_eq!(about.display_name, "Spectacle");
-        assert_eq!(about.version, "2.0.0");
+        assert_eq!(about.version, "2.1.0");
         assert_eq!(about.short_description, "KDE Screenshot Utility");
         assert_eq!(about.desktop_file_name, "org.kde.spectacle");
         assert_eq!(about.bug_address, "https://bugs.kde.org");
@@ -352,7 +352,7 @@ mod tests {
     #[test]
     fn version_text_is_clear_about_rust_version_and_base() {
         let version = version_text();
-        assert!(version.starts_with("spectacle 2.0.0"));
+        assert!(version.starts_with("spectacle 2.1.0"));
         assert!(version.contains("base Spectacle 6.8.80"));
         assert!(version.ends_with('\n'));
     }

@@ -5,7 +5,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 out_dir="${1:-$repo_root/target/dist}"
 binary="${2:-$repo_root/target/debug/spectacle}"
-version="2.0.0"
+version="2.1.0"
 arch="$(uname -m)"
 name="spectacle-rs-$version-$arch"
 epoch="${SOURCE_DATE_EPOCH:-1767225600}"
