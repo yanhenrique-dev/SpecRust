@@ -11,31 +11,34 @@ env:
 
 jobs:
   rust:
-    name: fmt + clippy + test (workspace)
+    name: fmt + clippy + test (Arch Qt6/KF6)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - name: Install Rust toolchain
+      - name: Workspace checks in Arch Linux container (Qt 6.12 + KF6)
         run: |
-          rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy
-          rustup default 1.100.0
-          rustc --version && cargo --version
-      - uses: Swatinem/rust-cache@v2
-      - name: Install Qt 6 (spectacle-qt / CXX-Qt)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qt6-base-dev qt6-declarative-dev libgl1-mesa-dev
-      - name: Format
-        run: cargo fmt --all -- --check
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Test
-        run: cargo test --workspace --all-targets
+          # Ubuntu 24.04 não tem Qt >= 6.5 nem KF6; o alvo real é Qt 6.11+/KF6 6.30+.
+          docker run --rm --security-opt seccomp=unconfined \
+            -v "$PWD":/src -w /src \
+            archlinux:latest bash -euo pipefail -c '
+              scripts/arch_deps.sh
+              export PATH="/root/.cargo/bin:$PATH"
+              cargo fmt --all -- --check
+              cargo clippy --workspace --all-targets -- -D warnings
+              cargo test --workspace --all-targets
+            '
+
+      - name: Fix workspace ownership
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" target 2>/dev/null || true
 
   audit:
-    name: cargo audit (informativo na F0)
+    name: cargo audit (informativo)
     runs-on: ubuntu-24.04
     continue-on-error: true
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v5
       - uses: rustsec/audit-check@v2.0.0

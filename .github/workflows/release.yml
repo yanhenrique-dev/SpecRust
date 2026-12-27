@@ -17,42 +17,38 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - name: Install Rust/Qt/KF6 dependencies
+      - name: Build, test, package and QA in Arch Linux container (Qt 6.12 + KF6)
         run: |
-          rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy
-          rustup default 1.100.0
-          sudo apt-get update
-          sudo apt-get install -y qt6-base-dev qt6-declarative-dev qt6-tools-dev libgl1-mesa-dev \
-            gettext libkf6config-dev libkf6i18n-dev libkf6kio-dev libkf6notifications-dev \
-            libkf6statusnotifieritem-dev libkf6globalaccel-dev libkf6windowsystem-dev \
-            libkf6configwidgets-dev libkf6xmlgui-dev libkf6guiaddons-dev libtesseract-dev \
-            libkquickimageeditor-dev libkpipewire-dev libwayland-dev pkg-config binutils xvfb
-      - name: Clean build + tests
-        run: |
-          cargo fmt --all -- --check
-          cargo clippy --workspace --all-targets -- -D warnings
-          cargo test --workspace
-          cargo build --locked -p spectacle-qt --bin spectacle
-      - name: Reproducible build check (PKG-01)
-        run: scripts/reproducible_build.sh
-      - name: Package tarball + .deb + SBOM + checksums (PKG-07/08)
-        run: |
-          dist="$PWD/target/dist"
-          mkdir -p "$dist"
-          packaging/build_tarball.sh "$dist" target/repro/debug/spectacle
-          packaging/build_deb.sh "$dist" target/repro/debug/spectacle
-          python3 scripts/generate_sbom.py Cargo.lock "$dist/spectacle-rs-2.0.0-sbom.cdx.json"
-          (cd "$dist" && sha256sum \
-            spectacle-rs-2.0.0-x86_64.tar.gz \
-            spectacle-rs_2.0.0_amd64.deb \
-            spectacle-rs-2.0.0-sbom.cdx.json > SHA256SUMS && sha256sum -c SHA256SUMS)
-          ls -la "$dist"
-      - name: Release probe — destroot limpo, offscreen + X11/Xvfb (PKG-10)
-        run: scripts/release_probe.sh target/repro/debug/spectacle
-      - name: Package probe — install/uninstall, tarball, .deb, Arch se disponível (PKG-02/06/08/14)
-        run: scripts/package_probe.sh target/repro/debug/spectacle
-      - name: KWin→PipeWire live smoke quando disponível (F8.6)
-        run: scripts/kwin_live_probe.sh target/repro/debug/spectacle
+          # O alvo real é Qt 6.11+/KF6 6.30+ (Arch); Ubuntu 24.04 não tem KF6.
+          docker run --rm --privileged \
+            -v "$PWD":/src -w /src \
+            -e SOURCE_DATE_EPOCH=1767225600 \
+            archlinux:latest bash -euo pipefail -c '
+              scripts/arch_deps.sh
+              export PATH="/root/.cargo/bin:$PATH"
+              cargo fmt --all -- --check
+              cargo clippy --workspace --all-targets -- -D warnings
+              cargo test --workspace
+              cargo build --locked -p spectacle-qt --bin spectacle
+              scripts/reproducible_build.sh
+              dist="$PWD/target/dist"
+              rm -rf "$dist" && mkdir -p "$dist"
+              packaging/build_tarball.sh "$dist" target/repro/debug/spectacle
+              packaging/build_deb.sh "$dist" target/repro/debug/spectacle
+              python3 scripts/generate_sbom.py Cargo.lock "$dist/spectacle-rs-2.0.0-sbom.cdx.json"
+              (cd "$dist" && sha256sum \
+                spectacle-rs-2.0.0-x86_64.tar.gz \
+                spectacle-rs_2.0.0_amd64.deb \
+                spectacle-rs-2.0.0-sbom.cdx.json > SHA256SUMS && sha256sum -c SHA256SUMS)
+              ls -la "$dist"
+              scripts/release_probe.sh target/repro/debug/spectacle
+              scripts/package_probe.sh target/repro/debug/spectacle
+              scripts/kwin_live_probe.sh target/repro/debug/spectacle
+              scripts/cap_probe.sh
+            '
+      - name: Fix workspace ownership
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" target 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with:
           name: spectacle-rs-2.0.0
