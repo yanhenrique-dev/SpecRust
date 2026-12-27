@@ -1,0 +1,25 @@
+GitHub Release publish evidence (v2.1.0) — 2026-12-27T18:16:43Z
+release_url=https://github.com/yanhenrique-dev/spectacle-rust/releases/tag/v2.1.0 tag=v2.1.0 tag_sha=a831c5dc62587548f1a70b781f1e9ed661a495c4 draft=False prerelease=False
+release_run=52146733621 status=completed conclusion=success sha=a831c5dc62587548f1a70b781f1e9ed661a495c4 event=push url=https://github.com/yanhenrique-dev/spectacle-rust/actions/runs/52146733621 created=2026-12-27T17:41:28Z updated=2026-12-27T18:08:40Z
+ci_run=52146730606 status=completed conclusion=success sha=a831c5dc62587548f1a70b781f1e9ed661a495c4 url=https://github.com/yanhenrique-dev/spectacle-rust/actions/runs/52146730606
+asset=org.kde.spectacle.rust.flatpak bytes=98642760
+asset=org.kde.spectacle.rust.flatpak.sha256 bytes=97
+asset=SHA256SUMS bytes=502
+asset=spectacle-rs-2.1.0-sbom.cdx.json bytes=29442
+asset=spectacle-rs-2.1.0-x86_64.AppImage bytes=140847608
+asset=spectacle-rs-2.1.0-x86_64.AppImage.sha256 bytes=101
+asset=spectacle-rs-2.1.0-x86_64.tar.gz bytes=76936263
+asset=spectacle-rs-2.1.0-x86_64.tar.gz.sha256 bytes=99
+asset=spectacle-rs-2_2.1.0-1-x86_64.pkg.tar.zst bytes=6555642
+asset=spectacle-rs_2.1.0_amd64.deb bytes=77256960
+asset=spectacle-rs_2.1.0_amd64.deb.sha256 bytes=95
+downloaded_assets_verification:
+spectacle-rs-2.1.0-x86_64.tar.gz: OK
+spectacle-rs_2.1.0_amd64.deb: OK
+spectacle-rs-2.1.0-sbom.cdx.json: OK
+spectacle-rs-2.1.0-x86_64.AppImage: OK
+spectacle-rs-2_2.1.0-1-x86_64.pkg.tar.zst: OK
+org.kde.spectacle.rust.flatpak: OK
+spectacle-rs-2.1.0-x86_64.AppImage: OK
+sha256sum_rc=0
+release_assets_verified=ok

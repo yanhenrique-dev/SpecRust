@@ -70,6 +70,11 @@ bundle="$work/org.kde.spectacle.rust.flatpak"
 flatpak build-bundle "$repo" "$bundle" org.kde.spectacle.rust stable --arch=x86_64 > "$work/bundle.log" 2>&1
 bundle_size="$(stat -c %s "$bundle")"
 bundle_sha="$(sha256sum "$bundle" | awk '{print $1}')"
+if [ -n "${FLATPAK_BUNDLE_OUT:-}" ]; then
+    mkdir -p "$(dirname "$FLATPAK_BUNDLE_OUT")"
+    cp "$bundle" "$FLATPAK_BUNDLE_OUT"
+    echo "flatpak_bundle_copied=$FLATPAK_BUNDLE_OUT"
+fi
 echo "flatpak_bundle_bytes=$bundle_size"
 echo "flatpak_bundle_sha256=$bundle_sha"
 [ "$bundle_size" -gt 10000000 ]

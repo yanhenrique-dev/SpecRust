@@ -188,7 +188,7 @@ s3_version="$(gdbus call --session --dest org.kde.KWin --object-path /org/kde/KW
     --method org.freedesktop.DBus.Properties.Get org.kde.KWin.ScreenShot3 Version 2>&1 || true)"
 echo "screenshot3_dbus=$s3_version"
 echo "$s3_version" | grep -q '<uint32 1>' || { echo "qa_env_probe=failed(ScreenShot3 ausente)"; exit 1; }
-echo "kwin_screenshoted3=ok outputs=2 scale=1.5 logical=320x200 each"
+echo "kwin_screenshot3=ok outputs=2 scale=1.5 logical=320x200 each"
 
 # Backend crate ao vivo (ScreenShot3): Workspace/Area/ActiveScreen.
 CARGO_HOME="$orig_cargo_home" RUSTUP_HOME="$orig_rustup_home" \

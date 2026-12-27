@@ -26,3 +26,8 @@ OCR_EVENT init success=true available=["ara", "chi_sim", "deu", "eng", "fra", "j
 SPECTACLE_MAIN_PROBE result=timeout commands=1 events=0 dialogs=false windows=1 primary=false recording=none keepalive=none
 flatpak_bundle_install=ok
 flatpak_probe=ok
+
+-- bundle publicado no GitHub Release v2.1.0 (reconstruído do mesmo fonte)
+published_bundle_bytes=98642760
+published_bundle_sha256=2887f80b5d26b013a05c8a1fb3ce8ec493bd4c01c039bbc8c83b45cb6236162f
+published_bundle_version=spectacle 2.1.0 (base Spectacle 6.8.80)
