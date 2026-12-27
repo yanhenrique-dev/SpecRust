@@ -44,6 +44,7 @@ jobs:
               scripts/release_probe.sh target/repro/debug/spectacle
               scripts/package_probe.sh target/repro/debug/spectacle
               scripts/kwin_live_probe.sh target/repro/debug/spectacle
+              scripts/kwin_multioutput_probe.sh target/repro/debug/spectacle
               scripts/cap_probe.sh
             '
       - name: Fix workspace ownership

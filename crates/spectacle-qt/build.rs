@@ -121,20 +121,37 @@ fn main() {
         "src/video_format_model.rs",
         "src/recording.rs",
     ]);
+    // Flatpak/Ninja modules instalam em /app/lib (ou multilib) e /app/include.
+    for dir in ["/app/lib", "/app/lib/x86_64-linux-gnu", "/app/lib64"] {
+        if std::path::Path::new(dir).exists() {
+            println!("cargo:rustc-link-search=native={dir}");
+        }
+    }
     let kf6_kpipewire = [
         "/usr/lib/libKPipeWireRecord.so",
         "/usr/lib/x86_64-linux-gnu/libKPipeWireRecord.so",
         "/usr/lib64/libKPipeWireRecord.so",
+        "/app/lib/libKPipeWireRecord.so",
+        "/app/lib/x86_64-linux-gnu/libKPipeWireRecord.so",
     ]
     .iter()
     .any(|path| std::path::Path::new(path).exists())
-        && std::path::Path::new("/usr/include/KPipeWire/pipewirerecord.h").exists();
+        && [
+            "/usr/include/KPipeWire/pipewirerecord.h",
+            "/app/include/KPipeWire/pipewirerecord.h",
+        ]
+        .iter()
+        .any(|path| std::path::Path::new(path).exists());
     if kf6_kpipewire {
         println!("cargo:rustc-link-lib=KPipeWireRecord");
         println!("cargo:rustc-link-lib=KPipeWire");
         builder = unsafe {
             builder.cc_builder(|cc| {
-                cc.include("/usr/include/KPipeWire");
+                for include in ["/usr/include/KPipeWire", "/app/include/KPipeWire"] {
+                    if std::path::Path::new(include).exists() {
+                        cc.include(include);
+                    }
+                }
                 cc.define("SPECTACLE_QT_KPIPEWIRE", None);
             })
         };
@@ -147,18 +164,29 @@ fn main() {
         "/usr/lib/libKQuickImageEditor.so",
         "/usr/lib/x86_64-linux-gnu/libKQuickImageEditor.so",
         "/usr/lib64/libKQuickImageEditor.so",
+        "/app/lib/libKQuickImageEditor.so",
+        "/app/lib/x86_64-linux-gnu/libKQuickImageEditor.so",
     ]
     .iter()
     .any(|path| std::path::Path::new(path).exists())
-        && std::path::Path::new(
+        && [
             "/usr/include/KQuickImageEditor/kquickimageeditor/annotationdocument.h",
-        )
-        .exists();
+            "/app/include/KQuickImageEditor/kquickimageeditor/annotationdocument.h",
+        ]
+        .iter()
+        .any(|path| std::path::Path::new(path).exists());
     if kquickimageeditor {
         println!("cargo:rustc-link-lib=KQuickImageEditor");
         builder = unsafe {
             builder.cc_builder(|cc| {
-                cc.include("/usr/include/KQuickImageEditor");
+                for include in [
+                    "/usr/include/KQuickImageEditor",
+                    "/app/include/KQuickImageEditor",
+                ] {
+                    if std::path::Path::new(include).exists() {
+                        cc.include(include);
+                    }
+                }
                 cc.define("SPECTACLE_QT_KQUICKIMAGEEDITOR", None);
             })
         };
@@ -167,29 +195,46 @@ fn main() {
             "cargo:warning=spectacle-qt: KQuickImageEditor nao encontrado; AnnotationBridge sera stub"
         );
     }
-    let tesseract = std::path::Path::new("/usr/include/tesseract/baseapi.h").exists()
-        && std::process::Command::new("pkg-config")
-            .args(["--exists", "tesseract"])
-            .status()
-            .map(|status| status.success())
-            .unwrap_or(false);
+    let tesseract_header = [
+        "/usr/include/tesseract/baseapi.h",
+        "/app/include/tesseract/baseapi.h",
+    ]
+    .iter()
+    .any(|path| std::path::Path::new(path).exists());
+    let tesseract_pkg = std::process::Command::new("pkg-config")
+        .args(["--exists", "tesseract"])
+        .status()
+        .map(|status| status.success())
+        .unwrap_or(false);
+    let tesseract = tesseract_header && (tesseract_pkg || std::path::Path::new("/app").exists());
     if tesseract {
-        if let Ok(output) = std::process::Command::new("pkg-config")
-            .args(["--libs", "tesseract"])
-            .output()
+        let mut linked = false;
+        if tesseract_pkg
+            && let Ok(output) = std::process::Command::new("pkg-config")
+                .args(["--libs", "tesseract"])
+                .output()
         {
             let stdout = String::from_utf8_lossy(&output.stdout);
             for token in stdout.split_whitespace() {
                 if let Some(lib) = token.strip_prefix("-l") {
                     println!("cargo:rustc-link-lib={lib}");
+                    linked = true;
                 } else if let Some(dir) = token.strip_prefix("-L") {
                     println!("cargo:rustc-link-search=native={dir}");
                 }
             }
         }
+        if !linked {
+            println!("cargo:rustc-link-lib=tesseract");
+            println!("cargo:rustc-link-lib=leptonica");
+        }
         builder = unsafe {
             builder.cc_builder(|cc| {
-                cc.include("/usr/include/tesseract");
+                for include in ["/usr/include/tesseract", "/app/include/tesseract"] {
+                    if std::path::Path::new(include).exists() {
+                        cc.include(include);
+                    }
+                }
                 cc.define("SPECTACLE_QT_TESSERACT", None);
             })
         };
@@ -247,14 +292,26 @@ fn main() {
         "/usr/lib/libLayerShellQtInterface.so",
         "/usr/lib/x86_64-linux-gnu/libLayerShellQtInterface.so",
         "/usr/lib64/libLayerShellQtInterface.so",
+        "/app/lib/libLayerShellQtInterface.so",
+        "/app/lib/x86_64-linux-gnu/libLayerShellQtInterface.so",
     ]
     .iter()
     .any(|path| std::path::Path::new(path).exists())
-        && std::path::Path::new("/usr/include/LayerShellQt/window.h").exists();
+        && [
+            "/usr/include/LayerShellQt/window.h",
+            "/app/include/LayerShellQt/window.h",
+        ]
+        .iter()
+        .any(|path| std::path::Path::new(path).exists());
     if layershellqt {
         println!("cargo:rustc-link-lib=LayerShellQtInterface");
         builder = unsafe {
             builder.cc_builder(|cc| {
+                for include in ["/usr/include/LayerShellQt", "/app/include/LayerShellQt"] {
+                    if std::path::Path::new(include).exists() {
+                        cc.include(include);
+                    }
+                }
                 cc.define("SPECTACLE_QT_LAYERSHELLQT", None);
             })
         };

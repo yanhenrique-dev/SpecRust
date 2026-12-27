@@ -1,0 +1,37 @@
+F9.7 cutover probe — 2026-12-27T04:38:03Z
+binary=3d5c7ff2813920340edb1b40edbaed514eb0bf657325f89a14a2760d44f7695c
+arch_pkg=spectacle-rs-2:2.0.0-1-x86_64.pkg.tar.zst size=5885684
+arch_meta: pkgname = spectacle-rs pkgver = 2:2.0.0-1 replaces = spectacle conflict = spectacle provides = spectacle 
+cpp_install_rc=0
+cpp_pkg=spectacle 1:6.8.4-1
+cpp_owner=spectacle
+cpp_version=spectacle 6.8.4
+cpp_sha=44384a3e08943b7bff15bb10488b06a794f89004b196326927652c1ef6ad49a9
+config_before=1.5 mode=ActiveWindow auto=true tpl=Cutover_<yyyy><MM><dd>
+--- cutover: remove C++ spectacle + instala spectacle-rs (provides/conflicts/replaces) ---
+remove_cpp_rc=0 cutover_rc=0
+spectacle-rs  2:2.0.0-1     22.20 MiB
+:: Processing package changes...
+installing spectacle-rs...
+Optional dependencies for spectacle-rs
+post_pkg=spectacle-rs 2:2.0.0-1
+post_meta=Provides        : spectacle Conflicts With  : spectacle Replaces        : spectacle 
+post_cpp=spectacle-rs 2:2.0.0-1
+post_owner=spectacle-rs
+post_version=spectacle 2.0.0 (base Spectacle 6.8.80)
+config_after_cutover=1.5 mode=ActiveWindow auto=true tpl=Cutover_<yyyy><MM><dd>
+cutover_provides_removed_cpp=1
+cutover_owner_rs=1
+cutover_version_rust=1
+cutover_config_preserved=1
+--- rollback: pacman -R spectacle-rs && pacman -S spectacle ---
+rollback_remove_rc=0 rollback_install_rc=0
+rollback_pkg=spectacle 1:6.8.4-1
+rollback_owner=spectacle
+rollback_version=spectacle 6.8.4
+rollback_sha=44384a3e08943b7bff15bb10488b06a794f89004b196326927652c1ef6ad49a9
+config_after_rollback=1.5 mode=ActiveWindow auto=true tpl=Cutover_<yyyy><MM><dd>
+rollback_cpp_sha_restored=1
+rollback_cpp_version_restored=1
+rollback_config_preserved=1
+cutover_probe=ok

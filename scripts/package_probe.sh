@@ -66,7 +66,7 @@ if command -v makepkg >/dev/null 2>&1 && command -v runuser >/dev/null 2>&1; the
     set -e
     tail -8 "$work/makepkg.log"
     echo "makepkg_exit=$makepkg_status"
-    pkg="$(ls "$arch"/spectacle-rs-2.0.0-1-x86_64.pkg.tar.zst 2>/dev/null | head -1 || true)"
+    pkg="$(ls "$arch"/spectacle-rs-*.pkg.tar.zst 2>/dev/null | head -1 || true)"
     if [ -n "$pkg" ]; then
         echo "arch_pkg=$pkg size=$(stat -c %s "$pkg")"
         echo "arch_members=$(bsdtar -tf "$pkg" | wc -l) arch_bin=$(bsdtar -tf "$pkg" | grep -c '^usr/bin/spectacle$') arch_locales=$(bsdtar -tf "$pkg" | grep -c 'LC_MESSAGES/spectacle.mo$') arch_licenses=$(bsdtar -tf "$pkg" | grep -c '^usr/share/licenses/spectacle-rs/')"

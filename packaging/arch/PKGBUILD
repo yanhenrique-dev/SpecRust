@@ -2,15 +2,34 @@
 pkgname=spectacle-rs
 pkgver=2.0.0
 pkgrel=1
+# Upstream C++ e 1:6.8.4-1; epoch 2 garante que 2:2.0.0-1 seja upgrade no
+# cutover via pacman -Su / replaces.
+epoch=2
 pkgdesc="KDE Spectacle screenshot utility (Rust migration, base 6.8.80)"
 arch=('x86_64')
 url="https://apps.kde.org/spectacle/"
 license=('GPL-2.0-or-later')
-depends=('qt6-base' 'qt6-declarative' 'tesseract')
-optdepends=('kquickimageeditor' 'kpipewire' 'kconfig' 'ki18n' 'kio' 'knotifications' 'kstatusnotifieritem' 'kglobalaccel')
+depends=(
+  'glibc' 'libgcc' 'libstdc++'
+  'qt6-base' 'qt6-declarative' 'qt6-multimedia' 'qt6-svg' 'qt6-imageformats'
+  'kconfig' 'kcoreaddons' 'kguiaddons' 'ki18n' 'kio' 'knotifications'
+  'kpipewire' 'kquickimageeditor' 'kservice' 'kstatusnotifieritem'
+  'kwindowsystem' 'layer-shell-qt' 'prison' 'purpose' 'tesseract'
+  'kirigami'
+)
+optdepends=(
+  'qqc2-desktop-style: estilo nativo KDE para os controles QML'
+  'tesseract-data-eng: dados de OCR em ingles'
+  'tesseract-data-por: dados de OCR em portugues'
+)
 options=('!debug')
-# Durante alpha/beta o pacote é separado de `spectacle`; no release final:
-# provides=('spectacle') conflicts=('spectacle') replaces=('spectacle')
+# Cutover final (F9.7): instalar spectacle-rs substitui o pacote C++ `spectacle`
+# na mesma transacao do pacman (provides/conflicts/replaces) e instala o binario
+# Rust em /usr/bin/spectacle. Rollback: remover spectacle-rs e reinstalar
+# `spectacle` 6.8.x; o spectaclerc compartilhado permanece intacto.
+provides=('spectacle')
+conflicts=('spectacle')
+replaces=('spectacle')
 source=("spectacle-rs-$pkgver-$CARCH.tar.gz")
 noextract=()
 sha256sums=('SKIP')
