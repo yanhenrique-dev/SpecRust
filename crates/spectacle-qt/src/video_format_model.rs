@@ -29,7 +29,7 @@ pub mod qobject {
         include!("cxx-qt-lib/qhash.h");
         type QHash_i32_QByteArray = cxx_qt_lib::QHash<cxx_qt_lib::QHashPair_i32_QByteArray>;
 
-        include!("spectacle-qt/core_factory.h");
+        include!("spectacle-qt/cpp/core_factory.h");
         #[cxx_name = "spectacle_qt_register_video_format_model"]
         fn register_video_format_model(model: usize);
     }

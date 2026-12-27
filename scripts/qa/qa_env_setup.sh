@@ -4,8 +4,8 @@
 #  - KDecoration3, PlasmaWaylandProtocols e KWin master (6.8.80+) com
 #    org.kde.KWin.ScreenShot3 instalados em /opt/kwin-master, sem tocar no
 #    KWin do sistema (6.8.4, que só expõe ScreenShot2).
-# Uso (root): scripts/qa_env_setup.sh
-# Depois:     scripts/qa_env_probe.sh > fixtures/qa/qa-env-probe.log
+# Uso (root): scripts/qa/qa_env_setup.sh
+# Depois:     scripts/qa/qa_env_probe.sh > fixtures/qa/qa-env-probe.log
 set -euo pipefail
 if ! command -v pacman >/dev/null 2>&1; then
     echo "qa_env_setup: requer Arch Linux (pacman)" >&2

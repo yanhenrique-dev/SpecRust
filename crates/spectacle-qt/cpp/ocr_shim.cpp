@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <chrono>
 #include <condition_variable>
+#include <cstdlib>
 #include <deque>
 #include <memory>
 #include <mutex>
@@ -430,6 +431,41 @@ void workerLoop()
     }
 }
 
+// Ordem de destruição no exit: o Tesseract mantém singletons estáticos
+// (GlobalDawgCache/ObjectCache e GlobalParams) que precisam sobreviver a
+// qualquer TessBaseAPI. Se o worker OCR ainda estiver carregando modelos
+// quando o processo sai, os destrutores estáticos correm em paralelo com o
+// Init/End do Tesseract e provocam double-free/corrupção de heap. A solução:
+// criar esses singletons na thread principal ANTES de iniciar o worker e, em
+// seguida, registrar um atexit que encerra e junta o worker; por LIFO esse
+// handler roda antes dos destrutores estáticos do Tesseract.
+void registerOcrExitShutdown()
+{
+    static bool registered = false;
+    if (!registered) {
+        registered = true;
+        std::atexit([]() { spectacle_qt_ocr_shutdown(); });
+    }
+}
+
+void prepareOcrRuntimeBeforeWorker()
+{
+    static bool prepared = false;
+    if (prepared) {
+        return;
+    }
+    prepared = true;
+#ifdef SPECTACLE_QT_TESSERACT
+    tesseract::TessBaseAPI::ClearPersistentCache();
+    {
+        tesseract::TessBaseAPI tmp;
+        tmp.SetVariable("tessedit_pageseg_mode", "3");
+        tmp.End();
+    }
+#endif
+    registerOcrExitShutdown();
+}
+
 void ensureWorker()
 {
     WorkerState &state = workerState();
@@ -437,6 +473,7 @@ void ensureWorker()
     if (state.started) {
         return;
     }
+    prepareOcrRuntimeBeforeWorker();
     state.stop = false;
     state.started = true;
     state.thread = std::thread(workerLoop);
@@ -467,6 +504,7 @@ bool spectacle_qt_ocr_engine_available()
 QString spectacle_qt_ocr_datapath()
 {
 #ifdef SPECTACLE_QT_TESSERACT
+    prepareOcrRuntimeBeforeWorker();
     tesseract::TessBaseAPI api;
     if (api.Init(nullptr, nullptr) != 0) {
         return QString();

@@ -13,7 +13,7 @@ pub mod qobject {
         type QStringList = cxx_qt_lib::QStringList;
     }
     unsafe extern "C++" {
-        include!("spectacle-qt/core_factory.h");
+        include!("spectacle-qt/cpp/core_factory.h");
         #[cxx_name = "spectacle_qt_i18n_text"]
         fn i18n_text(context: &QString, text: &QString) -> QString;
         #[cxx_name = "spectacle_qt_i18n_text_plural"]

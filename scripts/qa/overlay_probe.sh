@@ -2,7 +2,7 @@
 # F9.1: probe do overlay de região (OVL) com config limpa + validação dos
 # atalhos Nova captura (Ctrl+N) e Ajuda (F1) registrados no log.
 set -euo pipefail
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 cargo build --locked -q -p spectacle-qt --example overlay_probe
 work="$(mktemp -d)"

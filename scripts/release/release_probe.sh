@@ -3,7 +3,7 @@
 # tarball + .deb determinísticos, SHA-256, smoke tests offscreen/X11 (Xvfb)
 # do binário instalado em destroot limpo.
 set -euo pipefail
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 binary="${1:-$repo_root/target/debug/spectacle}"
 work="$(mktemp -d)"

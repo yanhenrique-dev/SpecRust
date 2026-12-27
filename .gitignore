@@ -4,3 +4,5 @@
 .DS_Store
 /.tmp/
 **/.qmlls.ini
+/fixtures/qa/test-all/
+/fixtures/qa/test-all-ci/

@@ -36,7 +36,7 @@ pub mod qobject {
     }
 
     unsafe extern "C++" {
-        include!("spectacle-qt/selection_factory.h");
+        include!("spectacle-qt/cpp/selection_factory.h");
         #[cxx_name = "spectacle_qt_create_selection_object"]
         fn create_selection_object() -> usize;
         #[cxx_name = "spectacle_qt_destroy_selection_object"]

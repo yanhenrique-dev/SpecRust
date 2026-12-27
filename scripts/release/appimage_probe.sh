@@ -4,7 +4,7 @@
 #  - --version, SHA-256, smoke offscreen com viewer + OCR (eng/por embutidos);
 #  - opcional (APPIMAGE_DOCKER_CLEAN=1): smoke em container Arch sem Qt/PipeWire.
 set -euo pipefail
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 out_dir="${1:-$repo_root/target/dist}"
 binary="${2:-$repo_root/target/release/spectacle}"

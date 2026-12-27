@@ -1,5 +1,6 @@
 #include "core_factory.h"
 #include "capture_window.h"
+#include "ocr_shim.h"
 
 #include <QCoreApplication>
 #include <cstdint>
@@ -236,6 +237,8 @@ bool spectacle_qt_main_has_viewer_window()
 
 void spectacle_qt_main_shutdown()
 {
+    // Encerra o worker OCR (Tesseract) antes dos destrutores estáticos.
+    spectacle_qt_ocr_shutdown();
     if (!QGuiApplication::instance()) {
         return;
     }

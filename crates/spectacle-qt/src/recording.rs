@@ -26,7 +26,7 @@ pub mod ffi {
         type QString = cxx_qt_lib::QString;
     }
     unsafe extern "C++" {
-        include!("spectacle-qt/recording_shim.h");
+        include!("spectacle-qt/cpp/recording_shim.h");
         fn spectacle_qt_kpipewire_available() -> bool;
         fn spectacle_qt_kpipewire_suggested_encoders_mask() -> i32;
         fn spectacle_qt_kpipewire_create() -> usize;

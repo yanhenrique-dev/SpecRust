@@ -34,7 +34,7 @@ jobs:
               cargo test --workspace
               cargo build --locked -p spectacle-qt --bin spectacle
               cargo build --release --locked -p spectacle-qt --bin spectacle
-              scripts/reproducible_build.sh
+              scripts/release/reproducible_build.sh
               dist="$PWD/target/dist"
               rm -rf "$dist" && mkdir -p "$dist"
               packaging/build_tarball.sh "$dist" target/repro/debug/spectacle
@@ -45,18 +45,18 @@ jobs:
                 spectacle-rs_2.1.0_amd64.deb \
                 spectacle-rs-2.1.0-sbom.cdx.json > SHA256SUMS && sha256sum -c SHA256SUMS)
               ls -la "$dist"
-              scripts/release_probe.sh target/repro/debug/spectacle
-              PACKAGE_PROBE_OUT="$dist" scripts/package_probe.sh target/repro/debug/spectacle
-              scripts/appimage_probe.sh "$dist" target/release/spectacle
+              scripts/release/release_probe.sh target/repro/debug/spectacle
+              PACKAGE_PROBE_OUT="$dist" scripts/release/package_probe.sh target/repro/debug/spectacle
+              scripts/release/appimage_probe.sh "$dist" target/release/spectacle
               (cd "$dist" && sha256sum \
                 spectacle-rs-2.1.0-x86_64.tar.gz \
                 spectacle-rs_2.1.0_amd64.deb \
                 spectacle-rs-2.1.0-sbom.cdx.json \
                 spectacle-rs-2.1.0-x86_64.AppImage \
                 spectacle-rs-*.pkg.tar.zst > SHA256SUMS && sha256sum -c SHA256SUMS)
-              scripts/kwin_live_probe.sh target/repro/debug/spectacle
-              scripts/kwin_multioutput_probe.sh target/repro/debug/spectacle
-              scripts/cap_probe.sh
+              scripts/qa/kwin_live_probe.sh target/repro/debug/spectacle
+              scripts/qa/kwin_multioutput_probe.sh target/repro/debug/spectacle
+              scripts/qa/cap_probe.sh
             '
       - name: Fix workspace ownership
         if: always()

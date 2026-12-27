@@ -186,7 +186,7 @@ pub mod qobject {
         type QList_i32 = cxx_qt_lib::QList<i32>;
     }
     unsafe extern "C++" {
-        include!("spectacle-qt/menu_shim.h");
+        include!("spectacle-qt/cpp/menu_shim.h");
         #[cxx_name = "spectacle_qt_popup_menu"]
         #[allow(clippy::too_many_arguments)]
         fn spectacle_qt_popup_menu(
@@ -201,14 +201,14 @@ pub mod qobject {
         );
         #[cxx_name = "spectacle_qt_hide_menu"]
         fn spectacle_qt_hide_menu(owner: usize);
-        include!("spectacle-qt/export_shim.h");
+        include!("spectacle-qt/cpp/export_shim.h");
         #[cxx_name = "spectacle_qt_export_open_screenshots_folder"]
         fn menu_open_screenshots_folder(url: &QString) -> bool;
         #[cxx_name = "spectacle_qt_export_image_application_names"]
         fn menu_image_application_names() -> QStringList;
         #[cxx_name = "spectacle_qt_export_purpose_available"]
         fn menu_purpose_available() -> bool;
-        include!("spectacle-qt/core_factory.h");
+        include!("spectacle-qt/cpp/core_factory.h");
         #[cxx_name = "spectacle_qt_export_manager_invoke_print"]
         fn export_manager_print() -> bool;
         #[cxx_name = "spectacle_qt_export_manager_invoke_open_with"]

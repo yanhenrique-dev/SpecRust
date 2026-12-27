@@ -6,7 +6,7 @@ set -euo pipefail
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
     exec dbus-run-session -- "$0" "$@"
 fi
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 bin="${1:-$repo_root/target/debug/spectacle}"
 kwin_bin="${KWIN_WAYLAND_BIN:-$(command -v kwin_wayland || true)}"

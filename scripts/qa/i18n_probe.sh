@@ -2,7 +2,7 @@
 # F7.9: compila os 58 catálogos .po -> .mo e executa o selftest de I18N em pt_BR
 # com SPECTACLE_LOCALE_DIR apontando para o staging (runtime KI18n).
 set -euo pipefail
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 locale_root="$(mktemp -d)"
 work="$(mktemp -d)"

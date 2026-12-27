@@ -23,7 +23,7 @@ pub mod qobject {
     }
 
     unsafe extern "C++" {
-        include!("spectacle-qt/core_factory.h");
+        include!("spectacle-qt/cpp/core_factory.h");
         #[cxx_name = "spectacle_qt_core_ocr_available"]
         fn core_ocr_available() -> bool;
         #[cxx_name = "spectacle_qt_core_ocr_status"]

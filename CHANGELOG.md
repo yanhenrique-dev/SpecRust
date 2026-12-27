@@ -1,5 +1,38 @@
 # Changelog — spectacle-rs
 
+## [Unreleased]
+
+### Corrigido
+
+- **OCR/teardown (double-free intermitente):** o worker Tesseract podia estar
+  carregando modelos quando o processo chamava `exit()`; os singletons globais
+  do Tesseract (`DawgCache`/`ObjectCache`, `GlobalParams`) eram então
+  destruídos em paralelo ao worker, causando corrupção de heap (`double free or
+  corruption`, `free(): double free detected in tcache 2`) de forma
+  intermitente (até 96% em execuções consecutivas do harness de modelos).
+  Agora os singletons são criados na thread principal antes de iniciar o
+  worker, um `atexit` faz `join` no worker antes dos destrutores estáticos e
+  `spectacle_qt_main_shutdown()` também encerra o OCR. Validado com 40/40
+  execuções de `ModelsHarness` e na suíte `qt` completa (OCR 63/0).
+
+### Adicionado
+
+- **Runner único de testes** `scripts/test_all.sh` com grupos `unit`, `qt`,
+  `cli`, `scripts`, `kwin`, `packaging`, `repro`, `appimage` e `release`;
+  logs por caso em `fixtures/qa/test-all/` e resumo `PASS/FAIL/SKIP`.
+- **Job `probes` no CI** (container Arch): executa os grupos `qt`, `cli` e
+  `scripts` (harnesses QML/offscreen, CLI/D-Bus, mocks ScreenShot3/2, XCB em
+  Xvfb e Weston).
+- `docs/CPP-GLUE.md` documentando a fronteira C++/Rust restante.
+
+### Mudado
+
+- C++ reorganizado em `crates/spectacle-qt/cpp/` (cola Qt/KDE e harnesses de
+  teste), com `build.rs` e bridges atualizados.
+- Scripts reorganizados em `scripts/qa/` (probes de comportamento) e
+  `scripts/release/` (empacotamento, reproducibilidade, Flatpak, AppImage e
+  cutover/rollback).
+
 ## [2.1.0] — 2026-12-27 (base Spectacle 6.8.80)
 
 ### Adicionado
@@ -9,18 +42,18 @@
   publicado no GitHub Release com checksum SHA-256.
 - **Logo do projeto** (`assets/logo.png`) aplicado aos ícones do aplicativo
   (16–1024 px) e ao README.
-- **QA virtual reproduzível** (`scripts/qa_env_setup.sh` e
-  `scripts/qa_env_probe.sh`): KWin 6.8.80+ compilado com ScreenShot3 real,
+- **QA virtual reproduzível** (`scripts/qa/qa_env_setup.sh` e
+  `scripts/qa/qa_env_probe.sh`): KWin 6.8.80+ compilado com ScreenShot3 real,
   2 saídas Wayland em DPR fracionário 1.5, overlay de região multi-tela, áudio
   real via PipeWire (system audio e microfone) e X11 com 2 monitores RandR e DPR
   1.5. Log em `fixtures/qa/qa-env-probe.log`.
 - **ScreenShot3 validado ao vivo**: captura e gravação E2E em KWin master
   (`backend=kwin-screenshot3 version=ScreenShot3`), com fallback ScreenShot2
   mantido para KWin 6.8.x. O log de plataforma agora informa `kwin_backend`.
-- Novos scripts de QA e empacotamento: `scripts/appimage_probe.sh`,
-  `scripts/qa_env_setup.sh`, `scripts/qa_env_probe.sh` e
+- Novos scripts de QA e empacotamento: `scripts/release/appimage_probe.sh`,
+  `scripts/qa/qa_env_setup.sh`, `scripts/qa/qa_env_probe.sh` e
   `packaging/build_appimage.sh`.
-- CI/release passam a gerar e anexar o AppImage; `scripts/package_probe.sh`
+- CI/release passam a gerar e anexar o AppImage; `scripts/release/package_probe.sh`
   exporta o pacote Arch para o artefato.
 
 ### Corrigido e melhorado

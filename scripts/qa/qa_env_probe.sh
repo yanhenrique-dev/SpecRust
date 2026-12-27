@@ -6,13 +6,13 @@
 #    (microfone), gravando WebM VP9+Opus e validando o sinal de áudio;
 #  - X11/Xorg dummy com 2 monitores RandR (LEFT/RIGHT), DPR fracionário 1.5
 #    via QT_SCALE_FACTOR, captura e overlay de região multi-monitor.
-# Requer o ambiente preparado por scripts/qa_env_setup.sh (ou KWin com
+# Requer o ambiente preparado por scripts/qa/qa_env_setup.sh (ou KWin com
 # ScreenShot3 em KWIN_WAYLAND_BIN/KWIN_PLUGIN_PATH).
 set -euo pipefail
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
     exec dbus-run-session -- "$0" "$@"
 fi
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 bin="${1:-$repo_root/target/debug/spectacle}"
 [ -x "$bin" ] || { echo "qa_env_probe=failed(binary ausente: $bin)"; exit 1; }
@@ -24,7 +24,7 @@ if [ -z "$kwin_bin" ]; then
         kwin_bin="$(command -v kwin_wayland || true)"
     fi
 fi
-[ -n "$kwin_bin" ] && [ -x "$kwin_bin" ] || { echo "qa_env_probe=blocked(kwin_wayland ausente; rode scripts/qa_env_setup.sh)"; exit 1; }
+[ -n "$kwin_bin" ] && [ -x "$kwin_bin" ] || { echo "qa_env_probe=blocked(kwin_wayland ausente; rode scripts/qa/qa_env_setup.sh)"; exit 1; }
 kwin_plugin_path="${KWIN_PLUGIN_PATH:-}"
 if [ -z "$kwin_plugin_path" ] && [ -d /opt/kwin-master/lib/plugins ]; then
     kwin_plugin_path=/opt/kwin-master/lib/plugins

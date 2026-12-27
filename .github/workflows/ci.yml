@@ -32,6 +32,24 @@ jobs:
         if: always()
         run: sudo chown -R "$(id -u):$(id -g)" target 2>/dev/null || true
 
+  probes:
+    name: probes Qt + CLI + scripts (Arch Qt6/KF6)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: QA probes in Arch Linux container (offscreen/Xvfb/Weston)
+        run: |
+          docker run --rm --security-opt seccomp=unconfined \
+            -v "$PWD":/src -w /src \
+            archlinux:latest bash -euo pipefail -c '
+              scripts/arch_deps.sh
+              export PATH="/root/.cargo/bin:$PATH"
+              TEST_ALL_LOG_DIR=fixtures/qa/test-all-ci scripts/test_all.sh --groups qt,cli,scripts
+            '
+      - name: Fix workspace ownership
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" target fixtures/qa 2>/dev/null || true
+
   audit:
     name: cargo audit (informativo)
     runs-on: ubuntu-24.04

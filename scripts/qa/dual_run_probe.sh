@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # F8.5: dual-run automatizado C++ instalado x Rust (versão/help/config).
 set -euo pipefail
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 cargo build -p spectacle-qt --bin spectacle >/dev/null 2>&1
 cargo build -p spectacle-cli --example cli_probe >/dev/null 2>&1

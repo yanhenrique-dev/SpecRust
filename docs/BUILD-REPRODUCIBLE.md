@@ -11,7 +11,7 @@ reconstruídos de forma bit-a-bit idêntica com a toolchain fixa do repositório
   com `vendor/qt-build-utils` aplicado via `[patch.crates-io]` (ver
   `vendor/README.md`).
 - **Data/hora:** `SOURCE_DATE_EPOCH=1767225600` (2026-01-01T00:00:00Z) em
-  `scripts/reproducible_build.sh` e no workflow de release.
+  `scripts/release/reproducible_build.sh` e no workflow de release.
 - **Caminhos:** `RUSTFLAGS="--remap-path-prefix=$repo=/build/spectacle-rs"`,
   `CARGO_INCREMENTAL=0`, `CARGO_TARGET_DIR=target/repro`.
 - **Recursos Qt:** o patch em `vendor/qt-build-utils/src/tool/rcc.rs` repassa
@@ -27,7 +27,7 @@ reconstruídos de forma bit-a-bit idêntica com a toolchain fixa do repositório
 ## Como reproduzir
 
 ```bash
-scripts/reproducible_build.sh
+scripts/release/reproducible_build.sh
 ```
 
 O script reconstrói o binário do zero, força a recompilação dos crates do

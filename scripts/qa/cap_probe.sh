@@ -3,7 +3,7 @@
 # XCB E2E em Xvfb, seleção de plataforma/guarda Wayland, modos, atraso,
 # launcher, esconder/restaurar janelas, metadados/DPR e erros/cancelamento).
 set -euo pipefail
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 bin=target/debug/spectacle
 cargo build --locked -q -p spectacle-qt --bin spectacle
@@ -295,7 +295,7 @@ file "$work/meta.png" | sed "s#$work/##"
 echo "$metaout"
 echo "$metaout" | grep -q "logical= 100 50 sub_geometries= 100,50,160,100,1 screen= HDMI-A-1" || { echo "cap_probe=failed(meta-log)"; exit 1; }
 echo "$metaout" | grep -q "160 x 100" || { echo "cap_probe=failed(meta-scaled-png)"; exit 1; }
-echo "export_selftest_shim_scaled_image_from_sub_geometry: coberto por scripts/export_probe.sh (spectacle-qt-export.log)"
+echo "export_selftest_shim_scaled_image_from_sub_geometry: coberto por scripts/qa/export_probe.sh (spectacle-qt-export.log)"
 
 echo
 echo "## CAP-36 erro de captura: D-Bus sinal/mensagem, background termina, GUI inline no viewer"

@@ -2,7 +2,7 @@
 # F8.2: probe do binário/main `spectacle` (CLI, instância única/D-Bus,
 # encaminhamento de ativação, --new-instance e SettingsDialog/QML).
 set -euo pipefail
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 bin=target/debug/spectacle
 tmp="$(mktemp -d)"

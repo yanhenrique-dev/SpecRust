@@ -38,18 +38,18 @@ pub mod qobject {
     }
 
     unsafe extern "C++" {
-        include!("spectacle-qt/core_factory.h");
+        include!("spectacle-qt/cpp/core_factory.h");
         #[cxx_name = "spectacle_qt_register_settings"]
         fn register_settings(settings: usize);
     }
 
     unsafe extern "C++" {
-        include!("spectacle-qt/qlocale_shim.h");
+        include!("spectacle-qt/cpp/qlocale_shim.h");
         fn qt_format_date_token(msecs_since_epoch: i64, token: &QString) -> QString;
     }
 
     unsafe extern "C++" {
-        include!("spectacle-qt/export_shim.h");
+        include!("spectacle-qt/cpp/export_shim.h");
         #[cxx_name = "spectacle_qt_export_image_format_supported"]
         fn image_format_supported(format: &QString) -> bool;
         #[cxx_name = "spectacle_qt_export_image_format_supports_quality"]

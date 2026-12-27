@@ -1,6 +1,6 @@
 // Helper de probe (F8.6): injeta um clique via org_kde_kwin_fake_input para
 // satisfazer o diálogo interativo de queryWindowInfo do KWin em sessão virtual.
-// Compilado por scripts/kwin_live_probe.sh com wayland-scanner + gcc.
+// Compilado por scripts/qa/kwin_live_probe.sh com wayland-scanner + gcc.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

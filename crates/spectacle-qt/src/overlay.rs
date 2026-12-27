@@ -4,24 +4,24 @@
 #[cxx_qt::bridge]
 pub mod qobject {
     unsafe extern "C++" {
-        include!("spectacle-qt/overlay_selftest.h");
+        include!("spectacle-qt/cpp/overlay_selftest.h");
         fn spectacle_qt_overlay_selftest() -> i32;
-        include!("spectacle-qt/pages_selftest.h");
+        include!("spectacle-qt/cpp/pages_selftest.h");
         fn spectacle_qt_pages_selftest() -> i32;
-        include!("spectacle-qt/annotation_selftest.h");
+        include!("spectacle-qt/cpp/annotation_selftest.h");
         fn spectacle_qt_annotation_selftest() -> i32;
         fn spectacle_qt_annotation_session_check() -> i32;
-        include!("spectacle-qt/ocr_selftest.h");
+        include!("spectacle-qt/cpp/ocr_selftest.h");
         fn spectacle_qt_ocr_selftest() -> i32;
-        include!("spectacle-qt/export_selftest.h");
+        include!("spectacle-qt/cpp/export_selftest.h");
         fn spectacle_qt_export_selftest() -> i32;
-        include!("spectacle-qt/settings_selftest.h");
+        include!("spectacle-qt/cpp/settings_selftest.h");
         fn spectacle_qt_settings_selftest() -> i32;
-        include!("spectacle-qt/i18n_selftest.h");
+        include!("spectacle-qt/cpp/i18n_selftest.h");
         fn spectacle_qt_i18n_selftest() -> i32;
-        include!("spectacle-qt/sys_selftest.h");
+        include!("spectacle-qt/cpp/sys_selftest.h");
         fn spectacle_qt_sys_selftest() -> i32;
-        include!("spectacle-qt/menu_shim.h");
+        include!("spectacle-qt/cpp/menu_shim.h");
         #[cxx_name = "spectacle_qt_create_application"]
         fn create_application() -> usize;
         #[cxx_name = "spectacle_qt_application_exec"]

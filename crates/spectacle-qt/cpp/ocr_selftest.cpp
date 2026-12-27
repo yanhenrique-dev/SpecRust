@@ -1181,9 +1181,21 @@ int spectacle_qt_ocr_selftest()
         const bool timerAfterStart = spectacle_qt_annotation_timer_active();
         const QImage exported = currentManagerImage(manager);
         const QImage base(textImage);
-        const QColor exportedPixel = exported.isNull() ? QColor()
-                                                       : QColor(exported.pixel(120, 110));
-        const QColor basePixel = QColor(base.pixel(120, 110));
+        // Escolhe na linha do traço (y=110, x=50..350) um pixel que seja branco
+        // na imagem base, em vez de fixar x=120: as métricas do texto "HELLO
+        // WORLD" variam conforme a fonte padrão do sistema.
+        int baseX = -1;
+        for (int x = 50; x <= 350; ++x) {
+            const QColor candidate(base.pixel(x, 110));
+            if (candidate.red() > 200 && candidate.green() > 200 && candidate.blue() > 200) {
+                baseX = x;
+                break;
+            }
+        }
+        const QColor exportedPixel = (exported.isNull() || baseX < 0)
+            ? QColor()
+            : QColor(exported.pixel(baseX, 110));
+        const QColor basePixel = baseX >= 0 ? QColor(base.pixel(baseX, 110)) : QColor();
         const bool pixelAnnotated = exportedPixel.isValid()
             && exportedPixel.red() > 180 && exportedPixel.green() < 80
             && exportedPixel.blue() < 80

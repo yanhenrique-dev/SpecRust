@@ -2,7 +2,7 @@
 # F7.11: probe SYS-16/17/19/21/23 (sessão, activation token, fallback Breeze,
 # categoria de log SPECTACLE_LOG e ausência de window icon).
 set -euo pipefail
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

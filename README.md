@@ -157,24 +157,57 @@ packaging/build_appimage.sh target/dist target/release/spectacle
 
 ## QA e empacotamento
 
-Os scripts em `scripts/` executam os testes de integração e os empacotamentos:
+A suíte completa roda com um comando:
+
+```bash
+scripts/test_all.sh                 # unit, qt, cli, scripts, kwin, packaging, repro, appimage
+scripts/test_all.sh --groups qt,kwin
+scripts/test_all.sh --list
+```
+
+O runner executa cada caso com timeout, grava o log em `fixtures/qa/test-all/`
+e imprime um resumo `PASS/FAIL/SKIP`; `test_all=ok` exige zero falhas.
+Casos que dependem de ferramentas ausentes (KWin master, Docker, Flatpak) são
+reportados como `SKIP`. O grupo `release` (Flatpak/Docker) é opcional:
+`scripts/test_all.sh --groups release`.
+
+Grupos:
+
+| Grupo | O que cobre |
+|---|---|
+| `unit` | `cargo fmt --check`, `clippy -D warnings` e `cargo test --workspace --all-targets`. |
+| `qt` | Harnesses QML e probes offscreen: Settings, Selection, Geometry, Models, diálogo de Preferências, Export, Pages, Annotation, OCR, Overlay, I18N e SYS. |
+| `cli` | `cli_probe`, `ipc_probe` (D-Bus) e dual-run contra o Spectacle C++ instalado. |
+| `scripts` | Probes do binário/main e do backend de captura (mocks ScreenShot3/2, XCB em Xvfb, Weston). |
+| `kwin` | KWin Wayland ao vivo (ScreenShot2/ScreenShot3, gravação PipeWire), multi-output e QA virtual (2 saídas, DPR 1.5, áudio real via PipeWire, X11 2 monitores). |
+| `packaging` | Release probe (SBOM/checksums/smoke), destroot, tarball, `.deb`, `makepkg` Arch e rollback. |
+| `repro` | Build reproduzível (binário + tarball). |
+| `appimage` | Build e smoke do AppImage (offscreen, container limpo opcional). |
+| `release` | Cutover/rollback Arch via Docker e Flatpak. |
+
+Scripts individuais:
 
 | Script | O que valida |
 |---|---|
-| `scripts/qa_env_setup.sh` | Prepara em Arch o KWin master (ScreenShot3), Xorg dummy, PipeWire e ferramentas de QA em `/opt/kwin-master`. |
-| `scripts/qa_env_probe.sh` | Wayland/KWin ScreenShot3 real com 2 saídas e DPR 1.5, overlay multi-tela, gravação VP9+Opus com áudio do sistema e microfone em PipeWire, e X11 com 2 monitores RandR e DPR 1.5. |
-| `scripts/kwin_live_probe.sh` | Captura e gravação ao vivo em KWin (ScreenShot2/ScreenShot3) com PipeWire. |
-| `scripts/kwin_multioutput_probe.sh` | KWin virtual com 2 saídas e overlay de região multi-tela. |
-| `scripts/cap_probe.sh` | Seleção de backend, modos, atraso, cancelamento/erro, XCB em Xvfb e mock D-Bus ScreenShot3/ScreenShot2. |
-| `scripts/appimage_probe.sh` | Build do AppImage, smoke offscreen, OCR embutido e (opcional) container limpo. |
-| `scripts/flatpak_probe.sh` | Build/instalação/execução do Flatpak e bundle `.flatpak`. |
-| `scripts/package_probe.sh` | Destroot, tarball determinístico, `.deb`, `makepkg` Arch e manifesto. |
-| `scripts/release_probe.sh` / `scripts/reproducible_build.sh` | SBOM, checksums, smoke X11/offscreen e build reproduzível. |
+| `scripts/qa/qa_env_setup.sh` | Prepara em Arch o KWin master (ScreenShot3), Xorg dummy, PipeWire e ferramentas de QA em `/opt/kwin-master`. |
+| `scripts/qa/qa_env_probe.sh` | Wayland/KWin ScreenShot3 real com 2 saídas e DPR 1.5, overlay multi-tela, gravação VP9+Opus com áudio do sistema e microfone em PipeWire, e X11 com 2 monitores RandR e DPR 1.5. |
+| `scripts/qa/kwin_live_probe.sh` | Captura e gravação ao vivo em KWin (ScreenShot2/ScreenShot3) com PipeWire. |
+| `scripts/qa/kwin_multioutput_probe.sh` | KWin virtual com 2 saídas e overlay de região multi-tela. |
+| `scripts/qa/cap_probe.sh` | Seleção de backend, modos, atraso, cancelamento/erro, XCB em Xvfb e mock D-Bus ScreenShot3/ScreenShot2. |
+| `scripts/qa/overlay_probe.sh`, `i18n_probe.sh`, `sys_probe.sh`, `f82_main_probe.sh`, `dual_run_probe.sh` | Probes específicos de overlay, internacionalização, sessão/log, binário principal e paridade com o C++. |
+| `scripts/qa/qa_env_setup.sh` / `qa_env_probe.sh` | Ambiente virtual de QA (KWin master, Xorg dummy, PipeWire). |
+| `scripts/release/appimage_probe.sh` | Build do AppImage, smoke offscreen, OCR embutido e (opcional) container limpo. |
+| `scripts/release/flatpak_probe.sh` | Build/instalação/execução do Flatpak e bundle `.flatpak`. |
+| `scripts/release/package_probe.sh` | Destroot, tarball determinístico, `.deb`, `makepkg` Arch e manifesto. |
+| `scripts/release/release_probe.sh` / `scripts/release/reproducible_build.sh` | SBOM, checksums, smoke X11/offscreen e build reproduzível. |
+| `scripts/release/cutover_probe.sh` / `rollback_probe.sh` | Cutover/rollback do pacote Arch com pacman real. |
 
 Logs das últimas execuções ficam em `fixtures/qa/`. O workflow
-`.github/workflows/ci.yml` roda `fmt`, `clippy` e `cargo test --workspace
---all-targets` em container Arch; `.github/workflows/release.yml` gera e publica
-tarball, `.deb`, pacote Arch, AppImage, SBOM e checksums em tags `v*`.
+`.github/workflows/ci.yml` roda `fmt`, `clippy`, `cargo test --workspace
+--all-targets` e os grupos `qt,cli,scripts` em container Arch;
+`.github/workflows/release.yml` gera e publica tarball, `.deb`, pacote Arch,
+AppImage, SBOM e checksums em tags `v*`. A fronteira C++/Rust está descrita em
+`docs/CPP-GLUE.md`.
 
 ## Estrutura
 
@@ -188,12 +221,12 @@ tarball, `.deb`, pacote Arch, AppImage, SBOM e checksums em tags `v*`.
 | `crates/spectacle-export`, `-annotation`, `-ocr` | Exportação, anotação e OCR. |
 | `crates/spectacle-record`, `-kwin` | Formatos/estado de gravação e screencast KWin/PipeWire. |
 | `crates/spectacle-app` | Ator de aplicação e keepalive. |
-| `crates/spectacle-qt` | Binário `spectacle`, ponte CXX-Qt, QML/Kirigami e shims C++. |
+| `crates/spectacle-qt` | Binário `spectacle`, ponte CXX-Qt e QML/Kirigami em `src/`/`qml/`; cola C++ e harnesses em `cpp/` (ver `docs/CPP-GLUE.md`). |
 | `assets/` | Logo do projeto. |
 | `packaging/` | Ícones, `.desktop`, AppStream, traduções, D-Bus/systemd, Flatpak, PKGBUILD e scripts de pacote. |
-| `scripts/` | Build, QA, empacotamento e geração de SBOM/licenças. |
+| `scripts/` | Runner `test_all.sh`, helpers de build e de geração de SBOM/licenças; `qa/` (probes de comportamento) e `release/` (empacotamento, reproducibilidade, Flatpak/AppImage/cutover). |
 | `fixtures/` | Dados de referência dos testes e logs de QA. |
-| `docs/` | Documentação de build reproduzível e decisões de arquitetura (`docs/adr/`). |
+| `docs/` | Build reproduzível, fronteira C++/Rust (`CPP-GLUE.md`) e decisões de arquitetura (`docs/adr/`). |
 
 ## Limitações
 

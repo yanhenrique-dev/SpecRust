@@ -85,10 +85,10 @@ pub mod qobject {
         include!("cxx-qt-lib/qhash.h");
         type QHash_i32_QByteArray = cxx_qt_lib::QHash<cxx_qt_lib::QHashPair_i32_QByteArray>;
 
-        include!("spectacle-qt/core_factory.h");
+        include!("spectacle-qt/cpp/core_factory.h");
         #[cxx_name = "spectacle_qt_register_inline_message_model"]
         fn register_inline_message_model(model: usize);
-        include!("spectacle-qt/export_shim.h");
+        include!("spectacle-qt/cpp/export_shim.h");
         #[cxx_name = "spectacle_qt_export_clipboard_set_content"]
         fn clipboard_set_content(content: &QVariant);
         #[cxx_name = "spectacle_qt_export_highlight_in_file_manager"]

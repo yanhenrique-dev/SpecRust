@@ -3,7 +3,7 @@
 # desinstala Rust e verifica que o C++ 6.8.x instalado e o KConfig continuam
 # lendo o mesmo spectaclerc.
 set -euo pipefail
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

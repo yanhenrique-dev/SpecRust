@@ -14,8 +14,8 @@ pub mod qobject {
         type QStringList = cxx_qt_lib::QStringList;
     }
     unsafe extern "C++" {
-        include!("spectacle-qt/core_factory.h");
-        include!("spectacle-qt/screens_shim.h");
+        include!("spectacle-qt/cpp/core_factory.h");
+        include!("spectacle-qt/cpp/screens_shim.h");
         #[cxx_name = "spectacle_qt_main_apply_platform_modes"]
         fn apply_platform_modes_raw(grab_modes: i32, shutter_modes: i32);
         #[cxx_name = "spectacle_qt_platform_is_wayland"]

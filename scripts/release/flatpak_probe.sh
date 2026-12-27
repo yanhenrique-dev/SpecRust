@@ -8,9 +8,9 @@
 #   flatpak flatpak-builder curl python3
 #   flatpak install -y flathub org.kde.Platform//6.12 org.kde.Sdk//6.12 \
 #       org.freedesktop.Sdk.Extension.rust-stable//26.08
-# Uso: scripts/flatpak_probe.sh
+# Uso: scripts/release/flatpak_probe.sh
 set -euo pipefail
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 for tool in flatpak flatpak-builder timeout; do
     command -v "$tool" >/dev/null 2>&1 || { echo "flatpak_probe=blocked(missing $tool)"; exit 0; }

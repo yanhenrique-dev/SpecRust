@@ -46,7 +46,7 @@ pub mod qobject {
     }
 
     unsafe extern "C++" {
-        include!("spectacle-qt/export_shim.h");
+        include!("spectacle-qt/cpp/export_shim.h");
         #[cxx_name = "spectacle_qt_export_load_image"]
         fn load_image(path: &QString) -> QVariant;
         #[cxx_name = "spectacle_qt_export_image_is_null"]
@@ -142,7 +142,7 @@ pub mod qobject {
     }
 
     unsafe extern "C++" {
-        include!("spectacle-qt/core_factory.h");
+        include!("spectacle-qt/cpp/core_factory.h");
         #[cxx_name = "spectacle_qt_inline_message_push"]
         fn inline_message_push(
             text: &QString,

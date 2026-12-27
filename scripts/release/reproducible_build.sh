@@ -3,7 +3,7 @@
 # Reconstrói o binário e o tarball duas vezes com SOURCE_DATE_EPOCH fixo e
 # compara SHA-256.
 set -euo pipefail
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1767225600}"
 export CARGO_TARGET_DIR="$repo_root/target/repro"

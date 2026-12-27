@@ -5,7 +5,7 @@
 # rollback (remove spectacle-rs, reinstala spectacle C++ 6.8.x) e valida que
 # binário/hash C++ e spectaclerc sobrevivem.
 set -euo pipefail
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 if ! command -v docker >/dev/null 2>&1; then
     echo "cutover_probe=blocked(docker ausente; rodar em host com Docker ou Arch descartável)"

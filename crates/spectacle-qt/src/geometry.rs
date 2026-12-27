@@ -29,7 +29,7 @@ pub mod qobject {
     }
 
     unsafe extern "C++" {
-        include!("spectacle-qt/screens_shim.h");
+        include!("spectacle-qt/cpp/screens_shim.h");
         #[cxx_name = "spectacle_qt_screens_rect"]
         fn screens_rect(logical: bool) -> QRectF;
     }

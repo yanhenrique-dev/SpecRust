@@ -71,7 +71,7 @@ pub mod qobject {
     }
 
     unsafe extern "C++" {
-        include!("spectacle-qt/core_factory.h");
+        include!("spectacle-qt/cpp/core_factory.h");
         #[cxx_name = "spectacle_qt_create_video_platform_object"]
         fn create_video_platform_object() -> usize;
         #[cxx_name = "spectacle_qt_destroy_video_platform_object"]
@@ -147,7 +147,7 @@ pub mod qobject {
     }
 
     unsafe extern "C++" {
-        include!("spectacle-qt/annotation_shim.h");
+        include!("spectacle-qt/cpp/annotation_shim.h");
         #[cxx_name = "spectacle_qt_annotation_new_capture_from_file"]
         fn annotation_new_capture_from_file(path: &QString) -> bool;
         #[cxx_name = "spectacle_qt_annotation_new_capture_from_image"]
@@ -161,7 +161,7 @@ pub mod qobject {
     }
 
     unsafe extern "C++" {
-        include!("spectacle-qt/ocr_shim.h");
+        include!("spectacle-qt/cpp/ocr_shim.h");
         #[cxx_name = "spectacle_qt_ocr_init"]
         fn ocr_init(configured_languages: &QStringList);
         #[cxx_name = "spectacle_qt_ocr_set_languages"]
@@ -177,7 +177,7 @@ pub mod qobject {
     }
 
     unsafe extern "C++" {
-        include!("spectacle-qt/qlocale_shim.h");
+        include!("spectacle-qt/cpp/qlocale_shim.h");
         #[cxx_name = "qt_locale_native_language_name"]
         fn locale_native_language_name(iso_code: &QString) -> QString;
         #[cxx_name = "qt_locale_language_name"]

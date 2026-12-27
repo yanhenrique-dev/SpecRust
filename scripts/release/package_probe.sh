@@ -2,7 +2,7 @@
 # F8.4/F8.6: probe de empacotamento — install/uninstall + smoke QML do binário
 # instalado; tarball reprodutível; .deb via ar; pacote Arch real via makepkg.
 set -euo pipefail
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 binary="${1:-$repo_root/target/debug/spectacle}"
 work="$(mktemp -d)"
