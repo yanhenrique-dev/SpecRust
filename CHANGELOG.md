@@ -1,16 +1,44 @@
 # Changelog — spectacle-rs
 
-## [2.0.0] — base Spectacle 6.8.80 (migração Rust/Trilha A)
+## [2.1.0] — 2026-12-27 (base Spectacle 6.8.80)
 
-- **F0–F2:** workspace Rust, ADRs 0001–0013, domínio/geometria/filename, config KConfig + 5 migrações, captura KWin ScreenShot2/3 e XCB.
-- **F3–F6:** casca QML/Kirigami via CXX-Qt, exportação/KIO/clipboard/impressão/QR/Purpose/DnD, gravação KPipeWire, OCR Tesseract e anotação KQuickImageEditor.
-- **F7:** CLI compatível (`spectacle-cli`), D-Bus `org.kde.Spectacle`/instância única/desktop actions (`spectacle-ipc`), `KGlobalAccel`, SettingsDialog completo (General/Image/Video/Shortcuts), notificações/notifyrc, Unity Launcher, locales (58 `.po`), AppStream e auditoria de configuração.
-- **F8:** `AppActor` puro, binário/main `spectacle`, captura KWin/fake→viewer/export, gravação, instalador/tarball/cutover-rollback, PKG assets e workflows de CI/release.
-- **F9.7 (QA/cutover):** CI e release workflow reais no GitHub Actions em container Arch Linux (Qt 6.12/KF6 + `lld`; runs `52053792457`, `52058251515`, `52061301742`, release `52061310559`) cobrindo fmt/clippy/test `--all-targets`, build reproduzível, tarball/`.deb`/SBOM/SHA-256, release/package/KWin live/KWin multi-output/CAP probes; Flatpak real completo (`org.kde.Platform/Sdk//6.12` + `rust-stable//26.08` + `cargo-sources.json` offline + módulos `kColorPicker`, `KPipeWire`, `layer-shell-qt`, `kquickimageeditor`, `leptonica`, `tesseract`; `flatpak_probe=ok`, sem stubs, viewer offscreen + imports QML + OCR `eng`, bundle 97.891.648 bytes); KWin Wayland virtual com 2 saídas (`screens=2`, `AllScreens` 640×200 com `subGeometryList`, `AllScreensScaled`, overlay 2 telas + crop 120×80; `spectacle_qt_main_shutdown` elimina crash de teardown); cutover/rollback Arch real via pacman (`epoch=2`, `provides/conflicts/replaces spectacle`, `scripts/cutover_probe.sh`: C++ 1:6.8.4-1 → spectacle-rs 2:2.0.0-1 → rollback C++ 6.8.4 com SHA/versão/`spectaclerc` preservados); `build.rs` portável para `/app` Flatpak e headers Qt; `annotation_selftest` stub sem KQuickImageEditor; logs `f9-{ci,release}-github.log`, `f9-{flatpak,kwin-multioutput,cutover}-probe.log`, `f84-{package,release,rollback}-probe.log`; workspace **482 testes**. Publicação oficial: tag `v2.0.0` (commit `c2fbd48`) disparou o release workflow real (run `52068283609`, `success`) criando o GitHub Release `https://github.com/yanhenrique-dev/spectacle-rust/releases/tag/v2.0.0` com tarball, `.deb`, pacote Arch (`spectacle-rs-2_2.0.0-1-x86_64.pkg.tar.zst`, `:` renomeado para `_` por restrição do GitHub; epoch preservado no `.PKGINFO`), SBOM, `SHA256SUMS`, bundle Flatpak e checksums — todos baixados e verificados (`f9-release-published.log`); CI do commit `c2fbd48` verde (run `52068280737`).
-- **F9.6 (CAP 36/36, matriz 495/495):** seleção real de backend (override `SPECTACLE_IMAGE_PLATFORM` → KWin ScreenShot3/2 → XCB em X11 real → Null), guarda Wayland/KWin no main (background/`--dbus` exit 1; GUI diálogo), modos/shutters reais aplicados ao `ImagePlatform` QML e ao `AppActor` (Null 63/3, XCB 93/3/95/3, KWin 77/1/111/1; labels “Select Window”/“Window Under Cursor”), `KWinBackend` validado contra mock D-Bus ScreenShot3 (16/0) e ScreenShot2 (15/0) incluindo flags/options, fd/metadados, `Error.Cancelled`, timeout 4 s/60 s, composição multi-monitor por tela com `logicalXY`/`subGeometryList`/DPR, XCB E2E em Xvfb com fixture de janelas/transients/cursor XFixes/sombra/clip por stacking order e cliques reais (botões 1/2/3/roda), atraso com título `N seconds`/progresso/Unity Launcher 19 sinais/minimiza-hide-restore/mínimos 50 ms XCB e 200 ms Plasma antigo, metadados propagados até `ExportManager`/`scaledImageFromSubGeometry` (PNG 160×100; `export_probe` **150/0**), cancelamento e erro por start mode (D-Bus `ScreenshotFailed`, background, GUI inline) e `--nonotify` aplicado ao `ExportManager`; `cap_probe.sh`/`cap-probe.log`, KWin live `CaptureScreen` + `--scaled`, workspace **482 testes**, fmt/clippy limpos.
-- **F9.5 (OVL 38/38):** overlay de captura com uma janela por tela filtrada pela interseção com a imagem no modo imagem (todas as telas em vídeo), flags frameless/sem sombra/`ExpandedClientAreaHint` e `xdg_toplevel=region-editor`; overlay de gravação de região com input transparente, always-on-top e LayerShellQt (`LayerOverlay`, âncoras completas, `exclusiveZone=-1`, keyboard none, `closeOnDismissed`) persistente durante a gravação e fechado ao finalizar; contorno tracejado/barras ocultas/máscaras transparentes validados no `overlay_probe` **84/0**; KWin live com `region overlay shown/prepared/closed` e `kwin_screencast_region=ok`.
-- **F9.4 (REC 38/38):** overlay de gravação Region em modo vídeo (RecordAction → rect → `start_region_recording`), streams KWin reais `stream_output`/`stream_region`/`stream_window` (Screen 320×200, Region 120×80, Window 320×200 em VP9 WebM), minimização de janelas intersectantes preservando o Spectacle, áudio gated por formato, saída local/template em workspace `Spectacle.XXXXXX` (com validação de URL/extensão), bandeja SNI com ícones WebP started/pulse/static + fallback `media-record` e clique para finalizar, locker de event loop/limpeza de recursos (`AppActor::recording_finished`), ativação durante gravação finalizando e erro X11 “Screen recording is not available on X11.”; `export_probe` **147/0**, `spectacle-record-kwin` **45 testes**, `spectacle-app` **17 testes**, `f84-kwin-live-probe.log` e `spectacle-main-probe.log` atualizados.
-- **F9.3 (UID 24/24, UIV 36/36):** `pages_probe` ampliado para **161 checagens** (DialogPage e ViewerPage completos: abas/Recording sem suporte, tooltips e acessibilidade, DelaySpinBox 0–99 s/2 casas, `Cancel (N seconds)` com progresso e cancelamento real do atraso no main, ações imagem/vídeo/OCR, menus `ButtonMenu`/`down`, zoom/Ctrl+wheel/pinch/atalhos, drag/DnD e cursores, inline messages ancoradas, RTL, títulos Timer/Unsaved/Saved/Modified/Previous/default, atalhos de janela e erro de captura em DialogPage com mensagem inline); `CaptureWindow` com registro de todas as janelas separado do overlay; `TextContextMenuConnection` nos campos de templates/atalhos/zoom/stroke/número; `f82_main_probe.sh` cobre cancelamento do atraso, `launchAction=DoNotTakeScreenshot` e `SPECTACLE_ERROR_VIEWER`; workspace **463 testes**.
-- **F9.2 (EXP 46/46):** defaults do primeiro uso traduzidos e persistidos uma única vez (pastas/templates de imagem e vídeo), matriz de qualidade por formato detectada nos testes, CopyPath de URL remota em imagem/vídeo e títulos do viewer `Unsaved*` → nome do arquivo salvo.
-- **F9.1 (OVL 35/38):** probe do overlay ampliado para 80 checagens (máscaras, contorno/DPR, alças, lupa, labels, dicas, barras/ações, posicionamento/colisão, drag/z-order, cancelar preservando viewer, RTL) e atalhos de janela Escape/Preferences/Ctrl+N/F1 em `CaptureWindow`; `annotation_probe` cobre a dica do CropTool (72/0).
-- **F8.6:** build reproduzível (toolchain 1.100.0 + `vendor/qt-build-utils`), 10 arquivos de licenças de terceiros + auditoria de 163 crates, `makepkg` real, `.deb` via `ar`, release probe com SBOM/checksums/smoke offscreen+X11, rollback testado com `kreadconfig6`, overlay de região recortando imagem real e validação ao vivo KWin→PipeWire (captura ScreenShot2 e gravação VP9 em KWin virtual headless); correção do tick de início/fim de gravação e do `ExportManager` em `--dbus`.
+### Adicionado
+
+- **AppImage autocontido** (`spectacle-rs-2.1.0-x86_64.AppImage`) com Qt 6, KF6,
+  QML/Kirigami, KPipeWire, KQuickImageEditor, Tesseract e dados de OCR `eng`/`por`;
+  publicado no GitHub Release com checksum SHA-256.
+- **Logo do projeto** (`assets/logo.png`) aplicado aos ícones do aplicativo
+  (16–1024 px) e ao README.
+- **QA virtual reproduzível** (`scripts/qa_env_setup.sh` e
+  `scripts/qa_env_probe.sh`): KWin 6.8.80+ compilado com ScreenShot3 real,
+  2 saídas Wayland em DPR fracionário 1.5, overlay de região multi-tela, áudio
+  real via PipeWire (system audio e microfone) e X11 com 2 monitores RandR e DPR
+  1.5. Log em `fixtures/qa/qa-env-probe.log`.
+- **ScreenShot3 validado ao vivo**: captura e gravação E2E em KWin master
+  (`backend=kwin-screenshot3 version=ScreenShot3`), com fallback ScreenShot2
+  mantido para KWin 6.8.x. O log de plataforma agora informa `kwin_backend`.
+- Novos scripts de QA e empacotamento: `scripts/appimage_probe.sh`,
+  `scripts/qa_env_setup.sh`, `scripts/qa_env_probe.sh` e
+  `packaging/build_appimage.sh`.
+- CI/release passam a gerar e anexar o AppImage; `scripts/package_probe.sh`
+  exporta o pacote Arch para o artefato.
+
+### Corrigido e melhorado
+
+- Encerramento limpo das janelas de captura no teardown QML/QSG (corrige crash
+  intermitente com múltiplos overlays).
+- Build portável para Flatpak (`/app`) e detecção de headers/bibliotecas Qt/KF6;
+  `lld` no container Arch para link dos initializers CXX-Qt.
+- Pacote Arch com epoch `2`, `provides/conflicts/replaces` de `spectacle` e
+  asset renomeado (`:` → `_`) para compatibilidade com o GitHub.
+- Repositório organizado: documentação de migração/status removida, README
+  reescrito para usuários e instaladores, licença do workspace alinhada a
+  GPL-2.0-or-later.
+
+## [2.0.0] — 2026-12-27 (base Spectacle 6.8.80)
+
+- Primeira versão estável em Rust + QML/CXX-Qt com paridade funcional com o
+  KDE Spectacle 6.8.80: captura KWin ScreenShot3/2 e XCB, anotações, OCR,
+  exportação/compartilhamento/impressão, gravação PipeWire/FFmpeg com áudio,
+  CLI, D-Bus, atalhos globais, configurações, 58 idiomas, empacotamento Arch,
+  Debian, tarball, Flatpak e build reproduzível.

@@ -5,7 +5,7 @@
 
 ## Decisão
 
-Detectar `org.kde.KWin.ScreenShot3`; se ausente, usar `org.kde.KWin.ScreenShot2`. O snapshot 6.8.80 usa ScreenShot3, mas o KWin 6.8.4 local só expõe ScreenShot2 (spike `spikes/kwin-shot` capturou área 64×64 e tela 1920×1080 com metadados `format=16`, `stride`, `scale`, `screen`).
+Detectar `org.kde.KWin.ScreenShot3`; se ausente, usar `org.kde.KWin.ScreenShot2`. O snapshot 6.8.80 usa ScreenShot3, mas o KWin 6.8.4 local só expõe ScreenShot2 (o spike inicial capturou área 64×64 e tela 1920×1080 com metadados `format=16`, `stride`, `scale`, `screen`).
 
 ## Justificativa / evidência
 

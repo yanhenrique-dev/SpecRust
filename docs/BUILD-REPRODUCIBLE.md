@@ -1,6 +1,6 @@
-# Build reproduzível — PKG-01
+# Build reproduzível
 
-O binário `spectacle` e o tarball `spectacle-rs-2.0.0-<arch>.tar.gz` podem ser
+O binário `spectacle` e o tarball `spectacle-rs-2.1.0-<arch>.tar.gz` podem ser
 reconstruídos de forma bit-a-bit idêntica com a toolchain fixa do repositório.
 
 ## O que é fixado
@@ -33,19 +33,18 @@ scripts/reproducible_build.sh
 O script reconstrói o binário do zero, força a recompilação dos crates do
 workspace e compara SHA-256 dos dois binários e de dois tarballs independentes.
 O workflow `.github/workflows/release.yml` executa o mesmo script antes de gerar
-o `.deb`, o SBOM e os checksums.
+o `.deb`, o AppImage, o SBOM e os checksums.
 
 ## Evidência
 
-`fixtures/spikes/f84-reproducible-build.log` (execução local, Arch Linux,
-Qt 6.12.1, KF6 6.33.0):
+execução local em Arch Linux (Qt 6.12.1, KF6 6.33.0):
 
 - `toolchain=1.100.0`, `cargo_lock_versioned=1`
 - `binary_hash_1 = binary_hash_2` → `binary_reproducible=1`
 - `tarball_hash_1 = tarball_hash_2` → `tarball_reproducible=1`
 - `reproducible_result binary=1 tarball=1`
 
-Os hashes completos ficam no log da execução. O `SOURCE_DATE_EPOCH` também é
+Os hashes completos ficam em `fixtures/qa/reproducible-build.log`. O `SOURCE_DATE_EPOCH` também é
 usado por `packaging/build_deb.sh` (mtime/owner/ordem fixos em
 `control.tar.gz`/`data.tar.gz`) e por `packaging/build_tarball.sh`.
 
