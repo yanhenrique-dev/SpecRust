@@ -8,4 +8,5 @@ pub mod clipboard;
 pub mod config;
 pub mod export;
 pub mod i18n;
+pub mod notifications;
 pub mod ocr;

@@ -6,7 +6,7 @@
 
 <p align="center">
   Captura de tela e gravação de tela para KDE Plasma (Wayland) e X11,<br>
-  reimplementado em Rust com interface QML/Kirigami.
+  em Rust; interface em migração de QML/Kirigami (CXX-Qt) para Rust puro + GPUI.
 </p>
 
 <p align="center">
@@ -24,14 +24,18 @@ identidade própria: app ID e D-Bus `org.specrust.SpecRust`, binário `specrust`
 arquivo de configuração `specrustrc` e variáveis de ambiente `SPECRUST_*`.
 Por ser um rebrand completo, pode conviver com o pacote C++ `spectacle`.
 
-O núcleo é escrito em Rust e a interface usa QML/Kirigami via CXX-Qt. Em
-migração na branch `rewrite/pure-rust-gpui`, o novo crate `crates/specrust-gpui`
-implementa a aplicação em Rust puro + GPUI (sem Qt/C++/CMake): CLI, config
+O núcleo é escrito em Rust. O app atual (`crates/specrust-qt`) usa interface
+QML/Kirigami via CXX-Qt e concentra a paridade completa, incluindo gravação de
+vídeo. Na branch `rewrite/pure-rust-gpui`, o crate `crates/specrust-gpui`
+implementa o app em Rust puro + GPUI (sem Qt/C++/CMake): CLI, config
 `specrustrc`, i18n gettext `.mo`, captura KWin/XCB/Wayland (ScreenShot3 real),
-exportação local, OCR via Tesseract CLI (com cópia para a área de
-transferência), editor de anotações/recorte, configurações editáveis e janela
-GPUI; probes em `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh` e
-`gpui_x11_probe.sh`.
+exportação local, visualizador com anotações/recorte/desfazer, seleção de
+região, OCR via Tesseract CLI (cópia automática para a área de transferência,
+notificação e abertura em editor), cópia de imagem, configurações editáveis e
+notificações desktop. A gravação de vídeo e as integrações finais (bandeja,
+impressão/QR/Purpose e atalhos globais) ainda estão sendo portadas para o app
+GPUI. Probes do app GPUI: `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`,
+`gpui_x11_probe.sh` e `scripts/release/appimage_gpui_probe.sh`.
 
 A captura
 usa `org.kde.KWin.ScreenShot3` com fallback para `ScreenShot2` no Plasma/KWin e
@@ -56,16 +60,30 @@ incluindo áudio do sistema e microfone.
 
 ## Instalação
 
-Os instaláveis são publicados em
-[Releases](https://github.com/yanhenrique-dev/SpecRust/releases/latest):
-AppImage, tarball genérico, `.deb`, pacote Arch, SBOM e checksums. O Flatpak
-não é distribuído por enquanto (o manifest e o probe de build seguem no
+A release publicada mais recente é a **v2.1.0** (`spectacle-rs`). A série
+**3.0.0 SpecRust** com interface Qt/QML está preparada no repositório, mas a
+publicação foi pausada durante a migração para Rust puro + GPUI; o Flatpak não
+é distribuído por enquanto (o manifest e o probe de build seguem no
 repositório para desenvolvimento).
 
-### AppImage (recomendado)
+Para gerar e validar localmente o AppImage do app **Rust puro + GPUI** (sem
+Qt/C++/CMake), com dados OCR `eng`/`por` e desktop próprio:
 
-O AppImage é autocontido (Qt 6, KF6, QML, KPipeWire, KQuickImageEditor,
-Tesseract e dados de OCR `eng`/`por`):
+```bash
+cargo build --release -p specrust-gpui --bin specrust-gpui
+scripts/release/appimage_gpui_probe.sh target/dist target/release/specrust-gpui
+```
+
+O pacote sai em `target/dist/specrust-3.0.0-x86_64.AppImage` com `.sha256`; o
+probe confere versão, conteúdo extraído, captura fake `--background` e
+visualizador headless. O AppImage GPUI depende do stack gráfico do host
+(Vulkan/EGL, Wayland/X11, fontconfig) e usa Tesseract do sistema ou os dados
+embutidos.
+
+### AppImage Qt/QML (em preparação para 3.0.0)
+
+O AppImage do app Qt/QML é autocontido (Qt 6, KF6, QML, KPipeWire,
+KQuickImageEditor, Tesseract e dados de OCR `eng`/`por`):
 
 ```bash
 chmod +x specrust-3.0.0-x86_64.AppImage
@@ -166,6 +184,7 @@ A suíte completa roda com um comando:
 ```bash
 scripts/test_all.sh                 # unit, qt, cli, scripts, kwin, packaging, repro, appimage
 scripts/test_all.sh --groups qt,kwin
+scripts/test_all.sh --groups gpui    # fmt/clippy/test GPUI + smoke + KWin/X11 + AppImage GPUI
 scripts/test_all.sh --list
 ```
 
@@ -200,12 +219,13 @@ Scripts individuais:
 | `scripts/qa/cap_probe.sh` | Seleção de backend, modos, atraso, cancelamento/erro, XCB em Xvfb e mock D-Bus ScreenShot3/ScreenShot2. |
 | `scripts/qa/overlay_probe.sh`, `i18n_probe.sh`, `sys_probe.sh`, `f82_main_probe.sh`, `dual_run_probe.sh` | Probes específicos de overlay, internacionalização, sessão/log, binário principal e paridade com o C++. |
 | `scripts/qa/qa_env_setup.sh` / `qa_env_probe.sh` | Ambiente virtual de QA (KWin master, Xorg dummy, PipeWire). |
-| `scripts/release/appimage_probe.sh` | Build do AppImage, smoke offscreen, OCR embutido e (opcional) container limpo. |
+| `scripts/release/appimage_probe.sh` | Build do AppImage Qt/QML, smoke offscreen, OCR embutido e (opcional) container limpo. |
+| `scripts/release/appimage_gpui_probe.sh` | Build e smoke do AppImage Rust puro + GPUI: versão, conteúdo extraído (desktop/ícone/tessdata/AppRun), captura fake e visualizador headless. |
 | `scripts/release/flatpak_probe.sh` | Build/instalação/execução do Flatpak e bundle `.flatpak`. |
 | `scripts/release/package_probe.sh` | Destroot, tarball determinístico, `.deb`, `makepkg` Arch e manifesto. |
 | `scripts/release/release_probe.sh` / `scripts/release/reproducible_build.sh` | SBOM, checksums, smoke X11/offscreen e build reproduzível. |
 | `scripts/release/cutover_probe.sh` / `rollback_probe.sh` | Coexistência/rollback do pacote Arch `specrust` com pacman real. |
-| `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`, `gpui_x11_probe.sh` | Smoke do app Rust puro/GPUI e E2E KWin ScreenShot3 (2 saídas, DPR 1.5) e X11 Xorg dummy (2 monitores, DPR 1.5). |
+| `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`, `gpui_x11_probe.sh` | Smoke do app Rust puro/GPUI e E2E KWin ScreenShot3 (2 saídas, DPR 1.5) e X11 Xorg dummy (2 monitores, DPR 1.5); grupo `gpui` do `test_all.sh` agrega tudo com o AppImage GPUI. |
 
 Logs das últimas execuções ficam em `fixtures/qa/`. O workflow
 `.github/workflows/ci.yml` roda `fmt`, `clippy`, `cargo test --workspace
@@ -227,7 +247,7 @@ AppImage, SBOM e checksums em tags `v*`. A fronteira C++/Rust está descrita em
 | `crates/specrust-record`, `-kwin` | Formatos/estado de gravação e screencast KWin/PipeWire. |
 | `crates/specrust-app` | Ator de aplicação e keepalive. |
 | `crates/specrust-qt` | Binário `specrust`, ponte CXX-Qt e QML/Kirigami em `src/`/`qml/`; cola C++ e harnesses em `cpp/` (ver `docs/CPP-GLUE.md`). |
-| `crates/specrust-gpui` | Aplicação em migração para Rust puro + GPUI (sem Qt/C++/CMake): CLI, config, i18n `.mo`, captura KWin/XCB, exportação, OCR e janela. |
+| `crates/specrust-gpui` | Aplicação em migração para Rust puro + GPUI (sem Qt/C++/CMake): CLI, config, i18n `.mo`, captura KWin/XCB, exportação, OCR, clipboard/notificações, editor de anotações/recorte, região e configurações. |
 | `assets/` | Logo do projeto. |
 | `packaging/` | Ícones, `.desktop`, AppStream, traduções, D-Bus/systemd, Flatpak, PKGBUILD e scripts de pacote. |
 | `scripts/` | Runner `test_all.sh`, helpers de build e de geração de SBOM/licenças; `qa/` (probes de comportamento) e `release/` (empacotamento, reproducibilidade, Flatpak/AppImage/cutover). |
@@ -242,10 +262,13 @@ AppImage, SBOM e checksums em tags `v*`. A fronteira C++/Rust está descrita em
   6.8.x usa automaticamente o fallback `ScreenShot2`.
 - O `.deb` não embute Qt/KF6; para sistemas sem essas bibliotecas prefira o
   AppImage.
+- O app GPUI em migração ainda não grava vídeo nem integra bandeja, atalhos
+  globais, impressão/QR/Purpose; use o app Qt/QML para esses fluxos até a
+  paridade.
 - O QA em hardware físico (multi-monitor real, DPR fracionário de painel e placa
   de áudio física) deve ser repetido em uma máquina com GPU/áudio reais; o
   ambiente virtual cobre Wayland com 2 saídas, X11 com 2 monitores e áudio via
-  PipeWire.
+  PipeWire. O bloqueio atual está em `fixtures/qa/f9-hardware-blocked.log`.
 
 ## Créditos e licença
 

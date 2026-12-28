@@ -1,6 +1,7 @@
 //! UI GPUI 0.3 (substitui QML/Kirigami + cxx-qt).
 use std::cell::Cell;
 use std::path::PathBuf;
+use std::process::Stdio;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -12,7 +13,7 @@ use gpui::{
     prelude::*, px, quad, rgb, size,
 };
 use gpui_platform::application;
-use specrust_config::Settings;
+use specrust_config::{ClipboardGroup, Settings};
 use specrust_domain::CaptureMode;
 
 use crate::annotate::{self, DEFAULT_STROKE_WIDTH, ShapeTool};
@@ -21,10 +22,39 @@ use crate::config as app_config;
 use crate::export;
 use crate::i18n;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AutoCapturePolicy {
+    pub include_pointer: bool,
+    pub include_decorations: bool,
+    pub include_shadow: bool,
+    pub save: bool,
+    pub copy_image: bool,
+    pub copy_path: bool,
+    pub no_notify: bool,
+}
+
+impl AutoCapturePolicy {
+    pub fn from_settings(settings: &Settings) -> Self {
+        Self {
+            include_pointer: settings.gui.include_pointer,
+            include_decorations: settings.gui.include_decorations,
+            include_shadow: settings.gui.include_shadow,
+            save: settings.general.auto_save_image,
+            copy_image: settings.general.clipboard_group == ClipboardGroup::PostScreenshotCopyImage,
+            copy_path: settings.general.clipboard_group
+                == ClipboardGroup::PostScreenshotCopyLocation,
+            no_notify: false,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub enum Startup {
     Dialog,
-    AutoCapture(i32),
+    AutoCapture {
+        grab_mode: i32,
+        policy: AutoCapturePolicy,
+    },
     EditExisting(PathBuf),
 }
 
@@ -191,6 +221,7 @@ pub struct SpecRustApp {
     stage_bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
     region_pending: bool,
     ocr_available: Vec<String>,
+    pending_policy: Option<AutoCapturePolicy>,
 }
 
 fn displayed_image_rect(
@@ -282,10 +313,14 @@ impl SpecRustApp {
             stage_bounds: Rc::new(Cell::new(None)),
             region_pending: false,
             ocr_available: crate::ocr::available_languages(None),
+            pending_policy: None,
         };
         match startup {
             Startup::Dialog => {}
-            Startup::AutoCapture(grab_mode) => app.do_capture(grab_mode),
+            Startup::AutoCapture { grab_mode, policy } => {
+                app.pending_policy = Some(policy);
+                app.do_capture(grab_mode);
+            }
             Startup::EditExisting(path) => match export::load_image_file(&path) {
                 Ok(loaded) => {
                     match render_image_from_rgba(loaded.width, loaded.height, &loaded.rgba) {
@@ -313,15 +348,31 @@ impl SpecRustApp {
     }
 
     fn do_capture(&mut self, grab_mode: i32) {
-        let pointer = self.settings.gui.include_pointer;
-        let decorations = self.settings.gui.include_decorations;
-        let shadow = self.settings.gui.include_shadow;
-        let result: Result<CaptureFrame, _> =
-            capture::capture(grab_mode, pointer, decorations, shadow);
+        let policy = self
+            .pending_policy
+            .take()
+            .unwrap_or_else(|| AutoCapturePolicy::from_settings(&self.settings));
+        let result: Result<CaptureFrame, _> = capture::capture(
+            grab_mode,
+            policy.include_pointer,
+            policy.include_decorations,
+            policy.include_shadow,
+        );
         match result {
             Ok(frame) => match render_image_from_rgba(frame.width, frame.height, &frame.rgba) {
                 Ok(render) => {
                     let title = frame.title.clone();
+                    let result_line = format!(
+                        "SPECRUST_MAIN_CAPTURE_RESULT backend={} ok=true width={} height={} scale={} logical={},{} sub_geometries={} screen={} viewer=true output=",
+                        frame.backend,
+                        frame.width,
+                        frame.height,
+                        frame.scale,
+                        frame.logical_x,
+                        frame.logical_y,
+                        frame.sub_geometries_string(),
+                        frame.screen.as_deref().unwrap_or("")
+                    );
                     self.image = Some(DisplayedImage {
                         width: frame.width,
                         height: frame.height,
@@ -329,6 +380,7 @@ impl SpecRustApp {
                         render,
                         title,
                     });
+                    eprintln!("{result_line}");
                     self.page = Page::Viewer;
                     self.error = None;
                     self.ocr_text = None;
@@ -350,10 +402,82 @@ impl SpecRustApp {
                             frame.backend, frame.width, frame.height, frame.scale
                         )
                     });
+                    self.apply_capture_policy(policy);
                 }
                 Err(error) => self.error = Some(error),
             },
             Err(error) => self.error = Some(format!("Falha na captura: {error}")),
+        }
+    }
+
+    fn apply_capture_policy(&mut self, policy: AutoCapturePolicy) {
+        if !policy.save && !policy.copy_image && !policy.copy_path {
+            return;
+        }
+        let Some((rgba, width, height)) = self
+            .image
+            .as_ref()
+            .map(|image| (image.rgba.clone(), image.width, image.height))
+        else {
+            return;
+        };
+        let settings = self.settings.clone();
+        let mut messages = Vec::new();
+        let mut saved_path: Option<PathBuf> = None;
+        if policy.save {
+            match export::save_image(&rgba, width, height, &settings, None) {
+                Ok(path) => {
+                    if !policy.no_notify {
+                        let _ = crate::notifications::notify(
+                            "Captura salva",
+                            &format!("Salvo em {}", path.display()),
+                        );
+                    }
+                    messages.push(format!("Salvo em {}", path.display()));
+                    saved_path = Some(path);
+                }
+                Err(error) => {
+                    self.error = Some(error);
+                    return;
+                }
+            }
+        }
+        if policy.copy_image {
+            match crate::clipboard::copy_image(&rgba, width, height) {
+                Ok(()) => {
+                    if !policy.no_notify {
+                        let _ = crate::notifications::notify(
+                            "Captura copiada",
+                            "Imagem copiada para a área de transferência",
+                        );
+                    }
+                    messages.push("Imagem copiada".to_string());
+                }
+                Err(error) => {
+                    self.error = Some(format!("Falha ao copiar imagem: {error}"));
+                }
+            }
+        }
+        if policy.copy_path {
+            match &saved_path {
+                Some(path) => {
+                    let text = path.to_string_lossy().into_owned();
+                    match crate::clipboard::copy_text(&text) {
+                        Ok(()) => messages.push(format!("Caminho copiado: {text}")),
+                        Err(error) => {
+                            self.error = Some(format!("Falha ao copiar caminho: {error}"));
+                        }
+                    }
+                }
+                None => {
+                    self.error = Some(
+                        "Não há caminho salvo para copiar (salve a imagem primeiro)".to_string(),
+                    );
+                }
+            }
+        }
+        if self.error.is_none() && !messages.is_empty() {
+            self.status = Some(messages.join(" • "));
         }
     }
 
@@ -762,8 +886,19 @@ impl SpecRustApp {
                             app.status =
                                 Some(format!("OCR ({}) não reconheceu texto", active.join("+")));
                         } else {
-                            app.ocr_text = Some(text);
-                            app.status = Some(format!("OCR concluído ({})", active.join("+")));
+                            let copied = crate::clipboard::copy_text(&text).is_ok();
+                            app.ocr_text = Some(text.clone());
+                            app.status = Some(if copied {
+                                format!("OCR concluído ({}) • texto copiado", active.join("+"))
+                            } else {
+                                format!("OCR concluído ({})", active.join("+"))
+                            });
+                            let preview: String = text.chars().take(120).collect();
+                            let _ = crate::notifications::notify("OCR concluído", preview.trim());
+                            if app.settings.general.close_after_ocr {
+                                cx.quit();
+                                return;
+                            }
                         }
                     }
                     Err(error) => {
@@ -795,6 +930,51 @@ impl SpecRustApp {
             Err(error) => {
                 self.status = None;
                 self.error = Some(format!("Falha ao copiar texto: {error}"));
+            }
+        }
+        cx.notify();
+    }
+
+    fn on_open_ocr_text(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        let Some(text) = self.ocr_text.clone() else {
+            return;
+        };
+        if text.is_empty() {
+            self.error = Some("Nenhum texto reconhecido para abrir".to_string());
+            cx.notify();
+            return;
+        }
+        let timestamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_secs())
+            .unwrap_or(0);
+        let path = std::env::temp_dir().join(format!(
+            "specrust_ocr_{}_{}.txt",
+            std::process::id(),
+            timestamp
+        ));
+        match std::fs::write(&path, &text) {
+            Ok(()) => match std::process::Command::new("xdg-open")
+                .arg(&path)
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+            {
+                Ok(_) => {
+                    self.error = None;
+                    self.status = Some(format!("Texto salvo em {}", path.display()));
+                }
+                Err(error) => {
+                    self.status = None;
+                    self.error = Some(format!(
+                        "Texto salvo em {} (falha ao abrir editor: {error})",
+                        path.display()
+                    ));
+                }
+            },
+            Err(error) => {
+                self.status = None;
+                self.error = Some(format!("Falha ao gravar texto do OCR: {error}"));
             }
         }
         cx.notify();
@@ -838,6 +1018,18 @@ impl SpecRustApp {
                             .hover(|style| style.bg(rgb(0x1d4ed8)))
                             .on_click(cx.listener(Self::on_copy_ocr))
                             .child("Copiar texto"),
+                    )
+                    .child(
+                        div()
+                            .id("ocr-open-editor")
+                            .px_3()
+                            .py_1()
+                            .rounded_md()
+                            .bg(rgb(0x2a2f38))
+                            .cursor_pointer()
+                            .hover(|style| style.bg(rgb(0x3a414d)))
+                            .on_click(cx.listener(Self::on_open_ocr_text))
+                            .child("Abrir em editor"),
                     )
                     .child(
                         div()
@@ -889,10 +1081,45 @@ impl SpecRustApp {
         };
         match export::save_image(&image.rgba, image.width, image.height, &self.settings, None) {
             Ok(path) => {
+                let _ = crate::notifications::notify(
+                    "Captura salva",
+                    &format!("Salvo em {}", path.display()),
+                );
                 self.status = Some(format!("Salvo em {}", path.display()));
                 self.error = None;
+                if self.settings.gui.quit_after_save_copy_export {
+                    cx.quit();
+                    return;
+                }
             }
             Err(error) => self.error = Some(error),
+        }
+        cx.notify();
+    }
+
+    fn on_copy_image(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        let Some(image) = self.image.as_ref() else {
+            self.error = Some("Nenhuma imagem para copiar".to_string());
+            cx.notify();
+            return;
+        };
+        match crate::clipboard::copy_image(&image.rgba, image.width, image.height) {
+            Ok(()) => {
+                self.error = None;
+                self.status = Some("Imagem copiada para a área de transferência".to_string());
+                let _ = crate::notifications::notify(
+                    "Captura copiada",
+                    "Imagem copiada para a área de transferência",
+                );
+                if self.settings.gui.quit_after_save_copy_export {
+                    cx.quit();
+                    return;
+                }
+            }
+            Err(error) => {
+                self.status = None;
+                self.error = Some(format!("Falha ao copiar imagem: {error}"));
+            }
         }
         cx.notify();
     }
@@ -1151,6 +1378,18 @@ impl SpecRustApp {
                                     .hover(|style| style.bg(rgb(0x1d4ed8)))
                                     .on_click(cx.listener(Self::on_save))
                                     .child(i18n::tr("Save")),
+                            )
+                            .child(
+                                div()
+                                    .id("viewer-copy-image")
+                                    .px_3()
+                                    .py_1()
+                                    .rounded_md()
+                                    .bg(rgb(0x2a2f38))
+                                    .cursor_pointer()
+                                    .hover(|style| style.bg(rgb(0x3a414d)))
+                                    .on_click(cx.listener(Self::on_copy_image))
+                                    .child("Copiar imagem"),
                             )
                             .child(
                                 div()

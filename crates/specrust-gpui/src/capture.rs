@@ -10,7 +10,7 @@ use specrust_capture::{
 use specrust_capture_kwin::KWinBackend;
 use specrust_capture_xcb::XcbBackend;
 use specrust_cli::platform::{ImagePlatform, select_image_platform};
-use specrust_domain::CaptureMode;
+use specrust_domain::{CaptureMode, GrabMode};
 use wayland_client::globals::{GlobalListContents, registry_queue_init};
 use wayland_client::protocol::{wl_output, wl_registry};
 use wayland_client::{Connection as WaylandConnection, Dispatch, QueueHandle, WEnum};
@@ -26,6 +26,17 @@ pub const GRAB_WINDOW_UNDER_CURSOR: i32 = 8;
 pub const GRAB_TRANSIENT_WITH_PARENT: i32 = 16;
 pub const GRAB_ALL_SCREENS_SCALED: i32 = 32;
 pub const GRAB_REGION: i32 = 64;
+
+pub fn grab_bits_for_grab_mode(mode: GrabMode) -> i32 {
+    match mode {
+        GrabMode::AllScreens => GRAB_ALL_SCREENS,
+        GrabMode::CurrentScreen => GRAB_CURRENT_SCREEN,
+        GrabMode::ActiveWindow => GRAB_ACTIVE_WINDOW,
+        GrabMode::WindowUnderCursor | GrabMode::TransientWithParent => GRAB_WINDOW_UNDER_CURSOR,
+        GrabMode::AllScreensScaled => GRAB_ALL_SCREENS_SCALED,
+        GrabMode::PerScreenImageNative => GRAB_REGION,
+    }
+}
 
 pub fn grab_mode_for_capture_mode(mode: CaptureMode) -> i32 {
     match mode {
@@ -759,6 +770,38 @@ mod tests {
         assert_eq!(frame.width, 8);
         assert_eq!(frame.backend, "fake");
         assert_eq!(frame.title, "SpecRust");
+    }
+
+    #[test]
+    fn grab_mode_enum_maps_to_legacy_bits() {
+        assert_eq!(
+            grab_bits_for_grab_mode(GrabMode::AllScreens),
+            GRAB_ALL_SCREENS
+        );
+        assert_eq!(
+            grab_bits_for_grab_mode(GrabMode::CurrentScreen),
+            GRAB_CURRENT_SCREEN
+        );
+        assert_eq!(
+            grab_bits_for_grab_mode(GrabMode::ActiveWindow),
+            GRAB_ACTIVE_WINDOW
+        );
+        assert_eq!(
+            grab_bits_for_grab_mode(GrabMode::WindowUnderCursor),
+            GRAB_WINDOW_UNDER_CURSOR
+        );
+        assert_eq!(
+            grab_bits_for_grab_mode(GrabMode::TransientWithParent),
+            GRAB_WINDOW_UNDER_CURSOR
+        );
+        assert_eq!(
+            grab_bits_for_grab_mode(GrabMode::AllScreensScaled),
+            GRAB_ALL_SCREENS_SCALED
+        );
+        assert_eq!(
+            grab_bits_for_grab_mode(GrabMode::PerScreenImageNative),
+            GRAB_REGION
+        );
     }
 
     #[test]

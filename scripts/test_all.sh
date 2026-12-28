@@ -10,7 +10,8 @@
 #   kwin       KWin Wayland live (ScreenShot2/3, gravação PipeWire), multi-output e QA env
 #   packaging  release probe, pacote Arch/.deb/tarball, rollback e build reproduzível
 #   repro      build reproduzível (binário + tarball)
-#   appimage   build + smoke do AppImage (offscreen + container limpo opcional)
+#   appimage   build + smoke do AppImage Qt/QML (offscreen + container limpo opcional)
+#   gpui       app Rust puro + GPUI: fmt/clippy/test, smoke, KWin ScreenShot3, X11 e AppImage GPUI
 #   release    cutover/rollback Arch via Docker e Flatpak (opcional, fora do padrão)
 #
 # Uso:
@@ -32,7 +33,7 @@ while [ $# -gt 0 ]; do
         --groups|--group) groups="$2"; shift 2 ;;
         --groups=*) groups="${1#*=}"; shift ;;
         --log-dir) log_dir="$2"; shift 2 ;;
-        --list) echo "grupos: unit qt cli scripts kwin packaging repro appimage release"; exit 0 ;;
+        --list) echo "grupos: unit qt cli scripts kwin packaging repro appimage gpui release"; exit 0 ;;
         -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
         *) echo "argumento desconhecido: $1" >&2; exit 2 ;;
     esac
@@ -194,6 +195,21 @@ if has_group appimage; then
     fi
     run_case appimage-probe 420 "appimage_probe=ok" \
         "$ai_env bash scripts/release/appimage_probe.sh '$repo_root/target/dist' target/release/specrust"
+fi
+
+if has_group gpui; then
+    run_case gpui-unit 600 "test result: ok" \
+        "cargo fmt -p specrust-gpui -p specrust-ocr -- --check && cargo clippy --offline -p specrust-gpui --all-targets -- -D warnings && cargo test --offline -p specrust-gpui"
+    run_case gpui-smoke 180 "gpui_smoke=ok" "bash scripts/qa/gpui_smoke.sh"
+    run_case gpui-kwin-probe 240 "gpui_kwin_probe=ok" "bash scripts/qa/gpui_kwin_probe.sh"
+    run_case gpui-x11-probe 180 "gpui_x11_probe=ok" "bash scripts/qa/gpui_x11_probe.sh"
+    run_case gpui-release-build 900 "" "cargo build --release --locked --offline -p specrust-gpui --bin specrust-gpui"
+    gpui_ai_env=""
+    if [ -d /opt/appimage-tools ]; then
+        gpui_ai_env="env APPIMAGE_TOOLS_DIR=/opt/appimage-tools"
+    fi
+    run_case gpui-appimage-probe 420 "appimage_gpui_probe=ok" \
+        "$gpui_ai_env bash scripts/release/appimage_gpui_probe.sh '$repo_root/target/dist' target/release/specrust-gpui"
 fi
 
 if has_group release; then

@@ -34,6 +34,24 @@
   (chips com os idiomas do Tesseract, até 4), persistindo em `specrustrc` via
   `specrust-config`. O modo "Região retangular" (botão no lançamento e
   `--region`) captura a tela e abre o recorte interativo no visualizador.
+- **Clipboard de imagem, notificações e fluxo OCR:** `Copiar imagem` usa
+  `arboard` (X11/Wayland data-control + PNG) e o OCR copia o texto
+  automaticamente, notifica via `notify-rust` e pode abrir o texto em editor
+  externo (`xdg-open`); salvar/copiar respeitam `quitAfterSaveCopyExport` e
+  `closeAfterOcr`. O visualizador registra `SPECRUST_MAIN_CAPTURE_RESULT ...
+  viewer=true` para probes E2E.
+- **Resolução de CLI/plano no app GPUI:** `main.rs` passa a usar
+  `specrust_cli::resolve_with_paths`/`export_actions` (mesma precedência de
+  modos, atraso `-d`, ponteiro/decorações/sombra, `-c/--copy-image`,
+  `-C/--copy-path`, `--no-notify`, avisos e fallback de backend); gravação e
+  modo D-Bus retornam erro explícito enquanto não portados. Ações automáticas
+  de salvar/copiar também valem para a captura inicial da GUI.
+- **AppImage do app Rust puro + GPUI:** novos `packaging/build_appimage_gpui.sh`
+  (binário renomeado para `specrust`, desktop GPUI sem D-Bus/Qt, ícone,
+  locales `.mo`, `tessdata` eng/por e AppRun com `TESSDATA_PREFIX`) e
+  `scripts/release/appimage_gpui_probe.sh` (versão, conteúdo extraído, captura
+  fake `--background` e visualizador headless). A publicação da release 3.0.0
+  com esse AppImage permanece condicionada à paridade final (gravação de vídeo).
 
 ## [3.0.0] — 2026-12-28 (base Spectacle 6.8.80)
 

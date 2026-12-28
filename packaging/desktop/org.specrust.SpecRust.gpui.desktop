@@ -1,0 +1,45 @@
+[Desktop Entry]
+Type=Application
+Name=SpecRust
+Name[pt_BR]=SpecRust
+GenericName=Screenshot Capture Utility
+GenericName[pt_BR]=Utilitário de Captura de Tela
+Comment=Take screenshots and recordings in pure Rust + GPUI
+Comment[pt_BR]=Capturas de tela em Rust puro + GPUI
+Exec=specrust
+Icon=specrust
+Terminal=false
+Categories=Graphics;Utility;
+StartupNotify=false
+Actions=FullScreenScreenShot;CurrentMonitorScreenShot;ActiveWindowScreenShot;RectangularRegionScreenShot;WindowUnderCursorScreenShot;OpenWithoutScreenshot;
+X-KDE-Shortcuts=Print,Meta+Shift+S
+
+[Desktop Action FullScreenScreenShot]
+Name=Capture Entire Desktop
+Name[pt_BR]=Capturar toda a área de trabalho
+Exec=specrust -f
+
+[Desktop Action CurrentMonitorScreenShot]
+Name=Capture Current Monitor
+Name[pt_BR]=Capturar o monitor atual
+Exec=specrust -m
+
+[Desktop Action ActiveWindowScreenShot]
+Name=Capture Active Window
+Name[pt_BR]=Capturar a janela ativa
+Exec=specrust -a
+
+[Desktop Action RectangularRegionScreenShot]
+Name=Capture Rectangular Region
+Name[pt_BR]=Capturar região retangular
+Exec=specrust -r
+
+[Desktop Action WindowUnderCursorScreenShot]
+Name=Capture Window Under Cursor
+Name[pt_BR]=Capturar janela sob o cursor
+Exec=specrust -u
+
+[Desktop Action OpenWithoutScreenshot]
+Name=Launch without taking a screenshot
+Name[pt_BR]=Abrir sem capturar a tela
+Exec=specrust -l

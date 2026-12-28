@@ -8,6 +8,22 @@ pub fn copy_text(text: &str) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
+/// Copia a imagem RGBA (8 bits por canal) como PNG para a área de transferência.
+pub fn copy_image(rgba: &[u8], width: u32, height: u32) -> Result<(), String> {
+    if width == 0 || height == 0 || rgba.len() < (width as usize * height as usize * 4) {
+        return Err("dimensões inválidas da imagem".to_string());
+    }
+    let mut clipboard = arboard::Clipboard::new().map_err(|error| error.to_string())?;
+    let image = arboard::ImageData {
+        width: width as usize,
+        height: height as usize,
+        bytes: std::borrow::Cow::Borrowed(rgba),
+    };
+    clipboard
+        .set_image(image)
+        .map_err(|error| error.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -22,5 +38,11 @@ mod tests {
             }
             Err(error) => assert!(!error.is_empty()),
         }
+    }
+
+    #[test]
+    fn copy_image_rejects_invalid_dimensions() {
+        assert!(copy_image(&[], 0, 10).is_err());
+        assert!(copy_image(&[0; 4], 2, 2).is_err());
     }
 }
