@@ -1,37 +1,17 @@
 # Changelog — SpecRust
 
-## [3.0.0-alpha.3] — 2026-12-28
+## [3.0.0] — 2026-12-28
 
-Migração concluída para **Rust puro + GPUI**: removidos `crates/specrust-qt`,
-`vendor/qt-build-utils`, C++/QML/CMake/harnesses legados, scripts/probes Qt e
-empacotamento Qt; workspace agora contém apenas crates Rust puros. Novos
-recursos desde a alpha.2: anotações de texto (cosmic-text + fontes do sistema)
-e número, editor de atalhos globais (`KGlobalAccel`), edição de local/templates
-de imagem e vídeo e qualidade de compressão, além de README, licenças e CI
-atualizados para o app GPUI.
-
-## [3.0.0-alpha.2] — 2026-12-28
-
-Segunda pré-release do app **Rust puro + GPUI** (`specrust-3.0.0-alpha.2-x86_64.AppImage`,
-com `libpipewire-0.3` embutida no AppDir). Desde a alpha.1: gravação de região e
-de **janela** (zkde_screencast + PipeWire + FFmpeg, VP9/Opus com áudio),
-D-Bus/instância única/atalhos, bandeja StatusNotifierItem, Salvar como via
-xdg-desktop-portal, copiar caminho, atraso configurável, mão livre/desfoque/
-pixelado no editor e correções de build/pacote.
-
-## [3.0.0-alpha.1] — 2026-12-28
-
-Primeira pré-release pública do app **Rust puro + GPUI** (sem Qt/C++/CMake):
-AppImage `specrust-3.0.0-alpha.1-x86_64.AppImage` com dados OCR `eng`/`por`,
-`.sha256`, `SHA256SUMS` e SBOM CycloneDX publicados pelo workflow
-`.github/workflows/release.yml`. Inclui captura KWin ScreenShot3/XCB,
-visualizador com anotações/recorte/desfazer, região, OCR Tesseract, clipboard,
-notificações, configurações e gravação VP9/Opus + MP4/GIF/WebP com áudio
-(sistema/microfone). O QA em desktop físico segue bloqueado pelo ambiente
-(`fixtures/qa/f9-hardware-blocked.log`); gravação de janela/região, D-Bus,
-bandeja, atalhos globais e impressão/QR/Purpose ficam para as próximas etapas.
-
-## [Unreleased]
+Release final da migração completa para **Rust puro + GPUI** (GPUI 0.3 /
+`wgpu`), sem Qt/KF6/QML/Kirigami/CXX-Qt/C++/CMake. O app cobre captura
+KWin ScreenShot3/2 e X11, OCR Tesseract, editor completo (texto/número,
+mão livre, desfoque, pixelado, recorte), gravação de tela/região/janela com
+áudio via PipeWire/PulseAudio, D-Bus/instância única, atalhos KGlobalAccel,
+bandeja StatusNotifierItem, Salvar como por portal e configurações completas.
+`crates/specrust-qt`, `vendor/qt-build-utils`, harnesses C++/QML e scripts de
+empacotamento Qt foram removidos; o QA em desktop físico segue bloqueado neste
+ambiente (`fixtures/qa/f9-hardware-blocked.log`) e o ambiente virtual cobre
+KWin 6.8.80/ScreenShot3, X11 e PipeWire/áudio.
 
 ### Adicionado
 
@@ -162,7 +142,38 @@ bandeja, atalhos globais e impressão/QR/Purpose ficam para as próximas etapas.
   fake `--background` e visualizador headless). A publicação da release 3.0.0
   com esse AppImage permanece condicionada à paridade final (gravação de vídeo).
 
-## [3.0.0] — 2026-12-28 (base Spectacle 6.8.80)
+## [3.0.0-alpha.3] — 2026-12-28
+
+Migração concluída para **Rust puro + GPUI**: removidos `crates/specrust-qt`,
+`vendor/qt-build-utils`, C++/QML/CMake/harnesses legados, scripts/probes Qt e
+empacotamento Qt; workspace agora contém apenas crates Rust puros. Novos
+recursos desde a alpha.2: anotações de texto (cosmic-text + fontes do sistema)
+e número, editor de atalhos globais (`KGlobalAccel`), edição de local/templates
+de imagem e vídeo e qualidade de compressão, além de README, licenças e CI
+atualizados para o app GPUI.
+
+## [3.0.0-alpha.2] — 2026-12-28
+
+Segunda pré-release do app **Rust puro + GPUI** (`specrust-3.0.0-alpha.2-x86_64.AppImage`,
+com `libpipewire-0.3` embutida no AppDir). Desde a alpha.1: gravação de região e
+de **janela** (zkde_screencast + PipeWire + FFmpeg, VP9/Opus com áudio),
+D-Bus/instância única/atalhos, bandeja StatusNotifierItem, Salvar como via
+xdg-desktop-portal, copiar caminho, atraso configurável, mão livre/desfoque/
+pixelado no editor e correções de build/pacote.
+
+## [3.0.0-alpha.1] — 2026-12-28
+
+Primeira pré-release pública do app **Rust puro + GPUI** (sem Qt/C++/CMake):
+AppImage `specrust-3.0.0-alpha.1-x86_64.AppImage` com dados OCR `eng`/`por`,
+`.sha256`, `SHA256SUMS` e SBOM CycloneDX publicados pelo workflow
+`.github/workflows/release.yml`. Inclui captura KWin ScreenShot3/XCB,
+visualizador com anotações/recorte/desfazer, região, OCR Tesseract, clipboard,
+notificações, configurações e gravação VP9/Opus + MP4/GIF/WebP com áudio
+(sistema/microfone). O QA em desktop físico segue bloqueado pelo ambiente
+(`fixtures/qa/f9-hardware-blocked.log`); gravação de janela/região, D-Bus,
+bandeja, atalhos globais e impressão/QR/Purpose ficam para as próximas etapas.
+
+## [3.0.0-qt-legacy] — 2026-12-28 (base Spectacle 6.8.80, não publicado)
 
 ### Corrigido
 

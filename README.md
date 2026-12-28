@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/yanhenrique-dev/SpecRust/actions/workflows/ci.yml"><img src="https://github.com/yanhenrique-dev/SpecRust/actions/workflows/ci.yml/badge.svg?branch=rewrite/pure-rust-gpui" alt="CI"></a>
+  <a href="https://github.com/yanhenrique-dev/SpecRust/actions/workflows/ci.yml"><img src="https://github.com/yanhenrique-dev/SpecRust/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/yanhenrique-dev/SpecRust/releases/latest"><img src="https://img.shields.io/github/v/release/yanhenrique-dev/SpecRust" alt="Última release"></a>
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-blue.svg" alt="GPL-2.0-or-later">
 </p>
@@ -59,21 +59,21 @@ arboard, ksni, zbus, ashpd) ou subprocessos (FFmpeg, Tesseract, `pactl`,
 
 ## Instalação
 
-A release pública atual é a **v3.0.0-alpha.3** (pré-release): AppImage do app
-Rust puro + GPUI, com dados OCR `eng`/`por` e `libpipewire-0.3` embutidos.
+A release pública atual é a **v3.0.0** (`Latest`): AppImage do app Rust puro +
+GPUI, com dados OCR `eng`/`por` e `libpipewire-0.3` embutidos.
 
 ### AppImage
 
-Baixe `specrust-3.0.0-alpha.3-x86_64.AppImage` em
+Baixe `specrust-3.0.0-x86_64.AppImage` em
 [Releases](https://github.com/yanhenrique-dev/SpecRust/releases/latest):
 
 ```bash
-chmod +x specrust-3.0.0-alpha.3-x86_64.AppImage
-./specrust-3.0.0-alpha.3-x86_64.AppImage
+chmod +x specrust-3.0.0-x86_64.AppImage
+./specrust-3.0.0-x86_64.AppImage
 ```
 
 Em sistemas sem FUSE 2 use
-`APPIMAGE_EXTRACT_AND_RUN=1 ./specrust-3.0.0-alpha.3-x86_64.AppImage`.
+`APPIMAGE_EXTRACT_AND_RUN=1 ./specrust-3.0.0-x86_64.AppImage`.
 Requisitos de runtime: desktop Linux com Vulkan/EGL, Wayland/X11, fontconfig
 e fontes do sistema; para gravar vídeo com áudio, PipeWire/PulseAudio em
 execução; Tesseract do sistema ou os dados embutidos `eng`/`por`.
@@ -82,7 +82,7 @@ execução; Tesseract do sistema ou os dados embutidos `eng`/`por`.
 
 ```bash
 cargo build --release -p specrust-gpui --bin specrust-gpui
-SPECRUST_APPIMAGE_VERSION=3.0.0-alpha.3 \
+SPECRUST_APPIMAGE_VERSION=3.0.0 \
   scripts/release/appimage_gpui_probe.sh target/dist target/release/specrust-gpui
 ```
 
