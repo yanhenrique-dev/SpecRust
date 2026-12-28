@@ -34,19 +34,19 @@ livre, desfoque, pixelado), recorte e desfazer, seleção de região, OCR via
 Tesseract CLI (cópia automática para a área de transferência, notificação e
 abertura em editor), cópia de imagem, configurações editáveis, notificações
 desktop, D-Bus/instância única (`org.specrust.SpecRust`, `KDBusService` e
-atalhos `KGlobalAccel`) e gravação de tela/workspace/região com captura
-contínua ScreenShot3/XCB + FFmpeg (WebM VP9/Opus, MP4 H264/AAC, GIF, WebP) com
-áudio do sistema/microfone via PipeWire/PulseAudio. O crate `crates/specrust-qt`
-(QML/Kirigami via CXX-Qt) permanece no repositório como app legado de
-referência até a paridade final dos fluxos ainda não portados (gravação de
-janela, bandeja e impressão/QR/Purpose).
+atalhos `KGlobalAccel`), bandeja StatusNotifierItem (`ksni`) e gravação de
+tela/workspace/região com captura contínua ScreenShot3/XCB + FFmpeg (WebM
+VP9/Opus, MP4 H264/AAC, GIF, WebP) com áudio do sistema/microfone via
+PipeWire/PulseAudio. O crate `crates/specrust-qt` (QML/Kirigami via CXX-Qt)
+permanece no repositório como app legado de referência até a paridade final dos
+fluxos ainda não portados (gravação de janela e impressão/QR/Purpose).
 
 A captura usa `org.kde.KWin.ScreenShot3` com fallback para `ScreenShot2` no
 Plasma/KWin e o backend XCB em sessões X11. O app GPUI grava em ciclos de
 captura ScreenShot3/XCB alimentando o FFmpeg; o app Qt/QML legado usa o
 protocolo `zkde_screencast_unstable_v1` + KPipeWire. Probes do app GPUI:
 `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`, `gpui_x11_probe.sh`,
-`gpui_record_probe.sh`, `gpui_dbus_probe.sh` e
+`gpui_record_probe.sh`, `gpui_dbus_probe.sh`, `gpui_tray_probe.sh` e
 `scripts/release/appimage_gpui_probe.sh`.
 
 ## Recursos
@@ -244,7 +244,7 @@ Scripts individuais:
 | `scripts/release/package_probe.sh` | Destroot, tarball determinístico, `.deb`, `makepkg` Arch e manifesto. |
 | `scripts/release/release_probe.sh` / `scripts/release/reproducible_build.sh` | SBOM, checksums, smoke X11/offscreen e build reproduzível. |
 | `scripts/release/cutover_probe.sh` / `rollback_probe.sh` | Coexistência/rollback do pacote Arch `specrust` com pacman real. |
-| `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`, `gpui_x11_probe.sh`, `gpui_record_probe.sh`, `gpui_dbus_probe.sh` | Smoke do app Rust puro/GPUI, E2E KWin ScreenShot3 (2 saídas, DPR 1.5), X11 Xorg dummy (2 monitores, DPR 1.5), gravação VP9/Opus com áudio do sistema/microfone em KWin+PipeWire virtuais e D-Bus/instância única com encaminhamento de argumentos; grupo `gpui` do `test_all.sh` agrega tudo com o AppImage GPUI. |
+| `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`, `gpui_x11_probe.sh`, `gpui_record_probe.sh`, `gpui_dbus_probe.sh`, `gpui_tray_probe.sh` | Smoke do app Rust puro/GPUI, E2E KWin ScreenShot3 (2 saídas, DPR 1.5), X11 Xorg dummy (2 monitores, DPR 1.5), gravação VP9/Opus com áudio do sistema/microfone em KWin+PipeWire virtuais, D-Bus/instância única com encaminhamento de argumentos e bandeja StatusNotifierItem (Title/IconName/Activate); grupo `gpui` do `test_all.sh` agrega tudo com o AppImage GPUI. |
 
 Logs das últimas execuções ficam em `fixtures/qa/`. O workflow
 `.github/workflows/ci-gpui.yml` roda `fmt`, `clippy`, testes e smoke do app
@@ -285,9 +285,9 @@ container Arch). A fronteira C++/Rust antiga está descrita em
   AppImage.
 - A release `v3.0.0-alpha.1` publica o app GPUI (captura/edição/OCR e gravação
   de tela/workspace); na branch de migração já foram adicionados também
-  D-Bus/instância única, atalhos globais e gravação de região. Ainda não
-  portados nesta branch: gravação de janela, bandeja e impressão/QR/Purpose —
-  use o app Qt/QML legado para esses fluxos até a paridade.
+  D-Bus/instância única, atalhos globais, bandeja e gravação de região. Ainda
+  não portados nesta branch: gravação de janela e impressão/QR/Purpose — use o
+  app Qt/QML legado para esses fluxos até a paridade.
 - O QA em hardware físico (multi-monitor real, DPR fracionário de painel e placa
   de áudio física) deve ser repetido em uma máquina com GPU/áudio reais; o
   ambiente virtual cobre Wayland com 2 saídas, X11 com 2 monitores e áudio via
