@@ -7,7 +7,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 bin="${1:-$repo_root/target/debug/specrust-gpui}"
 [ -x "$bin" ] || cargo build --offline -q -p specrust-gpui --bin specrust-gpui
-for tool in Xorg xrandr file timeout; do
+for tool in Xorg xrandr file timeout xdotool; do
     command -v "$tool" >/dev/null 2>&1 || { echo "gpui_x11_probe=blocked(missing $tool)"; exit 0; }
 done
 work="$(mktemp -d "${TMPDIR:-/tmp}/gpui-x11.XXXXXX")"
@@ -73,4 +73,43 @@ echo "x11_workspace_scale15=$(file -b "$work/x11.png")"
 GPUI_HEADLESS=1 SPECRUST_CONFIG="$work/empty.rc" SPECRUST_MAIN_PROBE_TIMEOUT_MS=500 \
     timeout 15 "$bin" --new-instance -E "$work/x11.png" > "$work/viewer.log" 2>&1
 echo "x11_viewer=ok"
+
+# Overlay de região X11 com arraste/Enter reais via XTEST (xdotool).
+printf "[General]\nautoSaveImage=true\n" > "$work/auto.rc"
+SPECRUST_CONFIG="$work/auto.rc" SPECRUST_MAIN_NO_KGLOBALACCEL=1 \
+    SPECRUST_MAIN_PROBE_TIMEOUT_MS=8000 \
+    "$bin" --new-instance -r -o "$work/region.png" > "$work/region.log" 2>&1 &
+region_pid=$!
+for _ in $(seq 1 100); do
+    grep -q "SPECRUST_REGION_RENDERED" "$work/region.log" 2>/dev/null && break
+    sleep 0.1
+done
+grep -q "SPECRUST_REGION_RENDERED" "$work/region.log" || {
+    echo "gpui_x11_probe=failed(overlay X11)"; cat "$work/region.log"; kill "$region_pid" 2>/dev/null || true; exit 1; }
+sleep 0.3
+xdotool mousemove 100 50
+sleep 0.1
+xdotool mousedown 1
+sleep 0.1
+xdotool mousemove 200 110
+sleep 0.1
+xdotool mousemove 300 170
+sleep 0.1
+xdotool mouseup 1
+sleep 0.3
+xdotool key Return
+for _ in $(seq 1 80); do
+    grep -q "SPECRUST_REGION_CONFIRMED" "$work/region.log" 2>/dev/null && break
+    sleep 0.1
+done
+grep -q "SPECRUST_REGION_CONFIRMED x=100.00 y=50.00 width=200.00 height=120.00" "$work/region.log"
+grep -q "SPECRUST_MAIN_CAPTURE_RESULT backend=xcb ok=true width=200 height=120" "$work/region.log"
+for _ in $(seq 1 60); do
+    [ -s "$work/region.png" ] && break
+    sleep 0.1
+done
+file -b "$work/region.png" | grep -q "200 x 120"
+kill "$region_pid" 2>/dev/null || true
+wait "$region_pid" 2>/dev/null || true
+echo "x11_region_overlay=ok x=100 y=50 width=200 height=120"
 echo "gpui_x11_probe=ok"

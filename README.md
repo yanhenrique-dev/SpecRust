@@ -36,6 +36,13 @@ arboard, ksni, zbus, ashpd) ou subprocessos (FFmpeg, Tesseract, `pactl`,
   inteira/workspace, tela atual, janela ativa, janela sob o cursor, região
   retangular, com atraso configurável (0–10 s), ponteiro, decorações e sombra;
   enumeração Wayland de saídas via `wl_output`/`xdg-output` com DPR fracionário.
+- **Seleção de região estilo Spectacle**: overlay em tela cheia com a captura
+  congelada, máscara escura (ou clara), retângulo com alças, arraste para
+  criar/mover/redimensionar, setas para ajuste fino, Enter/duplo clique para
+  capturar, Esc/botão direito para cancelar e opção de aceitar ao soltar o
+  botão do mouse (`useReleaseToCapture`). No X11 cobre o workspace inteiro;
+  no Wayland usa `wlr-layer-shell` por saída (uma janela em cada monitor).
+  Se o compositor não suportar o overlay, cai para o recorte no visualizador.
 - **Visualizador/editor**: recorte interativo, desfazer (20 níveis), retângulo,
   elipse, linha, seta, marca-texto, mão livre, desfoque, pixelado, texto
   (fontes do sistema via cosmic-text; entrada por `kdialog`/`zenity`) e
@@ -47,7 +54,7 @@ arboard, ksni, zbus, ashpd) ou subprocessos (FFmpeg, Tesseract, `pactl`,
   `org.freedesktop.portal.FileChooser` (`ashpd`), copiar imagem, copiar
   caminho, formatos PNG/JPEG/WebP/GIF/BMP/TIFF/ICO.
 - **Gravação** com FFmpeg (WebM VP9/Opus, MP4 H.264/AAC, GIF, WebP animado):
-  tela/workspace (ScreenShot3/XCB em ciclo), região (recorte no visualizador) e
+  tela/workspace (ScreenShot3/XCB em ciclo), região (seleção no overlay) e
   janela (`queryWindowInfo` + `zkde_screencast` + PipeWire), com áudio do
   sistema (`<sink>.monitor`) e microfone via PulseAudio/PipeWire.
 - **Desktop**: instância única/D-Bus (`org.kde.KDBusService.CommandLine`,
@@ -121,7 +128,7 @@ cargo test --workspace --all-targets
 Deps de build adicionais (Ubuntu): `pkg-config libpipewire-0.3-dev clang
 libclang-dev` (pipewire-sys usa bindgen). Runtime de QA/testes: `ffmpeg ffprobe
 pactl pipewire pipewire-pulse wireplumber tesseract kdialog/zenity
-xdg-desktop-portal(-kde) weston-simple-shm`.
+xdg-desktop-portal(-kde) weston-simple-shm xdotool wayland-scanner gcc`.
 
 ## QA e empacotamento
 
@@ -140,7 +147,8 @@ O runner grava logs em `fixtures/qa/test-all/` e imprime `PASS/FAIL/SKIP`;
 |---|---|
 | `scripts/qa/gpui_smoke.sh` | CLI/versão/ajuda, captura fake `--background`, janela GPUI headless. |
 | `scripts/qa/gpui_kwin_probe.sh` | KWin 6.8.80 virtual com ScreenShot3 real, 2 saídas, DPR 1.5: workspace 960x300, tela atual 480x300, `--scaled` 640x200 e visualizador. |
-| `scripts/qa/gpui_x11_probe.sh` | Xorg dummy com 2 monitores RandR e DPR 1.5, captura XCB 800x600 e visualizador. |
+| `scripts/qa/gpui_region_probe.sh` | Overlay de região em KWin virtual: arraste/Enter/Esc reais via `org_kde_kwin_fake_input` em 2 saídas DPR 1.5 (crop 200x120 na Virtual-1 conferido pixel a pixel), cancelamento e visual do overlay em 1 saída (máscara/borda azul/seleção preservada). |
+| `scripts/qa/gpui_x11_probe.sh` | Xorg dummy com 2 monitores RandR e DPR 1.5, captura XCB 800x600, visualizador e overlay de região com arraste/Enter reais via `xdotool`. |
 | `scripts/qa/gpui_record_probe.sh` | KWin virtual + PipeWire virtual: VP9/Opus com áudio do sistema (440 Hz) e microfone (880 Hz, RMS/peak), MP4 H.264, GIF e gravação de região 200x120. |
 | `scripts/qa/gpui_window_record_probe.sh` | Gravação de janela `weston-simple-shm` via `zkde_screencast` + PipeWire + FFmpeg: VP9/Opus 480x300 48 kHz com áudio (RMS). |
 | `scripts/qa/gpui_dbus_probe.sh` | Instância única/D-Bus: `FullScreen` via D-Bus no visualizador, encaminhamento `KDBusService.CommandLine` de segunda instância salvando PNG e `OpenWithoutScreenshot`. |
@@ -182,6 +190,9 @@ e PipeWire com áudio virtual.
   `--background --record` não é suportada (use a janela/CLI `--record`).
 - `ScreenShot3` requer KWin 6.8.80+; versões anteriores usam fallback
   `ScreenShot2`.
+- No Wayland, o overlay de região usa `wlr-layer-shell` uma janela por saída
+  (não é possível arrastar um único retângulo atravessando monitores);
+  compositores sem esse protocolo caem para o recorte no visualizador.
 - Texto em anotações usa fontes do sistema e entrada por `kdialog`/`zenity`
   (ou `SPECRUST_ANNOTATION_TEXT`).
 - O QA em hardware físico (multi-monitor/DPR/áudio reais) precisa ser repetido

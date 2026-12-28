@@ -1,0 +1,27 @@
+GPUI region selector probe — 2026-12-28T18:03:08Z
+binary=8eef36a9b39401154e8674c35cd33ca59576e10d375b7098d4fa26b89b140252 kwin=kwin 6.8.80
+dbus-daemon[267689]: [session uid=0 pid=267689 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.4' (uid=0 pid=267872 comm="/home/BaianoUser/Projetos/Open/SpecRust/target/deb")
+dbus-daemon[267689]: [session uid=0 pid=267689 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.7' (uid=0 pid=267899 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[267689]: [session uid=0 pid=267689 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[267689]: [session uid=0 pid=267689 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.7' (uid=0 pid=267899 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[267689]: [session uid=0 pid=267689 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+
+(/usr/lib/xdg-desktop-portal:267899): xdg-desktop-portal-WARNING **: 18:03:14.113: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+
+(/usr/lib/xdg-desktop-portal:267899): xdg-desktop-portal-WARNING **: 18:03:14.113: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+
+(/usr/lib/xdg-desktop-portal:267899): xdg-desktop-portal-WARNING **: 18:03:14.114: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+
+(/usr/lib/xdg-desktop-portal:267899): xdg-desktop-portal-WARNING **: 18:03:14.114: The location portal requires an access impl
+
+(/usr/lib/xdg-desktop-portal:267899): xdg-desktop-portal-WARNING **: 18:03:14.114: The camera portal requires an access impl
+dbus-daemon[267689]: [session uid=0 pid=267689 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+dbus-daemon[267689]: [session uid=0 pid=267689 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.11' (uid=0 pid=267872 comm="/home/BaianoUser/Projetos/Open/SpecRust/target/deb")
+dbus-daemon[267689]: [session uid=0 pid=267689 pidfd=5] Successfully activated service 'org.a11y.Bus'
+region_2outputs=ok x=580 y=50 width=200 height=120 crop_match=true
+region_cancel=ok key=escape file_saved=false
+region_dbus_main_window=ok saved=Screenshot_20261228_180325.png
+overlay_mask inside_ratio=1.000 outside_ratio=0.388
+overlay_border_blue_pixels=2316
+overlay_visual=ok mask=dim selection=preserved border=blue
+gpui_region_probe=ok

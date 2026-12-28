@@ -12,4 +12,5 @@ pub mod i18n;
 pub mod notifications;
 pub mod ocr;
 pub mod record;
+pub mod region;
 pub mod tray;

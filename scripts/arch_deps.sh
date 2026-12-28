@@ -13,7 +13,7 @@ packages=(
     wayland wayland-protocols wayland-utils
     tesseract tesseract-data-eng tesseract-data-afr
     clang
-    xorg-server xorg-server-xvfb xorg-xrandr xorg-xprop xorg-xwd xorg-xdpyinfo
+    xorg-server xorg-server-xvfb xorg-xrandr xorg-xprop xorg-xwd xorg-xdpyinfo xdotool
     weston xdg-desktop-portal xdg-desktop-portal-kde
 )
 pacman -Syu --noconfirm --needed "${packages[@]}"

@@ -23,7 +23,7 @@ packages=(
     kwayland kglobalacceld knighttime kdecoration kscreenlocker
     pipewire pipewire-pulse wireplumber libpulse
     ffmpeg tesseract tesseract-data-eng
-    xorg-server xf86-video-dummy xorg-xrandr xorg-xrdb xorg-xwd xorg-xdpyinfo
+    xorg-server xf86-video-dummy xorg-xrandr xorg-xrdb xorg-xwd xorg-xdpyinfo xdotool
     xorg-server-xvfb weston
 )
 pacman -S --noconfirm --needed "${packages[@]}"

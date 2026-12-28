@@ -1,5 +1,38 @@
 # Changelog — SpecRust
 
+## [Unreleased]
+
+### Adicionado
+
+- **Overlay de recorte de região estilo Spectacle no app GPUI:** ao capturar
+  região (`-r/--region`, botão "Região retangular", atalho/D-Bus ou
+  `--record region`), o app fecha a janela principal, captura o workspace e
+  abre overlays em tela cheia com a imagem congelada, máscara ao redor,
+  retângulo com 8 alças, movimentação/redimensionamento por arraste, ajuste
+  fino por setas (Shift = 1 px, Alt = redimensionar), confirmação por Enter ou
+  duplo clique, cancelamento por Esc/botão direito e opção
+  `useReleaseToCapture` (aceitar ao soltar). Usa `wlr-layer-shell` por saída
+  no Wayland e janela fullscreen sem decoração no X11; a sessão é compartilhada
+  entre as saídas para que Enter funcione mesmo quando o foco de teclado fica
+  em outro monitor. Configurações ganharam toggles para aceitar ao soltar e
+  máscara clara; seleção pode ser lembrada (`rememberSelectionRect`). Se o
+  overlay não estiver disponível, mantém o fallback de recorte no visualizador.
+- **Probe E2E `scripts/qa/gpui_region_probe.sh`:** KWin virtual com
+  `org_kde_kwin_fake_input` injeta arraste/Enter/Esc reais em 2 saídas DPR 1.5
+  (crop 200x120 na Virtual-1 conferido pixel a pixel contra a captura de
+  referência), valida cancelamento sem salvar e confere o visual do overlay em
+  1 saída DPR 1.5 (máscara fora ~0.39x, seleção preservada 1.0x e borda azul).
+  `gpui_x11_probe.sh` ganhou recorte interativo real com `xdotool`.
+
+### Corrigido
+
+- **Backends Wayland/X11 do GPUI habilitados:** `gpui_platform` passou a ser
+  compilado com as features `wayland` e `x11`; sem elas o app subia sempre em
+  modo headless e nenhuma janela/overlay aparecia no desktop real. O
+  encerramento agora usa `QuitMode::Explicit` para permitir fechar a janela
+  principal durante a seleção de região e reabri-la depois, com
+  `on_window_should_close` encerrando o app em fechamentos normais.
+
 ## [3.0.0] — 2026-12-28
 
 Release final da migração completa para **Rust puro + GPUI** (GPUI 0.3 /
