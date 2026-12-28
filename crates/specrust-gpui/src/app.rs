@@ -220,6 +220,16 @@ fn next_capture_mode(current: CaptureMode) -> CaptureMode {
     CAPTURE_MODES[(position + 1) % CAPTURE_MODES.len()]
 }
 
+const CAPTURE_DELAYS: [f64; 6] = [0.0, 1.0, 2.0, 3.0, 5.0, 10.0];
+
+fn next_capture_delay(current: f64) -> f64 {
+    let position = CAPTURE_DELAYS
+        .iter()
+        .position(|delay| (*delay - current).abs() < 0.05)
+        .unwrap_or(0);
+    CAPTURE_DELAYS[(position + 1) % CAPTURE_DELAYS.len()]
+}
+
 const VIDEO_FORMATS: [VideoFormat; 4] = [
     VideoFormat::WebmVp9,
     VideoFormat::Mp4H264,
@@ -285,6 +295,7 @@ pub struct SpecRustApp {
     ipc_actor: AppActor,
     record_region_pending: bool,
     record_region_output: Option<String>,
+    current_image_path: Option<PathBuf>,
 }
 
 fn displayed_image_rect(
@@ -387,6 +398,7 @@ impl SpecRustApp {
             ipc_actor: AppActor::new(grab_modes, shutter_modes),
             record_region_pending: false,
             record_region_output: None,
+            current_image_path: None,
         };
         match startup {
             Startup::Dialog => {}
@@ -422,6 +434,7 @@ impl SpecRustApp {
                     self.history.clear();
                     self.editor_tool = EditorTool::None;
                     self.error = None;
+                    self.current_image_path = Some(path.to_path_buf());
                     self.status = Some(format!("Aberto: {}", path.display()));
                 }
                 Err(error) => {
@@ -608,6 +621,7 @@ impl SpecRustApp {
                             frame.backend, frame.width, frame.height, frame.scale
                         )
                     });
+                    self.current_image_path = None;
                     self.apply_capture_policy(policy);
                 }
                 Err(error) => {
@@ -653,6 +667,7 @@ impl SpecRustApp {
                         );
                     }
                     self.emit_screenshot_taken(&path);
+                    self.current_image_path = Some(path.clone());
                     messages.push(format!("Salvo em {}", path.display()));
                     saved_path = Some(path);
                 }
@@ -830,10 +845,31 @@ impl SpecRustApp {
         }
     }
 
+    fn schedule_capture(&mut self, grab_mode: i32, cx: &mut Context<Self>) {
+        let delay_ms = (self.settings.gui.capture_delay.max(0.0) * 1000.0).round() as u64;
+        if delay_ms == 0 {
+            self.do_capture(grab_mode);
+            cx.notify();
+            return;
+        }
+        self.error = None;
+        self.status = Some(format!("Captura em {:.1}s…", delay_ms as f64 / 1000.0));
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            cx.background_executor()
+                .timer(Duration::from_millis(delay_ms))
+                .await;
+            let _ = this.update(cx, |app: &mut SpecRustApp, cx| {
+                app.do_capture(grab_mode);
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
     fn on_capture(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
         let mode = grab_mode_for_capture_mode(self.settings.gui.capture_mode);
-        self.do_capture(mode);
-        cx.notify();
+        self.schedule_capture(mode, cx);
     }
 
     fn on_capture_fullscreen(
@@ -842,13 +878,11 @@ impl SpecRustApp {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.do_capture(capture::GRAB_ALL_SCREENS);
-        cx.notify();
+        self.schedule_capture(capture::GRAB_ALL_SCREENS, cx);
     }
 
     fn on_capture_region(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
-        self.do_capture(capture::GRAB_REGION);
-        cx.notify();
+        self.schedule_capture(capture::GRAB_REGION, cx);
     }
 
     fn on_open_settings(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
@@ -879,6 +913,7 @@ impl SpecRustApp {
         self.history.clear();
         self.record_region_pending = false;
         self.record_region_output = None;
+        self.current_image_path = None;
         cx.notify();
     }
 
@@ -944,6 +979,20 @@ impl SpecRustApp {
         self.apply_settings_update(
             |settings| settings.image_save.preferred_image_format = next.to_string(),
             format!("Formato preferido: {next}"),
+            cx,
+        );
+    }
+
+    fn on_cycle_capture_delay(
+        &mut self,
+        _: &ClickEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let next = next_capture_delay(self.settings.gui.capture_delay);
+        self.apply_settings_update(
+            |settings| settings.gui.capture_delay = next,
+            format!("Atraso de captura: {next:.1}s"),
             cx,
         );
     }
@@ -1520,6 +1569,7 @@ impl SpecRustApp {
                     &format!("Salvo em {}", path.display()),
                 );
                 self.emit_screenshot_taken(&path);
+                self.current_image_path = Some(path.clone());
                 self.status = Some(format!("Salvo em {}", path.display()));
                 self.error = None;
                 if self.settings.gui.quit_after_save_copy_export {
@@ -1528,6 +1578,76 @@ impl SpecRustApp {
                 }
             }
             Err(error) => self.error = Some(error),
+        }
+        cx.notify();
+    }
+
+    fn on_save_as(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        let Some((rgba, width, height)) = self
+            .image
+            .as_ref()
+            .map(|image| (image.rgba.clone(), image.width, image.height))
+        else {
+            self.error = Some("Nenhuma imagem para salvar".to_string());
+            cx.notify();
+            return;
+        };
+        let suggested = self
+            .current_image_path
+            .as_ref()
+            .and_then(|path| path.file_name())
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "Screenshot.png".to_string());
+        match crate::dialogs::save_file_dialog("Salvar captura como", Some(&suggested)) {
+            Ok(Some(path)) => {
+                match export::save_image(&rgba, width, height, &self.settings, Some(&path)) {
+                    Ok(saved) => {
+                        self.emit_screenshot_taken(&saved);
+                        self.current_image_path = Some(saved.clone());
+                        self.error = None;
+                        self.status = Some(format!("Salvo em {}", saved.display()));
+                        let _ = crate::notifications::notify(
+                            "Captura salva",
+                            &format!("Salvo em {}", saved.display()),
+                        );
+                        if self.settings.gui.quit_after_save_copy_export {
+                            cx.quit();
+                            return;
+                        }
+                    }
+                    Err(error) => {
+                        self.status = None;
+                        self.error = Some(error);
+                    }
+                }
+            }
+            Ok(None) => {
+                self.status = Some("Salvar como cancelado".to_string());
+            }
+            Err(error) => {
+                self.status = None;
+                self.error = Some(format!("Falha no diálogo Salvar como: {error}"));
+            }
+        }
+        cx.notify();
+    }
+
+    fn on_copy_path(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        let Some(path) = self.current_image_path.clone() else {
+            self.error = Some("Salve ou abra uma imagem para copiar o caminho".to_string());
+            cx.notify();
+            return;
+        };
+        let text = path.to_string_lossy().into_owned();
+        match crate::clipboard::copy_text(&text) {
+            Ok(()) => {
+                self.error = None;
+                self.status = Some(format!("Caminho copiado: {text}"));
+            }
+            Err(error) => {
+                self.status = None;
+                self.error = Some(format!("Falha ao copiar caminho: {error}"));
+            }
         }
         cx.notify();
     }
@@ -1875,7 +1995,19 @@ impl SpecRustApp {
                                     .cursor_pointer()
                                     .hover(|style| style.bg(rgb(0x1d4ed8)))
                                     .on_click(cx.listener(Self::on_save))
-                                    .child(i18n::tr("Save")),
+                                    .child("Salvar"),
+                            )
+                            .child(
+                                div()
+                                    .id("viewer-save-as")
+                                    .px_3()
+                                    .py_1()
+                                    .rounded_md()
+                                    .bg(rgb(0x2a2f38))
+                                    .cursor_pointer()
+                                    .hover(|style| style.bg(rgb(0x3a414d)))
+                                    .on_click(cx.listener(Self::on_save_as))
+                                    .child("Salvar como…"),
                             )
                             .child(
                                 div()
@@ -1891,6 +2023,18 @@ impl SpecRustApp {
                             )
                             .child(
                                 div()
+                                    .id("viewer-copy-path")
+                                    .px_3()
+                                    .py_1()
+                                    .rounded_md()
+                                    .bg(rgb(0x2a2f38))
+                                    .cursor_pointer()
+                                    .hover(|style| style.bg(rgb(0x3a414d)))
+                                    .on_click(cx.listener(Self::on_copy_path))
+                                    .child("Copiar caminho"),
+                            )
+                            .child(
+                                div()
                                     .id("viewer-ocr")
                                     .px_3()
                                     .py_1()
@@ -1903,11 +2047,7 @@ impl SpecRustApp {
                                     .cursor_pointer()
                                     .hover(|style| style.bg(rgb(0x3a414d)))
                                     .on_click(cx.listener(Self::on_run_ocr))
-                                    .child(if self.ocr_running {
-                                        "OCR…"
-                                    } else {
-                                        "Extrair texto (OCR)"
-                                    }),
+                                    .child(if self.ocr_running { "OCR…" } else { "OCR" }),
                             )
                             .child(
                                 div()
@@ -1919,7 +2059,7 @@ impl SpecRustApp {
                                     .cursor_pointer()
                                     .hover(|style| style.bg(rgb(0x3a414d)))
                                     .on_click(cx.listener(Self::on_close_viewer))
-                                    .child(i18n::tr("Close")),
+                                    .child("Fechar"),
                             ),
                     ),
             )
@@ -2075,6 +2215,13 @@ impl SpecRustApp {
                         capture_mode_label(mode).to_string(),
                         cx,
                         Self::on_cycle_capture_mode,
+                    ))
+                    .child(self.clickable_setting_row(
+                        "Atraso de captura",
+                        "setting-capture-delay",
+                        format!("{:.1}s", settings.gui.capture_delay),
+                        cx,
+                        Self::on_cycle_capture_delay,
                     ))
                     .child(self.clickable_setting_row(
                         "Formato preferido",
@@ -2339,6 +2486,9 @@ mod tests {
         );
         assert_eq!(next_video_format(VideoFormat::Gif), VideoFormat::WebmVp9);
         assert_eq!(video_format_label(VideoFormat::WebP), "WebP animado");
+        assert_eq!(next_capture_delay(0.0), 1.0);
+        assert_eq!(next_capture_delay(10.0), 0.0);
+        assert_eq!(next_capture_delay(5.0), 10.0);
     }
 
     #[test]

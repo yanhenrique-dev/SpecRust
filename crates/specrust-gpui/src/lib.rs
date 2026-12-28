@@ -6,6 +6,7 @@ pub mod app;
 pub mod capture;
 pub mod clipboard;
 pub mod config;
+pub mod dialogs;
 pub mod export;
 pub mod i18n;
 pub mod notifications;

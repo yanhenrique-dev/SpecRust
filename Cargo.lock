@@ -209,6 +209,7 @@ dependencies = [
  "futures-util",
  "getrandom 0.4.4",
  "serde",
+ "serde_repr",
  "zbus 6.7.0",
 ]
 
@@ -4698,11 +4699,13 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "arboard",
+ "ashpd",
  "chrono",
  "gpui",
  "gpui_platform",
  "image",
  "notify-rust",
+ "pollster",
  "smallvec",
  "specrust-app",
  "specrust-capture",

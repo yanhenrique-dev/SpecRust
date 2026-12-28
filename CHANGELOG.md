@@ -16,6 +16,16 @@ bandeja, atalhos globais e impressão/QR/Purpose ficam para as próximas etapas.
 
 ### Adicionado
 
+- **Salvar como, copiar caminho e atraso no app GPUI:** novo `dialogs.rs` usa
+  `org.freedesktop.portal.FileChooser` via `ashpd` (sem QFileDialog) para
+  "Salvar como…" com filtros de imagem e fallback de erro limpo sem portal;
+  `current_image_path` alimenta o botão "Copiar caminho" (imagem aberta/salva
+  ou captura com autosave/explícita) e o nome sugerido no diálogo. O atraso
+  configurável (`captureDelay`, 0–10 s) passou a agendar as capturas da GUI com
+  contagem no rodapé e é editável em Configurações; botões do visualizador
+  foram compactados (Salvar, Salvar como…, Copiar imagem, Copiar caminho, OCR,
+  Fechar).
+
 - **Ferramentas de anotação restantes no app GPUI:** `annotate.rs` ganhou mão
   livre (`draw_polyline`), desfoque de caixa separável (`blur_region`, raio 8) e
   pixelado por blocos (`pixelate_region`, bloco 12), com testes unitários de
