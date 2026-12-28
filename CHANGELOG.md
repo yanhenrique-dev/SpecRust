@@ -1,5 +1,15 @@
 # Changelog — SpecRust
 
+## [Unreleased]
+
+### Adicionado
+
+- **Migração para Rust puro + GPUI (em andamento):** novo crate `specrust-gpui`
+  (GPUI 0.3 + `gpui_platform`, toolchain nightly fixada) com CLI reaproveitando
+  `specrust-cli`, config `specrustrc`, i18n gettext `.mo` em Rust puro, captura
+  KWin/XCB/fake sem Qt, exportação local (PNG/JPEG/WebP) e janela GPUI
+  (lançamento/visualizador/configurações); plano em `docs/MIGRATION-GPUI.md`.
+
 ## [3.0.0] — 2026-12-28 (base Spectacle 6.8.80)
 
 ### Corrigido
