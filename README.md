@@ -48,7 +48,10 @@ incluindo áudio do sistema e microfone.
 ## Instalação
 
 Os instaláveis são publicados em
-[Releases](https://github.com/yanhenrique-dev/SpecRust/releases/latest).
+[Releases](https://github.com/yanhenrique-dev/SpecRust/releases/latest):
+AppImage, tarball genérico, `.deb`, pacote Arch, SBOM e checksums. O Flatpak
+não é distribuído por enquanto (o manifest e o probe de build seguem no
+repositório para desenvolvimento).
 
 ### AppImage (recomendado)
 
@@ -64,16 +67,6 @@ Em sistemas sem FUSE 2 use `APPIMAGE_EXTRACT_AND_RUN=1 ./specrust-2.1.0-x86_64.A
 É esperado um desktop Linux comum com bibliotecas base de X11, OpenGL/EGL e
 fontes (`libx11`, `libegl`, `fontconfig`, `freetype2`, `harfbuzz`). Para gravar
 vídeo com áudio é necessário ter o PipeWire em execução.
-
-### Flatpak
-
-O bundle `org.specrust.SpecRust.flatpak` requer o runtime
-`org.kde.Platform//6.12` (disponível no Flathub):
-
-```bash
-flatpak install --user org.specrust.SpecRust.flatpak
-flatpak run org.specrust.SpecRust
-```
 
 ### Arch Linux / CachyOS
 
@@ -237,7 +230,7 @@ AppImage, SBOM e checksums em tags `v*`. A fronteira C++/Rust está descrita em
 - `ScreenShot3` requer KWin 6.8.80+ (Plasma em desenvolvimento/testes); KWin
   6.8.x usa automaticamente o fallback `ScreenShot2`.
 - O `.deb` não embute Qt/KF6; para sistemas sem essas bibliotecas prefira o
-  AppImage ou o Flatpak.
+  AppImage.
 - O QA em hardware físico (multi-monitor real, DPR fracionário de painel e placa
   de áudio física) deve ser repetido em uma máquina com GPU/áudio reais; o
   ambiente virtual cobre Wayland com 2 saídas, X11 com 2 monitores e áudio via
