@@ -1,9 +1,9 @@
-Published release verification — 2026-12-28T15:37:36Z
-release=https://github.com/yanhenrique-dev/SpecRust/releases/tag/v3.0.0-alpha.3
-asset_sha256=9706f84375562c1088785ddef714012bc017e1a66fe5101e4c9d0ae304d6a69a asset_bytes=14957048
+Published release verification — 2026-12-28T16:51:32Z
+release=https://github.com/yanhenrique-dev/SpecRust/releases/tag/v3.0.0 latest=true
+asset_sha256=d85ec07fffaf8c4de502dda2eef7f703771b594d3bc89d0cf14672e1de44c4e8 asset_bytes=14957048
 specrust 3.0.0 (base Spectacle 6.8.80)
 extract_libpipewire=libpipewire-0.3.so.0 
-SPECRUST_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=false output=file:///tmp/opencode/release-dl3/out.png
+SPECRUST_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=false output=file:///tmp/opencode/release-dl4/out.png
 PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
 SPECRUST_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=true output=
 release_download_smoke=ok
