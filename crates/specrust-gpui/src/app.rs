@@ -13,10 +13,11 @@ use gpui::{
     div, img, point, prelude::*, px, quad, rgb, size,
 };
 use gpui_platform::application;
+use ksni::blocking::TrayMethods as _;
 use specrust_app::{AppActor, AppCommand};
 use specrust_config::{ClipboardGroup, Settings};
 use specrust_domain::{CaptureMode, RecordingMode, VideoFormat};
-use specrust_ipc::{IpcEvent, ServiceHandle};
+use specrust_ipc::{EventQueue, IpcEvent, ServiceHandle};
 
 use crate::annotate::{self, DEFAULT_STROKE_COLOR, DEFAULT_STROKE_WIDTH, ShapeTool};
 use crate::capture::{self, CaptureFrame, RuntimePlatform, grab_mode_for_capture_mode};
@@ -24,6 +25,7 @@ use crate::config as app_config;
 use crate::export;
 use crate::i18n;
 use crate::record::{self, DEFAULT_FPS, RecordConfig, RecordingHandle};
+use crate::tray::SpecRustTray;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AutoCapturePolicy {
@@ -296,6 +298,8 @@ pub struct SpecRustApp {
     record_region_pending: bool,
     record_region_output: Option<String>,
     current_image_path: Option<PathBuf>,
+    tray: Option<ksni::blocking::Handle<SpecRustTray>>,
+    ipc_queues: Vec<EventQueue>,
 }
 
 fn displayed_image_rect(
@@ -374,6 +378,28 @@ impl SpecRustApp {
         let screen_count = capture::runtime_screens(platform.is_x11).len();
         let (grab_modes, shutter_modes) =
             capture::platform_modes_for(platform.platform, screen_count, None);
+        let tray_queue = service
+            .as_ref()
+            .map(|handle| handle.events().clone())
+            .unwrap_or_default();
+        let ipc_queues = vec![tray_queue.clone()];
+        let tray = if std::env::var_os("SPECRUST_GPUI_NO_TRAY").is_some() {
+            None
+        } else {
+            match SpecRustTray::new(tray_queue)
+                .assume_sni_available(true)
+                .spawn()
+            {
+                Ok(handle) => {
+                    eprintln!("SPECRUST_TRAY_READY id=org.specrust.SpecRust");
+                    Some(handle)
+                }
+                Err(error) => {
+                    eprintln!("SPECRUST_TRAY unavailable={error}");
+                    None
+                }
+            }
+        };
         let mut app = Self {
             settings,
             page: Page::Launch,
@@ -399,6 +425,8 @@ impl SpecRustApp {
             record_region_pending: false,
             record_region_output: None,
             current_image_path: None,
+            tray,
+            ipc_queues,
         };
         match startup {
             Startup::Dialog => {}
@@ -481,12 +509,67 @@ impl SpecRustApp {
         }
     }
 
+    fn set_tray_recording(&self, recording: bool) {
+        if let Some(tray) = &self.tray {
+            tray.update(|tray| tray.set_recording(recording));
+        }
+    }
+
+    fn spawn_ipc_poll(&mut self, cx: &mut Context<Self>) {
+        if self.ipc_queues.is_empty() {
+            return;
+        }
+        let queues = self.ipc_queues.clone();
+        cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_millis(80))
+                    .await;
+                let mut events = Vec::new();
+                for queue in &queues {
+                    events.extend(queue.drain());
+                }
+                if events.is_empty() {
+                    continue;
+                }
+                if this
+                    .update(cx, |app: &mut SpecRustApp, cx| {
+                        app.handle_ipc_events(events, cx)
+                    })
+                    .is_err()
+                {
+                    break;
+                }
+            }
+        })
+        .detach();
+    }
+
     fn handle_ipc_events(&mut self, events: Vec<IpcEvent>, cx: &mut Context<Self>) {
         let mut commands = Vec::new();
+        let mut stop_recording = false;
+        let mut quit = false;
         for event in events {
+            if let IpcEvent::Action(request) = &event {
+                if request.action_name == crate::tray::TRAY_STOP_RECORDING_ACTION {
+                    stop_recording = true;
+                    continue;
+                }
+                if request.action_name == crate::tray::TRAY_QUIT_ACTION {
+                    quit = true;
+                    continue;
+                }
+            }
             let settings = &self.settings;
             let actor = &mut self.ipc_actor;
             commands.extend(actor.handle_ipc_event(event, settings));
+        }
+        if stop_recording && self.recording.is_some() {
+            self.stop_recording(cx);
+        }
+        if quit {
+            cx.quit();
+            return;
         }
         if commands.is_empty() {
             return;
@@ -778,6 +861,7 @@ impl SpecRustApp {
         match record::start_recording(config) {
             Ok(handle) => {
                 self.recording = Some(handle);
+                self.set_tray_recording(true);
                 self.error = None;
                 self.status = Some(format!("Gravando em {}…", output_path.display()));
                 let _ = crate::notifications::notify(
@@ -809,6 +893,7 @@ impl SpecRustApp {
                 match result {
                     Ok(path) => {
                         app.error = None;
+                        app.set_tray_recording(false);
                         app.emit_recording_taken(&path);
                         app.status = Some(format!("Vídeo salvo em {}", path.display()));
                         let _ = crate::notifications::notify(
@@ -817,6 +902,7 @@ impl SpecRustApp {
                         );
                     }
                     Err(error) => {
+                        app.set_tray_recording(false);
                         app.emit_recording_failed(&error);
                         app.status = None;
                         app.error = Some(format!("Falha ao finalizar gravação: {error}"));
@@ -2413,7 +2499,6 @@ impl Render for SpecRustApp {
 }
 
 pub fn run_gui(startup: Startup, probe_timeout_ms: Option<u64>, service: Option<ServiceHandle>) {
-    let ipc_queue = service.as_ref().map(|handle| handle.events().clone());
     application().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(960.0), px(640.0)), cx);
         let options = WindowOptions {
@@ -2422,29 +2507,8 @@ pub fn run_gui(startup: Startup, probe_timeout_ms: Option<u64>, service: Option<
         };
         cx.open_window(options, move |_, cx| {
             cx.new(move |cx| {
-                let app = SpecRustApp::new(startup, service);
-                if let Some(queue) = ipc_queue {
-                    cx.spawn(async move |this, cx| {
-                        loop {
-                            cx.background_executor()
-                                .timer(Duration::from_millis(80))
-                                .await;
-                            if queue.is_empty() {
-                                continue;
-                            }
-                            let events = queue.drain();
-                            if this
-                                .update(cx, |app: &mut SpecRustApp, cx| {
-                                    app.handle_ipc_events(events, cx)
-                                })
-                                .is_err()
-                            {
-                                break;
-                            }
-                        }
-                    })
-                    .detach();
-                }
+                let mut app = SpecRustApp::new(startup, service);
+                app.spawn_ipc_poll(cx);
                 app
             })
         })

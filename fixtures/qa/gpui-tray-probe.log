@@ -1,0 +1,7 @@
+GPUI tray probe — 2026-12-28T14:55:08Z
+binary=53ed33d98922220f3a943d436728d1df7399f4445b08e8f1fc8ccbddbd7f8cd6
+tray_bus=org.kde.StatusNotifierItem-4015088-1
+tray_title=(<'SpecRust'>,)
+tray_icon=(<'specrust'>,)
+tray_activate=ok OpenDialog
+gpui_tray_probe=ok

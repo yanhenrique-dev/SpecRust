@@ -16,6 +16,14 @@ bandeja, atalhos globais e impressão/QR/Purpose ficam para as próximas etapas.
 
 ### Adicionado
 
+- **Bandeja StatusNotifierItem no app GPUI:** novo `tray.rs` via `ksni`
+  (sem KStatusNotifierItem/Qt) com ícone ARGB do logo (`specrust`), título
+  dinâmico ("SpecRust — Gravando" durante gravação), tooltip e menu (capturar
+  tela/região/janela ativa, gravar tela/região, parar gravação, abrir e sair)
+  ligado à mesma `EventQueue` IPC do app; `Activate` abre o diálogo e os itens
+  de gravação usam o `AppActor`. Probe `scripts/qa/gpui_tray_probe.sh` valida em
+  `dbus-run-session`: bus `org.kde.StatusNotifierItem-<pid>-N`, propriedades
+  `Title`/`IconName` e `Activate` gerando `OpenDialog`.
 - **Salvar como, copiar caminho e atraso no app GPUI:** novo `dialogs.rs` usa
   `org.freedesktop.portal.FileChooser` via `ashpd` (sem QFileDialog) para
   "Salvar como…" com filtros de imagem e fallback de erro limpo sem portal;
