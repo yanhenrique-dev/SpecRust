@@ -1,6 +1,6 @@
 # Build reproduzível
 
-O binário `spectacle` e o tarball `spectacle-rs-2.1.0-<arch>.tar.gz` podem ser
+O binário `specrust` e o tarball `specrust-2.1.0-<arch>.tar.gz` podem ser
 reconstruídos de forma bit-a-bit idêntica com a toolchain fixa do repositório.
 
 ## O que é fixado
@@ -12,7 +12,7 @@ reconstruídos de forma bit-a-bit idêntica com a toolchain fixa do repositório
   `vendor/README.md`).
 - **Data/hora:** `SOURCE_DATE_EPOCH=1767225600` (2026-01-01T00:00:00Z) em
   `scripts/release/reproducible_build.sh` e no workflow de release.
-- **Caminhos:** `RUSTFLAGS="--remap-path-prefix=$repo=/build/spectacle-rs"`,
+- **Caminhos:** `RUSTFLAGS="--remap-path-prefix=$repo=/build/specrust"`,
   `CARGO_INCREMENTAL=0`, `CARGO_TARGET_DIR=target/repro`.
 - **Recursos Qt:** o patch em `vendor/qt-build-utils/src/tool/rcc.rs` repassa
   `SOURCE_DATE_EPOCH` e `QT_RCC_SOURCE_DATE_OVERRIDE=1` ao `rcc` (o upstream

@@ -5,7 +5,7 @@
 
 ## Decisão
 
-Migrar toda a lógica do Spectacle (captura, seleção, exportação, gravação, OCR, configuração, CLI, D-Bus, atalhos) para Rust, mantendo QML/Kirigami e formulários `.ui` como casca de apresentação via CXX-Qt. A UI nativa 100% Rust fica na Trilha B (F9–F12), opcional e posterior à paridade da Trilha A.
+Migrar toda a lógica do SpecRust (captura, seleção, exportação, gravação, OCR, configuração, CLI, D-Bus, atalhos) para Rust, mantendo QML/Kirigami e formulários `.ui` como casca de apresentação via CXX-Qt. A UI nativa 100% Rust fica na Trilha B (F9–F12), opcional e posterior à paridade da Trilha A.
 
 ## Justificativa / evidência
 

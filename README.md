@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/logo.png" width="160" alt="Logo do Spectacle Rust">
+  <img src="assets/logo.png" width="160" alt="Logo do SpecRust">
 </p>
 
-<h1 align="center">Spectacle Rust</h1>
+<h1 align="center">SpecRust</h1>
 
 <p align="center">
   Captura de tela e gravação de tela para KDE Plasma (Wayland) e X11,<br>
@@ -17,10 +17,12 @@
 
 ## Sobre
 
-**Spectacle Rust** é um utilitário de captura e gravação de tela compatível com o
-[KDE Spectacle](https://apps.kde.org/spectacle/) (base 6.8.80): mesma CLI, D-Bus
-`org.kde.Spectacle`, atalhos globais, ações do menu de aplicativo e arquivo de
-configuração `spectaclerc`.
+**SpecRust** é um utilitário de captura e gravação de tela para KDE Plasma e
+X11, derivado do [KDE Spectacle](https://apps.kde.org/spectacle/) (base 6.8.80).
+Mantém as opções da CLI e o fluxo de captura/gravação do Spectacle, com
+identidade própria: app ID e D-Bus `org.specrust.SpecRust`, binário `specrust`,
+arquivo de configuração `specrustrc` e variáveis de ambiente `SPECRUST_*`.
+Por ser um rebrand completo, pode conviver com o pacote C++ `spectacle`.
 
 O núcleo é escrito em Rust e a interface usa QML/Kirigami via CXX-Qt. A captura
 usa `org.kde.KWin.ScreenShot3` com fallback para `ScreenShot2` no Plasma/KWin e
@@ -54,61 +56,61 @@ O AppImage é autocontido (Qt 6, KF6, QML, KPipeWire, KQuickImageEditor,
 Tesseract e dados de OCR `eng`/`por`):
 
 ```bash
-chmod +x spectacle-rs-2.1.0-x86_64.AppImage
-./spectacle-rs-2.1.0-x86_64.AppImage
+chmod +x specrust-2.1.0-x86_64.AppImage
+./specrust-2.1.0-x86_64.AppImage
 ```
 
-Em sistemas sem FUSE 2 use `APPIMAGE_EXTRACT_AND_RUN=1 ./spectacle-rs-2.1.0-x86_64.AppImage`.
+Em sistemas sem FUSE 2 use `APPIMAGE_EXTRACT_AND_RUN=1 ./specrust-2.1.0-x86_64.AppImage`.
 É esperado um desktop Linux comum com bibliotecas base de X11, OpenGL/EGL e
 fontes (`libx11`, `libegl`, `fontconfig`, `freetype2`, `harfbuzz`). Para gravar
 vídeo com áudio é necessário ter o PipeWire em execução.
 
 ### Flatpak
 
-O bundle `org.kde.spectacle.rust.flatpak` requer o runtime
+O bundle `org.specrust.SpecRust.flatpak` requer o runtime
 `org.kde.Platform//6.12` (disponível no Flathub):
 
 ```bash
-flatpak install --user org.kde.spectacle.rust.flatpak
-flatpak run org.kde.spectacle.rust
+flatpak install --user org.specrust.SpecRust.flatpak
+flatpak run org.specrust.SpecRust
 ```
 
 ### Arch Linux / CachyOS
 
-O pacote `spectacle-rs-2_2.1.0-1-x86_64.pkg.tar.zst` tem epoch `2` e
-`provides/conflicts/replaces=('spectacle')`, substituindo o pacote C++
-`spectacle` na instalação:
+O pacote `specrust-2.1.0-1-x86_64.pkg.tar.zst` instala o binário `specrust`,
+o desktop `org.specrust.SpecRust.desktop` e os serviços D-Bus/systemd próprios.
+Ele não declara conflito com o pacote C++ `spectacle` e pode coexistir com ele:
 
 ```bash
-sudo pacman -U spectacle-rs-2_2.1.0-1-x86_64.pkg.tar.zst
+sudo pacman -U specrust-2.1.0-1-x86_64.pkg.tar.zst
 ```
 
-Para voltar ao Spectacle original, remova o `spectacle-rs` e reinstale
-`spectacle`; o arquivo de configuração `~/.config/spectaclerc` é preservado:
+Para remover o SpecRust (o `spectacle` C++, se instalado, e o arquivo de
+configuração `~/.config/specrustrc` permanecem intactos):
 
 ```bash
-sudo pacman -R spectacle-rs && sudo pacman -S spectacle
+sudo pacman -R specrust
 ```
 
 ### Debian/Ubuntu
 
-O pacote `spectacle-rs_2.1.0_amd64.deb` contém o binário e os recursos, mas usa
+O pacote `specrust_2.1.0_amd64.deb` contém o binário e os recursos, mas usa
 a stack Qt 6/KF6 instalada no sistema:
 
 ```bash
-sudo apt install ./spectacle-rs_2.1.0_amd64.deb
+sudo apt install ./specrust_2.1.0_amd64.deb
 ```
 
 ### Tarball genérico
 
 ```bash
-sudo tar -xzf spectacle-rs-2.1.0-x86_64.tar.gz -C /
+sudo tar -xzf specrust-2.1.0-x86_64.tar.gz -C /
 ```
 
 ### Checksums e SBOM
 
 Cada release publica `SHA256SUMS`, arquivos `.sha256` e o SBOM CycloneDX
-`spectacle-rs-2.1.0-sbom.cdx.json`. Para conferir:
+`specrust-2.1.0-sbom.cdx.json`. Para conferir:
 
 ```bash
 sha256sum -c SHA256SUMS
@@ -117,19 +119,19 @@ sha256sum -c SHA256SUMS
 ## Uso
 
 ```bash
-spectacle                 # abre a interface gráfica
-spectacle -b -f -o a.png  # captura a tela inteira em segundo plano e salva
-spectacle -r              # captura uma região interativa
-spectacle -m              # captura a tela atual
-spectacle -a              # captura a janela ativa
-spectacle -u              # captura a janela sob o cursor
-spectacle -R s            # grava a tela (-R r região, -R w janela)
-spectacle -E image.png    # edita uma imagem existente
-spectacle --help
+specrust                 # abre a interface gráfica
+specrust -b -f -o a.png  # captura a tela inteira em segundo plano e salva
+specrust -r              # captura uma região interativa
+specrust -m              # captura a tela atual
+specrust -a              # captura a janela ativa
+specrust -u              # captura a janela sob o cursor
+specrust -R s            # grava a tela (-R r região, -R w janela)
+specrust -E image.png    # edita uma imagem existente
+specrust --help
 ```
 
-As opções, atalhos e comportamento seguem o Spectacle 6.8.80; o arquivo de
-configuração fica em `~/.config/spectaclerc`.
+As opções, atalhos e comportamento seguem a base KDE Spectacle 6.8.80; o
+arquivo de configuração fica em `~/.config/specrustrc`.
 
 ## Compilação
 
@@ -139,20 +141,20 @@ KQuickImageEditor, LayerShellQt, Tesseract, PipeWire e Weston/KWin para os
 testes. Em Arch Linux, `scripts/arch_deps.sh` instala as dependências.
 
 ```bash
-cargo build --release --locked -p spectacle-qt --bin spectacle
+cargo build --release --locked -p specrust-qt --bin specrust
 cargo test --workspace
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
-O binário fica em `target/release/spectacle`. Para instalar em um diretório
+O binário fica em `target/release/specrust`. Para instalar em um diretório
 temporário (destroot) ou gerar pacotes:
 
 ```bash
-packaging/install.sh --prefix /usr --destdir /tmp/root --binary target/release/spectacle
-packaging/build_tarball.sh target/dist target/release/spectacle
-packaging/build_deb.sh target/dist target/release/spectacle
-packaging/build_appimage.sh target/dist target/release/spectacle
+packaging/install.sh --prefix /usr --destdir /tmp/root --binary target/release/specrust
+packaging/build_tarball.sh target/dist target/release/specrust
+packaging/build_deb.sh target/dist target/release/specrust
+packaging/build_appimage.sh target/dist target/release/specrust
 ```
 
 ## QA e empacotamento
@@ -177,13 +179,13 @@ Grupos:
 |---|---|
 | `unit` | `cargo fmt --check`, `clippy -D warnings` e `cargo test --workspace --all-targets`. |
 | `qt` | Harnesses QML e probes offscreen: Settings, Selection, Geometry, Models, diálogo de Preferências, Export, Pages, Annotation, OCR, Overlay, I18N e SYS. |
-| `cli` | `cli_probe`, `ipc_probe` (D-Bus) e dual-run contra o Spectacle C++ instalado. |
+| `cli` | `cli_probe`, `ipc_probe` (D-Bus) e dual-run contra o KDE Spectacle C++ instalado. |
 | `scripts` | Probes do binário/main e do backend de captura (mocks ScreenShot3/2, XCB em Xvfb, Weston). |
 | `kwin` | KWin Wayland ao vivo (ScreenShot2/ScreenShot3, gravação PipeWire), multi-output e QA virtual (2 saídas, DPR 1.5, áudio real via PipeWire, X11 2 monitores). |
 | `packaging` | Release probe (SBOM/checksums/smoke), destroot, tarball, `.deb`, `makepkg` Arch e rollback. |
 | `repro` | Build reproduzível (binário + tarball). |
 | `appimage` | Build e smoke do AppImage (offscreen, container limpo opcional). |
-| `release` | Cutover/rollback Arch via Docker e Flatpak. |
+| `release` | Coexistência/rollback do pacote Arch via Docker e Flatpak. |
 
 Scripts individuais:
 
@@ -200,7 +202,7 @@ Scripts individuais:
 | `scripts/release/flatpak_probe.sh` | Build/instalação/execução do Flatpak e bundle `.flatpak`. |
 | `scripts/release/package_probe.sh` | Destroot, tarball determinístico, `.deb`, `makepkg` Arch e manifesto. |
 | `scripts/release/release_probe.sh` / `scripts/release/reproducible_build.sh` | SBOM, checksums, smoke X11/offscreen e build reproduzível. |
-| `scripts/release/cutover_probe.sh` / `rollback_probe.sh` | Cutover/rollback do pacote Arch com pacman real. |
+| `scripts/release/cutover_probe.sh` / `rollback_probe.sh` | Coexistência/rollback do pacote Arch `specrust` com pacman real. |
 
 Logs das últimas execuções ficam em `fixtures/qa/`. O workflow
 `.github/workflows/ci.yml` roda `fmt`, `clippy`, `cargo test --workspace
@@ -213,15 +215,15 @@ AppImage, SBOM e checksums em tags `v*`. A fronteira C++/Rust está descrita em
 
 | Caminho | Conteúdo |
 |---|---|
-| `crates/spectacle-domain` | Tipos de domínio, motor de nomes de arquivo, geometria e seleção. |
-| `crates/spectacle-config` | Leitura/escrita do `spectaclerc` e migrações KConfig. |
-| `crates/spectacle-cli` | Parser da CLI, ajuda/versão e resolução de modos. |
-| `crates/spectacle-ipc` | D-Bus `org.kde.Spectacle`, instância única, atalhos e assets desktop. |
-| `crates/spectacle-capture`, `-kwin`, `-xcb` | Contratos de captura, backend KWin ScreenShot3/2 e backend XCB. |
-| `crates/spectacle-export`, `-annotation`, `-ocr` | Exportação, anotação e OCR. |
-| `crates/spectacle-record`, `-kwin` | Formatos/estado de gravação e screencast KWin/PipeWire. |
-| `crates/spectacle-app` | Ator de aplicação e keepalive. |
-| `crates/spectacle-qt` | Binário `spectacle`, ponte CXX-Qt e QML/Kirigami em `src/`/`qml/`; cola C++ e harnesses em `cpp/` (ver `docs/CPP-GLUE.md`). |
+| `crates/specrust-domain` | Tipos de domínio, motor de nomes de arquivo, geometria e seleção. |
+| `crates/specrust-config` | Leitura/escrita do `specrustrc` e migrações KConfig. |
+| `crates/specrust-cli` | Parser da CLI, ajuda/versão e resolução de modos. |
+| `crates/specrust-ipc` | D-Bus `org.specrust.SpecRust`, instância única, atalhos e assets desktop. |
+| `crates/specrust-capture`, `-kwin`, `-xcb` | Contratos de captura, backend KWin ScreenShot3/2 e backend XCB. |
+| `crates/specrust-export`, `-annotation`, `-ocr` | Exportação, anotação e OCR. |
+| `crates/specrust-record`, `-kwin` | Formatos/estado de gravação e screencast KWin/PipeWire. |
+| `crates/specrust-app` | Ator de aplicação e keepalive. |
+| `crates/specrust-qt` | Binário `specrust`, ponte CXX-Qt e QML/Kirigami em `src/`/`qml/`; cola C++ e harnesses em `cpp/` (ver `docs/CPP-GLUE.md`). |
 | `assets/` | Logo do projeto. |
 | `packaging/` | Ícones, `.desktop`, AppStream, traduções, D-Bus/systemd, Flatpak, PKGBUILD e scripts de pacote. |
 | `scripts/` | Runner `test_all.sh`, helpers de build e de geração de SBOM/licenças; `qa/` (probes de comportamento) e `release/` (empacotamento, reproducibilidade, Flatpak/AppImage/cutover). |

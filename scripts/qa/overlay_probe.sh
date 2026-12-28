@@ -4,18 +4,18 @@
 set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
-cargo build --locked -q -p spectacle-qt --example overlay_probe
+cargo build --locked -q -p specrust-qt --example overlay_probe
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-: > "$work/spectaclerc"
+: > "$work/specrustrc"
 set +e
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
-    SPECTACLE_CONFIG="$work/spectaclerc" timeout 90 target/debug/examples/overlay_probe \
+    SPECRUST_CONFIG="$work/specrustrc" timeout 90 target/debug/examples/overlay_probe \
     > "$work/overlay.log" 2>&1
 status=$?
 set -e
 cat "$work/overlay.log"
-if ! grep -q "SPECTACLE_CAPTURE_REQUEST mode=" "$work/overlay.log"; then
+if ! grep -q "SPECRUST_CAPTURE_REQUEST mode=" "$work/overlay.log"; then
     echo "overlay_probe_missing_new_screenshot_shortcut" >&2
     status=1
 fi

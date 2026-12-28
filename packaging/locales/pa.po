@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: spectacle\n"
+"Project-Id-Version: specrust\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "PO-Revision-Date: 2024-07-21 21:34-0500\n"
 "Last-Translator: aalam <aalam@punlinux.org>\n"
@@ -123,7 +123,7 @@ msgstr ""
 "ਰਿਕਾਰਡਿੰਗ ਪੂਰੀ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ"
 
 msgctxt "@info:tooltip title for recording tray icon"
-msgid "Spectacle is Recording"
+msgid "SpecRust is Recording"
 msgstr "ਸਪੈਕਟਾਕਲ ਰਿਕਾਰਡ ਕਰ ਰਿਹਾ ਹੈ"
 
 msgctxt "@item recording mode"
@@ -253,7 +253,7 @@ msgstr "ਕਲਿੱਪਬੋਰਡ ਕਾਰਵਾਈ, ਜੋ ਕਿ ਸਕਰ�
 msgid "Compression Quality:"
 msgstr "ਨਪੀੜਨ ਕੁਆਲਟੀ:"
 
-msgid "Configure Spectacle…"
+msgid "Configure SpecRust…"
 msgstr "ਸਪੈਕਟਾਕਲ ਸੰਰਚਨਾ…"
 
 msgid "Copy file location to clipboard"
@@ -393,7 +393,7 @@ msgstr "Esc"
 msgid "Last path used for \"save as\" action"
 msgstr "\"ਇੰਜ ਸੰਭਾਲੋ\" ਕਾਰਵਾਈ ਲਈ ਪਿਛਲੀ ਵਾਰ ਚੁਣਿਆ ਮਾਰਗ"
 
-msgid "Launch Spectacle without taking a screenshot"
+msgid "Launch SpecRust without taking a screenshot"
 msgstr "ਸਕਰੀਨਸ਼ਾਟ ਲੈਣ ਤੋਂ ਬਿਨਾਂ ਸਪੈਕਟਾਕਲ ਚਲਾਓ"
 
 msgctxt "Mouse action"
@@ -445,7 +445,7 @@ msgstr "ਸਿਰਫ਼ ਮੌਜੂਦਾ ਪੌਪ-ਅੱਪ ਮੇਨੂ ਦੀ 
 msgid "Open Default Screenshots Folder"
 msgstr "ਮੂਲ ਸਕਰੀਨਸ਼ਾਟ ਫੋਲਡਰ ਨੂੰ ਖੋਲ੍ਹੋ"
 
-msgid "Open a new Spectacle window"
+msgid "Open a new SpecRust window"
 msgstr "ਨਵੀਂ ਸਪੈਕਟਾਕਲ ਵਿੰਡੋ ਖੋਲ੍ਹੋ"
 
 msgid "Open and edit existing screenshot file"
@@ -471,7 +471,7 @@ msgstr "ਝਲਕ:"
 msgid "Printing failed. The printer failed to initialize."
 msgstr "ਪਰਿੰਟ ਕਰਨਾ ਅਸਫ਼ਲ ਹੈ। ਪਰਿੰਟਰ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਅਸਫ਼ਲ ਹੈ।"
 
-msgid "Quit Spectacle after manually saving or copying the image."
+msgid "Quit SpecRust after manually saving or copying the image."
 msgstr "ਚਿੱਤਰ ਨੂੰ ਖੁਦ ਸੰਭਾਲਣ ਜਾਂ ਕਾਪੀ ਕਰਨ ਦੇ ਬਾਅਦ ਸਪੈਕਟਾਕਲ ਨੂੰ ਬੰਦ ਕਰੋ।"
 
 msgid "Quit after manual Save or Copy"
@@ -501,7 +501,7 @@ msgstr "ਚੋਣ ਨੂੰ ਮੁੜ-ਸੈੱਟ ਕਰੋ:"
 msgid "Resize selection rectangle:"
 msgstr "ਚੋਣ ਆਇਤ ਦਾ ਆਕਾਰ ਬਦਲੋ:"
 
-msgid "Return focus to Spectacle"
+msgid "Return focus to SpecRust"
 msgstr "ਸਪੈਕਟਾਕਲ ਉੱਤੇ ਮੁੜ ਫੋਕਸ ਕਰੋ"
 
 msgid "Save &Location:"
@@ -554,13 +554,13 @@ msgid ""
 "Show the window title bar and border when taking a screenshot of a window."
 msgstr "ਵਿੰਡੋ ਦਾ ਸਕਰੀਨਸ਼ਾਟ ਲੈਣ ਦੌਰਾਨ ਵਿੰਡੋ ਦੀ ਟਾਈਟਲ-ਪੱਟੀ ਅਤੇ ਹਾਸ਼ੀਏ ਨੂੰ ਵੇਖਾਓ।"
 
-msgid "Spectacle"
+msgid "SpecRust"
 msgstr "ਸਪੈਕਟਾਕਲ"
 
 msgid "Start in GUI mode (default)"
 msgstr "GUI ਮੋਡ ਵਿੱਚ ਸ਼ੁਰੂ ਕਰੋ (ਮੂਲ)"
 
-msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgid "Starts a new GUI instance of specrust without registering to DBus"
 msgstr "ਡੀ-ਬੱਸ ਨਾਲ ਰਜਿਸਟਰ ਕੀਤੇ ਬਿਨਾਂ ਸਪੈਕਟਾਕਲ ਦਾ ਨਵਾਂ GUI ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ"
 
 msgid "Stroke Color"
@@ -611,7 +611,7 @@ msgstr "ਚਿੱਤਰ ਸੰਭਾਲਣ ਲਈ ਅਸਮਰੱਥ ਹੈ। �
 msgid "Undo"
 msgstr "ਵਾਪਸ ਲਵੋ"
 
-msgid "Until Spectacle is closed"
+msgid "Until SpecRust is closed"
 msgstr "ਸਪੈਕਟਾਕਲ ਬੰਦ ਹੋਣ ਤੱਕ"
 
 msgid "Use last-used capture mode"
@@ -627,13 +627,13 @@ msgid "Wait for a mouse click before capturing the screenshot image."
 msgstr "ਸਕਰੀਨਸ਼ਾਟ ਚਿੱਤਰ ਖਿੱਚਣ ਤੋਂ ਪਹਿਲਾਂ ਮਾਊਸ ਕਲਿੱਕ ਕਰਨ ਦੀ ਉਡੀਕ ਕਰੋ।"
 
 msgid ""
-"What should happen if print key is pressed when Spectacle is already running"
+"What should happen if print key is pressed when SpecRust is already running"
 msgstr "ਜੇ ਸਪੈਕਟਾਕਲ ਚੱਲ ਰਿਹਾ ਹੋਵੇ ਤਾਂ ਪਰਿੰਟ ਕੁੰਜੀ ਦਬਾਉਣ ਨਾਲ ਕੀ ਵਾਪਰਨਾ ਚਾਹੀਦਾ ਹੈ"
 
-msgid "What to do when Spectacle is launched"
+msgid "What to do when SpecRust is launched"
 msgstr "ਜਦੋਂ ਸਪੈਕਟਾਕਲ ਚੱਲੇ ਤਾਂ ਕੀ ਕਰਨਾ ਹੈ"
 
-msgid "When launching Spectacle:"
+msgid "When launching SpecRust:"
 msgstr "ਜਦੋਂ ਸਪੈਕਟਾਕਲ ਚਲਾਇਆ ਜਾਵੇ:"
 
 msgid "Whether the mouse cursor is included in the screenshot"
@@ -653,7 +653,7 @@ msgstr "ਕੀ ਸਕਰੀਨਸ਼ਾਟ ਵਿੱਚ ਵਿੰਡੋ ਸਜਾ�
 msgid "Whether the window shadow is included in the screenshot"
 msgstr "ਕੀ ਸਕਰੀਨਸ਼ਾਟ ਵਿੱਚ ਵਿੰਡੋ ਦੇ ਸ਼ੈਡੋ ਨੂੰ ਸ਼ਾਮਲ ਕਰਨਾ ਹੈ"
 
-msgid "While Spectacle is running"
+msgid "While SpecRust is running"
 msgstr "ਜਦੋਂ ਸਪੈਕਟਾਕਲ ਚੱਲ ਰਿਹਾ ਹੈ"
 
 msgid "Zoom:"
@@ -674,7 +674,7 @@ msgstr[0] "%1px"
 msgstr[1] "%1px"
 
 msgctxt "recording notification title"
-msgid "Spectacle is Recording"
+msgid "SpecRust is Recording"
 msgstr "ਸਪੈਕਟਾਕਲ ਰਿਕਾਰਡ ਕਰ ਰਿਹਾ ਹੈ"
 
 msgctxt "show fewer filename placeholder templates"

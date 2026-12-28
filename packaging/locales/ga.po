@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: spectacle\n"
+"Project-Id-Version: specrust\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "Language: ga\n"
 "MIME-Version: 1.0\n"

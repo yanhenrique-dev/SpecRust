@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gera o AppImage autocontido do spectacle-rs (Qt6/KF6 + QML + plugins +
+# Gera o AppImage autocontido do specrust (Qt6/KF6 + QML + plugins +
 # KPipeWire/KQuickImageEditor/Tesseract) usando linuxdeploy + plugin-qt.
 #
 # Uso: packaging/build_appimage.sh [out_dir] [binary]
@@ -9,7 +9,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 out_dir="${1:-$repo_root/target/dist}"
-binary="${2:-$repo_root/target/release/spectacle}"
+binary="${2:-$repo_root/target/release/specrust}"
 version="2.1.0"
 arch="$(uname -m)"
 [ "$arch" = "x86_64" ] || { echo "build_appimage: arch não suportada: $arch" >&2; exit 1; }
@@ -37,21 +37,21 @@ fetch_tool appimagetool-x86_64.AppImage \
 linuxdeploy="$tools_dir/linuxdeploy-x86_64.AppImage"
 appimagetool="$tools_dir/appimagetool-x86_64.AppImage"
 
-work="$(mktemp -d "${TMPDIR:-/tmp}/spectacle-appimage.XXXXXX")"
+work="$(mktemp -d "${TMPDIR:-/tmp}/specrust-appimage.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/tmp"
 export TMPDIR="$work/tmp"
-appdir="$work/Spectacle.AppDir"
+appdir="$work/SpecRust.AppDir"
 mkdir -p "$appdir"
 packaging/install.sh --prefix /usr --destdir "$appdir" --binary "$binary" >/dev/null
 
 # Desktop/ícone na raiz do AppDir + árvore usr/share instalada pelo install.sh.
-desktop="$appdir/usr/share/applications/org.kde.spectacle.desktop"
-icon="$appdir/usr/share/icons/hicolor/512x512/apps/spectacle.png"
+desktop="$appdir/usr/share/applications/org.specrust.SpecRust.desktop"
+icon="$appdir/usr/share/icons/hicolor/512x512/apps/specrust.png"
 # AppImage resolve Exec pelo AppDir (sem /usr/bin absoluto).
-sed -i 's|^Exec=/usr/bin/spectacle|Exec=spectacle|' "$desktop"
-cp "$desktop" "$appdir/org.kde.spectacle.desktop"
-cp "$icon" "$appdir/spectacle.png"
+sed -i 's|^Exec=/usr/bin/specrust|Exec=specrust|' "$desktop"
+cp "$desktop" "$appdir/org.specrust.SpecRust.desktop"
+cp "$icon" "$appdir/specrust.png"
 
 # Dados opcionais de OCR (eng/pt) para funcionar sem tesseract instalado no host.
 tess_dir="$work/tessdata"
@@ -71,13 +71,13 @@ for lang in eng por; do
 done
 
 export QMAKE="${QMAKE:-$(command -v qmake6)}"
-export QML_SOURCES_PATHS="$repo_root/crates/spectacle-qt/qml"
+export QML_SOURCES_PATHS="$repo_root/crates/specrust-qt/qml"
 export EXTRA_QT_PLUGINS="wayland;xcb;platformthemes"
 export APPIMAGE_EXTRACT_AND_RUN=1
 export NO_STRIP=1
 # linuxdeploy/plugin-qt fazem deploy de libs Qt/KF6, plugins e imports QML.
 "$linuxdeploy" --appdir "$appdir" \
-    --executable "$appdir/usr/bin/spectacle" \
+    --executable "$appdir/usr/bin/specrust" \
     --desktop-file "$desktop" \
     --icon-file "$icon" \
     --plugin qt > "$work/linuxdeploy.log" 2>&1 || {
@@ -133,7 +133,7 @@ if ls "$tess_dir"/*.traineddata >/dev/null 2>&1; then
 fi
 
 # AppRun próprio: aponta libs/QML/plugins/TESSDATA para o AppDir e repassa args.
-# (remove antes o symlink AppRun -> usr/bin/spectacle criado pelo linuxdeploy)
+# (remove antes o symlink AppRun -> usr/bin/specrust criado pelo linuxdeploy)
 rm -f "$appdir/AppRun" "$appdir/AppRun.wrapped" "$appdir/usr/bin/AppRun"
 cat > "$appdir/AppRun" <<'APPRUN'
 #!/bin/sh
@@ -147,13 +147,13 @@ export QML2_IMPORT_PATH="$HERE/usr/qml${QML2_IMPORT_PATH:+:$QML2_IMPORT_PATH}"
 if [ -d "$HERE/usr/share/tessdata" ] && [ -z "${TESSDATA_PREFIX:-}" ]; then
     export TESSDATA_PREFIX="$HERE/usr/share/tessdata"
 fi
-exec "$HERE/usr/bin/spectacle" "$@"
+exec "$HERE/usr/bin/specrust" "$@"
 APPRUN
 chmod +x "$appdir/AppRun"
 # Remove AppRun binário/symlink que o linuxdeploy possa ter deixado em usr/bin.
 rm -f "$appdir/usr/bin/AppRun" "$appdir/AppRun.wrapped"
 
-out="$out_dir/spectacle-rs-${version}-${arch}.AppImage"
+out="$out_dir/specrust-${version}-${arch}.AppImage"
 rm -f "$out"
 ARCH=x86_64 VERSION="$version" "$appimagetool" --no-appstream "$appdir" "$out" \
     > "$work/appimagetool.log" 2>&1 || {

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.specrust.SpecRust</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <name>SpecRust</name>
+  <summary>Screenshot Capture Utility</summary>
+  <summary xml:lang="pt_BR">Utilitário de captura de tela</summary>
+  <description>
+    <p>Take screenshots and screen recordings</p>
+    <p xml:lang="pt_BR">Faça capturas de tela e gravações</p>
+    <ul>
+      <li>Capture the entire desktop, current monitor, active window or a rectangular region</li>
+      <li>Annotate screenshots and extract text with OCR</li>
+      <li>Record the screen, a window or a region to WebM, MP4, WebP or GIF</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">org.specrust.SpecRust.desktop</launchable>
+  <provides>
+    <binary>specrust</binary>
+  </provides>
+  <categories>
+    <category>Qt</category>
+    <category>KDE</category>
+    <category>Utility</category>
+  </categories>
+  <keywords>
+    <keyword>snapshot</keyword>
+    <keyword>capture</keyword>
+    <keyword>print</keyword>
+    <keyword>screenshot</keyword>
+    <keyword>snipping</keyword>
+  </keywords>
+  <url type="homepage">https://github.com/yanhenrique-dev/spectacle-rust</url>
+  <url type="bugtracker">https://github.com/yanhenrique-dev/spectacle-rust/issues</url>
+  <developer id="io.github.yanhenrique_dev">
+    <name>SpecRust</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="2.1.0" date="2026-12-27"/>
+  </releases>
+</component>

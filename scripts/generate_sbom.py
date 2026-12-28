@@ -16,11 +16,11 @@ bom = {
     "specVersion": "1.4",
     "version": 1,
     "metadata": {
-        "component": {"type": "application", "name": "spectacle-rs", "version": "2.1.0"},
-        "tools": [{"vendor": "spectacle-rust", "name": "generate_sbom.py", "version": "1"}],
+        "component": {"type": "application", "name": "specrust", "version": "2.1.0"},
+        "tools": [{"vendor": "specrust", "name": "generate_sbom.py", "version": "1"}],
     },
     "components": components,
 }
-out = sys.argv[2] if len(sys.argv) > 2 else "spectacle-sbom.cdx.json"
+out = sys.argv[2] if len(sys.argv) > 2 else "specrust-sbom.cdx.json"
 json.dump(bom, open(out, "w"), indent=2, ensure_ascii=False)
 print(f"sbom={out} components={len(components)}")

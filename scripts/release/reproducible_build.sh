@@ -7,7 +7,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1767225600}"
 export CARGO_TARGET_DIR="$repo_root/target/repro"
-export RUSTFLAGS="--remap-path-prefix=$repo_root=/build/spectacle-rs ${RUSTFLAGS:-}"
+export RUSTFLAGS="--remap-path-prefix=$repo_root=/build/specrust ${RUSTFLAGS:-}"
 export CARGO_INCREMENTAL=0
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -21,23 +21,23 @@ fi
 if command -v pacman >/dev/null 2>&1; then
     pacman -Q qt6-base kconfig ki18n kio knotifications kquickimageeditor tesseract 2>/dev/null || true
 fi
-if [ -n "${SPECTACLE_EXTRA_BUILD_INFO:-}" ]; then
-    echo "$SPECTACLE_EXTRA_BUILD_INFO"
+if [ -n "${SPECRUST_EXTRA_BUILD_INFO:-}" ]; then
+    echo "$SPECRUST_EXTRA_BUILD_INFO"
 fi
 git ls-files --error-unmatch Cargo.lock rust-toolchain.toml >/dev/null
 echo "cargo_lock_versioned=1 toolchain=$(grep '^channel' rust-toolchain.toml | cut -d'"' -f2)"
 
 build_once() {
-    cargo build --locked -p spectacle-qt --bin spectacle >/dev/null
-    sha256sum "$CARGO_TARGET_DIR/debug/spectacle" | awk '{print $1}'
+    cargo build --locked -p specrust-qt --bin specrust >/dev/null
+    sha256sum "$CARGO_TARGET_DIR/debug/specrust" | awk '{print $1}'
 }
 
 rm -rf "$CARGO_TARGET_DIR"
 hash1="$(build_once)"
 echo "binary_hash_1=$hash1"
 # Força recompilação dos crates do workspace mantendo as dependências em cache.
-cargo clean --target-dir "$CARGO_TARGET_DIR" -p spectacle-qt -p spectacle-app >/dev/null 2>&1 || true
-rm -f "$CARGO_TARGET_DIR/debug/spectacle"
+cargo clean --target-dir "$CARGO_TARGET_DIR" -p specrust-qt -p specrust-app >/dev/null 2>&1 || true
+rm -f "$CARGO_TARGET_DIR/debug/specrust"
 hash2="$(build_once)"
 echo "binary_hash_2=$hash2"
 binary_repro=0
@@ -45,10 +45,10 @@ binary_repro=0
 echo "binary_reproducible=$binary_repro"
 
 mkdir -p "$work/dist1" "$work/dist2"
-packaging/build_tarball.sh "$work/dist1" "$CARGO_TARGET_DIR/debug/spectacle" >/dev/null
-packaging/build_tarball.sh "$work/dist2" "$CARGO_TARGET_DIR/debug/spectacle" >/dev/null
-tar1="$(sha256sum "$work/dist1"/spectacle-rs-2.1.0-*.tar.gz | awk '{print $1}')"
-tar2="$(sha256sum "$work/dist2"/spectacle-rs-2.1.0-*.tar.gz | awk '{print $1}')"
+packaging/build_tarball.sh "$work/dist1" "$CARGO_TARGET_DIR/debug/specrust" >/dev/null
+packaging/build_tarball.sh "$work/dist2" "$CARGO_TARGET_DIR/debug/specrust" >/dev/null
+tar1="$(sha256sum "$work/dist1"/specrust-2.1.0-*.tar.gz | awk '{print $1}')"
+tar2="$(sha256sum "$work/dist2"/specrust-2.1.0-*.tar.gz | awk '{print $1}')"
 echo "tarball_hash_1=$tar1"
 echo "tarball_hash_2=$tar2"
 tarball_repro=0

@@ -960,68 +960,68 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 
 [[package]]
-name = "spectacle-annotation"
+name = "specrust-annotation"
 version = "0.1.0"
 
 [[package]]
-name = "spectacle-app"
+name = "specrust-app"
 version = "0.1.0"
 dependencies = [
- "spectacle-capture",
- "spectacle-cli",
- "spectacle-config",
- "spectacle-domain",
- "spectacle-ipc",
+ "specrust-capture",
+ "specrust-cli",
+ "specrust-config",
+ "specrust-domain",
+ "specrust-ipc",
  "thiserror 2.0.24",
 ]
 
 [[package]]
-name = "spectacle-capture"
+name = "specrust-capture"
 version = "0.1.0"
 dependencies = [
- "spectacle-domain",
+ "specrust-domain",
  "thiserror 2.0.24",
 ]
 
 [[package]]
-name = "spectacle-capture-kwin"
+name = "specrust-capture-kwin"
 version = "0.1.0"
 dependencies = [
- "spectacle-capture",
+ "specrust-capture",
  "zbus",
 ]
 
 [[package]]
-name = "spectacle-capture-xcb"
+name = "specrust-capture-xcb"
 version = "0.1.0"
 dependencies = [
- "spectacle-capture",
+ "specrust-capture",
  "x11rb",
 ]
 
 [[package]]
-name = "spectacle-cli"
+name = "specrust-cli"
 version = "0.1.0"
 dependencies = [
  "clap",
- "spectacle-capture",
- "spectacle-config",
- "spectacle-domain",
- "spectacle-export",
+ "specrust-capture",
+ "specrust-config",
+ "specrust-domain",
+ "specrust-export",
 ]
 
 [[package]]
-name = "spectacle-config"
+name = "specrust-config"
 version = "0.1.0"
 dependencies = [
  "regex",
- "spectacle-domain",
+ "specrust-domain",
  "tempfile",
  "thiserror 2.0.24",
 ]
 
 [[package]]
-name = "spectacle-domain"
+name = "specrust-domain"
 version = "0.1.0"
 dependencies = [
  "chrono",
@@ -1031,32 +1031,32 @@ dependencies = [
 ]
 
 [[package]]
-name = "spectacle-export"
+name = "specrust-export"
 version = "0.1.0"
 dependencies = [
  "chrono",
- "spectacle-config",
- "spectacle-domain",
+ "specrust-config",
+ "specrust-domain",
  "tempfile",
  "thiserror 2.0.24",
 ]
 
 [[package]]
-name = "spectacle-ipc"
+name = "specrust-ipc"
 version = "0.1.0"
 dependencies = [
- "spectacle-config",
- "spectacle-domain",
+ "specrust-config",
+ "specrust-domain",
  "thiserror 2.0.24",
  "zbus",
 ]
 
 [[package]]
-name = "spectacle-ocr"
+name = "specrust-ocr"
 version = "0.1.0"
 
 [[package]]
-name = "spectacle-qt"
+name = "specrust-qt"
 version = "0.1.0"
 dependencies = [
  "chrono",
@@ -1066,33 +1066,33 @@ dependencies = [
  "cxx-qt-lib",
  "qt-build-utils",
  "regex",
- "spectacle-app",
- "spectacle-capture",
- "spectacle-capture-kwin",
- "spectacle-capture-xcb",
- "spectacle-cli",
- "spectacle-config",
- "spectacle-domain",
- "spectacle-export",
- "spectacle-ipc",
- "spectacle-ocr",
- "spectacle-record",
- "spectacle-record-kwin",
+ "specrust-app",
+ "specrust-capture",
+ "specrust-capture-kwin",
+ "specrust-capture-xcb",
+ "specrust-cli",
+ "specrust-config",
+ "specrust-domain",
+ "specrust-export",
+ "specrust-ipc",
+ "specrust-ocr",
+ "specrust-record",
+ "specrust-record-kwin",
 ]
 
 [[package]]
-name = "spectacle-record"
+name = "specrust-record"
 version = "0.1.0"
 dependencies = [
- "spectacle-domain",
+ "specrust-domain",
 ]
 
 [[package]]
-name = "spectacle-record-kwin"
+name = "specrust-record-kwin"
 version = "0.1.0"
 dependencies = [
- "spectacle-domain",
- "spectacle-record",
+ "specrust-domain",
+ "specrust-record",
  "tempfile",
  "wayland-backend",
  "wayland-client",

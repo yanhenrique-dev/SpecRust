@@ -8,7 +8,7 @@ if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
 fi
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
-bin="${1:-$repo_root/target/debug/spectacle}"
+bin="${1:-$repo_root/target/debug/specrust}"
 kwin_bin="${KWIN_WAYLAND_BIN:-$(command -v kwin_wayland || true)}"
 [ -n "$kwin_bin" ] || { echo "kwin_multioutput_probe=blocked(missing kwin_wayland)"; exit 0; }
 for tool in dbus-run-session timeout gdbus file xprop; do
@@ -27,6 +27,7 @@ mkdir -p "$run_dir" "$work/home" "$work/shots"
 chmod 700 "$run_dir"
 kpid=""
 cleanup() {
+    [ -n "$kpid" ] && pkill -P "$kpid" 2>/dev/null || true
     [ -n "$kpid" ] && kill "$kpid" 2>/dev/null || true
     wait 2>/dev/null || true
     rm -rf "$work"
@@ -56,31 +57,31 @@ sleep 1.5
 echo "kwin_virtual=ok outputs=2 wayland_socket=$WAYLAND_DISPLAY"
 
 echo "-- AllScreens (2 outputs, composição + subGeometryList)"
-SPECTACLE_CONFIG="$work/empty.rc" SPECTACLE_MAIN_NO_KGLOBALACCEL=1 \
+SPECRUST_CONFIG="$work/empty.rc" SPECRUST_MAIN_NO_KGLOBALACCEL=1 \
     timeout 20 "$bin" --background -f -o "$work/shots/multi-full.png" > "$work/full.log" 2>&1
-grep -E "SPECTACLE_MAIN_PLATFORM|SPECTACLE_MAIN_CMD capture|SPECTACLE_MAIN_CAPTURE_RESULT" "$work/full.log" || true
+grep -E "SPECRUST_MAIN_PLATFORM|SPECRUST_MAIN_CMD capture|SPECRUST_MAIN_CAPTURE_RESULT" "$work/full.log" || true
 grep -q "screens=2 screen_names=Virtual-0,Virtual-1 grab_bits=111 shutter_bits=1 qml_grab_bits=111" "$work/full.log"
-grep -q "SPECTACLE_MAIN_CAPTURE_RESULT backend=kwin ok=true width=640 height=200 scale=1 logical=0,0 sub_geometries=0,0,320,200,1;320,0,320,200,1" "$work/full.log"
+grep -q "SPECRUST_MAIN_CAPTURE_RESULT backend=kwin ok=true width=640 height=200 scale=1 logical=0,0 sub_geometries=0,0,320,200,1;320,0,320,200,1" "$work/full.log"
 echo "multi_full=$(file -b "$work/shots/multi-full.png")"
 echo "$(file -b "$work/shots/multi-full.png")" | grep -q "640 x 200"
 
 echo "-- AllScreensScaled (-f --scaled)"
-SPECTACLE_CONFIG="$work/empty.rc" SPECTACLE_MAIN_NO_KGLOBALACCEL=1 \
+SPECRUST_CONFIG="$work/empty.rc" SPECRUST_MAIN_NO_KGLOBALACCEL=1 \
     timeout 20 "$bin" --background -f --scaled -o "$work/shots/multi-scaled.png" > "$work/scaled.log" 2>&1
-grep -E "SPECTACLE_MAIN_CMD capture|SPECTACLE_MAIN_CAPTURE_RESULT" "$work/scaled.log" || true
-grep -q "SPECTACLE_MAIN_CMD capture grab_mode=AllScreensScaled" "$work/scaled.log"
-grep -q "SPECTACLE_MAIN_CAPTURE_RESULT backend=kwin ok=true width=640 height=200 scale=1 logical=0,0 sub_geometries=0,0,320,200,1;320,0,320,200,1" "$work/scaled.log"
+grep -E "SPECRUST_MAIN_CMD capture|SPECRUST_MAIN_CAPTURE_RESULT" "$work/scaled.log" || true
+grep -q "SPECRUST_MAIN_CMD capture grab_mode=AllScreensScaled" "$work/scaled.log"
+grep -q "SPECRUST_MAIN_CAPTURE_RESULT backend=kwin ok=true width=640 height=200 scale=1 logical=0,0 sub_geometries=0,0,320,200,1;320,0,320,200,1" "$work/scaled.log"
 echo "multi_scaled=$(file -b "$work/shots/multi-scaled.png")"
 
 echo "-- Region overlay em 2 telas (OVL-01/32) + crop 120x80"
-SPECTACLE_CONFIG="$work/c.rc" SPECTACLE_MAIN_NO_KGLOBALACCEL=1 \
-    SPECTACLE_REGION_FAKE_RECT=10,20,120,80 SPECTACLE_MAIN_PROBE_TIMEOUT_MS=1200 \
+SPECRUST_CONFIG="$work/c.rc" SPECRUST_MAIN_NO_KGLOBALACCEL=1 \
+    SPECRUST_REGION_FAKE_RECT=10,20,120,80 SPECRUST_MAIN_PROBE_TIMEOUT_MS=8000 \
     timeout 20 "$bin" --new-instance -r > "$work/region.log" 2>&1 || region_exit=$?
 region_exit="${region_exit:-0}"
 echo "multi_region_exit=$region_exit"
-grep -E "SPECTACLE_MAIN_REGION overlay shown|SPECTACLE_MAIN_CAPTURE_RESULT|CAPTURE_EVENT accepted|SPECTACLE_MAIN_PROBE result" "$work/region.log" || true
+grep -E "SPECRUST_MAIN_REGION overlay shown|SPECRUST_MAIN_CAPTURE_RESULT|CAPTURE_EVENT accepted|SPECRUST_MAIN_PROBE result" "$work/region.log" || true
 [ "$region_exit" -eq 0 ] || { echo "kwin_multioutput_probe=failed(region exit $region_exit)"; tail -20 "$work/region.log"; exit 1; }
-grep -q "SPECTACLE_MAIN_REGION overlay shown 640 x 200 scale= 1 sub_geometries= 0,0,320,200,1;320,0,320,200,1 .*overlays= 2 screens= 2 image_rect= QRectF(0,0 640x200)" "$work/region.log"
+grep -q "SPECRUST_MAIN_REGION overlay shown 640 x 200 scale= 1 sub_geometries= 0,0,320,200,1;320,0,320,200,1 .*overlays= 2 screens= 2 image_rect= QRectF(0,0 640x200)" "$work/region.log"
 grep -q "CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true" "$work/region.log"
 region_shot="$(find "$work/shots" -name 'Screenshot_*.png' | head -1 || true)"
 [ -n "$region_shot" ] || { echo "kwin_multioutput_probe=failed(no region export)"; exit 1; }

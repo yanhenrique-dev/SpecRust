@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.specrust.SpecRust
+Exec=/usr/bin/specrust --dbus
+SystemdService=app-org.specrust.SpecRust.service

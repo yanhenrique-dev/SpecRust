@@ -1,4 +1,4 @@
-# Licenças das crates Rust — spectacle-rs
+# Licenças das crates Rust — specrust
 
 Gerado de `Cargo.lock` + `cargo metadata --locked`. Consulte também o SBOM
 CycloneDX (`scripts/generate_sbom.py`).
@@ -106,20 +106,20 @@ CycloneDX (`scripts/generate_sbom.py`).
 | signal-hook-registry | 1.4.9 | MIT OR Apache-2.0 |
 | slab | 0.4.12 | MIT |
 | smallvec | 1.16.7 | MIT OR Apache-2.0 |
-| spectacle-annotation | 0.1.0 | LGPL-2.0-or-later |
-| spectacle-app | 0.1.0 | LGPL-2.0-or-later |
-| spectacle-capture | 0.1.0 | LGPL-2.0-or-later |
-| spectacle-capture-kwin | 0.1.0 | LGPL-2.0-or-later |
-| spectacle-capture-xcb | 0.1.0 | LGPL-2.0-or-later |
-| spectacle-cli | 0.1.0 | LGPL-2.0-or-later |
-| spectacle-config | 0.1.0 | LGPL-2.0-or-later |
-| spectacle-domain | 0.1.0 | LGPL-2.0-or-later |
-| spectacle-export | 0.1.0 | LGPL-2.0-or-later |
-| spectacle-ipc | 0.1.0 | LGPL-2.0-or-later |
-| spectacle-ocr | 0.1.0 | LGPL-2.0-or-later |
-| spectacle-qt | 0.1.0 | LGPL-2.0-or-later |
-| spectacle-record | 0.1.0 | LGPL-2.0-or-later |
-| spectacle-record-kwin | 0.1.0 | LGPL-2.0-or-later |
+| specrust-annotation | 0.1.0 | GPL-2.0-or-later |
+| specrust-app | 0.1.0 | GPL-2.0-or-later |
+| specrust-capture | 0.1.0 | GPL-2.0-or-later |
+| specrust-capture-kwin | 0.1.0 | GPL-2.0-or-later |
+| specrust-capture-xcb | 0.1.0 | GPL-2.0-or-later |
+| specrust-cli | 0.1.0 | GPL-2.0-or-later |
+| specrust-config | 0.1.0 | GPL-2.0-or-later |
+| specrust-domain | 0.1.0 | GPL-2.0-or-later |
+| specrust-export | 0.1.0 | GPL-2.0-or-later |
+| specrust-ipc | 0.1.0 | GPL-2.0-or-later |
+| specrust-ocr | 0.1.0 | GPL-2.0-or-later |
+| specrust-qt | 0.1.0 | GPL-2.0-or-later |
+| specrust-record | 0.1.0 | GPL-2.0-or-later |
+| specrust-record-kwin | 0.1.0 | GPL-2.0-or-later |
 | static_assertions | 1.1.0 | MIT OR Apache-2.0 |
 | strsim | 0.11.1 | MIT |
 | syn | 2.0.119 | MIT OR Apache-2.0 |

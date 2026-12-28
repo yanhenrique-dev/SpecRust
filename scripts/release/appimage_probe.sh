@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Constrói e valida o AppImage do spectacle-rs:
+# Constrói e valida o AppImage do specrust:
 #  - build via packaging/build_appimage.sh (linuxdeploy + plugin-qt);
 #  - --version, SHA-256, smoke offscreen com viewer + OCR (eng/por embutidos);
 #  - opcional (APPIMAGE_DOCKER_CLEAN=1): smoke em container Arch sem Qt/PipeWire.
@@ -7,7 +7,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 out_dir="${1:-$repo_root/target/dist}"
-binary="${2:-$repo_root/target/release/spectacle}"
+binary="${2:-$repo_root/target/release/specrust}"
 mkdir -p "$out_dir"
 out_dir="$(cd "$out_dir" && pwd)"
 out_dir_parent="$(dirname "$out_dir")"
@@ -20,7 +20,7 @@ echo "AppImage probe — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "binary=$(sha256sum "$binary" | awk '{print $1}')"
 packaging/build_appimage.sh "$out_dir" "$binary" > "$work/build.log" 2>&1 || {
     echo "appimage_probe=failed(build_appimage)"; tail -60 "$work/build.log"; exit 1; }
-appimage="$out_dir/spectacle-rs-2.1.0-x86_64.AppImage"
+appimage="$out_dir/specrust-2.1.0-x86_64.AppImage"
 [ -x "$appimage" ] || { echo "appimage_probe=failed(sem AppImage)"; exit 1; }
 size="$(stat -c %s "$appimage")"
 sha="$(sha256sum "$appimage" | awk '{print $1}')"
@@ -30,21 +30,21 @@ echo "appimage=$appimage bytes=$size sha256=$sha"
 
 version="$(APPIMAGE_EXTRACT_AND_RUN=1 "$appimage" --version)"
 echo "appimage_version=$version"
-echo "$version" | grep -q "spectacle 2.1.0 (base Spectacle 6.8.80)"
+echo "$version" | grep -q "specrust 2.1.0 (base Spectacle 6.8.80)"
 
 mkdir -p "$work/home" "$work/share/knotifications6"
-cp packaging/desktop/spectacle.notifyrc "$work/share/knotifications6/"
+cp packaging/desktop/specrust.notifyrc "$work/share/knotifications6/"
 : > "$work/empty.rc"
 HOME="$work/home" XDG_DATA_DIRS="$work/share:${XDG_DATA_DIRS:-/usr/share}" \
     LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
-    SPECTACLE_CONFIG="$work/empty.rc" SPECTACLE_MAIN_NO_KGLOBALACCEL=1 \
-    SPECTACLE_CAPTURE_FAKE=1 SPECTACLE_MAIN_PROBE_TIMEOUT_MS=1200 \
+    SPECRUST_CONFIG="$work/empty.rc" SPECRUST_MAIN_NO_KGLOBALACCEL=1 \
+    SPECRUST_CAPTURE_FAKE=1 SPECRUST_MAIN_PROBE_TIMEOUT_MS=1200 \
     APPIMAGE_EXTRACT_AND_RUN=1 timeout 35 "$appimage" --new-instance -f \
     > "$work/viewer.log" 2>&1 || { echo "appimage_probe=failed(viewer)"; tail -30 "$work/viewer.log"; exit 1; }
-grep -E "SPECTACLE_MAIN_PLATFORM|SPECTACLE_MAIN_CAPTURE_RESULT|OCR_EVENT|SPECTACLE_MAIN_PROBE|Could not|not found|Error" "$work/viewer.log" | head -15 || true
-grep -q "SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 .*viewer=true" "$work/viewer.log"
+grep -E "SPECRUST_MAIN_PLATFORM|SPECRUST_MAIN_CAPTURE_RESULT|OCR_EVENT|SPECRUST_MAIN_PROBE|Could not|not found|Error" "$work/viewer.log" | head -15 || true
+grep -q "SPECRUST_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 .*viewer=true" "$work/viewer.log"
 grep -q 'OCR_EVENT init success=true available=\["eng", "por"\]' "$work/viewer.log"
-grep -q "SPECTACLE_MAIN_PROBE result=timeout" "$work/viewer.log"
+grep -q "SPECRUST_MAIN_PROBE result=timeout" "$work/viewer.log"
 if grep -qE "Could not find the Qt platform plugin|module .* is not installed|QML .* error" "$work/viewer.log"; then
     echo "appimage_probe=failed(erro de runtime/QML)"; exit 1
 fi
@@ -61,18 +61,18 @@ if [ "${APPIMAGE_DOCKER_CLEAN:-0}" = "1" ] && command -v docker >/dev/null 2>&1;
             echo "container nao esta limpo (Qt/PipeWire do sistema presentes)"; exit 1
         fi
         mkdir -p /work/home /work/share/knotifications6
-        cp /dist/spectacle-rs-2.1.0-x86_64.AppImage /work/app.AppImage
+        cp /dist/specrust-2.1.0-x86_64.AppImage /work/app.AppImage
         chmod +x /work/app.AppImage
         cd /work
-        APPIMAGE_EXTRACT_AND_RUN=1 ./app.AppImage --version | grep -q "spectacle 2.1.0 (base Spectacle 6.8.80)"
+        APPIMAGE_EXTRACT_AND_RUN=1 ./app.AppImage --version | grep -q "specrust 2.1.0 (base Spectacle 6.8.80)"
         : > /work/empty.rc
         HOME=/work/home LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
-            SPECTACLE_CONFIG=/work/empty.rc SPECTACLE_MAIN_NO_KGLOBALACCEL=1 \
-            SPECTACLE_CAPTURE_FAKE=1 SPECTACLE_MAIN_PROBE_TIMEOUT_MS=1200 \
+            SPECRUST_CONFIG=/work/empty.rc SPECRUST_MAIN_NO_KGLOBALACCEL=1 \
+            SPECRUST_CAPTURE_FAKE=1 SPECRUST_MAIN_PROBE_TIMEOUT_MS=1200 \
             APPIMAGE_EXTRACT_AND_RUN=1 timeout 30 ./app.AppImage --new-instance -f \
             > /work/viewer.log 2>&1
-        grep -E "SPECTACLE_MAIN_CAPTURE_RESULT|OCR_EVENT|SPECTACLE_MAIN_PROBE" /work/viewer.log
-        grep -q "SPECTACLE_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 .*viewer=true" /work/viewer.log
+        grep -E "SPECRUST_MAIN_CAPTURE_RESULT|OCR_EVENT|SPECRUST_MAIN_PROBE" /work/viewer.log
+        grep -q "SPECRUST_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 .*viewer=true" /work/viewer.log
         grep -q "OCR_EVENT init success=true available=\[\"eng\", \"por\"\]" /work/viewer.log
         echo "container_clean_smoke=ok"
     ' | tee "$work/docker.log"

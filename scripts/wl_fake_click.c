@@ -48,7 +48,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "wl_fake_click: no org_kde_kwin_fake_input global\n");
         return 2;
     }
-    org_kde_kwin_fake_input_authenticate(s.fake, "spectacle-probe", "KWin live probe");
+    org_kde_kwin_fake_input_authenticate(s.fake, "specrust-probe", "KWin live probe");
     wl_display_roundtrip(display);
     org_kde_kwin_fake_input_pointer_motion_absolute(
         s.fake, wl_fixed_from_double(x), wl_fixed_from_double(y));

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Suíte completa de testes do spectacle-rs.
+# Suíte completa de testes do specrust.
 #
 # Grupos:
 #   unit       cargo fmt --check, clippy -D warnings e cargo test --workspace --all-targets
@@ -86,7 +86,7 @@ run_case() {
 }
 
 # Ambiente offscreen padrão para probes Qt.
-qtenv="env LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 SPECTACLE_MAIN_NO_KGLOBALACCEL=1"
+qtenv="env LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 SPECRUST_MAIN_NO_KGLOBALACCEL=1"
 cfg_dir="$log_dir/cfg"
 for probe in qt-harness-settings qt-harness-selection qt-harness-geometry qt-harness-models \
     qt-settings-dialog qt-export qt-pages qt-annotation qt-ocr; do
@@ -110,7 +110,7 @@ fi
 qt_probe() { # nome timeout check binario [env extra...]
     local name="$1" timeout_s="$2" check="$3"; shift 3
     run_case "$name" "$timeout_s" "$check" \
-        "$qtenv SPECTACLE_CONFIG='$cfg_dir/$name.rc' timeout $((timeout_s - 10)) $*"
+        "$qtenv SPECRUST_CONFIG='$cfg_dir/$name.rc' timeout $((timeout_s - 10)) $*"
 }
 
 if has_group unit; then
@@ -136,7 +136,7 @@ if has_group qt; then
     qt_probe qt-annotation 180 "ANNOTATION_TEST_RESULT.*fail=[[:space:]]*0" target/debug/examples/annotation_probe
     if [ -n "$tess_src" ]; then
         run_case qt-ocr 180 "OCR_TEST_RESULT.*fail=[[:space:]]*0" \
-            "$qtenv TESSDATA_PREFIX='$tess_ctl' SPECTACLE_CONFIG='$cfg_dir/qt-ocr.rc' timeout 170 target/debug/examples/ocr_probe"
+            "$qtenv TESSDATA_PREFIX='$tess_ctl' SPECRUST_CONFIG='$cfg_dir/qt-ocr.rc' timeout 170 target/debug/examples/ocr_probe"
     else
         record SKIP qt-ocr "0s afr.traineddata ausente"
     fi
@@ -152,7 +152,7 @@ if has_group cli; then
 fi
 
 if has_group scripts; then
-    run_case main-probe 180 "SPECTACLE_MAIN_PROBE result=timeout" "bash scripts/qa/f82_main_probe.sh"
+    run_case main-probe 180 "SPECRUST_MAIN_PROBE result=timeout" "bash scripts/qa/f82_main_probe.sh"
     run_case cap-probe 300 "cap_probe=ok" "bash scripts/qa/cap_probe.sh"
 fi
 
@@ -162,22 +162,22 @@ if has_group kwin; then
         export KWIN_WAYLAND_BIN=/opt/kwin-master/bin/kwin_wayland
         export KWIN_PLUGIN_PATH=/opt/kwin-master/lib/plugins
     fi
-    run_case kwin-live 300 "kwin_live_probe_done" "bash scripts/qa/kwin_live_probe.sh target/debug/spectacle"
-    run_case kwin-multioutput 180 "kwin_multioutput_probe=ok" "bash scripts/qa/kwin_multioutput_probe.sh target/debug/spectacle"
+    run_case kwin-live 300 "kwin_live_probe_done" "bash scripts/qa/kwin_live_probe.sh target/debug/specrust"
+    run_case kwin-multioutput 180 "kwin_multioutput_probe=ok" "bash scripts/qa/kwin_multioutput_probe.sh target/debug/specrust"
     if [ -x /opt/kwin-master/bin/kwin_wayland ] || [ -n "${KWIN_WAYLAND_BIN:-}" ]; then
-        run_case qa-env-probe 420 "qa_env_probe=ok" "bash scripts/qa/qa_env_probe.sh target/debug/spectacle"
+        run_case qa-env-probe 420 "qa_env_probe=ok" "bash scripts/qa/qa_env_probe.sh target/debug/specrust"
     else
         record SKIP qa-env-probe "0s KWin master ausente (rodar scripts/qa/qa_env_setup.sh)"
     fi
 fi
 
 if has_group packaging; then
-    run_case release-probe 150 "release_probe_done" "bash scripts/release/release_probe.sh target/debug/spectacle"
-    run_case package-probe 180 "package_probe_done" "bash scripts/release/package_probe.sh target/debug/spectacle"
+    run_case release-probe 150 "release_probe_done" "bash scripts/release/release_probe.sh target/debug/specrust"
+    run_case package-probe 180 "package_probe_done" "bash scripts/release/package_probe.sh target/debug/specrust"
     if [ -x /usr/bin/spectacle ] && command -v pacman >/dev/null 2>&1; then
-        run_case rollback-probe 150 "rollback_probe_done" "bash scripts/release/rollback_probe.sh target/debug/spectacle"
+        run_case rollback-probe 150 "rollback_probe_done" "bash scripts/release/rollback_probe.sh target/debug/specrust"
     else
-        record SKIP rollback-probe "0s Spectacle C++/pacman ausentes"
+        record SKIP rollback-probe "0s KDE Spectacle C++/pacman ausentes"
     fi
 fi
 
@@ -187,13 +187,13 @@ if has_group repro; then
 fi
 
 if has_group appimage; then
-    run_case build-release 900 "" "cargo build --release --locked -p spectacle-qt --bin spectacle"
+    run_case build-release 900 "" "cargo build --release --locked -p specrust-qt --bin specrust"
     ai_env=""
     if [ -d /opt/appimage-tools ]; then
         ai_env="env APPIMAGE_TOOLS_DIR=/opt/appimage-tools"
     fi
     run_case appimage-probe 420 "appimage_probe=ok" \
-        "$ai_env bash scripts/release/appimage_probe.sh '$repo_root/target/dist' target/release/spectacle"
+        "$ai_env bash scripts/release/appimage_probe.sh '$repo_root/target/dist' target/release/specrust"
 fi
 
 if has_group release; then

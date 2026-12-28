@@ -1,5 +1,0 @@
-Spectacle was written by:
-    Boudhayan Gupta <bgupta@kde.org>
-    David Redondo <kde@david-redondo.de>
-    Noah Davis <noahadvs@gmail.com>
-Please use https://bugs.kde.org to report bugs.

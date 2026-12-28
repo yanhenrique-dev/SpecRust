@@ -5,7 +5,7 @@
 set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
-binary="${1:-$repo_root/target/debug/spectacle}"
+binary="${1:-$repo_root/target/debug/specrust}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 dist="$work/dist"
@@ -18,37 +18,37 @@ echo "cargo_lock_sha256=$(sha256sum Cargo.lock | awk '{print $1}')"
 echo "binary_sha256=$(sha256sum "$binary" | awk '{print $1}')"
 
 packaging/build_tarball.sh "$dist" "$binary" >/dev/null
-python3 scripts/generate_sbom.py Cargo.lock "$dist/spectacle-rs-2.1.0-sbom.cdx.json"
+python3 scripts/generate_sbom.py Cargo.lock "$dist/specrust-2.1.0-sbom.cdx.json"
 packaging/build_deb.sh "$dist" "$binary" >/dev/null
-python3 - "$dist/spectacle-rs-2.1.0-sbom.cdx.json" <<'PY'
+python3 - "$dist/specrust-2.1.0-sbom.cdx.json" <<'PY'
 import json, sys
 b = json.load(open(sys.argv[1]))
 print(f"sbom_format={b['bomFormat']} spec={b['specVersion']} components={len(b['components'])}")
 PY
-( cd "$dist" && sha256sum spectacle-rs-2.1.0-x86_64.tar.gz spectacle-rs_2.1.0_amd64.deb spectacle-rs-2.1.0-sbom.cdx.json > SHA256SUMS && sha256sum -c SHA256SUMS )
+( cd "$dist" && sha256sum specrust-2.1.0-x86_64.tar.gz specrust_2.1.0_amd64.deb specrust-2.1.0-sbom.cdx.json > SHA256SUMS && sha256sum -c SHA256SUMS )
 echo "dist_files:"
 ls -1 "$dist" | sort
 
 # Smoke em destroot limpo (offscreen + X11/Xvfb).
 dest="$work/root"
 packaging/install.sh --prefix /usr --destdir "$dest" --binary "$binary" >/dev/null
-"$dest/usr/bin/spectacle" --version
-"$dest/usr/bin/spectacle" --help >/dev/null && echo "help_smoke=ok"
+"$dest/usr/bin/specrust" --version
+"$dest/usr/bin/specrust" --help >/dev/null && echo "help_smoke=ok"
 : > "$work/offscreen.rc"
 LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
-    SPECTACLE_CONFIG="$work/offscreen.rc" SPECTACLE_MAIN_PROBE_TIMEOUT_MS=350 \
-    timeout 20 "$dest/usr/bin/spectacle" --new-instance -l > "$work/offscreen.log" 2>&1 || true
-grep -E "SPECTACLE_MAIN_PROBE" "$work/offscreen.log" | tail -1
-grep -q "SPECTACLE_MAIN_PROBE result=timeout .*dialogs=true windows=1" "$work/offscreen.log" \
+    SPECRUST_CONFIG="$work/offscreen.rc" SPECRUST_MAIN_PROBE_TIMEOUT_MS=350 \
+    timeout 20 "$dest/usr/bin/specrust" --new-instance -l > "$work/offscreen.log" 2>&1 || true
+grep -E "SPECRUST_MAIN_PROBE" "$work/offscreen.log" | tail -1
+grep -q "SPECRUST_MAIN_PROBE result=timeout .*dialogs=true windows=1" "$work/offscreen.log" \
     && echo "offscreen_smoke=ok" || echo "offscreen_smoke=failed"
 if command -v xvfb-run >/dev/null 2>&1; then
     : > "$work/x11.rc"
     LC_ALL=C LANG=C QT_QPA_PLATFORM=xcb QT_FORCE_STDERR_LOGGING=1 \
-        SPECTACLE_CONFIG="$work/x11.rc" SPECTACLE_MAIN_PROBE_TIMEOUT_MS=400 \
-        timeout 25 xvfb-run -a "$dest/usr/bin/spectacle" --new-instance -l \
+        SPECRUST_CONFIG="$work/x11.rc" SPECRUST_MAIN_PROBE_TIMEOUT_MS=400 \
+        timeout 25 xvfb-run -a "$dest/usr/bin/specrust" --new-instance -l \
         > "$work/x11.log" 2>&1 || true
-    grep -E "SPECTACLE_MAIN_PROBE|SPECTACLE_MAIN_CMD" "$work/x11.log" | tail -2
-    if grep -q "SPECTACLE_MAIN_PROBE result=timeout .*dialogs=true windows=1" "$work/x11.log"; then
+    grep -E "SPECRUST_MAIN_PROBE|SPECRUST_MAIN_CMD" "$work/x11.log" | tail -2
+    if grep -q "SPECRUST_MAIN_PROBE result=timeout .*dialogs=true windows=1" "$work/x11.log"; then
         echo "x11_xvfb_smoke=ok"
     else
         echo "x11_xvfb_smoke=failed"

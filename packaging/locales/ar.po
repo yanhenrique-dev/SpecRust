@@ -141,11 +141,11 @@ msgid "Capture Window Under Cursor"
 msgstr "التقط النافذة التي تحت المؤشر"
 
 msgctxt "@action global shortcut"
-msgid "Launch Spectacle"
+msgid "Launch SpecRust"
 msgstr "شغل لاقط الشاشة"
 
 msgctxt "@action global shortcut"
-msgid "Launch Spectacle without capturing"
+msgid "Launch SpecRust without capturing"
 msgstr "شغل لاقط الشاشة دون أخذ صورة"
 
 msgctxt "@action global shortcut"
@@ -572,7 +572,7 @@ msgid ""
 msgstr "ضمّن في التسجيل الصوت المُشغل حاليًا على النظام."
 
 msgctxt "@info:tooltip"
-msgid "Quit Spectacle after manually saving or copying the image"
+msgid "Quit SpecRust after manually saving or copying the image"
 msgstr "اخرج من لاقط الشاشة بعد حفظ الصورة يدويًا أو نسخها"
 
 msgctxt "@info:tooltip"
@@ -638,15 +638,15 @@ msgstr ""
 "انقر هنا لإيقاف التصيير بشكل مبكر (ستفقد بيانات)"
 
 msgctxt "@info:tooltip title for recording tray icon"
-msgid "Spectacle is Recording"
+msgid "SpecRust is Recording"
 msgstr "لاقط الشاشة يعمل"
 
 msgctxt "@info:tooltip title for recording tray icon"
-msgid "Spectacle is Recording with Sound"
+msgid "SpecRust is Recording with Sound"
 msgstr "لاقط الشاشة يسجل مع الصوت"
 
 msgctxt "@info:tooltip title for rendering tray icon"
-msgid "Spectacle is Finishing the Recording"
+msgid "SpecRust is Finishing the Recording"
 msgstr "لاقط الشاشة انتهى من التسجيل"
 
 msgctxt "@item 0 delay special value"
@@ -896,7 +896,7 @@ msgstr "جودة الضغط:"
 msgid "Compression quality for lossy file formats"
 msgstr "جودة الضغط لتنسيقات الملفات الفاقدة"
 
-msgid "Configure Spectacle…"
+msgid "Configure SpecRust…"
 msgstr "اضبط لاقط الشاشة…"
 
 msgid "Copy file location to clipboard"
@@ -1067,7 +1067,7 @@ msgstr "لغات للتعرف على النص:"
 msgid "Last path used for \"save as\" action"
 msgstr "أخر مسار مستعمل في إجراء \"احفظ كـ\""
 
-msgid "Launch Spectacle without taking a screenshot"
+msgid "Launch SpecRust without taking a screenshot"
 msgstr "شغل لاقط الشاشة دون أخذ صورة"
 
 msgid "Math/Equation Detection"
@@ -1132,8 +1132,8 @@ msgid "OCR is not available. Please install Tesseract OCR."
 msgstr "التعرف الضوئي على الحروف غير متاح. يرجى تثبيت Tesseract OCR."
 
 msgid ""
-"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
-"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"On Wayland, SpecRust requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use SpecRust on KDE Plasma, or use a different "
 "screenshot tool."
 msgstr ""
 "على خادم العرض ويلاند يحتاج لاقط الشاشة إلى مؤلف بلازما كيدي \"كوين\"، ويبدو "
@@ -1146,7 +1146,7 @@ msgstr "التقط القائمة المنبثقة الحاليّة فقط"
 msgid "Open Default Screenshots Folder"
 msgstr "افتح المجلد المبدئي للقطات الشاشة"
 
-msgid "Open a new Spectacle window"
+msgid "Open a new SpecRust window"
 msgstr "افتح نافذة لاقط جديدة"
 
 msgid "Open and edit existing screenshot file"
@@ -1184,7 +1184,7 @@ msgstr "معاينة:"
 msgid "Printing failed. The printer failed to initialize."
 msgstr "فشلت الطّباعة. فشل تمهيد الطّابعة."
 
-msgid "Quit Spectacle after manually saving or copying the image."
+msgid "Quit SpecRust after manually saving or copying the image."
 msgstr "اخرج من لاقط الشاشة بعد حفظ الصورة يدويًا أو نسخها."
 
 msgid "Quit after manual Save or Copy"
@@ -1233,7 +1233,7 @@ msgstr "صفّر التحديد:"
 msgid "Resize selection rectangle:"
 msgstr "تحجيم مستطيل التحجيم:"
 
-msgid "Return focus to Spectacle"
+msgid "Return focus to SpecRust"
 msgstr "أرجع التركيز إلى لاقط الشاشة"
 
 msgid "Save &Location:"
@@ -1290,11 +1290,11 @@ msgctxt "Size, width×height"
 msgid "%1×%2"
 msgstr "%1×%2"
 
-msgid "Spectacle"
+msgid "SpecRust"
 msgstr "لاقط الشاشة"
 
 msgid ""
-"Spectacle will close after text extraction and automatic saving will be "
+"SpecRust will close after text extraction and automatic saving will be "
 "skipped."
 msgstr "سيُغلق لاقط الشاشة بعد استخراج النص وستتخطى عملية الحفظ الآلي."
 
@@ -1304,7 +1304,7 @@ msgstr "ابدأ في نمط التنشيط بواسطة DBus"
 msgid "Start in GUI mode (default)"
 msgstr "ابدأ في وضع الواجهة (مبدئي)"
 
-msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgid "Starts a new GUI instance of specrust without registering to DBus"
 msgstr "تشغل نسخة رسومية من لاقط الشاشة دون التسجيل في DBus"
 
 msgid "Stroke Color"
@@ -1364,7 +1364,7 @@ msgstr "تعذّر حفظ الصّورة بسبب تعذّر رفعها إلى �
 msgid "Undo"
 msgstr "تراجع"
 
-msgid "Until Spectacle is closed"
+msgid "Until SpecRust is closed"
 msgstr "حتى يغلق لاقط الشاشة"
 
 msgid "Use last-used capture mode"
@@ -1380,14 +1380,14 @@ msgid "Wait for a mouse click before capturing the screenshot image."
 msgstr "انتظر نقرة بالفأرة قبل أخذ اللقطة."
 
 msgid ""
-"What should happen if print key is pressed when Spectacle is already running"
+"What should happen if print key is pressed when SpecRust is already running"
 msgstr ""
 "ما الذي يجب أن يحدث إذا ضغط على مفتاح الطباعة أثناء تشغيل لاقط الشاشة فعلًا"
 
-msgid "What to do when Spectacle is launched"
+msgid "What to do when SpecRust is launched"
 msgstr "ماذا يحدث عند بدء لاقط الشاشة"
 
-msgid "When launching Spectacle:"
+msgid "When launching SpecRust:"
 msgstr "عند بدء لاقط الشاشة:"
 
 msgid ""
@@ -1422,7 +1422,7 @@ msgstr "ما إذا كان سيظهر ظل النافذة في اللقطة"
 msgid "Whether to use a light color mask in the region selection dialog"
 msgstr "ما إذا كان سيستخدم قناع لون فاتح في مربع حوار تحديد المنطقة أم لا"
 
-msgid "While Spectacle is running"
+msgid "While SpecRust is running"
 msgstr "عندما يعمل لاقط الشاشة"
 
 msgid "While holding Shift"
@@ -1561,7 +1561,7 @@ msgstr "am/pm"
 msgctxt "missing webp support notification message"
 msgid ""
 "Please install Qt Image Formats to get animated system tray icons for "
-"Spectacle, and then report this packaging issue to your distributor."
+"SpecRust, and then report this packaging issue to your distributor."
 msgstr ""
 "يرجى تثبيت Qt Image Formats للحصول على أيقونات متحركة في صينية النظام للاقط "
 "الشاشة، ثم بلغ عن مشكلة التحزيم هذه إلى توزيعتك."
@@ -1605,15 +1605,15 @@ msgid "To finish the recording, click the pulsing red System Tray icon."
 msgstr "لإنهاء التسجيل، انقر فوق أيقونة صينية النظام الحمراء النابضة."
 
 msgctxt "recording notification title"
-msgid "Spectacle is Finishing the Recording"
+msgid "SpecRust is Finishing the Recording"
 msgstr "لاقط الشاشة انتهى من التسجيل"
 
 msgctxt "recording notification title"
-msgid "Spectacle is Recording"
+msgid "SpecRust is Recording"
 msgstr "لاقط الشاشة يسجل"
 
 msgctxt "recording notification title"
-msgid "Spectacle is Recording with Sound"
+msgid "SpecRust is Recording with Sound"
 msgstr "لاقط الشاشة يسجل مع الصوت"
 
 msgctxt "show fewer filename placeholder templates"

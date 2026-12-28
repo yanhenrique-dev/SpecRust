@@ -1,9 +1,10 @@
-# Changelog — spectacle-rs
+# Changelog — SpecRust
 
 ## [Unreleased]
 
 ### Corrigido
 
+- **Probes de QA sob carga:** os probes de D-Bus/KWin/gravação (`cap_probe.sh`, `kwin_live_probe.sh`, `qa_env_probe.sh`) passaram a aguardar prontidão e estados reais (`SPECRUST_MAIN_READY`, `RECORDING_EVENT recording started`, primeiro frame do diálogo) em vez de `sleep` fixos, e o cleanup do `kwin_wayland` mata o processo filho antes do subshell; elimina falhas intermitentes em host carregado.
 - **Harness OCR sob contenção de CPU:** os testes `preferences_cancel_while_processing_resumes_sync` e `ocr_fake_success_flow` liam `QClipboard` sem esperar o metacall enfileirado que grava o texto (`setClipboardMimeDataAsync`), o que falhava de forma intermitente no runner do CI (17/18 no job `probes`). O predicado do `waitUntil` agora inclui o texto do clipboard; validado com 8/8 execuções sob `taskset` + carga de CPU.
 - **OCR/teardown (double-free intermitente):** o worker Tesseract podia estar
   carregando modelos quando o processo chamava `exit()`; os singletons globais
@@ -13,7 +14,7 @@
   intermitente (até 96% em execuções consecutivas do harness de modelos).
   Agora os singletons são criados na thread principal antes de iniciar o
   worker, um `atexit` faz `join` no worker antes dos destrutores estáticos e
-  `spectacle_qt_main_shutdown()` também encerra o OCR. Validado com 40/40
+  `specrust_qt_main_shutdown()` também encerra o OCR. Validado com 40/40
   execuções de `ModelsHarness` e na suíte `qt` completa (OCR 63/0).
 
 ### Adicionado
@@ -28,7 +29,14 @@
 
 ### Mudado
 
-- C++ reorganizado em `crates/spectacle-qt/cpp/` (cola Qt/KDE e harnesses de
+- **Rebrand completo para SpecRust** (antes Spectacle Rust): crates
+  `specrust-*`, binário `specrust`, app ID/desktop/ícones/D-Bus/Flatpak
+  `org.specrust.SpecRust`, arquivo de configuração `specrustrc`, variáveis
+  `SPECRUST_*`, módulo QML `org.specrust.private`, símbolos `specrust_qt_*` e
+  singleton QML `SpecRustCore`. A CLI mantém as opções da base KDE Spectacle
+  6.8.80; a compatibilidade drop-in com D-Bus/config do Spectacle foi removida
+  e o pacote Arch `specrust` passou a coexistir com o pacote C++ `spectacle`.
+- C++ reorganizado em `crates/specrust-qt/cpp/` (cola Qt/KDE e harnesses de
   teste), com `build.rs` e bridges atualizados.
 - Migração C++ → Rust continuada com a ponte `qt_ffi` (`src/qt_ffi.rs` +
   thunks mínimos `cpp/qt_ffi.cpp`): removidos `qlocale_shim.cpp/.h` e
@@ -46,7 +54,7 @@
 
 ### Adicionado
 
-- **AppImage autocontido** (`spectacle-rs-2.1.0-x86_64.AppImage`) com Qt 6, KF6,
+- **AppImage autocontido** (`specrust-2.1.0-x86_64.AppImage`) com Qt 6, KF6,
   QML/Kirigami, KPipeWire, KQuickImageEditor, Tesseract e dados de OCR `eng`/`por`;
   publicado no GitHub Release com checksum SHA-256.
 - **Logo do projeto** (`assets/logo.png`) aplicado aos ícones do aplicativo
@@ -71,7 +79,7 @@
   intermitente com múltiplos overlays).
 - Build portável para Flatpak (`/app`) e detecção de headers/bibliotecas Qt/KF6;
   `lld` no container Arch para link dos initializers CXX-Qt.
-- Pacote Arch com epoch `2`, `provides/conflicts/replaces` de `spectacle` e
+- Pacote Arch com epoch `2`, `provides/conflicts/replaces` de `specrust` e
   asset renomeado (`:` → `_`) para compatibilidade com o GitHub.
 - Repositório organizado: documentação de migração/status removida, README
   reescrito para usuários e instaladores, licença do workspace alinhada a

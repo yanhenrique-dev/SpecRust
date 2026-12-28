@@ -1,0 +1,16 @@
+[package]
+name = "specrust-export"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+specrust-config = { path = "../specrust-config" }
+specrust-domain = { path = "../specrust-domain" }
+chrono = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

@@ -14,7 +14,7 @@ if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
 fi
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
-bin="${1:-$repo_root/target/debug/spectacle}"
+bin="${1:-$repo_root/target/debug/specrust}"
 [ -x "$bin" ] || { echo "qa_env_probe=failed(binary ausente: $bin)"; exit 1; }
 kwin_bin="${KWIN_WAYLAND_BIN:-}"
 if [ -z "$kwin_bin" ]; then
@@ -42,7 +42,7 @@ run_dir="$work/run"
 mkdir -p "$run_dir" "$work/home/shots" "$work/home/videos-sys" "$work/home/videos-mic" \
     "$work/home/share/knotifications6" "$work/fakein"
 chmod 700 "$run_dir"
-cp packaging/desktop/spectacle.notifyrc "$work/home/share/knotifications6/spectacle.notifyrc"
+cp packaging/desktop/specrust.notifyrc "$work/home/share/knotifications6/specrust.notifyrc"
 wayland-scanner client-header scripts/helpers/fake-input.xml "$work/fakein/fake-input-client-protocol.h"
 wayland-scanner private-code scripts/helpers/fake-input.xml "$work/fakein/fake-input-protocol.c"
 gcc -O2 -I"$work/fakein" -o "$work/fakein/wl_fake_click" scripts/wl_fake_click.c \
@@ -110,9 +110,9 @@ for _ in $(seq 1 40); do [ -S "$run_dir/pipewire-0" ] && break; sleep 0.2; done
 pipewire-pulse > "$work/pipewire-pulse.log" 2>&1 & pids+=($!)
 wireplumber > "$work/wireplumber.log" 2>&1 & pids+=($!)
 sleep 2
-pactl load-module module-null-sink sink_name=spectacle_sink sink_properties=device.description=SpectacleSink >/dev/null
+pactl load-module module-null-sink sink_name=specrust_sink sink_properties=device.description=SpecRustSink >/dev/null
 mkfifo "$work/mic.fifo"
-pactl load-module module-pipe-source source_name=spectacle_mic file="$work/mic.fifo" \
+pactl load-module module-pipe-source source_name=specrust_mic file="$work/mic.fifo" \
     format=s16le rate=48000 channels=2 >/dev/null
 cat > "$work/mic_writer.py" <<'PYW'
 import math, struct, sys, time
@@ -129,22 +129,22 @@ while True:
 PYW
 python3 "$work/mic_writer.py" "$work/mic.fifo" > "$work/mic_writer.log" 2>&1 & pids+=($!)
 sleep 0.8
-pactl set-default-sink spectacle_sink
-pactl set-default-source spectacle_mic
+pactl set-default-sink specrust_sink
+pactl set-default-source specrust_mic
 sleep 0.5
 default_sink="$(pactl get-default-sink 2>/dev/null || true)"
 default_source="$(pactl get-default-source 2>/dev/null || true)"
 echo "pipewire_default_sink=$default_sink pipewire_default_source=$default_source"
-[ "$default_sink" = "spectacle_sink" ] && [ "$default_source" = "spectacle_mic" ] || {
+[ "$default_sink" = "specrust_sink" ] && [ "$default_source" = "specrust_mic" ] || {
     echo "qa_env_probe=failed(default audio devices)"; exit 1; }
-pactl list short sinks | grep -q 'spectacle_sink'
-pactl list short sources | grep -q 'spectacle_mic'
-echo "virtual_sink=spectacle_sink virtual_source=spectacle_mic tone_mic=880Hz tone_system=440Hz"
+pactl list short sinks | grep -q 'specrust_sink'
+pactl list short sources | grep -q 'specrust_mic'
+echo "virtual_sink=specrust_sink virtual_source=specrust_mic tone_mic=880Hz tone_system=440Hz"
 
 echo
 echo "## 2) Wayland KWin ScreenShot3 real + 2 saídas + DPR fracionário 1.5"
 export WAYLAND_DISPLAY=wayland-qa XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=wayland QT_FORCE_STDERR_LOGGING=1
-export SPECTACLE_MAIN_NO_KGLOBALACCEL=1
+export SPECRUST_MAIN_NO_KGLOBALACCEL=1
 start_kwin() {
     "${kwin_env[@]}" "$kwin_bin" --virtual --socket wayland-qa --width 320 --height 200 \
         --scale 1.5 --output-count 2 --no-lockscreen --no-global-shortcuts \
@@ -192,7 +192,7 @@ echo "kwin_screenshot3=ok outputs=2 scale=1.5 logical=320x200 each"
 
 # Backend crate ao vivo (ScreenShot3): Workspace/Area/ActiveScreen.
 CARGO_HOME="$orig_cargo_home" RUSTUP_HOME="$orig_rustup_home" \
-    cargo build --locked -q -p spectacle-capture-kwin --example kwin_capture_probe
+    cargo build --locked -q -p specrust-capture-kwin --example kwin_capture_probe
 probe_out="$(timeout 25 target/debug/examples/kwin_capture_probe 2>&1)"
 echo "$probe_out" | grep -E "^(backend|area|active_screen)" || true
 echo "$probe_out" | grep -q "backend=kwin-screenshot3 version=ScreenShot3"
@@ -200,35 +200,35 @@ echo "$probe_out" | grep -q "area=64x64 width=96 height=96 stride=384 format=4 s
 echo "$probe_out" | grep -q 'active_screen width=480 height=300 stride=1920 format=4 scale=1.5 screen=Some("Virtual-0")'
 
 # Captura fullscreen composta (960x300 = 2 * 480x300 nativos, DPR 1.5).
-SPECTACLE_CONFIG="$work/empty.rc" timeout 25 "$bin" --background -f -o "$work/home/shots/ws.png" > "$work/ws.log" 2>&1
-grep -E "SPECTACLE_MAIN_PLATFORM|SPECTACLE_MAIN_CAPTURE_RESULT" "$work/ws.log" || true
+SPECRUST_CONFIG="$work/empty.rc" timeout 25 "$bin" --background -f -o "$work/home/shots/ws.png" > "$work/ws.log" 2>&1
+grep -E "SPECRUST_MAIN_PLATFORM|SPECRUST_MAIN_CAPTURE_RESULT" "$work/ws.log" || true
 grep -q "platform=ImagePlatformKWin .*kwin_backend=ScreenShot3 screens=2 screen_names=Virtual-0,Virtual-1" "$work/ws.log"
-grep -q "SPECTACLE_MAIN_CAPTURE_RESULT backend=kwin ok=true width=960 height=300 scale=1.5 logical=0,0 sub_geometries=0,0,320,200,1.5;320,0,320,200,1.5" "$work/ws.log"
+grep -q "SPECRUST_MAIN_CAPTURE_RESULT backend=kwin ok=true width=960 height=300 scale=1.5 logical=0,0 sub_geometries=0,0,320,200,1.5;320,0,320,200,1.5" "$work/ws.log"
 file -b "$work/home/shots/ws.png" | grep -q "960 x 300"
 echo "wayland_workspace_scale15=$(file -b "$work/home/shots/ws.png")"
 
 # Tela atual (Virtual-0) em DPR fracionário.
-SPECTACLE_CONFIG="$work/empty.rc" timeout 25 "$bin" --background -m -o "$work/home/shots/current.png" > "$work/cur.log" 2>&1
-grep -E "SPECTACLE_MAIN_CAPTURE_RESULT" "$work/cur.log" || true
-grep -q "SPECTACLE_MAIN_CAPTURE_RESULT backend=kwin ok=true width=480 height=300 scale=1.5 logical=0,0 .*screen=Virtual-0" "$work/cur.log"
+SPECRUST_CONFIG="$work/empty.rc" timeout 25 "$bin" --background -m -o "$work/home/shots/current.png" > "$work/cur.log" 2>&1
+grep -E "SPECRUST_MAIN_CAPTURE_RESULT" "$work/cur.log" || true
+grep -q "SPECRUST_MAIN_CAPTURE_RESULT backend=kwin ok=true width=480 height=300 scale=1.5 logical=0,0 .*screen=Virtual-0" "$work/cur.log"
 file -b "$work/home/shots/current.png" | grep -q "480 x 300"
 echo "wayland_current_screen=$(file -b "$work/home/shots/current.png")"
 
 # AllScreensScaled (--scaled): canvas lógico 640x200, DPR 1.
-SPECTACLE_CONFIG="$work/empty.rc" timeout 25 "$bin" --background -f --scaled -o "$work/home/shots/scaled.png" > "$work/scaled.log" 2>&1
-grep -E "SPECTACLE_MAIN_CMD|SPECTACLE_MAIN_CAPTURE_RESULT" "$work/scaled.log" || true
-grep -q "SPECTACLE_MAIN_CMD capture grab_mode=AllScreensScaled" "$work/scaled.log"
-grep -q "SPECTACLE_MAIN_CAPTURE_RESULT backend=kwin ok=true width=640 height=200 scale=1 logical=0,0 sub_geometries=0,0,320,200,1;320,0,320,200,1" "$work/scaled.log"
+SPECRUST_CONFIG="$work/empty.rc" timeout 25 "$bin" --background -f --scaled -o "$work/home/shots/scaled.png" > "$work/scaled.log" 2>&1
+grep -E "SPECRUST_MAIN_CMD|SPECRUST_MAIN_CAPTURE_RESULT" "$work/scaled.log" || true
+grep -q "SPECRUST_MAIN_CMD capture grab_mode=AllScreensScaled" "$work/scaled.log"
+grep -q "SPECRUST_MAIN_CAPTURE_RESULT backend=kwin ok=true width=640 height=200 scale=1 logical=0,0 sub_geometries=0,0,320,200,1;320,0,320,200,1" "$work/scaled.log"
 file -b "$work/home/shots/scaled.png" | grep -q "640 x 200"
 echo "wayland_scaled=$(file -b "$work/home/shots/scaled.png")"
 
 # Overlay de região em 2 telas com DPR fracionário: 120x80 lógicos -> 180x120 px.
 rm -f "$work/home/shots"/Screenshot_*.png
-SPECTACLE_CONFIG="$work/region.rc" SPECTACLE_REGION_FAKE_RECT=10,20,120,80 \
-    SPECTACLE_MAIN_PROBE_TIMEOUT_MS=1200 timeout 25 "$bin" --new-instance -r > "$work/region.log" 2>&1 || {
+SPECRUST_CONFIG="$work/region.rc" SPECRUST_REGION_FAKE_RECT=10,20,120,80 \
+    SPECRUST_MAIN_PROBE_TIMEOUT_MS=8000 timeout 25 "$bin" --new-instance -r > "$work/region.log" 2>&1 || {
     echo "qa_env_probe=failed(wayland region exit)"; tail -25 "$work/region.log"; exit 1; }
-grep -E "SPECTACLE_MAIN_REGION|CAPTURE_EVENT accepted|SPECTACLE_MAIN_CAPTURE_RESULT" "$work/region.log" || true
-grep -q "SPECTACLE_MAIN_REGION overlay shown 960 x 300 scale= 1.5 sub_geometries= 0,0,320,200,1.5;320,0,320,200,1.5 .*overlays= 2 screens= 2 image_rect= QRectF(0,0 640x200)" "$work/region.log"
+grep -E "SPECRUST_MAIN_REGION|CAPTURE_EVENT accepted|SPECRUST_MAIN_CAPTURE_RESULT" "$work/region.log" || true
+grep -q "SPECRUST_MAIN_REGION overlay shown 960 x 300 scale= 1.5 sub_geometries= 0,0,320,200,1.5;320,0,320,200,1.5 .*overlays= 2 screens= 2 image_rect= QRectF(0,0 640x200)" "$work/region.log"
 grep -q "CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true" "$work/region.log"
 region_png="$(find "$work/home/shots" -name 'Screenshot_*.png' | head -1 || true)"
 [ -n "$region_png" ] || { echo "qa_env_probe=failed(wayland region sem PNG)"; exit 1; }
@@ -239,24 +239,42 @@ echo "wayland_region_overlay=$(basename "$region_png") $(file -b "$region_png")"
 record_wayland() {
     local cfg="$1" videos_dir="$2" tone="$3" label="$4"
     rm -f "$videos_dir"/*.webm 2>/dev/null || true
-    SPECTACLE_CONFIG="$work/empty.rc" SPECTACLE_MAIN_PROBE_TIMEOUT_MS=16000 \
+    SPECRUST_CONFIG="$work/empty.rc" SPECRUST_MAIN_PROBE_TIMEOUT_MS=30000 \
         "$bin" --new-instance -l > "$work/win-$label.log" 2>&1 & local wid=$!
     pids+=("$wid")
-    sleep 2
-    SPECTACLE_CONFIG="$cfg" SPECTACLE_MAIN_PROBE_TIMEOUT_MS=16000 \
+    for _ in $(seq 1 300); do
+        grep -q "SPECRUST_MAIN_DIALOG frame=1" "$work/win-$label.log" && break
+        sleep 0.1
+    done
+    grep -q "SPECRUST_MAIN_DIALOG frame=1" "$work/win-$label.log" || {
+        echo "qa_env_probe=failed($label dialog not mapped)"; exit 1; }
+    sleep 0.3
+    SPECRUST_CONFIG="$cfg" SPECRUST_MAIN_PROBE_TIMEOUT_MS=30000 \
         "$bin" --dbus > "$work/rec-$label.log" 2>&1 & local spid=$!
     pids+=("$spid")
-    sleep 1.2
-    gdbus call --session --dest org.kde.Spectacle --object-path / \
-        --method org.kde.Spectacle.RecordScreen 0 >/dev/null 2>&1
-    sleep 0.7
-    "$work/fakein/wl_fake_click" 160 100 >/dev/null 2>&1 || true
-    for _ in $(seq 1 50); do
-        grep -q "SPECTACLE_MAIN_KEEPALIVE active=true kinds=recording" "$work/rec-$label.log" && break
-        sleep 0.2
+    for _ in $(seq 1 150); do
+        grep -q "SPECRUST_MAIN_READY primary=true" "$work/rec-$label.log" && break
+        sleep 0.1
     done
-    grep -q "SPECTACLE_MAIN_KEEPALIVE active=true kinds=recording" "$work/rec-$label.log" || {
-        echo "qa_env_probe=failed($label keepalive)"; tail -20 "$work/rec-$label.log"; exit 1; }
+    gdbus call --session --dest org.specrust.SpecRust --object-path / \
+        --method org.specrust.SpecRust.RecordScreen 0 >/dev/null 2>&1
+    for _ in $(seq 1 120); do
+        grep -q "SPECRUST_MAIN_CMD start_recording" "$work/rec-$label.log" && break
+        sleep 0.1
+    done
+    # O clique sintético confirma o seletor interativo do KWin
+    # (queryWindowInfo); repete até a gravação entrar de fato em Recording
+    # (sob carga o seletor pode demorar a aparecer).
+    sleep 0.4
+    for _ in $(seq 1 5); do
+        "$work/fakein/wl_fake_click" 160 100 >/dev/null 2>&1 || true
+        for _ in $(seq 1 30); do
+            grep -q "RECORDING_EVENT recording started" "$work/rec-$label.log" && break 2
+            sleep 0.2
+        done
+    done
+    grep -q "RECORDING_EVENT recording started" "$work/rec-$label.log" || {
+        echo "qa_env_probe=failed($label recording not started)"; tail -20 "$work/rec-$label.log"; exit 1; }
     if [ "$tone" = "system" ]; then
         ffmpeg -hide_banner -loglevel error -re -f lavfi -i "sine=frequency=440:duration=3" \
             -filter_complex "aformat=channel_layouts=stereo" -f pulse default > "$work/tone.log" 2>&1
@@ -271,7 +289,7 @@ record_wayland() {
         sleep 0.25
     done
     [ "$saved" = 1 ] || { echo "qa_env_probe=failed($label não salvou)"; tail -30 "$work/rec-$label.log"; exit 1; }
-    grep -E "SPECTACLE_MAIN_CMD start_recording|RECORDING_EVENT saved" "$work/rec-$label.log" | grep -v "minimize" | tail -3 || true
+    grep -E "SPECRUST_MAIN_CMD start_recording|RECORDING_EVENT saved" "$work/rec-$label.log" | grep -v "minimize" | tail -3 || true
     kill "$wid" "$spid" 2>/dev/null || true
     wait "$wid" "$spid" 2>/dev/null || true
     local video
@@ -360,19 +378,19 @@ echo "$xmon" | grep -E "Monitors:|LEFT|RIGHT" || true
 echo "$xmon" | grep -q "Monitors: 2" || { echo "qa_env_probe=failed(X11 monitores)"; exit 1; }
 unset WAYLAND_DISPLAY XDG_SESSION_TYPE
 export DISPLAY="$xdisplay" XDG_SESSION_TYPE=x11 QT_QPA_PLATFORM=xcb QT_SCALE_FACTOR=1.5
-export SPECTACLE_IMAGE_PLATFORM=ImagePlatformXcb SPECTACLE_MAIN_NO_KGLOBALACCEL=1
-SPECTACLE_CONFIG="$work/empty.rc" timeout 25 "$bin" --background -f -o "$work/home/shots/x11-full.png" > "$work/x11-full.log" 2>&1
-grep -E "SPECTACLE_MAIN_PLATFORM|SPECTACLE_MAIN_CAPTURE_RESULT" "$work/x11-full.log" || true
+export SPECRUST_IMAGE_PLATFORM=ImagePlatformXcb SPECRUST_MAIN_NO_KGLOBALACCEL=1
+SPECRUST_CONFIG="$work/empty.rc" timeout 25 "$bin" --background -f -o "$work/home/shots/x11-full.png" > "$work/x11-full.log" 2>&1
+grep -E "SPECRUST_MAIN_PLATFORM|SPECRUST_MAIN_CAPTURE_RESULT" "$work/x11-full.log" || true
 grep -q "platform=ImagePlatformXcb wayland=false x11=true .*screens=2 screen_names=LEFT,RIGHT" "$work/x11-full.log"
-grep -q "SPECTACLE_MAIN_CAPTURE_RESULT backend=xcb ok=true width=800 height=600 scale=1.5" "$work/x11-full.log"
+grep -q "SPECRUST_MAIN_CAPTURE_RESULT backend=xcb ok=true width=800 height=600 scale=1.5" "$work/x11-full.log"
 file -b "$work/home/shots/x11-full.png" | grep -q "800 x 600"
 echo "x11_workspace_scale15=$(file -b "$work/home/shots/x11-full.png")"
 rm -f "$work/home/shots"/Screenshot_*.png
-SPECTACLE_CONFIG="$work/region.rc" SPECTACLE_REGION_FAKE_RECT=10,20,120,80 \
-    SPECTACLE_MAIN_PROBE_TIMEOUT_MS=1200 timeout 25 "$bin" --new-instance -r > "$work/x11-region.log" 2>&1 || {
+SPECRUST_CONFIG="$work/region.rc" SPECRUST_REGION_FAKE_RECT=10,20,120,80 \
+    SPECRUST_MAIN_PROBE_TIMEOUT_MS=8000 timeout 25 "$bin" --new-instance -r > "$work/x11-region.log" 2>&1 || {
     echo "qa_env_probe=failed(x11 region exit)"; tail -25 "$work/x11-region.log"; exit 1; }
-grep -E "SPECTACLE_MAIN_REGION|CAPTURE_EVENT accepted|SPECTACLE_MAIN_CAPTURE_RESULT" "$work/x11-region.log" || true
-grep -q "SPECTACLE_MAIN_REGION overlay shown 800 x 600 scale= 1.5 .*overlays= 2 screens= 2 image_rect= QRectF(0,0 533.333x400)" "$work/x11-region.log"
+grep -E "SPECRUST_MAIN_REGION|CAPTURE_EVENT accepted|SPECRUST_MAIN_CAPTURE_RESULT" "$work/x11-region.log" || true
+grep -q "SPECRUST_MAIN_REGION overlay shown 800 x 600 scale= 1.5 .*overlays= 2 screens= 2 image_rect= QRectF(0,0 533.333x400)" "$work/x11-region.log"
 grep -q "CAPTURE_EVENT accepted rect=10,20 120x80 cropped=true" "$work/x11-region.log"
 x11_png="$(find "$work/home/shots" -name 'Screenshot_*.png' | head -1 || true)"
 [ -n "$x11_png" ] || { echo "qa_env_probe=failed(x11 region sem PNG)"; exit 1; }

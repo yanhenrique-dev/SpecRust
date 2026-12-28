@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Gera tarball genérico reprodutível do spectacle-rs (binário + assets +
+# Gera tarball genérico reprodutível do specrust (binário + assets +
 # locales + licenças + SHA-256), com mtime/owner normalizados.
 set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 out_dir="${1:-$repo_root/target/dist}"
-binary="${2:-$repo_root/target/debug/spectacle}"
+binary="${2:-$repo_root/target/debug/specrust}"
 version="2.1.0"
 arch="$(uname -m)"
-name="spectacle-rs-$version-$arch"
+name="specrust-$version-$arch"
 epoch="${SOURCE_DATE_EPOCH:-1767225600}"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT

@@ -1,0 +1,11 @@
+[package]
+name = "specrust-capture-kwin"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+specrust-capture = { path = "../specrust-capture" }
+zbus = "=5.19.0"

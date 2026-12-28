@@ -1,0 +1,7 @@
+[Unit]
+Description=SpecRust screenshot capture utility
+
+[Service]
+ExecStart=@BINDIR@/specrust --dbus
+BusName=org.specrust.SpecRust
+KillMode=process

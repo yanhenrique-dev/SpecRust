@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: spectacle\n"
+"Project-Id-Version: specrust\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "PO-Revision-Date: 2026-10-04 18:45+0200\n"
 "Last-Translator: Kishore G <kishore96@gmail.com>\n"
@@ -136,11 +136,11 @@ msgid "Capture Window Under Cursor"
 msgstr "சுட்டிக்குறிக்கு கீழுள்ள சாளரத்தை படமெடு"
 
 msgctxt "@action global shortcut"
-msgid "Launch Spectacle"
+msgid "Launch SpecRust"
 msgstr "ஸ்பெக்டக்குலை திற"
 
 msgctxt "@action global shortcut"
-msgid "Launch Spectacle without capturing"
+msgid "Launch SpecRust without capturing"
 msgstr "படமெடுக்காமல் ஸ்பெக்டக்குலை துவக்கு"
 
 msgctxt "@action global shortcut"
@@ -577,7 +577,7 @@ msgid ""
 msgstr "கணினியால் இசைக்கப்பட்டுக்கொண்டிருக்கும் ஒலியையும் திரைப்பதிவில் பதிவுசெய்யும்."
 
 msgctxt "@info:tooltip"
-msgid "Quit Spectacle after manually saving or copying the image"
+msgid "Quit SpecRust after manually saving or copying the image"
 msgstr "படத்தை கைமுறையாக சேமித்த அல்லது நகலெடுத்த பிறகு ஸ்பெக்டக்குலிலிருந்து வெளியேறு"
 
 msgctxt "@info:tooltip"
@@ -645,15 +645,15 @@ msgstr ""
 "சேமிப்பதை உடனே நிறுத்த கிளிக் செய்யவும் (இதனால் தரவு இழக்கப்படலாம்)"
 
 msgctxt "@info:tooltip title for recording tray icon"
-msgid "Spectacle is Recording"
+msgid "SpecRust is Recording"
 msgstr "ஸ்பெக்டக்குல் பதிவு செய்கிறது"
 
 msgctxt "@info:tooltip title for recording tray icon"
-msgid "Spectacle is Recording with Sound"
+msgid "SpecRust is Recording with Sound"
 msgstr "ஸ்பெக்டக்குல் பதிவு செய்கிறது (ஒலியுடன்)"
 
 msgctxt "@info:tooltip title for rendering tray icon"
-msgid "Spectacle is Finishing the Recording"
+msgid "SpecRust is Finishing the Recording"
 msgstr "ஸ்பெக்டக்குல் திரைப்பதிவை சேமிக்கிறது"
 
 msgctxt "@item 0 delay special value"
@@ -903,7 +903,7 @@ msgstr "சுருக்கத்தின் தரம்:"
 msgid "Compression quality for lossy file formats"
 msgstr "இழப்புடை படிவங்களுக்கான சுருக்க தரம்"
 
-msgid "Configure Spectacle…"
+msgid "Configure SpecRust…"
 msgstr "ஸ்பெக்டக்குலை அமை…"
 
 msgid "Copy file location to clipboard"
@@ -1070,7 +1070,7 @@ msgstr "OCR-க்கான மொழிகள்:"
 msgid "Last path used for \"save as\" action"
 msgstr "\"இவ்வாறு சேமி\" என்பதில் கடைசியாக பயன்படுத்திய பாதை"
 
-msgid "Launch Spectacle without taking a screenshot"
+msgid "Launch SpecRust without taking a screenshot"
 msgstr "திரைப்பிடிப்பை எடுக்காமல் ஸ்பெக்டக்குலை துவக்கு"
 
 msgid "Math/Equation Detection"
@@ -1135,8 +1135,8 @@ msgid "OCR is not available. Please install Tesseract OCR."
 msgstr "OCR நிரல் கிடைக்கவில்லை. Tesseract OCR எனும் நிரலை நிறுவவும்"
 
 msgid ""
-"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
-"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"On Wayland, SpecRust requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use SpecRust on KDE Plasma, or use a different "
 "screenshot tool."
 msgstr ""
 "Wayland-இல், ஸ்பெக்டக்குலைப் பயன்படுத்த கே.டீ.யீ. பிளாஸ்மாவின் கேவின் சாளரநிரல் தேவை. "
@@ -1149,7 +1149,7 @@ msgstr "தற்போதைய மேல்தோன்றும் பட்�
 msgid "Open Default Screenshots Folder"
 msgstr "இயல்பிருப்பு திரைப்பிடிப்பு அடைவை திற"
 
-msgid "Open a new Spectacle window"
+msgid "Open a new SpecRust window"
 msgstr "புதிய ஸ்பெக்டக்குல் சாளரத்தை திற"
 
 msgid "Open and edit existing screenshot file"
@@ -1187,7 +1187,7 @@ msgstr "முன்தோற்றம்:"
 msgid "Printing failed. The printer failed to initialize."
 msgstr "அச்சிடுதல் தோல்வியடைந்தது. அச்சுப்பொறியை துவக்க முடியவில்லை."
 
-msgid "Quit Spectacle after manually saving or copying the image."
+msgid "Quit SpecRust after manually saving or copying the image."
 msgstr ""
 "படத்தை கைமுறையாக சேமித்த அல்லது நகலெடுத்த பிறகு ஸ்பெக்டக்குலிலிருந்து வெளியேறு."
 
@@ -1237,7 +1237,7 @@ msgstr "தேர்வை மீட்டமைக்க:"
 msgid "Resize selection rectangle:"
 msgstr "தேர்வு செவ்வகத்தின் அளவை மாற்ற:"
 
-msgid "Return focus to Spectacle"
+msgid "Return focus to SpecRust"
 msgstr "குவியத்தை ஸ்பெக்டக்குலிற்கு வழங்கு"
 
 msgid "Save &Location:"
@@ -1297,11 +1297,11 @@ msgctxt "Size, width×height"
 msgid "%1×%2"
 msgstr "%1×%2"
 
-msgid "Spectacle"
+msgid "SpecRust"
 msgstr "ஸ்பெக்டக்குல்"
 
 msgid ""
-"Spectacle will close after text extraction and automatic saving will be "
+"SpecRust will close after text extraction and automatic saving will be "
 "skipped."
 msgstr ""
 "உரையைக் கண்டறிந்தபின் ஸ்பெக்டக்குள் தானாக மூடப்படும், மேலும் தானியக்க சேமிப்பு இயங்காது."
@@ -1312,7 +1312,7 @@ msgstr "DBus-Activation பயன்முறையில் துவக்க�
 msgid "Start in GUI mode (default)"
 msgstr "GUI பயன்முறை தொடங்கு (இயல்பிருப்பு)"
 
-msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgid "Starts a new GUI instance of specrust without registering to DBus"
 msgstr "DBus-இல் பதிவு செய்யாமல் ஸ்பெக்டக்குல்லின் புதிய அமர்வை திறக்கும்"
 
 msgid "Stroke Color"
@@ -1373,7 +1373,7 @@ msgstr "படத்தை சேமிக்க முடியவில்ல�
 msgid "Undo"
 msgstr "செயல்நீக்கு"
 
-msgid "Until Spectacle is closed"
+msgid "Until SpecRust is closed"
 msgstr "ஸ்பெக்டக்குல் மூடப்படும் வரை"
 
 msgid "Use last-used capture mode"
@@ -1391,14 +1391,14 @@ msgid "Wait for a mouse click before capturing the screenshot image."
 msgstr "சுட்டியைக் கிளிக் செய்த பிறகே திரைப்பிடிப்பு எடுக்கப்படும்."
 
 msgid ""
-"What should happen if print key is pressed when Spectacle is already running"
+"What should happen if print key is pressed when SpecRust is already running"
 msgstr ""
 "ஸ்பெக்டக்குல் ஏற்கனவே ஓடிக்கொண்டிருக்கும்போது Print விசையை அழுத்தினால் என்ன செய்ய வேண்டும்"
 
-msgid "What to do when Spectacle is launched"
+msgid "What to do when SpecRust is launched"
 msgstr "ஸ்பெக்டக்குல் துவக்கப்படும்போது என்ன செய்ய வேண்டும்"
 
-msgid "When launching Spectacle:"
+msgid "When launching SpecRust:"
 msgstr "ஸ்பெக்டக்குலை துவக்கும்போது:"
 
 msgid ""
@@ -1435,7 +1435,7 @@ msgstr "திரைப்பிடிப்பில் சாளர நிழ�
 msgid "Whether to use a light color mask in the region selection dialog"
 msgstr "பகுதித்தேர்வு பயன்முறையில் வெளிர்ந்த மூடகத்தை பயன்படுத்த வேண்டுமா"
 
-msgid "While Spectacle is running"
+msgid "While SpecRust is running"
 msgstr "ஸ்பெக்டக்குல் இயங்கும்போது"
 
 msgid "While holding Shift"
@@ -1574,7 +1574,7 @@ msgstr "am/pm"
 msgctxt "missing webp support notification message"
 msgid ""
 "Please install Qt Image Formats to get animated system tray icons for "
-"Spectacle, and then report this packaging issue to your distributor."
+"SpecRust, and then report this packaging issue to your distributor."
 msgstr ""
 "கணினித் தட்டிலுள்ள ஸ்பெக்டக்குலின் சின்னத்திற்கு அசைவூட்ட Qt Image Formats என்பதை "
 "நிறுவவும். மேலும், இச்சிக்கலை உங்கள் இயக்குதள வழங்குநருக்கு தெரிவிக்கவும்."
@@ -1616,15 +1616,15 @@ msgstr ""
 "செய்யவும்."
 
 msgctxt "recording notification title"
-msgid "Spectacle is Finishing the Recording"
+msgid "SpecRust is Finishing the Recording"
 msgstr "ஸ்பெக்டக்குல் திரைப்பதிவை சேமிக்கிறது"
 
 msgctxt "recording notification title"
-msgid "Spectacle is Recording"
+msgid "SpecRust is Recording"
 msgstr "ஸ்பெக்டக்குல் பதிவு செய்கிறது"
 
 msgctxt "recording notification title"
-msgid "Spectacle is Recording with Sound"
+msgid "SpecRust is Recording with Sound"
 msgstr "ஸ்பெக்டக்குல் பதிவு செய்கிறது (ஒலியுடன்)"
 
 msgctxt "show fewer filename placeholder templates"

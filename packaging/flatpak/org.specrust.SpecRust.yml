@@ -1,0 +1,132 @@
+app-id: org.specrust.SpecRust
+runtime: org.kde.Platform
+runtime-version: '6.12'
+sdk: org.kde.Sdk
+sdk-extensions:
+- org.freedesktop.Sdk.Extension.rust-stable
+command: specrust
+finish-args:
+- --share=ipc
+- --share=network
+- --socket=wayland
+- --socket=fallback-x11
+- --device=dri
+modules:
+- name: kColorPicker
+  buildsystem: cmake-ninja
+  config-opts:
+  - -DBUILD_EXAMPLE=OFF
+  - -DBUILD_TESTS=OFF
+  - -DBUILD_SHARED_LIBS=ON
+  - -DBUILD_WITH_QT6=true
+  sources:
+  - type: git
+    url: https://github.com/ksnip/kColorPicker.git
+    tag: v0.3.1
+    commit: 522e38b61e0786b97b2114c273a4551c869335be
+- name: KPipeWire
+  buildsystem: cmake-ninja
+  config-opts:
+  - -DBUILD_TESTING=OFF
+  sources:
+  - type: archive
+    url: https://download.kde.org/stable/plasma/6.8.4/kpipewire-6.8.4.tar.xz
+    sha256: 46ac2f7ddb4e2b4ea7580174cc52341b0702904a4e40edfc6e3aad5d859f52ce
+- name: layer-shell-qt
+  buildsystem: cmake-ninja
+  config-opts:
+  - -DBUILD_TESTING=OFF
+  sources:
+  - type: archive
+    url: https://download.kde.org/stable/plasma/6.8.4/layer-shell-qt-6.8.4.tar.xz
+    sha256: 56a82dfa65ac139561bc27c68768746ba4ad521eb85112b3c41308bf301c9130
+- name: kquickimageeditor
+  buildsystem: cmake-ninja
+  config-opts:
+  - -DBUILD_TESTING=OFF
+  - -DBUILD_WITH_QT6=ON
+  - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+  sources:
+  - type: archive
+    sha256: b65f32c44bd126cea5e1b5a6eb7cb0eb517277cb8de06675fa6be624b7da381a
+    url: https://download.kde.org/stable/kquickimageeditor/kquickimageeditor-0.7.0.1.tar.xz
+- name: leptonica
+  rm-configure: true
+  config-opts:
+  - --disable-static
+  sources:
+  - type: archive
+    url: https://github.com/DanBloomberg/leptonica/releases/download/1.87.0/leptonica-1.87.0.tar.gz
+    sha256: c73363397f96eb1295602bf44d708a994ad42046c791bf03ea0505d829bdb6a7
+- name: tesseract
+  config-opts:
+  - --disable-static
+  sources:
+  - type: archive
+    url: https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.5.tar.gz
+    sha256: b02cf6f37cfc95be5bf7e4b2d39e51997b1ac41f7beb4e2bd16777bb67561c79
+  - type: file
+    url: https://github.com/tesseract-ocr/tessdata_best/raw/4.1.0/eng.traineddata
+    sha256: 8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba
+    dest: traineddata
+  - type: file
+    url: https://github.com/tesseract-ocr/tessdata_best/raw/4.1.0/jpn.traineddata
+    sha256: 36bdf9ac823f5911e624c30d0553e890b8abc7c31a65b3ef14da943658c40b79
+    dest: traineddata
+  - type: file
+    url: https://github.com/tesseract-ocr/tessdata_best/raw/4.1.0/rus.traineddata
+    sha256: b617eb6830ffabaaa795dd87ea7fd251adfe9cf0efe05eb9a2e8128b7728d6b6
+    dest: traineddata
+  - type: file
+    url: https://github.com/tesseract-ocr/tessdata_best/raw/4.1.0/fra.traineddata
+    sha256: 907743d98915c91a3906dfbf6e48b97598346698fe53aaa797e1a064ffcac913
+    dest: traineddata
+  - type: file
+    url: https://github.com/tesseract-ocr/tessdata_best/raw/4.1.0/ara.traineddata
+    sha256: ab9d157d8e38ca00e7e39c7d5363a5239e053f5b0dbdb3167dde9d8124335896
+    dest: traineddata
+  - type: file
+    url: https://github.com/tesseract-ocr/tessdata_best/raw/4.1.0/chi_sim.traineddata
+    sha256: 4fef2d1306c8e87616d4d3e4c6c67faf5d44be3342290cf8f2f0f6e3aa7e735b
+    dest: traineddata
+  - type: file
+    url: https://github.com/tesseract-ocr/tessdata_best/raw/4.1.0/spa.traineddata
+    sha256: e2c1ffdad8b30f26c45d4017a9183d3a7f9aa69e59918be4f88b126fac99ab2c
+    dest: traineddata
+  - type: file
+    url: https://github.com/tesseract-ocr/tessdata_best/raw/4.1.0/tur.traineddata
+    sha256: e0c3338dc17503dc7d335a507c9ae01b2b46cfd07561171e1e1ac55d85e8e438
+    dest: traineddata
+  - type: file
+    url: https://github.com/tesseract-ocr/tessdata_best/raw/4.1.0/nld.traineddata
+    sha256: 92e7a1ad4bf8082e268de57c7823316ec024935702c6ed2a1e473b3a071aa733
+    dest: traineddata
+  - type: file
+    url: https://github.com/tesseract-ocr/tessdata_best/raw/4.1.0/deu.traineddata
+    sha256: 8407331d6aa0229dc927685c01a7938fc5a641d1a9524f74838cdac599f0d06e
+    dest: traineddata
+  post-install:
+  - install -p -D -m 0644 traineddata/deu.traineddata -t ${FLATPAK_DEST}/share/tessdata/
+  - install -p -D -m 0644 traineddata/nld.traineddata -t ${FLATPAK_DEST}/share/tessdata/
+  - install -p -D -m 0644 traineddata/tur.traineddata -t ${FLATPAK_DEST}/share/tessdata/
+  - install -p -D -m 0644 traineddata/eng.traineddata -t ${FLATPAK_DEST}/share/tessdata/
+  - install -p -D -m 0644 traineddata/jpn.traineddata -t ${FLATPAK_DEST}/share/tessdata/
+  - install -p -D -m 0644 traineddata/rus.traineddata -t ${FLATPAK_DEST}/share/tessdata/
+  - install -p -D -m 0644 traineddata/fra.traineddata -t ${FLATPAK_DEST}/share/tessdata/
+  - install -p -D -m 0644 traineddata/ara.traineddata -t ${FLATPAK_DEST}/share/tessdata/
+  - install -p -D -m 0644 traineddata/chi_sim.traineddata -t ${FLATPAK_DEST}/share/tessdata/
+  - install -p -D -m 0644 traineddata/spa.traineddata -t ${FLATPAK_DEST}/share/tessdata/
+- name: specrust
+  buildsystem: simple
+  build-options:
+    append-path: /usr/lib/sdk/rust-stable/bin
+    env:
+      CARGO_HOME: /run/build/specrust/cargo
+      CARGO_NET_OFFLINE: 'true'
+  build-commands:
+  - cargo --offline build --release --locked -p specrust-qt --bin specrust
+  - packaging/install.sh --prefix /app --destdir "" --binary target/release/specrust
+  sources:
+  - cargo-sources.json
+  - type: dir
+    path: ../..

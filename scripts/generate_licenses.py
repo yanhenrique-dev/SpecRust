@@ -12,7 +12,7 @@ for pkg in meta["packages"]:
     if key in pkgs:
         continue
     pkgs[key] = pkg
-out = ["# Licenças das crates Rust — spectacle-rs", "",
+out = ["# Licenças das crates Rust — specrust", "",
        "Gerado de `Cargo.lock` + `cargo metadata --locked`. Consulte também o SBOM",
        "CycloneDX (`scripts/generate_sbom.py`).", "",
        "| Crate | Versão | Licença |", "|---|---|---|"]

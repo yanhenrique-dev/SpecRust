@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exporta os catálogos gettext instalados do Spectacle (domínio spectacle)
+# Exporta os catálogos gettext instalados do KDE Spectacle (base upstream) para o domínio specrust
 # para packaging/locales/<lang>.po. Locales sem mensagens (ex.: ga) recebem um
 # cabeçalho PO válido; en.po é o catálogo fonte (cabeçalho) para fechar os 58
 # arquivos do snapshot.
@@ -14,7 +14,7 @@ header() {
     cat <<EOF
 msgid ""
 msgstr ""
-"Project-Id-Version: spectacle\n"
+"Project-Id-Version: specrust\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "Language: $lang\n"
 "MIME-Version: 1.0\n"

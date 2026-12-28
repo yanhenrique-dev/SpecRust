@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: spectacle\n"
+"Project-Id-Version: specrust\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "PO-Revision-Date: 2024-12-15 17:36+0530\n"
 "Last-Translator: Kali <EMAIL@ADDRESS>\n"
@@ -55,11 +55,11 @@ msgid "Capture Window Under Cursor"
 msgstr "कर्सर के नीचे विंडो कैप्चर करें"
 
 msgctxt "@action global shortcut"
-msgid "Launch Spectacle"
+msgid "Launch SpecRust"
 msgstr "प्रक्षेपण तमाशा"
 
 msgctxt "@action global shortcut"
-msgid "Launch Spectacle without capturing"
+msgid "Launch SpecRust without capturing"
 msgstr "कैप्चर किए बिना स्पेक्टेकल लॉन्च करें"
 
 msgctxt "@action in capture mode section"
@@ -232,7 +232,7 @@ msgstr ""
 "रिकॉर्डिंग समाप्त करने के लिए क्लिक करें"
 
 msgctxt "@info:tooltip title for recording tray icon"
-msgid "Spectacle is Recording"
+msgid "SpecRust is Recording"
 msgstr "तमाशा रिकॉर्डिंग है"
 
 msgctxt "@item recording mode"
@@ -381,7 +381,7 @@ msgstr "संपीड़न गुणवत्ता:"
 msgid "Compression quality for lossy file formats"
 msgstr "हानिपूर्ण फ़ाइल स्वरूपों के लिए संपीड़न गुणवत्ता"
 
-msgid "Configure Spectacle…"
+msgid "Configure SpecRust…"
 msgstr "स्पेक्टेकल कॉन्फ़िगर करें…"
 
 msgid "Copy file location to clipboard"
@@ -540,7 +540,7 @@ msgstr "पलायन"
 msgid "Last path used for \"save as\" action"
 msgstr "\"इस रूप में सहेजें\" क्रिया के लिए प्रयुक्त अंतिम पथ"
 
-msgid "Launch Spectacle without taking a screenshot"
+msgid "Launch SpecRust without taking a screenshot"
 msgstr "स्क्रीनशॉट लिए बिना स्पेक्टेकल लॉन्च करें"
 
 msgctxt "Mouse action"
@@ -587,8 +587,8 @@ msgid "Number:"
 msgstr "संख्या:"
 
 msgid ""
-"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
-"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"On Wayland, SpecRust requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use SpecRust on KDE Plasma, or use a different "
 "screenshot tool."
 msgstr ""
 "वेलैंड पर, स्पेक्टेकल को KDE प्लाज़्मा के KWin कंपोजिटर की आवश्यकता होती है, जो उपलब्ध नहीं "
@@ -601,7 +601,7 @@ msgstr "केवल वर्तमान पॉप अप मेनू कै�
 msgid "Open Default Screenshots Folder"
 msgstr "डिफ़ॉल्ट स्क्रीनशॉट फ़ोल्डर खोलें"
 
-msgid "Open a new Spectacle window"
+msgid "Open a new SpecRust window"
 msgstr "एक नई स्पेक्टेकल विंडो खोलें"
 
 msgid "Open and edit existing screenshot file"
@@ -627,7 +627,7 @@ msgstr "पूर्व दर्शन:"
 msgid "Printing failed. The printer failed to initialize."
 msgstr "मुद्रण विफल हुआ। प्रिंटर आरंभ करने में विफल रहा।"
 
-msgid "Quit Spectacle after manually saving or copying the image."
+msgid "Quit SpecRust after manually saving or copying the image."
 msgstr "छवि को मैन्युअल रूप से सहेजने या कॉपी करने के बाद स्पेक्टेकल से बाहर निकलें।"
 
 msgid "Quit after manual Save or Copy"
@@ -668,7 +668,7 @@ msgstr "चयन रीसेट करें:"
 msgid "Resize selection rectangle:"
 msgstr "चयनित आयत का आकार बदलें:"
 
-msgid "Return focus to Spectacle"
+msgid "Return focus to SpecRust"
 msgstr "स्पेक्टेकल पर फोकस वापस लाएँ"
 
 msgid "Save &Location:"
@@ -721,7 +721,7 @@ msgid ""
 "Show the window title bar and border when taking a screenshot of a window."
 msgstr "किसी विंडो का स्क्रीनशॉट लेते समय विंडो टाइटल बार और बॉर्डर दिखाएँ।"
 
-msgid "Spectacle"
+msgid "SpecRust"
 msgstr "तमाशा"
 
 msgid "Start in DBus-Activation mode"
@@ -730,7 +730,7 @@ msgstr "DBus-एक्टिवेशन मोड में प्रारं�
 msgid "Start in GUI mode (default)"
 msgstr "GUI मोड में प्रारंभ करें (डिफ़ॉल्ट)"
 
-msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgid "Starts a new GUI instance of specrust without registering to DBus"
 msgstr "DBus में पंजीकरण किए बिना स्पेक्टेकल का नया GUI इंस्टेंस प्रारंभ करता है"
 
 msgid "Stroke Color"
@@ -781,7 +781,7 @@ msgstr "छवि सहेजने में असमर्थ। फ़ा�
 msgid "Undo"
 msgstr "पूर्ववत"
 
-msgid "Until Spectacle is closed"
+msgid "Until SpecRust is closed"
 msgstr "जब तक स्पेक्टेकल बंद नहीं हो जाता"
 
 msgid "Use last-used capture mode"
@@ -797,13 +797,13 @@ msgid "Wait for a mouse click before capturing the screenshot image."
 msgstr "स्क्रीनशॉट छवि कैप्चर करने से पहले माउस क्लिक की प्रतीक्षा करें।"
 
 msgid ""
-"What should happen if print key is pressed when Spectacle is already running"
+"What should happen if print key is pressed when SpecRust is already running"
 msgstr "यदि स्पेक्टेकल पहले से चल रहा हो और प्रिंट कुंजी दबाई जाए तो क्या होगा"
 
-msgid "What to do when Spectacle is launched"
+msgid "What to do when SpecRust is launched"
 msgstr "जब स्पेक्टेकल लॉन्च हो जाए तो क्या करें"
 
-msgid "When launching Spectacle:"
+msgid "When launching SpecRust:"
 msgstr "स्पेक्टेकल लॉन्च करते समय:"
 
 msgid "Whether the mouse cursor is included in the screenshot"
@@ -827,7 +827,7 @@ msgstr "स्क्रीनशॉट में विंडो शैडो �
 msgid "Whether to use a light color mask in the region selection dialog"
 msgstr "क्षेत्र चयन संवाद में हल्के रंग के मास्क का उपयोग करना है या नहीं"
 
-msgid "While Spectacle is running"
+msgid "While SpecRust is running"
 msgstr "जब स्पेक्टेकल चल रहा हो"
 
 msgid "While holding Shift"
@@ -846,9 +846,9 @@ msgstr "ज़ूम:"
 msgctxt "missing webp support notification message"
 msgid ""
 "Please install Qt Image Formats to get animated system tray icons for "
-"Spectacle, and then report this packaging issue to your distributor."
+"SpecRust, and then report this packaging issue to your distributor."
 msgstr ""
-"कृपया Spectacle के लिए एनिमेटेड सिस्टम ट्रे आइकन प्राप्त करने के लिए Qt इमेज फॉर्मेट "
+"कृपया SpecRust के लिए एनिमेटेड सिस्टम ट्रे आइकन प्राप्त करने के लिए Qt इमेज फॉर्मेट "
 "स्थापित करें, और फिर अपने वितरक को इस पैकेजिंग समस्या की रिपोर्ट करें।"
 
 msgctxt "missing webp support notification title"
@@ -870,7 +870,7 @@ msgstr[0] "%1पिक्सल"
 msgstr[1] "%1पिक्सल"
 
 msgctxt "recording notification title"
-msgid "Spectacle is Recording"
+msgid "SpecRust is Recording"
 msgstr "तमाशा रिकॉर्डिंग है"
 
 msgctxt "show fewer filename placeholder templates"

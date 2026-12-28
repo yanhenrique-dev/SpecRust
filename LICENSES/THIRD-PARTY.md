@@ -1,9 +1,9 @@
-# Licenças de terceiros — spectacle-rs
+# Licenças de terceiros — specrust
 
-O binário `spectacle` é distribuído sob **GPL-2.0-or-later**
+O binário `specrust` é distribuído sob **GPL-2.0-or-later**
 (`GPL-2.0-or-later.txt`). Ele usa/liga em tempo de build ou runtime os
 componentes abaixo; os textos completos das licenças aplicáveis ficam em
-`share/licenses/spectacle-rs/` (e em `/usr/share/licenses/` nos pacotes da
+`share/licenses/specrust/` (e em `/usr/share/licenses/` nos pacotes da
 distro):
 
 | Componente | Versão de referência | Licença | Texto incluído |
@@ -18,7 +18,7 @@ distro):
 | Rust crates (`Cargo.lock`) | ver `RUST-CRATES.md` / SBOM | MIT / Apache-2.0 / BSD / MPL-2.0 / etc. | `MIT.txt`, `Apache-2.0.txt`, `BSD-2-Clause.txt` + SBOM |
 | `qt-build-utils` (vendorizado em `vendor/qt-build-utils`) | 0.10.0 (patches PKG-01) | MIT OR Apache-2.0 | `MIT.txt`, `Apache-2.0.txt` (ver `vendor/README.md`) |
 
-Os avisos de copyright e SPDX dos arquivos originais migrados do Spectacle
+Os avisos de copyright e SPDX dos arquivos originais migrados do KDE Spectacle
 6.8.80 foram preservados nos fontes (`SPDX-FileCopyrightText` /
 `SPDX-License-Identifier`). Os textos integrais de licenças de crates
 específicas estão listados em `LICENSES/RUST-CRATES.md` (gerado por

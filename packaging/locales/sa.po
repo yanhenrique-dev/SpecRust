@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: spectacle\n"
+"Project-Id-Version: specrust\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "PO-Revision-Date: 2024-12-25 19:45+0530\n"
 "Last-Translator: kali <shreekantkalwar@gmail.com>\n"
@@ -56,12 +56,12 @@ msgid "Capture Window Under Cursor"
 msgstr "कर्सरस्य अधः विण्डो कैप्चर कुर्वन्तु"
 
 msgctxt "@action global shortcut"
-msgid "Launch Spectacle"
+msgid "Launch SpecRust"
 msgstr "लॉन्च स्पेक्टेकल"
 
 msgctxt "@action global shortcut"
-msgid "Launch Spectacle without capturing"
-msgstr "कैप्चरिंग विना Spectacle प्रारम्भं कुर्वन्तु"
+msgid "Launch SpecRust without capturing"
+msgstr "कैप्चरिंग विना SpecRust प्रारम्भं कुर्वन्तु"
 
 msgctxt "@action in capture mode section"
 msgid "Active Window"
@@ -230,7 +230,7 @@ msgstr ""
 "रिकार्डिङ्ग् समाप्तुं क्लिक् कुर्वन्तु"
 
 msgctxt "@info:tooltip title for recording tray icon"
-msgid "Spectacle is Recording"
+msgid "SpecRust is Recording"
 msgstr "तमाशा Recording अस्ति"
 
 msgctxt "@item recording mode"
@@ -379,7 +379,7 @@ msgstr "संपीडन गुणवत्ता :"
 msgid "Compression quality for lossy file formats"
 msgstr "हानियुक्तसञ्चिकास्वरूपेषु संपीडनगुणवत्ता"
 
-msgid "Configure Spectacle…"
+msgid "Configure SpecRust…"
 msgstr "चक्षुषी विन्यस्तं कुर्वन्तु..."
 
 msgid "Copy file location to clipboard"
@@ -538,8 +538,8 @@ msgstr "परिभ्रंशति"
 msgid "Last path used for \"save as\" action"
 msgstr "\"save as\" क्रियायाः कृते प्रयुक्तः अन्तिमः मार्गः"
 
-msgid "Launch Spectacle without taking a screenshot"
-msgstr "स्क्रीनशॉट् न गृहीत्वा Spectacle प्रारम्भं कुर्वन्तु"
+msgid "Launch SpecRust without taking a screenshot"
+msgstr "स्क्रीनशॉट् न गृहीत्वा SpecRust प्रारम्भं कुर्वन्तु"
 
 msgctxt "Mouse action"
 msgid "Double-click"
@@ -585,12 +585,12 @@ msgid "Number:"
 msgstr "संख्या:"
 
 msgid ""
-"On Wayland, Spectacle requires KDE Plasma's KWin compositor, which does not "
-"seem to be available. Use Spectacle on KDE Plasma, or use a different "
+"On Wayland, SpecRust requires KDE Plasma's KWin compositor, which does not "
+"seem to be available. Use SpecRust on KDE Plasma, or use a different "
 "screenshot tool."
 msgstr ""
-"Wayland इत्यत्र Spectacle इत्यस्य KDE Plasma इत्यस्य KWin compositor इत्यस्य आवश्यकता "
-"वर्तते, यत् उपलब्धं न दृश्यते । KDE Plasma इत्यत्र Spectacle इत्यस्य उपयोगं कुर्वन्तु, अथवा "
+"Wayland इत्यत्र SpecRust इत्यस्य KDE Plasma इत्यस्य KWin compositor इत्यस्य आवश्यकता "
+"वर्तते, यत् उपलब्धं न दृश्यते । KDE Plasma इत्यत्र SpecRust इत्यस्य उपयोगं कुर्वन्तु, अथवा "
 "भिन्नं स्क्रीनशॉट् साधनं उपयुज्यताम् ।"
 
 msgid "Only capture the current pop up menu"
@@ -599,8 +599,8 @@ msgstr "केवलं वर्तमानं पॉप अप मेन्�
 msgid "Open Default Screenshots Folder"
 msgstr "पूर्वनिर्धारित स्क्रीनशॉट्स् समुच्चय उद्घाटयन्तु"
 
-msgid "Open a new Spectacle window"
-msgstr "नूतनं Spectacle विण्डो उद्घाटयन्तु"
+msgid "Open a new SpecRust window"
+msgstr "नूतनं SpecRust विण्डो उद्घाटयन्तु"
 
 msgid "Open and edit existing screenshot file"
 msgstr "विद्यमानं स्क्रीनशॉट् सञ्चिकां उद्घाट्य सम्पादयन्तु"
@@ -625,8 +625,8 @@ msgstr "पूर्वावलोकनम् :"
 msgid "Printing failed. The printer failed to initialize."
 msgstr "मुद्रणं विफलम् अभवत् । मुद्रकः आरम्भं कर्तुं असफलः अभवत् ।"
 
-msgid "Quit Spectacle after manually saving or copying the image."
-msgstr "चित्रं मैन्युअल् रूपेण रक्षित्वा प्रतिलिपि कृत्वा वा Spectacle त्यजन्तु ।"
+msgid "Quit SpecRust after manually saving or copying the image."
+msgstr "चित्रं मैन्युअल् रूपेण रक्षित्वा प्रतिलिपि कृत्वा वा SpecRust त्यजन्तु ।"
 
 msgid "Quit after manual Save or Copy"
 msgstr "मैनुअल् Save अथवा Copy इत्यस्य अनन्तरं त्यजन्तु"
@@ -666,7 +666,7 @@ msgstr "चयनं पुनः सेट् कुर्वन्तु :"
 msgid "Resize selection rectangle:"
 msgstr "चयन आयतस्य आकारं परिवर्तयतु :"
 
-msgid "Return focus to Spectacle"
+msgid "Return focus to SpecRust"
 msgstr "चक्षुषी प्रति ध्यानं प्रत्यागच्छतु"
 
 msgid "Save &Location:"
@@ -719,7 +719,7 @@ msgid ""
 "Show the window title bar and border when taking a screenshot of a window."
 msgstr "विण्डो इत्यस्य स्क्रीनशॉट् गृह्णन्ते सति विण्डो शीर्षकपट्टिकां सीमां च दर्शयन्तु ।"
 
-msgid "Spectacle"
+msgid "SpecRust"
 msgstr "तमाशा"
 
 msgid "Start in DBus-Activation mode"
@@ -728,7 +728,7 @@ msgstr "DBus-Activation मोड् मध्ये आरभत"
 msgid "Start in GUI mode (default)"
 msgstr "GUI मोड् (पूर्वनिर्धारितम्) आरभ्यताम् ।"
 
-msgid "Starts a new GUI instance of spectacle without registering to DBus"
+msgid "Starts a new GUI instance of specrust without registering to DBus"
 msgstr "DBus मध्ये पञ्जीकरणं विना तमाशायाः नूतनं GUI उदाहरणं आरभते"
 
 msgid "Stroke Color"
@@ -779,8 +779,8 @@ msgstr "चित्रं रक्षितुं असमर्थः। द
 msgid "Undo"
 msgstr "पूर्ववत"
 
-msgid "Until Spectacle is closed"
-msgstr "यावत् Spectacle न बन्दं भवति"
+msgid "Until SpecRust is closed"
+msgstr "यावत् SpecRust न बन्दं भवति"
 
 msgid "Use last-used capture mode"
 msgstr "अन्तिम-प्रयुक्तं कैप्चर मोड् उपयुज्यताम्"
@@ -795,14 +795,14 @@ msgid "Wait for a mouse click before capturing the screenshot image."
 msgstr "स्क्रीनशॉट् इमेज् गृहीतुं पूर्वं मूषकस्य क्लिक् प्रतीक्ष्यताम् ।"
 
 msgid ""
-"What should happen if print key is pressed when Spectacle is already running"
-msgstr "यदा Spectacle पूर्वमेव चालितं भवति तदा print key नुदति चेत् किं भवेत्"
+"What should happen if print key is pressed when SpecRust is already running"
+msgstr "यदा SpecRust पूर्वमेव चालितं भवति तदा print key नुदति चेत् किं भवेत्"
 
-msgid "What to do when Spectacle is launched"
-msgstr "यदा Spectacle इत्यस्य प्रारम्भः भवति तदा किं कर्तव्यम्"
+msgid "What to do when SpecRust is launched"
+msgstr "यदा SpecRust इत्यस्य प्रारम्भः भवति तदा किं कर्तव्यम्"
 
-msgid "When launching Spectacle:"
-msgstr "Spectacle इत्यस्य प्रारम्भकाले :"
+msgid "When launching SpecRust:"
+msgstr "SpecRust इत्यस्य प्रारम्भकाले :"
 
 msgid "Whether the mouse cursor is included in the screenshot"
 msgstr "मूषकस्य कर्सरः स्क्रीनशॉट् मध्ये समाविष्टः अस्ति वा"
@@ -824,7 +824,7 @@ msgstr "स्क्रीनशॉट् मध्ये विण्डो छ
 msgid "Whether to use a light color mask in the region selection dialog"
 msgstr "क्षेत्रचयनसंवादे लघुवर्णमास्कस्य उपयोगः करणीयः वा इति"
 
-msgid "While Spectacle is running"
+msgid "While SpecRust is running"
 msgstr "यदा स्पेक्टेकल् प्रचलति"
 
 msgid "While holding Shift"
@@ -843,9 +843,9 @@ msgstr "जूम :"
 msgctxt "missing webp support notification message"
 msgid ""
 "Please install Qt Image Formats to get animated system tray icons for "
-"Spectacle, and then report this packaging issue to your distributor."
+"SpecRust, and then report this packaging issue to your distributor."
 msgstr ""
-"कृपया Spectacle कृते एनिमेटेड् सिस्टम् ट्रे चिह्नानि प्राप्तुं Qt Image Formats संस्थापयन्तु, "
+"कृपया SpecRust कृते एनिमेटेड् सिस्टम् ट्रे चिह्नानि प्राप्तुं Qt Image Formats संस्थापयन्तु, "
 "ततः एतत् पैकेजिंग् समस्यां स्ववितरकं प्रति सूचयन्तु ।"
 
 msgctxt "missing webp support notification title"
@@ -867,7 +867,7 @@ msgstr[0] "%1px"
 msgstr[1] "%1px"
 
 msgctxt "recording notification title"
-msgid "Spectacle is Recording"
+msgid "SpecRust is Recording"
 msgstr "तमाशा Recording अस्ति"
 
 msgctxt "show fewer filename placeholder templates"

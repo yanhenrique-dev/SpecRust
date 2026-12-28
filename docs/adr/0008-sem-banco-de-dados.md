@@ -5,8 +5,8 @@
 
 ## Decisão
 
-Manter o modelo do v1: `spectaclerc`, diretório temporário `$TMPDIR/Spectacle.XXXXXX` com lock, sem servidor de estado.
+Manter o modelo do v1: `specrustrc`, diretório temporário `$TMPDIR/SpecRust.XXXXXX` com lock, sem servidor de estado.
 
 ## Justificativa / evidência
 
-Simplicidade e compatibilidade.
+Simplicidade e formato KConfig alinhado à base upstream.

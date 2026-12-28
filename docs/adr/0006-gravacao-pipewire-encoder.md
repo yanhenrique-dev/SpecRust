@@ -13,4 +13,4 @@ Usar `zkde_screencast_unstable_v1` (bind na versão 5 para receber `created(node
 - O node foi consumido com `gst-launch-1.0 pipewiresrc path=77 ! videoconvert ! video/x-raw,format=I420 ! videorate ! video/x-raw,framerate=10/1 ! fdsink` e codificado com `ffmpeg -f rawvideo -pix_fmt yuv420p -s 64x64 -r 10 -c:v libvpx-vp9 -crf 35` em WebM. `ffprobe`: VP9, 64×64, 30 frames, 3,0 s, 1223 bytes. Log no log de QA da época.
 - **GStreamer local:** tem `x264enc`, `openh264enc`, `webpenc`, `pipewiresrc`, `pipewiresink`, `videoconvert`, `videorate`, `fdsink`, `aac`; faltam `vp9enc/vpxenc`, `gifenc`, `opusenc`, `mp4mux`, `matroskamux`, `webmmux`.
 - **FFmpeg local:** CLI e libs de desenvolvimento presentes (libavcodec 63.24, libavformat 63.16, libavutil 61.19, libswscale 10.5, libswresample 7.6; `ffmpeg 2:9.1`), com `libvpx-vp9`, `libx264`, `libwebp_anim`, `gif`, `libopus`, `aac`.
-- Não há KPipeWire Rust; o backend fica isolado em `spectacle-record-kwin`.
+- Não há KPipeWire Rust; o backend fica isolado em `specrust-record-kwin`.

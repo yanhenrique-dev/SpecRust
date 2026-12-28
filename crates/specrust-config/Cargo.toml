@@ -1,0 +1,15 @@
+[package]
+name = "specrust-config"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+specrust-domain = { path = "../specrust-domain" }
+thiserror.workspace = true
+regex.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

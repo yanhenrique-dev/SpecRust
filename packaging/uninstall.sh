@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Remove os arquivos listados no install-manifest.txt do pacote spectacle-rs.
+# Remove os arquivos listados no install-manifest.txt do pacote specrust.
 set -euo pipefail
 prefix="/usr"
 destdir=""
@@ -11,7 +11,7 @@ while [ $# -gt 0 ]; do
     esac
 done
 root="${destdir%/}${prefix}"
-manifest="$root/share/spectacle-rs/install-manifest.txt"
+manifest="$root/share/specrust/install-manifest.txt"
 [ -f "$manifest" ] || { echo "manifest not found: $manifest" >&2; exit 1; }
 removed=0
 while IFS=$'\t' read -r _hash _mode path; do

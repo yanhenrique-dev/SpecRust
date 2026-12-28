@@ -1,13 +1,10 @@
-# Maintainer: spectacle-rust
-pkgname=spectacle-rs
+# Maintainer: SpecRust
+pkgname=specrust
 pkgver=2.1.0
 pkgrel=1
-# Upstream C++ e 1:6.8.4-1; epoch 2 garante que 2:2.1.0-1 seja upgrade no
-# cutover via pacman -Su / replaces.
-epoch=2
-pkgdesc="KDE Spectacle screenshot utility (Rust migration, base 6.8.80)"
+pkgdesc="SpecRust screenshot utility (Rust, base KDE Spectacle 6.8.80)"
 arch=('x86_64')
-url="https://apps.kde.org/spectacle/"
+url="https://github.com/yanhenrique-dev/spectacle-rust"
 license=('GPL-2.0-or-later')
 depends=(
   'glibc' 'libgcc' 'libstdc++'
@@ -23,19 +20,14 @@ optdepends=(
   'tesseract-data-por: dados de OCR em portugues'
 )
 options=('!debug')
-# Cutover final (F9.7): instalar spectacle-rs substitui o pacote C++ `spectacle`
-# na mesma transacao do pacman (provides/conflicts/replaces) e instala o binario
-# Rust em /usr/bin/spectacle. Rollback: remover spectacle-rs e reinstalar
-# `spectacle` 6.8.x; o spectaclerc compartilhado permanece intacto.
-provides=('spectacle')
-conflicts=('spectacle')
-replaces=('spectacle')
-source=("spectacle-rs-$pkgver-$CARCH.tar.gz")
+# Rebrand completo: o pacote specrust tem binario, desktop, D-Bus e config
+# proprios (specrustrc) e coexiste com o pacote C++ `spectacle` do KDE.
+source=("specrust-$pkgver-$CARCH.tar.gz")
 noextract=()
 sha256sums=('SKIP')
 package() {
-  install -Dm755 "$srcdir/usr/bin/spectacle" "$pkgdir/usr/bin/spectacle"
+  install -Dm755 "$srcdir/usr/bin/specrust" "$pkgdir/usr/bin/specrust"
   cp -a "$srcdir/usr/share" "$pkgdir/usr/share"
-  install -Dm644 "$srcdir/usr/lib/systemd/user/app-org.kde.spectacle.service" \
-    "$pkgdir/usr/lib/systemd/user/app-org.kde.spectacle.service"
+  install -Dm644 "$srcdir/usr/lib/systemd/user/app-org.specrust.SpecRust.service" \
+    "$pkgdir/usr/lib/systemd/user/app-org.specrust.SpecRust.service"
 }
