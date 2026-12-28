@@ -11,3 +11,4 @@ virtual_gpui_recording=ok(KWin 6.8.80 virtual 2 saidas DPR 1.5 + PipeWire virtua
 virtual_gpui_region_recording=ok(regiao 200x120 VP9 a partir do workspace 960x300; fixtures/qa/gpui-record-probe.log)
 virtual_gpui_tray=ok(StatusNotifierItem via dbus-run-session: Title/IconName/Activate -> OpenDialog; fixtures/qa/gpui-tray-probe.log)
 virtual_gpui_window_recording=ok(janela weston-simple-shm via zkde_screencast+PipeWire em KWin 6.8.80 virtual; VP9+Opus 480x300 com audio sistema; fixtures/qa/gpui-window-record-probe.log)
+virtual_gpui_text_number=ok(annotate draw_text/draw_number_marker com cosmic-text e fontes do sistema; 43 testes; fixtures/qa/gpui-smoke.log)

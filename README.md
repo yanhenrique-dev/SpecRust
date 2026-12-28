@@ -30,7 +30,8 @@ O núcleo é escrito em Rust. O crate `crates/specrust-gpui` é o app principal
 exportação local (incluindo Salvar como via xdg-desktop-portal e copiar
 caminho),
 visualizador com anotações (retângulo, elipse, linha, seta, marca-texto, mão
-livre, desfoque, pixelado), recorte e desfazer, seleção de região, OCR via
+livre, desfoque, pixelado, texto e número), recorte e desfazer, seleção de
+região, OCR via
 Tesseract CLI (cópia automática para a área de transferência, notificação e
 abertura em editor), cópia de imagem, configurações editáveis, notificações
 desktop, D-Bus/instância única (`org.specrust.SpecRust`, `KDBusService` e
@@ -41,7 +42,8 @@ ScreenShot3/XCB e janela por `zkde_screencast` + PipeWire. O crate
 `crates/specrust-qt` (QML/Kirigami via CXX-Qt) permanece no repositório como
 app legado de referência até a paridade final dos fluxos ainda não portados
 (texto/número nas anotações, editor de atalhos e alguns campos de
-preferências).
+preferências — já cobertos na branch de migração, restando a remoção final do
+app legado).
 
 A captura usa `org.kde.KWin.ScreenShot3` com fallback para `ScreenShot2` no
 Plasma/KWin e o backend XCB em sessões X11. O app GPUI grava em ciclos de

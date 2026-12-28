@@ -17,7 +17,10 @@ use ksni::blocking::TrayMethods as _;
 use specrust_app::{AppActor, AppCommand};
 use specrust_config::{ClipboardGroup, Settings};
 use specrust_domain::{CaptureMode, RecordingMode, VideoFormat};
-use specrust_ipc::{EventQueue, IpcEvent, ServiceHandle};
+use specrust_ipc::{
+    ACTIVE_SHORTCUT_FLAGS, EventQueue, IpcEvent, KGlobalAccelClient, ServiceHandle, ShortcutEditor,
+    format_key_sequence_list, parse_key_sequence_list,
+};
 
 use crate::annotate::{self, DEFAULT_STROKE_COLOR, DEFAULT_STROKE_WIDTH, ShapeTool};
 use crate::capture::{self, CaptureFrame, RuntimePlatform, grab_mode_for_capture_mode};
@@ -88,10 +91,12 @@ enum EditorTool {
     Freehand,
     Blur,
     Pixelate,
+    Text,
+    Number,
 }
 
 impl EditorTool {
-    const ALL: [EditorTool; 10] = [
+    const ALL: [EditorTool; 12] = [
         EditorTool::None,
         EditorTool::Crop,
         EditorTool::Rectangle,
@@ -102,6 +107,8 @@ impl EditorTool {
         EditorTool::Freehand,
         EditorTool::Blur,
         EditorTool::Pixelate,
+        EditorTool::Text,
+        EditorTool::Number,
     ];
 
     fn label(self) -> &'static str {
@@ -116,6 +123,8 @@ impl EditorTool {
             EditorTool::Freehand => "Mão livre",
             EditorTool::Blur => "Desfoque",
             EditorTool::Pixelate => "Pixelado",
+            EditorTool::Text => "Texto",
+            EditorTool::Number => "Número",
         }
     }
 
@@ -131,6 +140,8 @@ impl EditorTool {
             EditorTool::Freehand => "editor-tool-freehand",
             EditorTool::Blur => "editor-tool-blur",
             EditorTool::Pixelate => "editor-tool-pixelate",
+            EditorTool::Text => "editor-tool-text",
+            EditorTool::Number => "editor-tool-number",
         }
     }
 
@@ -143,7 +154,11 @@ impl EditorTool {
             EditorTool::Highlighter => ShapeTool::Highlighter,
             EditorTool::Blur => ShapeTool::Blur,
             EditorTool::Pixelate => ShapeTool::Pixelate,
-            EditorTool::None | EditorTool::Crop | EditorTool::Freehand => return None,
+            EditorTool::None
+            | EditorTool::Crop
+            | EditorTool::Freehand
+            | EditorTool::Text
+            | EditorTool::Number => return None,
         })
     }
 }
@@ -300,6 +315,158 @@ pub struct SpecRustApp {
     current_image_path: Option<PathBuf>,
     tray: Option<ksni::blocking::Handle<SpecRustTray>>,
     ipc_queues: Vec<EventQueue>,
+    next_marker: u32,
+    shortcut_editor: ShortcutEditor,
+}
+
+const COMPRESSION_QUALITIES: [u32; 8] = [60, 70, 75, 80, 85, 90, 95, 100];
+
+fn next_compression_quality(current: u32) -> u32 {
+    let position = COMPRESSION_QUALITIES
+        .iter()
+        .position(|quality| *quality == current)
+        .unwrap_or(COMPRESSION_QUALITIES.len() - 1);
+    COMPRESSION_QUALITIES[(position + 1) % COMPRESSION_QUALITIES.len()]
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SettingTextKind {
+    ImageSaveLocation,
+    ImageFilenameTemplate,
+    VideoSaveLocation,
+    VideoFilenameTemplate,
+}
+
+fn request_setting_text(
+    title: &str,
+    prompt: &str,
+    initial: &str,
+) -> Result<Option<String>, String> {
+    let dialogs: [(&str, Vec<String>); 2] = [
+        (
+            "kdialog",
+            vec![
+                "--title".to_string(),
+                title.to_string(),
+                "--inputbox".to_string(),
+                prompt.to_string(),
+                initial.to_string(),
+            ],
+        ),
+        (
+            "zenity",
+            vec![
+                format!("--title={title}"),
+                "--entry".to_string(),
+                format!("--text={prompt}"),
+                format!("--entry-text={initial}"),
+            ],
+        ),
+    ];
+    for (program, args) in dialogs {
+        let output = match std::process::Command::new(program).args(&args).output() {
+            Ok(output) => output,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(error) => return Err(format!("falha ao abrir {program}: {error}")),
+        };
+        if output.status.success() {
+            return Ok(Some(
+                String::from_utf8_lossy(&output.stdout).trim().to_string(),
+            ));
+        }
+        if output.status.code() == Some(1) {
+            return Ok(None);
+        }
+        return Err(format!(
+            "{program} falhou: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    Err("kdialog/zenity indisponível para editar preferências".to_string())
+}
+
+fn request_annotation_text() -> Result<Option<String>, String> {
+    if let Ok(value) = std::env::var("SPECRUST_ANNOTATION_TEXT") {
+        let trimmed = value.trim().to_string();
+        return Ok((!trimmed.is_empty()).then_some(trimmed));
+    }
+    let dialogs: [(&str, &[&str]); 2] = [
+        (
+            "kdialog",
+            &["--title", "SpecRust", "--inputbox", "Texto da anotação:"],
+        ),
+        (
+            "zenity",
+            &["--title=SpecRust", "--entry", "--text=Texto da anotação:"],
+        ),
+    ];
+    for (program, args) in dialogs {
+        let output = match std::process::Command::new(program).args(args).output() {
+            Ok(output) => output,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(error) => return Err(format!("falha ao abrir {program}: {error}")),
+        };
+        if output.status.success() {
+            let text = String::from_utf8_lossy(&output.stdout).trim().to_string();
+            return Ok((!text.is_empty()).then_some(text));
+        }
+        if output.status.code() == Some(1) {
+            return Ok(None);
+        }
+        return Err(format!(
+            "{program} falhou: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    Err("kdialog/zenity indisponível para anotação de texto".to_string())
+}
+
+fn request_shortcut_text(label: &str, current: &str) -> Result<Option<String>, String> {
+    if let Ok(value) = std::env::var("SPECRUST_SHORTCUT_INPUT") {
+        return Ok(Some(value));
+    }
+    let prompt = format!("Atalhos para {label} (separados por vírgula; ex.: Meta+Shift+S, Print):");
+    let dialogs: [(&str, Vec<String>); 2] = [
+        (
+            "kdialog",
+            vec![
+                "--title".to_string(),
+                "SpecRust".to_string(),
+                "--inputbox".to_string(),
+                prompt.clone(),
+                current.to_string(),
+            ],
+        ),
+        (
+            "zenity",
+            vec![
+                "--title=SpecRust".to_string(),
+                "--entry".to_string(),
+                format!("--text={prompt}"),
+                format!("--entry-text={current}"),
+            ],
+        ),
+    ];
+    for (program, args) in dialogs {
+        let output = match std::process::Command::new(program).args(&args).output() {
+            Ok(output) => output,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(error) => return Err(format!("falha ao abrir {program}: {error}")),
+        };
+        if output.status.success() {
+            return Ok(Some(
+                String::from_utf8_lossy(&output.stdout).trim().to_string(),
+            ));
+        }
+        if output.status.code() == Some(1) {
+            return Ok(None);
+        }
+        return Err(format!(
+            "{program} falhou: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    Err("kdialog/zenity indisponível para editar atalhos".to_string())
 }
 
 fn displayed_image_rect(
@@ -400,6 +567,14 @@ impl SpecRustApp {
                 }
             }
         };
+        let mut shortcut_editor = ShortcutEditor::new();
+        if std::env::var_os("SPECRUST_MAIN_NO_KGLOBALACCEL").is_none()
+            && let Ok(client) = KGlobalAccelClient::connect()
+            && let Ok(current) = client.read_current_shortcuts()
+            && !current.is_empty()
+        {
+            shortcut_editor = ShortcutEditor::with_saved(&current);
+        }
         let mut app = Self {
             settings,
             page: Page::Launch,
@@ -427,6 +602,8 @@ impl SpecRustApp {
             current_image_path: None,
             tray,
             ipc_queues,
+            next_marker: 1,
+            shortcut_editor,
         };
         match startup {
             Startup::Dialog => {}
@@ -462,6 +639,7 @@ impl SpecRustApp {
                     self.editor_tool = EditorTool::None;
                     self.error = None;
                     self.current_image_path = Some(path.to_path_buf());
+                    self.next_marker = 1;
                     self.status = Some(format!("Aberto: {}", path.display()));
                 }
                 Err(error) => {
@@ -689,6 +867,7 @@ impl SpecRustApp {
                     self.drag_start = None;
                     self.drag_current = None;
                     self.drag_points.clear();
+                    self.next_marker = 1;
                     self.region_pending = grab_mode == capture::GRAB_REGION;
                     self.editor_tool = if self.region_pending {
                         EditorTool::Crop
@@ -1011,6 +1190,7 @@ impl SpecRustApp {
         self.record_region_pending = false;
         self.record_region_output = None;
         self.current_image_path = None;
+        self.next_marker = 1;
         cx.notify();
     }
 
@@ -1076,6 +1256,187 @@ impl SpecRustApp {
         self.apply_settings_update(
             |settings| settings.image_save.preferred_image_format = next.to_string(),
             format!("Formato preferido: {next}"),
+            cx,
+        );
+    }
+
+    fn on_edit_shortcut(&mut self, index: usize, cx: &mut Context<Self>) {
+        let Some((action_id, label)) = self
+            .shortcut_editor
+            .entries()
+            .get(index)
+            .map(|entry| (entry.id, entry.label))
+        else {
+            return;
+        };
+        let current = format_key_sequence_list(self.shortcut_editor.keys(action_id));
+        match request_shortcut_text(label, &current) {
+            Ok(Some(text)) => match parse_key_sequence_list(&text) {
+                Ok(keys) => {
+                    let display = format_key_sequence_list(&keys);
+                    self.shortcut_editor.set_keys(action_id, keys);
+                    self.error = None;
+                    self.status = Some(if display.is_empty() {
+                        format!("Atalho removido: {label}")
+                    } else {
+                        format!("Atalho pendente: {label} = {display}")
+                    });
+                }
+                Err(error) => {
+                    self.status = None;
+                    self.error = Some(format!("Sequência de atalho inválida: {error}"));
+                }
+            },
+            Ok(None) => {}
+            Err(error) => {
+                self.status = None;
+                self.error = Some(error);
+            }
+        }
+        cx.notify();
+    }
+
+    fn on_apply_shortcuts(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
+        let changes = self.shortcut_editor.saved_changes();
+        if changes.is_empty() {
+            self.status = Some("Nenhuma alteração de atalho pendente".to_string());
+            self.error = None;
+            cx.notify();
+            return;
+        }
+        match KGlobalAccelClient::connect() {
+            Ok(mut client) => {
+                client.set_wayland(self.platform.is_wayland);
+                for (id, keys) in &changes {
+                    if let Err(error) = client.set_shortcut_keys(*id, keys, ACTIVE_SHORTCUT_FLAGS) {
+                        self.status = None;
+                        self.error = Some(format!("Falha ao aplicar atalhos: {error}"));
+                        cx.notify();
+                        return;
+                    }
+                }
+                self.shortcut_editor.commit();
+                self.error = None;
+                self.status = Some(format!("{} atalho(s) aplicado(s)", changes.len()));
+            }
+            Err(error) => {
+                self.status = None;
+                self.error = Some(format!("KGlobalAccel indisponível: {error}"));
+            }
+        }
+        cx.notify();
+    }
+
+    fn on_restore_default_shortcuts(
+        &mut self,
+        _: &ClickEvent,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.shortcut_editor.restore_defaults();
+        self.error = None;
+        self.status = Some("Atalhos padrão restaurados (pendente: clique em Aplicar)".to_string());
+        cx.notify();
+    }
+
+    fn edit_setting_text(&mut self, kind: SettingTextKind, cx: &mut Context<Self>) {
+        let (title, prompt, current) = match kind {
+            SettingTextKind::ImageSaveLocation => (
+                "Local de salvamento",
+                "Diretório ou URL file:// para salvar imagens:",
+                self.settings.image_save.image_save_location.clone(),
+            ),
+            SettingTextKind::ImageFilenameTemplate => (
+                "Template de nome de imagem",
+                "Template (ex.: Screenshot_<yyyy><MM><dd>_<HH><mm><ss>):",
+                self.settings.image_save.image_filename_template.clone(),
+            ),
+            SettingTextKind::VideoSaveLocation => (
+                "Local de gravação",
+                "Diretório ou URL file:// para salvar vídeos:",
+                self.settings.video_save.video_save_location.clone(),
+            ),
+            SettingTextKind::VideoFilenameTemplate => (
+                "Template de nome de vídeo",
+                "Template (ex.: Screencast_<yyyy><MM><dd>_<HH><mm><ss>):",
+                self.settings.video_save.video_filename_template.clone(),
+            ),
+        };
+        match request_setting_text(title, prompt, &current) {
+            Ok(Some(value)) if !value.is_empty() => {
+                let normalized = if value.starts_with('/') {
+                    format!("file://{}/", value.trim_end_matches('/'))
+                } else {
+                    value
+                };
+                self.apply_settings_update(
+                    |settings| match kind {
+                        SettingTextKind::ImageSaveLocation => {
+                            settings.image_save.image_save_location = normalized.clone()
+                        }
+                        SettingTextKind::ImageFilenameTemplate => {
+                            settings.image_save.image_filename_template = normalized.clone()
+                        }
+                        SettingTextKind::VideoSaveLocation => {
+                            settings.video_save.video_save_location = normalized.clone()
+                        }
+                        SettingTextKind::VideoFilenameTemplate => {
+                            settings.video_save.video_filename_template = normalized.clone()
+                        }
+                    },
+                    format!("{title}: {normalized}"),
+                    cx,
+                );
+            }
+            Ok(Some(_)) => {
+                self.error = Some("Valor vazio não permitido".to_string());
+                cx.notify();
+            }
+            Ok(None) => {}
+            Err(error) => {
+                self.status = None;
+                self.error = Some(error);
+                cx.notify();
+            }
+        }
+    }
+
+    fn on_edit_image_save_location(
+        &mut self,
+        _: &ClickEvent,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.edit_setting_text(SettingTextKind::ImageSaveLocation, cx);
+    }
+
+    fn on_edit_image_template(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
+        self.edit_setting_text(SettingTextKind::ImageFilenameTemplate, cx);
+    }
+
+    fn on_edit_video_save_location(
+        &mut self,
+        _: &ClickEvent,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.edit_setting_text(SettingTextKind::VideoSaveLocation, cx);
+    }
+
+    fn on_edit_video_template(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
+        self.edit_setting_text(SettingTextKind::VideoFilenameTemplate, cx);
+    }
+
+    fn on_cycle_compression_quality(
+        &mut self,
+        _: &ClickEvent,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let next = next_compression_quality(self.settings.image_save.image_compression_quality);
+        self.apply_settings_update(
+            |settings| settings.image_save.image_compression_quality = next,
+            format!("Qualidade de compressão: {next}"),
             cx,
         );
     }
@@ -1235,6 +1596,23 @@ impl SpecRustApp {
         else {
             return;
         };
+        if self.editor_tool == EditorTool::Text {
+            match request_annotation_text() {
+                Ok(Some(text)) => self.place_text(&text, image_point),
+                Ok(None) => {}
+                Err(error) => {
+                    self.status = None;
+                    self.error = Some(error);
+                }
+            }
+            cx.notify();
+            return;
+        }
+        if self.editor_tool == EditorTool::Number {
+            self.place_number(image_point);
+            cx.notify();
+            return;
+        }
         self.drag_start = Some(image_point);
         self.drag_current = Some(image_point);
         self.drag_points.clear();
@@ -1294,6 +1672,93 @@ impl SpecRustApp {
         }
         self.commit_editor_drag();
         cx.notify();
+    }
+
+    fn place_text(&mut self, text: &str, point: (f64, f64)) {
+        let Some((width, height, title, mut rgba)) = self.image.as_ref().map(|image| {
+            (
+                image.width,
+                image.height,
+                image.title.clone(),
+                image.rgba.clone(),
+            )
+        }) else {
+            return;
+        };
+        match annotate::draw_text(
+            &mut rgba,
+            width,
+            height,
+            point,
+            text,
+            DEFAULT_STROKE_COLOR,
+            annotate::DEFAULT_TEXT_SIZE,
+        ) {
+            Ok(()) => match render_image_from_rgba(width, height, &rgba) {
+                Ok(render) => {
+                    self.push_history();
+                    self.image = Some(DisplayedImage {
+                        width,
+                        height,
+                        rgba,
+                        render,
+                        title,
+                    });
+                    self.ocr_text = None;
+                    self.error = None;
+                    self.status = Some("Texto adicionado".to_string());
+                }
+                Err(error) => self.error = Some(error),
+            },
+            Err(error) => {
+                self.status = None;
+                self.error = Some(format!("Falha ao desenhar texto: {error}"));
+            }
+        }
+    }
+
+    fn place_number(&mut self, point: (f64, f64)) {
+        let number = self.next_marker.max(1);
+        let Some((width, height, title, mut rgba)) = self.image.as_ref().map(|image| {
+            (
+                image.width,
+                image.height,
+                image.title.clone(),
+                image.rgba.clone(),
+            )
+        }) else {
+            return;
+        };
+        match annotate::draw_number_marker(
+            &mut rgba,
+            width,
+            height,
+            point,
+            number,
+            DEFAULT_STROKE_WIDTH,
+        ) {
+            Ok(()) => match render_image_from_rgba(width, height, &rgba) {
+                Ok(render) => {
+                    self.push_history();
+                    self.image = Some(DisplayedImage {
+                        width,
+                        height,
+                        rgba,
+                        render,
+                        title,
+                    });
+                    self.ocr_text = None;
+                    self.error = None;
+                    self.next_marker = number.saturating_add(1);
+                    self.status = Some(format!("Marcador {number} adicionado"));
+                }
+                Err(error) => self.error = Some(error),
+            },
+            Err(error) => {
+                self.status = None;
+                self.error = Some(format!("Falha ao desenhar marcador: {error}"));
+            }
+        }
     }
 
     fn commit_editor_drag(&mut self) {
@@ -2262,20 +2727,24 @@ impl SpecRustApp {
                 chip_languages.push(code.clone());
             }
         }
-        let static_rows = vec![
-            (
-                "Local de salvamento",
-                settings.image_save.image_save_location.clone(),
-            ),
-            (
-                "Template de nome",
-                settings.image_save.image_filename_template.clone(),
-            ),
-            (
-                "Qualidade de compressão",
-                settings.image_save.image_compression_quality.to_string(),
-            ),
-        ];
+        let shortcut_rows: Vec<(usize, String, String, bool)> = self
+            .shortcut_editor
+            .entries()
+            .iter()
+            .enumerate()
+            .map(|(index, entry)| {
+                let keys = format_key_sequence_list(self.shortcut_editor.keys(entry.id));
+                let modified = self.shortcut_editor.keys(entry.id)
+                    != self.shortcut_editor.saved_keys(entry.id);
+                let label = if self.platform.is_wayland {
+                    entry.wayland_label.unwrap_or(entry.label)
+                } else {
+                    entry.label
+                };
+                (index, label.to_string(), keys, modified)
+            })
+            .collect();
+        let shortcuts_modified = self.shortcut_editor.is_modified();
         div()
             .size_full()
             .flex()
@@ -2347,19 +2816,41 @@ impl SpecRustApp {
                         cx,
                         Self::on_cycle_video_format,
                     ))
-                    .children(static_rows.into_iter().map(|(label, value)| {
-                        div()
-                            .flex()
-                            .flex_row()
-                            .items_center()
-                            .justify_between()
-                            .gap_6()
-                            .border_b_1()
-                            .border_color(rgb(0x252a33))
-                            .pb_2()
-                            .child(div().text_sm().text_color(rgb(0x9aa0a6)).child(label))
-                            .child(div().text_sm().child(value))
-                    }))
+                    .child(self.clickable_setting_row(
+                        "Local de salvamento",
+                        "setting-image-save-location",
+                        settings.image_save.image_save_location.clone(),
+                        cx,
+                        Self::on_edit_image_save_location,
+                    ))
+                    .child(self.clickable_setting_row(
+                        "Template de nome",
+                        "setting-image-template",
+                        settings.image_save.image_filename_template.clone(),
+                        cx,
+                        Self::on_edit_image_template,
+                    ))
+                    .child(self.clickable_setting_row(
+                        "Qualidade de compressão",
+                        "setting-compression-quality",
+                        settings.image_save.image_compression_quality.to_string(),
+                        cx,
+                        Self::on_cycle_compression_quality,
+                    ))
+                    .child(self.clickable_setting_row(
+                        "Local de gravação",
+                        "setting-video-save-location",
+                        settings.video_save.video_save_location.clone(),
+                        cx,
+                        Self::on_edit_video_save_location,
+                    ))
+                    .child(self.clickable_setting_row(
+                        "Template de vídeo",
+                        "setting-video-template",
+                        settings.video_save.video_filename_template.clone(),
+                        cx,
+                        Self::on_edit_video_template,
+                    ))
                     .child(self.setting_toggle_row(
                         SettingToggle::AutoSaveImage,
                         settings.general.auto_save_image,
@@ -2454,7 +2945,89 @@ impl SpecRustApp {
                                 ))
                                 .child(code)
                         }),
-                    )),
+                    ))
+                    .child(
+                        div()
+                            .pt_2()
+                            .text_sm()
+                            .font_weight(FontWeight::BOLD)
+                            .child("Atalhos globais"),
+                    )
+                    .child(div().text_xs().text_color(rgb(0x9aa0a6)).child(
+                        "Clique em um atalho para editar; use Aplicar para gravar no KGlobalAccel.",
+                    ))
+                    .children(
+                        shortcut_rows
+                            .into_iter()
+                            .map(|(index, label, keys, modified)| {
+                                div()
+                                    .id(format!("setting-shortcut-{index}"))
+                                    .flex()
+                                    .flex_row()
+                                    .items_center()
+                                    .justify_between()
+                                    .gap_4()
+                                    .border_b_1()
+                                    .border_color(rgb(0x252a33))
+                                    .pb_1()
+                                    .cursor_pointer()
+                                    .hover(|style| style.bg(rgb(0x1a1d23)))
+                                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                        this.on_edit_shortcut(index, cx);
+                                    }))
+                                    .child(div().text_sm().text_color(rgb(0x9aa0a6)).child(label))
+                                    .child(
+                                        div()
+                                            .text_sm()
+                                            .text_color(if modified {
+                                                rgb(0xfbbc04)
+                                            } else {
+                                                rgb(0xe8eaed)
+                                            })
+                                            .child(if keys.is_empty() {
+                                                "(sem atalho)".to_string()
+                                            } else {
+                                                keys
+                                            }),
+                                    )
+                            }),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_row()
+                            .gap_2()
+                            .child(
+                                div()
+                                    .id("shortcuts-apply")
+                                    .px_3()
+                                    .py_1()
+                                    .rounded_md()
+                                    .bg(if shortcuts_modified {
+                                        rgb(0x2563eb)
+                                    } else {
+                                        rgb(0x2a2f38)
+                                    })
+                                    .text_sm()
+                                    .cursor_pointer()
+                                    .hover(|style| style.bg(rgb(0x1d4ed8)))
+                                    .on_click(cx.listener(Self::on_apply_shortcuts))
+                                    .child("Aplicar atalhos"),
+                            )
+                            .child(
+                                div()
+                                    .id("shortcuts-defaults")
+                                    .px_3()
+                                    .py_1()
+                                    .rounded_md()
+                                    .bg(rgb(0x2a2f38))
+                                    .text_sm()
+                                    .cursor_pointer()
+                                    .hover(|style| style.bg(rgb(0x3a414d)))
+                                    .on_click(cx.listener(Self::on_restore_default_shortcuts))
+                                    .child("Restaurar padrões"),
+                            ),
+                    ),
             )
     }
 }
@@ -2577,6 +3150,9 @@ mod tests {
         assert_eq!(next_capture_delay(0.0), 1.0);
         assert_eq!(next_capture_delay(10.0), 0.0);
         assert_eq!(next_capture_delay(5.0), 10.0);
+        assert_eq!(next_compression_quality(90), 95);
+        assert_eq!(next_compression_quality(100), 60);
+        assert_eq!(next_compression_quality(77), 60);
     }
 
     #[test]

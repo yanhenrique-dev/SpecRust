@@ -4888,6 +4888,7 @@ dependencies = [
  "arboard",
  "ashpd",
  "chrono",
+ "cosmic-text",
  "gpui",
  "gpui_platform",
  "image",

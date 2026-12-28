@@ -2,6 +2,28 @@
 //! KQuickImageEditor/Qt). Substitui as ferramentas básicas do editor.
 #![allow(clippy::too_many_arguments)]
 
+use std::cell::RefCell;
+
+use cosmic_text::{Attrs, Buffer, Color, FontSystem, Metrics, Shaping, SwashCache, Wrap};
+
+pub const DEFAULT_TEXT_SIZE: f32 = 28.0;
+pub const TEXT_COLOR: [u8; 4] = [255, 255, 255, 255];
+
+thread_local! {
+    static TEXT_CTX: RefCell<Option<(FontSystem, SwashCache)>> = const { RefCell::new(None) };
+}
+
+fn with_text_ctx<R>(f: impl FnOnce(&mut FontSystem, &mut SwashCache) -> R) -> R {
+    TEXT_CTX.with(|cell| {
+        let mut slot = cell.borrow_mut();
+        if slot.is_none() {
+            *slot = Some((FontSystem::new(), SwashCache::new()));
+        }
+        let (font_system, cache) = slot.as_mut().expect("contexto de texto");
+        f(font_system, cache)
+    })
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ShapeTool {
     Rectangle,
@@ -325,6 +347,144 @@ pub fn pixelate_region(
     }
 }
 
+/// Indica se há fontes do sistema disponíveis para anotações de texto.
+pub fn text_available() -> bool {
+    with_text_ctx(|font_system, _| font_system.db_mut().faces().next().is_some())
+}
+
+/// Desenha texto multilinha com antialias usando as fontes do sistema.
+/// `origin` é o canto superior esquerdo da primeira linha.
+pub fn draw_text(
+    rgba: &mut [u8],
+    width: u32,
+    height: u32,
+    origin: (f64, f64),
+    text: &str,
+    color: [u8; 4],
+    font_size: f32,
+) -> Result<(), String> {
+    if width == 0 || height == 0 || rgba.len() < (width * height * 4) as usize {
+        return Err("buffer inválido para texto".to_string());
+    }
+    if text.is_empty() {
+        return Ok(());
+    }
+    let font_size = font_size.max(6.0);
+    let metrics = Metrics::new(font_size, (font_size * 1.2).max(font_size * 1.1));
+    let drawn = with_text_ctx(|font_system, cache| {
+        if font_system.db_mut().faces().next().is_none() {
+            return false;
+        }
+        let mut buffer = Buffer::new(font_system, metrics);
+        let mut buffer = buffer.borrow_with(font_system);
+        buffer.set_size(None, None);
+        buffer.set_wrap(Wrap::None);
+        buffer.set_text(text, &Attrs::new(), Shaping::Advanced, None);
+        let origin_x = origin.0 as i32;
+        let origin_y = origin.1 as i32;
+        buffer.draw(
+            cache,
+            Color::rgba(color[0], color[1], color[2], color[3]),
+            |x, y, w, h, pixel| {
+                let pixel_rgba = pixel.as_rgba();
+                let coverage = pixel_rgba[3] as f32 / 255.0;
+                if coverage <= 0.0 {
+                    return;
+                }
+                for dy in 0..h.max(1) {
+                    for dx in 0..w.max(1) {
+                        let px = origin_x + x + dx as i32;
+                        let py = origin_y + y + dy as i32;
+                        blend_pixel(
+                            rgba,
+                            width,
+                            height,
+                            px,
+                            py,
+                            [pixel_rgba[0], pixel_rgba[1], pixel_rgba[2], 255],
+                            coverage,
+                        );
+                    }
+                }
+            },
+        );
+        true
+    });
+    if drawn {
+        Ok(())
+    } else {
+        Err("nenhuma fonte do sistema disponível para texto".to_string())
+    }
+}
+
+/// Mede largura/altura aproximadas de um texto na fonte do sistema.
+pub fn measure_text(text: &str, font_size: f32) -> Option<(f32, f32)> {
+    let font_size = font_size.max(6.0);
+    let metrics = Metrics::new(font_size, (font_size * 1.2).max(font_size * 1.1));
+    with_text_ctx(|font_system, _| {
+        font_system.db_mut().faces().next()?;
+        let mut buffer = Buffer::new(font_system, metrics);
+        let mut buffer = buffer.borrow_with(font_system);
+        buffer.set_size(None, None);
+        buffer.set_wrap(Wrap::None);
+        buffer.set_text(text, &Attrs::new(), Shaping::Advanced, None);
+        let mut width = 0.0f32;
+        let mut height = 0.0f32;
+        for run in buffer.layout_runs() {
+            width = width.max(run.line_w);
+            height = height.max(run.line_top + run.line_height);
+        }
+        Some((width, height))
+    })
+}
+
+/// Desenha um marcador numerado (círculo vermelho com número branco centralizado).
+pub fn draw_number_marker(
+    rgba: &mut [u8],
+    width: u32,
+    height: u32,
+    center: (f64, f64),
+    number: u32,
+    stroke_width: f64,
+) -> Result<(), String> {
+    if width == 0 || height == 0 || rgba.len() < (width * height * 4) as usize {
+        return Err("buffer inválido para marcador".to_string());
+    }
+    let radius = (stroke_width * 4.0).max(16.0);
+    let min_x = ((center.0 - radius - 1.0).floor() as i32).max(0);
+    let max_x = ((center.0 + radius + 1.0).ceil() as i32).min(width as i32 - 1);
+    let min_y = ((center.1 - radius - 1.0).floor() as i32).max(0);
+    let max_y = ((center.1 + radius + 1.0).ceil() as i32).min(height as i32 - 1);
+    for y in min_y..=max_y {
+        for x in min_x..=max_x {
+            let dx = x as f64 + 0.5 - center.0;
+            let dy = y as f64 + 0.5 - center.1;
+            let distance = (dx * dx + dy * dy).sqrt();
+            let coverage = (radius + 0.5 - distance).clamp(0.0, 1.0);
+            if coverage > 0.0 {
+                blend_pixel(
+                    rgba,
+                    width,
+                    height,
+                    x,
+                    y,
+                    DEFAULT_STROKE_COLOR,
+                    coverage as f32,
+                );
+            }
+        }
+    }
+    let label = number.to_string();
+    let font_size = (radius * 1.05).max(14.0) as f32;
+    let (text_width, text_height) = measure_text(&label, font_size)
+        .ok_or_else(|| "nenhuma fonte do sistema disponível para texto".to_string())?;
+    let origin = (
+        center.0 - text_width as f64 / 2.0,
+        center.1 - text_height as f64 / 2.0,
+    );
+    draw_text(rgba, width, height, origin, &label, TEXT_COLOR, font_size)
+}
+
 /// Aplica a ferramenta escolhida diretamente no buffer RGBA.
 pub fn apply_shape(
     rgba: &mut [u8],
@@ -635,6 +795,55 @@ mod tests {
         let avg = pixel(&mixed, 24, 0, 0);
         assert_eq!(avg, [100, 50, 25, 255]);
         assert_eq!(pixel(&mixed, 24, 20, 20), [0, 0, 0, 255]);
+    }
+
+    #[test]
+    fn draw_text_renders_glyph_pixels_when_font_exists() {
+        if !text_available() {
+            return;
+        }
+        let width = 128;
+        let height = 64;
+        let mut rgba = solid(width, height, [0, 0, 0, 255]);
+        draw_text(
+            &mut rgba,
+            width,
+            height,
+            (4.0, 4.0),
+            "Hi",
+            [255, 0, 0, 255],
+            DEFAULT_TEXT_SIZE,
+        )
+        .expect("texto");
+        let colored = rgba
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .filter(|pixel| pixel[0] > 100 && pixel[1] < 80)
+            .count();
+        assert!(colored > 20, "poucos pixels de texto: {colored}");
+        assert_eq!(pixel(&rgba, width, 120, 60), [0, 0, 0, 255]);
+    }
+
+    #[test]
+    fn number_marker_draws_red_circle_and_number() {
+        if !text_available() {
+            return;
+        }
+        let width = 64;
+        let height = 64;
+        let mut rgba = solid(width, height, [0, 0, 0, 255]);
+        draw_number_marker(&mut rgba, width, height, (32.0, 32.0), 1, 4.0).expect("marcador");
+        // Borda superior do círculo (raio 16) fica vermelha.
+        let edge = pixel(&rgba, width, 32, 17);
+        assert!(edge[0] > 180 && edge[1] < 120, "borda: {edge:?}");
+        // Há pixels brancos do número no interior.
+        let white = (18..46)
+            .flat_map(|y| (18..46).map(move |x| (x, y)))
+            .filter(|(x, y)| pixel(&rgba, width, *x, *y)[1] > 200)
+            .count();
+        assert!(white > 5, "número branco ausente: {white}");
+        assert_eq!(pixel(&rgba, width, 2, 2), [0, 0, 0, 255]);
     }
 
     #[test]

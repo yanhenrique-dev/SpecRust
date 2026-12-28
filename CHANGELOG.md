@@ -25,6 +25,18 @@ bandeja, atalhos globais e impressão/QR/Purpose ficam para as próximas etapas.
 
 ### Adicionado
 
+- **Texto e número nas anotações do app GPUI:** `annotate.rs` ganhou
+  `draw_text`/`measure_text` (cosmic-text + fontes do sistema, antialias,
+  multilinha) e `draw_number_marker` (círculo vermelho com número branco
+  centralizado); o visualizador tem ferramentas Texto (entrada via
+  `kdialog`/`zenity` ou `SPECRUST_ANNOTATION_TEXT`) e Número (marcadores
+  sequenciais), com testes unitários de pixels.
+- **Editor de atalhos e preferências restantes no app GPUI:** Configurações
+  lista os 10 atalhos globais (`specrust_ipc::ShortcutEditor`), permite editar
+  via diálogo, restaurar padrões e aplicar no `KGlobalAccel`; também ficaram
+  editáveis local/template de imagem e vídeo e a qualidade de compressão
+  (ciclo 60–100), persistindo em `specrustrc`.
+
 - **Gravação de janela no app GPUI:** `RecordingMode::Window` usa
   `KWinWindowInfoClient::queryWindowInfo` (seleção interativa) +
   `zkde_screencast_unstable_v1` (`stream_window` por uuid) e captura os quadros
