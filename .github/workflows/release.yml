@@ -1,4 +1,4 @@
-name: Release (specrust)
+name: Release (SpecRust GPUI)
 
 on:
   workflow_dispatch:
@@ -9,67 +9,93 @@ permissions:
   contents: write
 
 env:
-  SOURCE_DATE_EPOCH: "1767225600"
   CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
 
 jobs:
-  package:
+  appimage:
+    name: AppImage Rust puro + GPUI
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - name: Build, test, package and QA in Arch Linux container (Qt 6.12 + KF6)
+
+      - name: Install system tools
         run: |
-          # O alvo real é Qt 6.11+/KF6 6.30+ (Arch); Ubuntu 24.04 não tem KF6.
-          docker run --rm --privileged \
-            -v "$PWD":/src -w /src \
-            -e SOURCE_DATE_EPOCH=1767225600 \
-            -e GIT_CONFIG_COUNT=1 \
-            -e GIT_CONFIG_KEY_0=safe.directory \
-            -e GIT_CONFIG_VALUE_0='*' \
-            archlinux:latest bash -euo pipefail -c '
-              scripts/arch_deps.sh
-              export PATH="/root/.cargo/bin:$PATH"
-              cargo fmt --all -- --check
-              cargo clippy --workspace --all-targets -- -D warnings
-              cargo test --workspace
-              cargo build --locked -p specrust-qt --bin specrust
-              cargo build --release --locked -p specrust-qt --bin specrust
-              scripts/release/reproducible_build.sh
-              dist="$PWD/target/dist"
-              rm -rf "$dist" && mkdir -p "$dist"
-              packaging/build_tarball.sh "$dist" target/repro/debug/specrust
-              packaging/build_deb.sh "$dist" target/repro/debug/specrust
-              python3 scripts/generate_sbom.py Cargo.lock "$dist/specrust-3.0.0-sbom.cdx.json"
-              (cd "$dist" && sha256sum \
-                specrust-3.0.0-x86_64.tar.gz \
-                specrust_3.0.0_amd64.deb \
-                specrust-3.0.0-sbom.cdx.json > SHA256SUMS && sha256sum -c SHA256SUMS)
-              ls -la "$dist"
-              scripts/release/release_probe.sh target/repro/debug/specrust
-              PACKAGE_PROBE_OUT="$dist" scripts/release/package_probe.sh target/repro/debug/specrust
-              scripts/release/appimage_probe.sh "$dist" target/release/specrust
-              (cd "$dist" && sha256sum \
-                specrust-3.0.0-x86_64.tar.gz \
-                specrust_3.0.0_amd64.deb \
-                specrust-3.0.0-sbom.cdx.json \
-                specrust-3.0.0-x86_64.AppImage \
-                specrust-*.pkg.tar.zst > SHA256SUMS && sha256sum -c SHA256SUMS)
-              scripts/qa/kwin_live_probe.sh target/repro/debug/specrust
-              scripts/qa/kwin_multioutput_probe.sh target/repro/debug/specrust
-              scripts/qa/cap_probe.sh
-            '
-      - name: Fix workspace ownership
-        if: always()
-        run: sudo chown -R "$(id -u):$(id -g)" target 2>/dev/null || true
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ca-certificates curl file squashfs-tools gettext desktop-file-utils python3
+
+      - name: Install Rust toolchain from rust-toolchain.toml
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | \
+            sh -s -- -y --profile minimal --default-toolchain none
+          "$HOME/.cargo/bin/rustup" toolchain install nightly-2026-12-16 \
+            --profile minimal --component rustfmt,clippy
+          "$HOME/.cargo/bin/rustup" default nightly-2026-12-16
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Determine AppImage version
+        id: version
+        run: |
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" && "${GITHUB_REF_NAME:-}" == v* ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="3.0.0"
+          fi
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+          echo "appimage_version=$version"
+
+      - name: Check and test (GPUI)
+        run: |
+          cargo fmt -p specrust-gpui -p specrust-ocr -- --check
+          cargo clippy -p specrust-gpui --all-targets -- -D warnings
+          cargo test -p specrust-gpui
+
+      - name: Build release, AppImage, SBOM and checksums
+        env:
+          SPECRUST_APPIMAGE_VERSION: ${{ steps.version.outputs.value }}
+          SPECRUST_SBOM_VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          cargo build --release --locked -p specrust-gpui --bin specrust-gpui
+          scripts/release/appimage_gpui_probe.sh "$PWD/target/dist" "$PWD/target/release/specrust-gpui"
+          python3 scripts/generate_sbom.py Cargo.lock \
+            "target/dist/specrust-${SPECRUST_APPIMAGE_VERSION}-sbom.cdx.json"
+          cd target/dist
+          sha256sum "specrust-${SPECRUST_APPIMAGE_VERSION}-x86_64.AppImage" \
+            "specrust-${SPECRUST_APPIMAGE_VERSION}-sbom.cdx.json" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          ls -la
+
       - uses: actions/upload-artifact@v4
         with:
-          name: specrust-3.0.0
+          name: specrust-appimage-${{ steps.version.outputs.value }}
           path: target/dist/*
+
       - name: Create GitHub Release (tag v*)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.value }}
         run: |
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
+          notes="$RUNNER_TEMP/release-notes.md"
+          {
+            echo "SpecRust ${GITHUB_REF_NAME} — app Rust puro + GPUI (sem Qt/C++/CMake)."
+            echo
+            echo "### Assets"
+            echo "- \`specrust-${VERSION}-x86_64.AppImage\` — binário \`specrust\` (GPUI), desktop/ícone, locales e dados OCR eng/por;"
+            echo "- \`specrust-${VERSION}-x86_64.AppImage.sha256\`, \`SHA256SUMS\` e SBOM CycloneDX."
+            echo
+            echo "### Cobertura validada neste ciclo"
+            echo "- Captura KWin ScreenShot3 real (KWin 6.8.80 virtual, 2 saídas, DPR 1.5) e X11 XCB (2 monitores);"
+            echo "- OCR Tesseract CLI, editor de anotações/recorte, região, configurações, clipboard/notificações;"
+            echo "- Gravação WebM VP9/Opus com áudio do sistema/microfone (PipeWire/PulseAudio), MP4 H264, GIF e WebP."
+            echo
+            echo "### Limitações conhecidas / bloqueios"
+            echo "- QA em desktop físico (multi-monitor/DPR/áudio reais) bloqueado neste ambiente; evidência em \`fixtures/qa/f9-hardware-blocked.log\`;"
+            echo "- Ainda não portados no app GPUI: gravação de janela/região, D-Bus/instância única, bandeja, atalhos globais, impressão/QR/Purpose."
+          } > "$notes"
           gh release create "$GITHUB_REF_NAME" target/dist/* \
             --title "SpecRust ${GITHUB_REF_NAME}" \
-            --generate-notes
+            --notes-file "$notes" $prerelease

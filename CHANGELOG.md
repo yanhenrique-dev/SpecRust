@@ -1,5 +1,17 @@
 # Changelog — SpecRust
 
+## [3.0.0-alpha.1] — 2026-12-28
+
+Primeira pré-release pública do app **Rust puro + GPUI** (sem Qt/C++/CMake):
+AppImage `specrust-3.0.0-alpha.1-x86_64.AppImage` com dados OCR `eng`/`por`,
+`.sha256`, `SHA256SUMS` e SBOM CycloneDX publicados pelo workflow
+`.github/workflows/release.yml`. Inclui captura KWin ScreenShot3/XCB,
+visualizador com anotações/recorte/desfazer, região, OCR Tesseract, clipboard,
+notificações, configurações e gravação VP9/Opus + MP4/GIF/WebP com áudio
+(sistema/microfone). O QA em desktop físico segue bloqueado pelo ambiente
+(`fixtures/qa/f9-hardware-blocked.log`); gravação de janela/região, D-Bus,
+bandeja, atalhos globais e impressão/QR/Purpose ficam para as próximas etapas.
+
 ## [Unreleased]
 
 ### Adicionado

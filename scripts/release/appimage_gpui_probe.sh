@@ -16,11 +16,12 @@ work="$(mktemp -d "$out_dir_parent/tmp/appimage-gpui-probe.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 export TMPDIR="$out_dir_parent/tmp"
 
+version="${SPECRUST_APPIMAGE_VERSION:-3.0.0}"
 echo "GPUI AppImage probe — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "binary_sha256=$(sha256sum "$binary" | awk '{print $1}')"
 packaging/build_appimage_gpui.sh "$out_dir" "$binary" > "$work/build.log" 2>&1 || {
     echo "appimage_gpui_probe=failed(build_appimage_gpui)"; tail -60 "$work/build.log"; exit 1; }
-appimage="$out_dir/specrust-3.0.0-x86_64.AppImage"
+appimage="$out_dir/specrust-${version}-x86_64.AppImage"
 [ -x "$appimage" ] || { echo "appimage_gpui_probe=failed(sem AppImage)"; exit 1; }
 size="$(stat -c %s "$appimage")"
 sha="$(sha256sum "$appimage" | awk '{print $1}')"

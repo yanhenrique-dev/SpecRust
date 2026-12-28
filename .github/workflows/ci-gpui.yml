@@ -1,0 +1,41 @@
+name: CI GPUI
+
+on:
+  push:
+    branches: [main, "rewrite/pure-rust-gpui"]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  gpui:
+    name: fmt + clippy + test + smoke (Rust puro + GPUI)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ca-certificates curl file gettext python3 tesseract-ocr tesseract-ocr-eng
+
+      - name: Install Rust toolchain from rust-toolchain.toml
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | \
+            sh -s -- -y --profile minimal --default-toolchain none
+          "$HOME/.cargo/bin/rustup" toolchain install nightly-2026-12-16 \
+            --profile minimal --component rustfmt,clippy
+          "$HOME/.cargo/bin/rustup" default nightly-2026-12-16
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Check and test
+        run: |
+          cargo fmt -p specrust-gpui -p specrust-ocr -- --check
+          cargo clippy -p specrust-gpui --all-targets -- -D warnings
+          cargo test -p specrust-gpui
+
+      - name: Smoke (headless + captura fake)
+        run: bash scripts/qa/gpui_smoke.sh

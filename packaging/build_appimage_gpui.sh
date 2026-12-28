@@ -9,7 +9,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 out_dir="${1:-$repo_root/target/dist}"
 binary="${2:-$repo_root/target/release/specrust-gpui}"
-version="3.0.0"
+version="${SPECRUST_APPIMAGE_VERSION:-3.0.0}"
 arch="$(uname -m)"
 [ "$arch" = "x86_64" ] || { echo "build_appimage_gpui: arch não suportada: $arch" >&2; exit 1; }
 [ -x "$binary" ] || { echo "build_appimage_gpui: binário não encontrado: $binary" >&2; exit 1; }
@@ -62,10 +62,20 @@ if command -v msgfmt >/dev/null 2>&1; then
     done
 fi
 
-# Dados de idioma do Tesseract: usa cache local (tools_dir) e, se faltar,
-# copia do sistema; não falha se ausente (OCR usa o tessdata do host).
+# Dados de idioma do Tesseract: usa cache local (tools_dir), depois o sistema
+# e, por fim, tenta baixar tessdata_fast; não falha se ausente (OCR usa o
+# tessdata do host quando não há dados embutidos).
 for lang in eng por; do
     cached="$tools_dir/tessdata_fast_${lang}.traineddata"
+    if [ ! -s "$cached" ] && [ ! -f "/usr/share/tessdata/${lang}.traineddata" ] && command -v curl >/dev/null 2>&1; then
+        if curl -fsSL --retry 3 -o "$cached.part" \
+            "https://github.com/tesseract-ocr/tessdata_fast/raw/main/${lang}.traineddata" 2>/dev/null; then
+            mv "$cached.part" "$cached"
+        else
+            rm -f "$cached.part"
+            echo "aviso: falha ao baixar tessdata_fast/$lang; OCR dependerá do host" >&2
+        fi
+    fi
     if [ -s "$cached" ]; then
         install -m 0644 "$cached" "$appdir/usr/share/tessdata/${lang}.traineddata"
     elif [ -f "/usr/share/tessdata/${lang}.traineddata" ]; then
@@ -87,6 +97,7 @@ chmod +x "$appdir/AppRun"
 
 out="$out_dir/specrust-${version}-${arch}.AppImage"
 rm -f "$out"
+export APPIMAGE_EXTRACT_AND_RUN="${APPIMAGE_EXTRACT_AND_RUN:-1}"
 ARCH=x86_64 VERSION="$version" "$appimagetool" --no-appstream "$appdir" "$out" \
     > "$work/appimagetool.log" 2>&1 || {
         echo "appimagetool falhou:" >&2

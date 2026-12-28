@@ -1,11 +1,11 @@
-GPUI AppImage probe — 2026-12-28T14:12:30Z
+GPUI AppImage probe — 2026-12-28T14:14:15Z
 binary_sha256=40ce502cba4be82f4c4b49a6de0b101f745860e5a32aefa1691b588ade6bd74e
-appimage=/home/BaianoUser/Projetos/Open/SpecRust/target/dist/specrust-3.0.0-x86_64.AppImage bytes=12126712 sha256=8e539a0c702cd655b3da8ba1445195357ae0774476273c09f1c6471445b3797e
-specrust-3.0.0-x86_64.AppImage: OK
+appimage=/home/BaianoUser/Projetos/Open/SpecRust/target/dist/specrust-3.0.0-alpha.1-x86_64.AppImage bytes=12126712 sha256=70d35a5c18973dd9259eed2c38f60567151deacfaa3319efe642c37201ab0747
+specrust-3.0.0-alpha.1-x86_64.AppImage: OK
 appimage_version=specrust 3.0.0 (base Spectacle 6.8.80)
 appimage_tessdata_bundled=eng,por
 appimage_contents=desktop+icon+tessdata+AppRun
-SPECRUST_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=false output=file:///home/BaianoUser/Projetos/Open/SpecRust/target/tmp/appimage-gpui-probe.E7Ce77/shots/fake.png
+SPECRUST_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=false output=file:///home/BaianoUser/Projetos/Open/SpecRust/target/tmp/appimage-gpui-probe.mGjAu4/shots/fake.png
 appimage_background_capture=PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
 SPECRUST_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=true output=
 appimage_headless_viewer=ok
