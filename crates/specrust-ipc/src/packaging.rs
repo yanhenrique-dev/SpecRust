@@ -517,7 +517,7 @@ mod tests {
             assert!(APPSTREAM_FILE.contains(expected), "missing {expected}");
         }
         assert!(APPSTREAM_FILE.contains("Faça capturas de tela e gravações"));
-        assert!(APPSTREAM_FILE.contains("https://github.com/yanhenrique-dev/spectacle-rust"));
+        assert!(APPSTREAM_FILE.contains("https://github.com/yanhenrique-dev/SpecRust"));
     }
 
     #[test]

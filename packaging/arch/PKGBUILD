@@ -4,7 +4,7 @@ pkgver=2.1.0
 pkgrel=1
 pkgdesc="SpecRust screenshot utility (Rust, base KDE Spectacle 6.8.80)"
 arch=('x86_64')
-url="https://github.com/yanhenrique-dev/spectacle-rust"
+url="https://github.com/yanhenrique-dev/SpecRust"
 license=('GPL-2.0-or-later')
 depends=(
   'glibc' 'libgcc' 'libstdc++'

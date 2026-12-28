@@ -31,8 +31,8 @@
     <keyword>screenshot</keyword>
     <keyword>snipping</keyword>
   </keywords>
-  <url type="homepage">https://github.com/yanhenrique-dev/spectacle-rust</url>
-  <url type="bugtracker">https://github.com/yanhenrique-dev/spectacle-rust/issues</url>
+  <url type="homepage">https://github.com/yanhenrique-dev/SpecRust</url>
+  <url type="bugtracker">https://github.com/yanhenrique-dev/SpecRust/issues</url>
   <developer id="io.github.yanhenrique_dev">
     <name>SpecRust</name>
   </developer>

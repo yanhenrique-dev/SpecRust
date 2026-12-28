@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/yanhenrique-dev/spectacle-rust/actions/workflows/ci.yml"><img src="https://github.com/yanhenrique-dev/spectacle-rust/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/yanhenrique-dev/spectacle-rust/releases/latest"><img src="https://img.shields.io/github/v/release/yanhenrique-dev/spectacle-rust" alt="Última release"></a>
+  <a href="https://github.com/yanhenrique-dev/SpecRust/actions/workflows/ci.yml"><img src="https://github.com/yanhenrique-dev/SpecRust/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/yanhenrique-dev/SpecRust/releases/latest"><img src="https://img.shields.io/github/v/release/yanhenrique-dev/SpecRust" alt="Última release"></a>
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-blue.svg" alt="GPL-2.0-or-later">
 </p>
 
@@ -48,7 +48,7 @@ incluindo áudio do sistema e microfone.
 ## Instalação
 
 Os instaláveis são publicados em
-[Releases](https://github.com/yanhenrique-dev/spectacle-rust/releases/latest).
+[Releases](https://github.com/yanhenrique-dev/SpecRust/releases/latest).
 
 ### AppImage (recomendado)
 
