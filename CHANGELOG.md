@@ -8,12 +8,15 @@
   (GPUI 0.3 + `gpui_platform`, toolchain nightly fixada) com CLI reaproveitando
   `specrust-cli`, config `specrustrc`, i18n gettext `.mo` em Rust puro, captura
   KWin/XCB/fake sem Qt, exportação local (PNG/JPEG/WebP) e janela GPUI
-  (lançamento/visualizador/configurações); plano em `docs/MIGRATION-GPUI.md`.
+  (lançamento/visualizador/configurações).
 - **Captura Wayland pura via `wl_output`/`xdg-output`:** enumeração de saídas
   (nome, posição lógica, tamanho lógico e DPR fracionário) sem Qt; probe
   `scripts/qa/gpui_kwin_probe.sh` valida E2E com KWin 6.8.80 virtual
   (ScreenShot3 real, 2 saídas, DPR 1.5, workspace 960x300, tela atual 480x300,
-  AllScreensScaled 640x200 e visualizador GPUI headless).
+  AllScreensScaled 640x200 e visualizador GPUI headless); probe X11
+  (`scripts/qa/gpui_x11_probe.sh`) valida Xorg dummy 2 monitores com DPR 1.5 e
+  captura XCB 800x600. O QA em desktop físico segue bloqueado sem GPU/display/áudio
+  físicos (`fixtures/qa/f9-hardware-blocked.log`).
 
 ## [3.0.0] — 2026-12-28 (base Spectacle 6.8.80)
 

@@ -24,7 +24,14 @@ identidade própria: app ID e D-Bus `org.specrust.SpecRust`, binário `specrust`
 arquivo de configuração `specrustrc` e variáveis de ambiente `SPECRUST_*`.
 Por ser um rebrand completo, pode conviver com o pacote C++ `spectacle`.
 
-O núcleo é escrito em Rust e a interface usa QML/Kirigami via CXX-Qt. A captura
+O núcleo é escrito em Rust e a interface usa QML/Kirigami via CXX-Qt. Em
+migração na branch `rewrite/pure-rust-gpui`, o novo crate `crates/specrust-gpui`
+implementa a aplicação em Rust puro + GPUI (sem Qt/C++/CMake): CLI, config
+`specrustrc`, i18n gettext `.mo`, captura KWin/XCB/Wayland (ScreenShot3 real),
+exportação local e janela GPUI; probes em `scripts/qa/gpui_smoke.sh`,
+`gpui_kwin_probe.sh` e `gpui_x11_probe.sh`.
+
+A captura
 usa `org.kde.KWin.ScreenShot3` com fallback para `ScreenShot2` no Plasma/KWin e
 o backend XCB em sessões X11. A gravação usa o protocolo
 `zkde_screencast_unstable_v1` + PipeWire/FFmpeg (VP9/WebM, MP4, GIF e WebP),
@@ -196,6 +203,7 @@ Scripts individuais:
 | `scripts/release/package_probe.sh` | Destroot, tarball determinístico, `.deb`, `makepkg` Arch e manifesto. |
 | `scripts/release/release_probe.sh` / `scripts/release/reproducible_build.sh` | SBOM, checksums, smoke X11/offscreen e build reproduzível. |
 | `scripts/release/cutover_probe.sh` / `rollback_probe.sh` | Coexistência/rollback do pacote Arch `specrust` com pacman real. |
+| `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`, `gpui_x11_probe.sh` | Smoke do app Rust puro/GPUI e E2E KWin ScreenShot3 (2 saídas, DPR 1.5) e X11 Xorg dummy (2 monitores, DPR 1.5). |
 
 Logs das últimas execuções ficam em `fixtures/qa/`. O workflow
 `.github/workflows/ci.yml` roda `fmt`, `clippy`, `cargo test --workspace
@@ -217,6 +225,7 @@ AppImage, SBOM e checksums em tags `v*`. A fronteira C++/Rust está descrita em
 | `crates/specrust-record`, `-kwin` | Formatos/estado de gravação e screencast KWin/PipeWire. |
 | `crates/specrust-app` | Ator de aplicação e keepalive. |
 | `crates/specrust-qt` | Binário `specrust`, ponte CXX-Qt e QML/Kirigami em `src/`/`qml/`; cola C++ e harnesses em `cpp/` (ver `docs/CPP-GLUE.md`). |
+| `crates/specrust-gpui` | Aplicação em migração para Rust puro + GPUI (sem Qt/C++/CMake): CLI, config, i18n `.mo`, captura KWin/XCB, exportação e janela. |
 | `assets/` | Logo do projeto. |
 | `packaging/` | Ícones, `.desktop`, AppStream, traduções, D-Bus/systemd, Flatpak, PKGBUILD e scripts de pacote. |
 | `scripts/` | Runner `test_all.sh`, helpers de build e de geração de SBOM/licenças; `qa/` (probes de comportamento) e `release/` (empacotamento, reproducibilidade, Flatpak/AppImage/cutover). |

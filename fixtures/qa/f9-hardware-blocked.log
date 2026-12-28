@@ -1,0 +1,9 @@
+F9.7 physical desktop QA — environment check 2026-12-28T06:10:29Z
+DISPLAY=<unset> WAYLAND_DISPLAY=<unset> XDG_RUNTIME_DIR=<unset>
+dri=absent (/dev/dri inexistente)
+snd=seq timer
+audio=pactl Connection refused (sem placa/daemon de áudio)
+virtual_kwin_multioutput=ok(/opt/kwin-master kwin 6.8.80, 2 saídas Virtual-0/Virtual-1, DPR 1.5; fixtures/qa/gpui-kwin-probe.log)
+virtual_x11=ok(Xorg dummy 2 monitores LEFT/RIGHT 400x600, DPR 1.5; fixtures/qa/gpui-x11-probe.log)
+kwin_screenshot3_e2e=ok(/opt/kwin-master expõe org.kde.KWin.ScreenShot3 Version=1; captura real 960x300/480x300/640x200 via app Rust puro)
+physical_wayland_x11_multimonitor_dpr_audio=blocked(no physical GPU/audio/display session in this environment; requires hardware/manual QA)

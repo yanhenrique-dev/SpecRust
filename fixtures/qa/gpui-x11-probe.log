@@ -1,0 +1,7 @@
+Monitors: 2
+ 0: LEFT 400/106x600/159+0+0  DUMMY0
+ 1: RIGHT 400/106x600/159+400+0 
+SPECRUST_MAIN_CAPTURE_RESULT backend=xcb ok=true width=800 height=600 scale=1.5 logical=0,0 sub_geometries= screen= viewer=false output=file:///tmp/gpui-x11.21ttmU/x11.png
+x11_workspace_scale15=PNG image data, 800 x 600, 8-bit/color RGBA, non-interlaced
+x11_viewer=ok
+gpui_x11_probe=ok
