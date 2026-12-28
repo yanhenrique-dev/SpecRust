@@ -46,6 +46,8 @@ pub struct SpecRustApp {
     status: Option<String>,
     error: Option<String>,
     platform: RuntimePlatform,
+    ocr_text: Option<String>,
+    ocr_running: bool,
 }
 
 fn render_image_from_rgba(
@@ -75,6 +77,8 @@ impl SpecRustApp {
             status: None,
             error: None,
             platform,
+            ocr_text: None,
+            ocr_running: false,
         };
         match startup {
             Startup::Dialog => {}
@@ -91,6 +95,7 @@ impl SpecRustApp {
                                 title: loaded.title,
                             });
                             app.page = Page::Viewer;
+                            app.ocr_text = None;
                             app.status = Some(format!("Aberto: {}", path.display()));
                         }
                         Err(error) => app.error = Some(error),
@@ -121,6 +126,8 @@ impl SpecRustApp {
                     });
                     self.page = Page::Viewer;
                     self.error = None;
+                    self.ocr_text = None;
+                    self.ocr_running = false;
                     self.status = Some(format!(
                         "Capturado via {} ({}x{} @ {}x)",
                         frame.backend, frame.width, frame.height, frame.scale
@@ -167,7 +174,164 @@ impl SpecRustApp {
         self.page = Page::Launch;
         self.status = None;
         self.error = None;
+        self.ocr_text = None;
+        self.ocr_running = false;
         cx.notify();
+    }
+
+    fn on_run_ocr(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        if self.ocr_running {
+            return;
+        }
+        let Some(image) = self.image.as_ref() else {
+            self.error = Some("Nenhuma imagem para OCR".to_string());
+            cx.notify();
+            return;
+        };
+        let rgba = image.rgba.clone();
+        let width = image.width;
+        let height = image.height;
+        let languages = self.settings.general.ocr_languages.clone();
+        self.ocr_running = true;
+        self.ocr_text = None;
+        self.error = None;
+        self.status = Some(format!(
+            "Executando OCR (idiomas: {})…",
+            languages.join(", ")
+        ));
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let result = cx
+                .background_executor()
+                .spawn(async move { crate::ocr::recognize_rgba(&rgba, width, height, &languages) })
+                .await;
+            let _ = this.update(cx, |app, cx| {
+                app.ocr_running = false;
+                match result {
+                    Ok((text, active)) => {
+                        app.error = None;
+                        if text.is_empty() {
+                            app.ocr_text = Some(String::new());
+                            app.status =
+                                Some(format!("OCR ({}) não reconheceu texto", active.join("+")));
+                        } else {
+                            app.ocr_text = Some(text);
+                            app.status = Some(format!("OCR concluído ({})", active.join("+")));
+                        }
+                    }
+                    Err(error) => {
+                        app.ocr_text = None;
+                        app.status = None;
+                        app.error = Some(format!("Falha no OCR: {error}"));
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn on_copy_ocr(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        let Some(text) = self.ocr_text.clone() else {
+            return;
+        };
+        if text.is_empty() {
+            self.error = Some("Nenhum texto reconhecido para copiar".to_string());
+            cx.notify();
+            return;
+        }
+        match crate::clipboard::copy_text(&text) {
+            Ok(()) => {
+                self.error = None;
+                self.status = Some("Texto do OCR copiado".to_string());
+            }
+            Err(error) => {
+                self.status = None;
+                self.error = Some(format!("Falha ao copiar texto: {error}"));
+            }
+        }
+        cx.notify();
+    }
+
+    fn on_close_ocr(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        self.ocr_text = None;
+        cx.notify();
+    }
+
+    fn ocr_panel(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let text = self.ocr_text.clone().unwrap_or_default();
+        let header = div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .justify_between()
+            .child(
+                div()
+                    .text_sm()
+                    .font_weight(FontWeight::BOLD)
+                    .child(if self.ocr_running {
+                        "OCR em andamento…"
+                    } else {
+                        "Texto reconhecido (OCR)"
+                    }),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .gap_2()
+                    .child(
+                        div()
+                            .id("ocr-copy")
+                            .px_3()
+                            .py_1()
+                            .rounded_md()
+                            .bg(rgb(0x2563eb))
+                            .cursor_pointer()
+                            .hover(|style| style.bg(rgb(0x1d4ed8)))
+                            .on_click(cx.listener(Self::on_copy_ocr))
+                            .child("Copiar texto"),
+                    )
+                    .child(
+                        div()
+                            .id("ocr-close")
+                            .px_3()
+                            .py_1()
+                            .rounded_md()
+                            .bg(rgb(0x2a2f38))
+                            .cursor_pointer()
+                            .hover(|style| style.bg(rgb(0x3a414d)))
+                            .on_click(cx.listener(Self::on_close_ocr))
+                            .child("Fechar"),
+                    ),
+            );
+        let body_text = if self.ocr_running {
+            "Aguardando o Tesseract…".to_string()
+        } else if text.is_empty() {
+            "Nenhum texto reconhecido.".to_string()
+        } else {
+            text
+        };
+        div()
+            .w_full()
+            .max_h(px(190.0))
+            .flex()
+            .flex_col()
+            .gap_2()
+            .p_3()
+            .bg(rgb(0x171a20))
+            .border_t_1()
+            .border_color(rgb(0x2b2f36))
+            .child(header)
+            .child(
+                div()
+                    .id("ocr-text")
+                    .flex_1()
+                    .overflow_y_scroll()
+                    .text_sm()
+                    .text_color(rgb(0xd7dae0))
+                    .child(body_text),
+            )
     }
 
     fn on_save(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
@@ -342,6 +506,26 @@ impl SpecRustApp {
                             )
                             .child(
                                 div()
+                                    .id("viewer-ocr")
+                                    .px_3()
+                                    .py_1()
+                                    .rounded_md()
+                                    .bg(if self.ocr_running {
+                                        rgb(0x3a414d)
+                                    } else {
+                                        rgb(0x2a2f38)
+                                    })
+                                    .cursor_pointer()
+                                    .hover(|style| style.bg(rgb(0x3a414d)))
+                                    .on_click(cx.listener(Self::on_run_ocr))
+                                    .child(if self.ocr_running {
+                                        "OCR…"
+                                    } else {
+                                        "Extrair texto (OCR)"
+                                    }),
+                            )
+                            .child(
+                                div()
                                     .id("viewer-close")
                                     .px_3()
                                     .py_1()
@@ -365,6 +549,9 @@ impl SpecRustApp {
                     .overflow_hidden()
                     .child(image_element),
             )
+            .when(self.ocr_running || self.ocr_text.is_some(), |element| {
+                element.child(self.ocr_panel(cx))
+            })
     }
 
     fn settings_page(&self, cx: &mut Context<Self>) -> impl IntoElement {

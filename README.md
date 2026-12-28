@@ -28,7 +28,8 @@ O núcleo é escrito em Rust e a interface usa QML/Kirigami via CXX-Qt. Em
 migração na branch `rewrite/pure-rust-gpui`, o novo crate `crates/specrust-gpui`
 implementa a aplicação em Rust puro + GPUI (sem Qt/C++/CMake): CLI, config
 `specrustrc`, i18n gettext `.mo`, captura KWin/XCB/Wayland (ScreenShot3 real),
-exportação local e janela GPUI; probes em `scripts/qa/gpui_smoke.sh`,
+exportação local, OCR via Tesseract CLI (com cópia para a área de
+transferência) e janela GPUI; probes em `scripts/qa/gpui_smoke.sh`,
 `gpui_kwin_probe.sh` e `gpui_x11_probe.sh`.
 
 A captura
@@ -225,7 +226,7 @@ AppImage, SBOM e checksums em tags `v*`. A fronteira C++/Rust está descrita em
 | `crates/specrust-record`, `-kwin` | Formatos/estado de gravação e screencast KWin/PipeWire. |
 | `crates/specrust-app` | Ator de aplicação e keepalive. |
 | `crates/specrust-qt` | Binário `specrust`, ponte CXX-Qt e QML/Kirigami em `src/`/`qml/`; cola C++ e harnesses em `cpp/` (ver `docs/CPP-GLUE.md`). |
-| `crates/specrust-gpui` | Aplicação em migração para Rust puro + GPUI (sem Qt/C++/CMake): CLI, config, i18n `.mo`, captura KWin/XCB, exportação e janela. |
+| `crates/specrust-gpui` | Aplicação em migração para Rust puro + GPUI (sem Qt/C++/CMake): CLI, config, i18n `.mo`, captura KWin/XCB, exportação, OCR e janela. |
 | `assets/` | Logo do projeto. |
 | `packaging/` | Ícones, `.desktop`, AppStream, traduções, D-Bus/systemd, Flatpak, PKGBUILD e scripts de pacote. |
 | `scripts/` | Runner `test_all.sh`, helpers de build e de geração de SBOM/licenças; `qa/` (probes de comportamento) e `release/` (empacotamento, reproducibilidade, Flatpak/AppImage/cutover). |

@@ -17,6 +17,12 @@
   (`scripts/qa/gpui_x11_probe.sh`) valida Xorg dummy 2 monitores com DPR 1.5 e
   captura XCB 800x600. O QA em desktop físico segue bloqueado sem GPU/display/áudio
   físicos (`fixtures/qa/f9-hardware-blocked.log`).
+- **OCR no app GPUI via Tesseract CLI:** `ocr.rs` detecta o binário/tessdata e
+  idiomas com `specrust-ocr` (validação/fallback, até 4 idiomas), reconhece a
+  captura ou imagem aberta em segundo plano e exibe o texto no visualizador;
+  botão copia para a área de transferência via `arboard` (X11/Wayland
+  data-control). Teste de integração reconhece `HELLO WORLD` do fixture
+  `crates/specrust-gpui/tests/fixtures/ocr_hello.png`.
 
 ## [3.0.0] — 2026-12-28 (base Spectacle 6.8.80)
 

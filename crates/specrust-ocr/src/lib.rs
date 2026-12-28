@@ -16,7 +16,8 @@ pub mod status;
 
 pub use language::{
     InitialSelection, MAX_OCR_LANGUAGES, MIN_OCR_LANGUAGES, OSD_LANGUAGE, discover_languages,
-    iso_code_for_tesseract, language_display_name, select_initial_languages, validate_languages,
+    iso_code_for_tesseract, language_display_name, normalize_available_languages,
+    select_initial_languages, validate_languages,
 };
 pub use menu::{
     LanguageMenu, LanguageMenuEntry, OCR_MENU_ICON, OCR_MENU_INITIALIZING_MESSAGE,

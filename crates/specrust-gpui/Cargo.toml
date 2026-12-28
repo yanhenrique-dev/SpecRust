@@ -12,6 +12,7 @@ path = "src/main.rs"
 
 [dependencies]
 anyhow = "1"
+arboard = { version = "=3.7.0", default-features = false, features = ["wayland-data-control"] }
 chrono = { workspace = true }
 gpui = "0.3.0"
 gpui_platform = "0.3.0"
@@ -27,3 +28,4 @@ specrust-capture = { path = "../specrust-capture" }
 specrust-capture-kwin = { path = "../specrust-capture-kwin" }
 specrust-capture-xcb = { path = "../specrust-capture-xcb" }
 specrust-export = { path = "../specrust-export" }
+specrust-ocr = { path = "../specrust-ocr" }
