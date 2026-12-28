@@ -1,5 +1,15 @@
 # Changelog — SpecRust
 
+## [3.0.0-alpha.3] — 2026-12-28
+
+Migração concluída para **Rust puro + GPUI**: removidos `crates/specrust-qt`,
+`vendor/qt-build-utils`, C++/QML/CMake/harnesses legados, scripts/probes Qt e
+empacotamento Qt; workspace agora contém apenas crates Rust puros. Novos
+recursos desde a alpha.2: anotações de texto (cosmic-text + fontes do sistema)
+e número, editor de atalhos globais (`KGlobalAccel`), edição de local/templates
+de imagem e vídeo e qualidade de compressão, além de README, licenças e CI
+atualizados para o app GPUI.
+
 ## [3.0.0-alpha.2] — 2026-12-28
 
 Segunda pré-release do app **Rust puro + GPUI** (`specrust-3.0.0-alpha.2-x86_64.AppImage`,

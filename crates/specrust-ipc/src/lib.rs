@@ -26,7 +26,7 @@ pub use kdbus::{
     forward_command_line, forward_open,
 };
 pub use packaging::{
-    APPSTREAM_FILE, DBUS_SERVICE_FILE, DEFAULT_BINDIR, DESKTOP_ENTRY_CMAKE, DbusServiceFile,
+    APPSTREAM_FILE, DBUS_SERVICE_FILE, DEFAULT_BINDIR, DESKTOP_ENTRY_TEMPLATE, DbusServiceFile,
     DesktopActionEntry, DesktopEntry, NOTIFY_EVENT_IDS, NOTIFYRC_FILE, NotifyEvent, NotifyRc,
     PackagingError, SYSTEMD_SERVICE_TEMPLATE, SystemdServiceFile, activation_from_desktop_action,
     cli_args_for_action, desktop_action_cli_args, materialize, parse_dbus_service_file,

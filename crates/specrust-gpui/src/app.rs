@@ -1,4 +1,4 @@
-//! UI GPUI 0.3 (substitui QML/Kirigami + cxx-qt).
+//! UI GPUI 0.3 do app SpecRust.
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;

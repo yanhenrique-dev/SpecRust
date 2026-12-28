@@ -1,7 +1,7 @@
 //! Captura de imagem em Rust puro (KWin ScreenShot3/2, XCB e Null), sem Qt.
 //!
-//! Porta a lógica de `specrust-qt/src/capture_flow.rs` trocando `QScreen`/
-//! `QGuiApplication` por XRandR (`x11rb`) e variáveis de ambiente Wayland/X11.
+//! Implementação pura em Rust: XRandR (`x11rb`) e variáveis de ambiente
+//! Wayland/X11 no lugar de APIs de toolkit.
 use specrust_capture::composition::{ScreenCapture, SubGeometry, combine_images};
 use specrust_capture::orchestration::{GrabModeSet, ShutterModes};
 use specrust_capture::{

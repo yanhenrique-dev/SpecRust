@@ -1,17 +1,17 @@
 //! Packaging assets for desktop integration: `.desktop` with the 9 Desktop
 //! Actions, D-Bus service file and systemd user unit.
 //!
-//! The `.desktop.cmake` source is the translated snapshot file (kept verbatim
-//! in `packaging/desktop/`); install-time substitution replaces
-//! `${KDE_INSTALL_FULL_BINDIR}`. Tests parse the assets so metadata drift is
-//! caught in CI without needing an install step.
+//! The `.desktop.in` template is the translated snapshot file (kept verbatim
+//! in `packaging/desktop/`); install-time substitution replaces `@BINDIR@`.
+//! Tests parse the assets so metadata drift is caught in CI without needing an
+//! install step.
 
 use std::collections::BTreeMap;
 
 use crate::service::IpcError;
 
-pub const DESKTOP_ENTRY_CMAKE: &str =
-    include_str!("../../../packaging/desktop/org.specrust.SpecRust.desktop.cmake");
+pub const DESKTOP_ENTRY_TEMPLATE: &str =
+    include_str!("../../../packaging/desktop/org.specrust.SpecRust.desktop.in");
 pub const NOTIFYRC_FILE: &str = include_str!("../../../packaging/desktop/specrust.notifyrc");
 pub const APPSTREAM_FILE: &str =
     include_str!("../../../packaging/desktop/org.specrust.SpecRust.appdata.xml");
@@ -298,15 +298,15 @@ mod tests {
     use crate::shortcuts::{SHORTCUT_ACTIONS, ShortcutActionId, action_by_id};
 
     fn materialized_desktop() -> DesktopEntry {
-        let source = materialize(DESKTOP_ENTRY_CMAKE, DEFAULT_BINDIR);
+        let source = materialize(DESKTOP_ENTRY_TEMPLATE, DEFAULT_BINDIR);
         parse_desktop_entry(&source).expect("desktop entry parses")
     }
 
     #[test]
-    fn desktop_cmake_matches_snapshot_oracle_fixture() {
-        let fixture = include_str!("../../../fixtures/desktop/org.specrust.SpecRust.desktop.cmake");
-        assert_eq!(DESKTOP_ENTRY_CMAKE, fixture);
-        assert!(DESKTOP_ENTRY_CMAKE.contains("Exec=${KDE_INSTALL_FULL_BINDIR}/specrust -f"));
+    fn desktop_template_matches_snapshot_oracle_fixture() {
+        let fixture = include_str!("../../../fixtures/desktop/org.specrust.SpecRust.desktop.in");
+        assert_eq!(DESKTOP_ENTRY_TEMPLATE, fixture);
+        assert!(DESKTOP_ENTRY_TEMPLATE.contains("Exec=@BINDIR@/specrust -f"));
     }
 
     #[test]
@@ -415,14 +415,20 @@ mod tests {
 
     #[test]
     fn desktop_keeps_pt_br_translations_for_entry_and_actions() {
-        assert!(DESKTOP_ENTRY_CMAKE.contains("GenericName[pt_BR]=Utilitário de captura de tela"));
-        assert!(DESKTOP_ENTRY_CMAKE.contains("Comment[pt_BR]=Faça capturas de tela e gravações"));
-        assert!(DESKTOP_ENTRY_CMAKE.contains("\nName=SpecRust\n"));
-        assert!(DESKTOP_ENTRY_CMAKE.contains("Keywords[pt_BR]="));
-        assert!(DESKTOP_ENTRY_CMAKE.contains("Name[pt_BR]=Capturar toda a área de trabalho"));
-        assert!(DESKTOP_ENTRY_CMAKE.contains("Name[pt_BR]=Capturar janela sob o cursor"));
-        assert!(DESKTOP_ENTRY_CMAKE.contains("Name[pt_BR]=Iniciar/Parar a gravação de região"));
-        assert!(DESKTOP_ENTRY_CMAKE.contains("Name[pt_BR]=Iniciar sem fazer uma captura de tela"));
+        assert!(
+            DESKTOP_ENTRY_TEMPLATE.contains("GenericName[pt_BR]=Utilitário de captura de tela")
+        );
+        assert!(
+            DESKTOP_ENTRY_TEMPLATE.contains("Comment[pt_BR]=Faça capturas de tela e gravações")
+        );
+        assert!(DESKTOP_ENTRY_TEMPLATE.contains("\nName=SpecRust\n"));
+        assert!(DESKTOP_ENTRY_TEMPLATE.contains("Keywords[pt_BR]="));
+        assert!(DESKTOP_ENTRY_TEMPLATE.contains("Name[pt_BR]=Capturar toda a área de trabalho"));
+        assert!(DESKTOP_ENTRY_TEMPLATE.contains("Name[pt_BR]=Capturar janela sob o cursor"));
+        assert!(DESKTOP_ENTRY_TEMPLATE.contains("Name[pt_BR]=Iniciar/Parar a gravação de região"));
+        assert!(
+            DESKTOP_ENTRY_TEMPLATE.contains("Name[pt_BR]=Iniciar sem fazer uma captura de tela")
+        );
     }
 
     #[test]
