@@ -18,14 +18,14 @@ echo "cargo_lock_sha256=$(sha256sum Cargo.lock | awk '{print $1}')"
 echo "binary_sha256=$(sha256sum "$binary" | awk '{print $1}')"
 
 packaging/build_tarball.sh "$dist" "$binary" >/dev/null
-python3 scripts/generate_sbom.py Cargo.lock "$dist/specrust-2.1.0-sbom.cdx.json"
+python3 scripts/generate_sbom.py Cargo.lock "$dist/specrust-3.0.0-sbom.cdx.json"
 packaging/build_deb.sh "$dist" "$binary" >/dev/null
-python3 - "$dist/specrust-2.1.0-sbom.cdx.json" <<'PY'
+python3 - "$dist/specrust-3.0.0-sbom.cdx.json" <<'PY'
 import json, sys
 b = json.load(open(sys.argv[1]))
 print(f"sbom_format={b['bomFormat']} spec={b['specVersion']} components={len(b['components'])}")
 PY
-( cd "$dist" && sha256sum specrust-2.1.0-x86_64.tar.gz specrust_2.1.0_amd64.deb specrust-2.1.0-sbom.cdx.json > SHA256SUMS && sha256sum -c SHA256SUMS )
+( cd "$dist" && sha256sum specrust-3.0.0-x86_64.tar.gz specrust_3.0.0_amd64.deb specrust-3.0.0-sbom.cdx.json > SHA256SUMS && sha256sum -c SHA256SUMS )
 echo "dist_files:"
 ls -1 "$dist" | sort
 

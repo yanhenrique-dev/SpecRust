@@ -1,1 +1,1 @@
-specrust 2.1.0 (base Spectacle 6.8.80)
+specrust 3.0.0 (base Spectacle 6.8.80)

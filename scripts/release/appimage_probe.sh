@@ -20,7 +20,7 @@ echo "AppImage probe — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "binary=$(sha256sum "$binary" | awk '{print $1}')"
 packaging/build_appimage.sh "$out_dir" "$binary" > "$work/build.log" 2>&1 || {
     echo "appimage_probe=failed(build_appimage)"; tail -60 "$work/build.log"; exit 1; }
-appimage="$out_dir/specrust-2.1.0-x86_64.AppImage"
+appimage="$out_dir/specrust-3.0.0-x86_64.AppImage"
 [ -x "$appimage" ] || { echo "appimage_probe=failed(sem AppImage)"; exit 1; }
 size="$(stat -c %s "$appimage")"
 sha="$(sha256sum "$appimage" | awk '{print $1}')"
@@ -30,7 +30,7 @@ echo "appimage=$appimage bytes=$size sha256=$sha"
 
 version="$(APPIMAGE_EXTRACT_AND_RUN=1 "$appimage" --version)"
 echo "appimage_version=$version"
-echo "$version" | grep -q "specrust 2.1.0 (base Spectacle 6.8.80)"
+echo "$version" | grep -q "specrust 3.0.0 (base Spectacle 6.8.80)"
 
 mkdir -p "$work/home" "$work/share/knotifications6"
 cp packaging/desktop/specrust.notifyrc "$work/share/knotifications6/"
@@ -61,10 +61,10 @@ if [ "${APPIMAGE_DOCKER_CLEAN:-0}" = "1" ] && command -v docker >/dev/null 2>&1;
             echo "container nao esta limpo (Qt/PipeWire do sistema presentes)"; exit 1
         fi
         mkdir -p /work/home /work/share/knotifications6
-        cp /dist/specrust-2.1.0-x86_64.AppImage /work/app.AppImage
+        cp /dist/specrust-3.0.0-x86_64.AppImage /work/app.AppImage
         chmod +x /work/app.AppImage
         cd /work
-        APPIMAGE_EXTRACT_AND_RUN=1 ./app.AppImage --version | grep -q "specrust 2.1.0 (base Spectacle 6.8.80)"
+        APPIMAGE_EXTRACT_AND_RUN=1 ./app.AppImage --version | grep -q "specrust 3.0.0 (base Spectacle 6.8.80)"
         : > /work/empty.rc
         HOME=/work/home LC_ALL=C LANG=C QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
             SPECRUST_CONFIG=/work/empty.rc SPECRUST_MAIN_NO_KGLOBALACCEL=1 \

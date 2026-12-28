@@ -1,6 +1,6 @@
 # Build reproduzível
 
-O binário `specrust` e o tarball `specrust-2.1.0-<arch>.tar.gz` podem ser
+O binário `specrust` e o tarball `specrust-3.0.0-<arch>.tar.gz` podem ser
 reconstruídos de forma bit-a-bit idêntica com a toolchain fixa do repositório.
 
 ## O que é fixado

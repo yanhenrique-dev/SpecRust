@@ -1,6 +1,6 @@
 # Changelog — SpecRust
 
-## [Unreleased]
+## [3.0.0] — 2026-12-28 (base Spectacle 6.8.80)
 
 ### Corrigido
 
@@ -36,6 +36,8 @@
   singleton QML `SpecRustCore`. A CLI mantém as opções da base KDE Spectacle
   6.8.80; a compatibilidade drop-in com D-Bus/config do Spectacle foi removida
   e o pacote Arch `specrust` passou a coexistir com o pacote C++ `spectacle`.
+- Release 3.0.0 sem Flatpak: instaláveis AppImage, tarball genérico, `.deb`,
+  pacote Arch, SBOM CycloneDX e checksums SHA-256.
 - C++ reorganizado em `crates/specrust-qt/cpp/` (cola Qt/KDE e harnesses de
   teste), com `build.rs` e bridges atualizados.
 - Migração C++ → Rust continuada com a ponte `qt_ffi` (`src/qt_ffi.rs` +

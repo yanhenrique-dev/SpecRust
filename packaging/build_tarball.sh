@@ -5,7 +5,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 out_dir="${1:-$repo_root/target/dist}"
 binary="${2:-$repo_root/target/debug/specrust}"
-version="2.1.0"
+version="3.0.0"
 arch="$(uname -m)"
 name="specrust-$version-$arch"
 epoch="${SOURCE_DATE_EPOCH:-1767225600}"

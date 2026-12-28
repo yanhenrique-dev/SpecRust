@@ -10,7 +10,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 out_dir="${1:-$repo_root/target/dist}"
 binary="${2:-$repo_root/target/release/specrust}"
-version="2.1.0"
+version="3.0.0"
 arch="$(uname -m)"
 [ "$arch" = "x86_64" ] || { echo "build_appimage: arch não suportada: $arch" >&2; exit 1; }
 [ -x "$binary" ] || { echo "build_appimage: binário não encontrado: $binary" >&2; exit 1; }

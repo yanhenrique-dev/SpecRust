@@ -16,7 +16,7 @@ bom = {
     "specVersion": "1.4",
     "version": 1,
     "metadata": {
-        "component": {"type": "application", "name": "specrust", "version": "2.1.0"},
+        "component": {"type": "application", "name": "specrust", "version": "3.0.0"},
         "tools": [{"vendor": "specrust", "name": "generate_sbom.py", "version": "1"}],
     },
     "components": components,

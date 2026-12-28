@@ -1124,7 +1124,7 @@ void showAboutSpecRustDialog(QWindow *anchor)
         specrust_qt_i18n_text(QStringLiteral(""), QStringLiteral("About SpecRust")),
         specrust_qt_i18n_text(
             QStringLiteral(""),
-            QStringLiteral("SpecRust 2.1.0 (base Spectacle 6.8.80)\n"
+            QStringLiteral("SpecRust 3.0.0 (base Spectacle 6.8.80)\n"
                            "KDE Screenshot Utility\n\n"
                            "Authors:\n"
                            "    Boudhayan Gupta <bgupta@kde.org>\n"

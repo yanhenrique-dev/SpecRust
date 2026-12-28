@@ -62,5 +62,5 @@ for po in "$repo_root"/packaging/locales/*.po; do
     rm -f "$mo"
     locale_count=$((locale_count + 1))
 done
-printf 'package=specrust\nversion=2.1.0 (base Spectacle 6.8.80)\nprefix=%s\nlocales=%s\n' "$prefix" "$locale_count" >> "$manifest"
+printf 'package=specrust\nversion=3.0.0 (base Spectacle 6.8.80)\nprefix=%s\nlocales=%s\n' "$prefix" "$locale_count" >> "$manifest"
 echo "installed prefix=$prefix root=$root locales=$locale_count files=$(wc -l < "$manifest")"

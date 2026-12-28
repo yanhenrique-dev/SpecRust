@@ -1,6 +1,6 @@
 # Maintainer: SpecRust
 pkgname=specrust
-pkgver=2.1.0
+pkgver=3.0.0
 pkgrel=1
 pkgdesc="SpecRust screenshot utility (Rust, base KDE Spectacle 6.8.80)"
 arch=('x86_64')

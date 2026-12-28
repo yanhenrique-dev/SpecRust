@@ -2,7 +2,7 @@
 # Coexistência/rollback do pacote Arch `specrust` em container Arch isolado
 # (pacman real): instala o C++ 6.8.x (`spectacle`) -> instala `specrust`
 # (pacote próprio, sem provides/conflicts: coexiste com o C++) -> valida
-# /usr/bin/specrust 2.1.0, /usr/bin/spectacle intacto e specrustrc preservado
+# /usr/bin/specrust 3.0.0, /usr/bin/spectacle intacto e specrustrc preservado
 # -> remove `specrust` e confirma C++/config intactos.
 set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -27,7 +27,7 @@ arch="$work/arch"
 mkdir -p "$arch/home"
 chmod 755 "$arch" "$arch/home"
 cp packaging/arch/PKGBUILD "$arch/"
-cp "$work/dist"/specrust-2.1.0-x86_64.tar.gz "$arch/"
+cp "$work/dist"/specrust-3.0.0-x86_64.tar.gz "$arch/"
 chown -R nobody:nobody "$arch"
 runuser -u nobody -- env HOME="$arch/home" PATH=/usr/bin:/bin \
     bash -c "cd '$arch' && makepkg -f --nodeps --skipchecksums --noconfirm" \
@@ -80,10 +80,10 @@ echo "post_owner=$post_owner"
 echo "post_version=$post_version"
 echo "post_cpp_sha=$post_cpp_sha"
 echo "config_after_install=$after_config"
-echo "coexist_specrust_installed=$([ "$post_pkg" = "specrust 2.1.0-1" ] && echo 1 || echo 0)"
+echo "coexist_specrust_installed=$([ "$post_pkg" = "specrust 3.0.0-1" ] && echo 1 || echo 0)"
 echo "coexist_cpp_kept=$([ "$post_cpp" = "$cpp_pkg" ] && [ "$post_cpp_sha" = "$cpp_sha" ] && echo 1 || echo 0)"
 echo "coexist_owner_specrust=$([ "$post_owner" = "specrust" ] && echo 1 || echo 0)"
-echo "coexist_version_specrust=$([ "$post_version" = "specrust 2.1.0 (base Spectacle 6.8.80)" ] && echo 1 || echo 0)"
+echo "coexist_version_specrust=$([ "$post_version" = "specrust 3.0.0 (base Spectacle 6.8.80)" ] && echo 1 || echo 0)"
 echo "coexist_config_preserved=$([ "$before_config" = "$after_config" ] && echo 1 || echo 0)"
 echo "--- rollback: pacman -R specrust ---"
 pacman -R --noconfirm specrust >/tmp/rollback-remove.log 2>&1
@@ -100,7 +100,7 @@ echo "config_after_rollback=$rollback_config"
 echo "rollback_specrust_gone=$([ ! -e /usr/bin/specrust ] && echo 1 || echo 0)"
 echo "rollback_cpp_intact=$([ "$rollback_cpp" = "$cpp_pkg" ] && [ "$rollback_sha" = "$cpp_sha" ] && [ "$rollback_owner" = "$cpp_owner" ] && echo 1 || echo 0)"
 echo "rollback_config_preserved=$([ "$before_config" = "$rollback_config" ] && echo 1 || echo 0)"
-[ "$install_rc" -eq 0 ] && [ "$post_pkg" = "specrust 2.1.0-1" ]   && [ "$post_cpp" = "$cpp_pkg" ] && [ "$post_cpp_sha" = "$cpp_sha" ]   && [ "$post_owner" = "specrust" ]   && [ "$post_version" = "specrust 2.1.0 (base Spectacle 6.8.80)" ]   && [ "$before_config" = "$after_config" ]   && [ "$remove_rc" -eq 0 ]   && [ "$rollback_cpp" = "$cpp_pkg" ] && [ "$rollback_sha" = "$cpp_sha" ] && [ "$rollback_owner" = "$cpp_owner" ]   && [ "$before_config" = "$rollback_config" ]
+[ "$install_rc" -eq 0 ] && [ "$post_pkg" = "specrust 3.0.0-1" ]   && [ "$post_cpp" = "$cpp_pkg" ] && [ "$post_cpp_sha" = "$cpp_sha" ]   && [ "$post_owner" = "specrust" ]   && [ "$post_version" = "specrust 3.0.0 (base Spectacle 6.8.80)" ]   && [ "$before_config" = "$after_config" ]   && [ "$remove_rc" -eq 0 ]   && [ "$rollback_cpp" = "$cpp_pkg" ] && [ "$rollback_sha" = "$cpp_sha" ] && [ "$rollback_owner" = "$cpp_owner" ]   && [ "$before_config" = "$rollback_config" ]
 ' 2>&1 | tee "$work/container.log"
 grep -q "^install_rc=0" "$work/container.log"
 grep -q "^coexist_specrust_installed=1" "$work/container.log"

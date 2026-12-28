@@ -59,23 +59,23 @@ O AppImage é autocontido (Qt 6, KF6, QML, KPipeWire, KQuickImageEditor,
 Tesseract e dados de OCR `eng`/`por`):
 
 ```bash
-chmod +x specrust-2.1.0-x86_64.AppImage
-./specrust-2.1.0-x86_64.AppImage
+chmod +x specrust-3.0.0-x86_64.AppImage
+./specrust-3.0.0-x86_64.AppImage
 ```
 
-Em sistemas sem FUSE 2 use `APPIMAGE_EXTRACT_AND_RUN=1 ./specrust-2.1.0-x86_64.AppImage`.
+Em sistemas sem FUSE 2 use `APPIMAGE_EXTRACT_AND_RUN=1 ./specrust-3.0.0-x86_64.AppImage`.
 É esperado um desktop Linux comum com bibliotecas base de X11, OpenGL/EGL e
 fontes (`libx11`, `libegl`, `fontconfig`, `freetype2`, `harfbuzz`). Para gravar
 vídeo com áudio é necessário ter o PipeWire em execução.
 
 ### Arch Linux / CachyOS
 
-O pacote `specrust-2.1.0-1-x86_64.pkg.tar.zst` instala o binário `specrust`,
+O pacote `specrust-3.0.0-1-x86_64.pkg.tar.zst` instala o binário `specrust`,
 o desktop `org.specrust.SpecRust.desktop` e os serviços D-Bus/systemd próprios.
 Ele não declara conflito com o pacote C++ `spectacle` e pode coexistir com ele:
 
 ```bash
-sudo pacman -U specrust-2.1.0-1-x86_64.pkg.tar.zst
+sudo pacman -U specrust-3.0.0-1-x86_64.pkg.tar.zst
 ```
 
 Para remover o SpecRust (o `spectacle` C++, se instalado, e o arquivo de
@@ -87,23 +87,23 @@ sudo pacman -R specrust
 
 ### Debian/Ubuntu
 
-O pacote `specrust_2.1.0_amd64.deb` contém o binário e os recursos, mas usa
+O pacote `specrust_3.0.0_amd64.deb` contém o binário e os recursos, mas usa
 a stack Qt 6/KF6 instalada no sistema:
 
 ```bash
-sudo apt install ./specrust_2.1.0_amd64.deb
+sudo apt install ./specrust_3.0.0_amd64.deb
 ```
 
 ### Tarball genérico
 
 ```bash
-sudo tar -xzf specrust-2.1.0-x86_64.tar.gz -C /
+sudo tar -xzf specrust-3.0.0-x86_64.tar.gz -C /
 ```
 
 ### Checksums e SBOM
 
 Cada release publica `SHA256SUMS`, arquivos `.sha256` e o SBOM CycloneDX
-`specrust-2.1.0-sbom.cdx.json`. Para conferir:
+`specrust-3.0.0-sbom.cdx.json`. Para conferir:
 
 ```bash
 sha256sum -c SHA256SUMS

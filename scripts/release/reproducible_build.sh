@@ -47,8 +47,8 @@ echo "binary_reproducible=$binary_repro"
 mkdir -p "$work/dist1" "$work/dist2"
 packaging/build_tarball.sh "$work/dist1" "$CARGO_TARGET_DIR/debug/specrust" >/dev/null
 packaging/build_tarball.sh "$work/dist2" "$CARGO_TARGET_DIR/debug/specrust" >/dev/null
-tar1="$(sha256sum "$work/dist1"/specrust-2.1.0-*.tar.gz | awk '{print $1}')"
-tar2="$(sha256sum "$work/dist2"/specrust-2.1.0-*.tar.gz | awk '{print $1}')"
+tar1="$(sha256sum "$work/dist1"/specrust-3.0.0-*.tar.gz | awk '{print $1}')"
+tar2="$(sha256sum "$work/dist2"/specrust-3.0.0-*.tar.gz | awk '{print $1}')"
 echo "tarball_hash_1=$tar1"
 echo "tarball_hash_2=$tar2"
 tarball_repro=0

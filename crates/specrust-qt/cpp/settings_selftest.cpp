@@ -687,7 +687,7 @@ int specrust_qt_settings_selftest()
             }
             check("help_menu_about_opens_dialog",
                   menu && aboutAction && box != nullptr
-                      && box->text().contains(QStringLiteral("SpecRust 2.1.0")),
+                      && box->text().contains(QStringLiteral("SpecRust 3.0.0")),
                   QStringLiteral("menu=%1 action=%2 box=%3")
                       .arg(menu != nullptr).arg(aboutAction != nullptr).arg(box != nullptr));
             if (box) {
