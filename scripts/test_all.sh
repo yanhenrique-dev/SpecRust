@@ -74,8 +74,10 @@ run_case() {
         record SKIP "$name" "${dur}s $(grep -m1 -oE 'blocked\([^)]*\)' "$log" || true)"
     elif [ "$rc" -ne 0 ]; then
         record FAIL "$name" "exit=$rc ${dur}s log=$log"
+        grep -E "FAIL|ERROR|panicked|Error:" "$log" | tail -8 | sed 's/^/    | /' || true
     elif [ -n "$check" ] && ! grep -qE "$check" "$log"; then
         record FAIL "$name" "check /$check/ ${dur}s log=$log"
+        tail -8 "$log" | sed 's/^/    | /' || true
     else
         local extra=""
         extra="$(grep -m1 -oE 'TEST_RESULT pass=[[:space:]]*[0-9]+ fail=[[:space:]]*[0-9]+|_probe=(ok|done)' "$log" | tail -1 || true)"
