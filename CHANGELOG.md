@@ -1,5 +1,14 @@
 # Changelog — SpecRust
 
+## [3.0.0-alpha.2] — 2026-12-28
+
+Segunda pré-release do app **Rust puro + GPUI** (`specrust-3.0.0-alpha.2-x86_64.AppImage`,
+com `libpipewire-0.3` embutida no AppDir). Desde a alpha.1: gravação de região e
+de **janela** (zkde_screencast + PipeWire + FFmpeg, VP9/Opus com áudio),
+D-Bus/instância única/atalhos, bandeja StatusNotifierItem, Salvar como via
+xdg-desktop-portal, copiar caminho, atraso configurável, mão livre/desfoque/
+pixelado no editor e correções de build/pacote.
+
 ## [3.0.0-alpha.1] — 2026-12-28
 
 Primeira pré-release pública do app **Rust puro + GPUI** (sem Qt/C++/CMake):
@@ -15,6 +24,18 @@ bandeja, atalhos globais e impressão/QR/Purpose ficam para as próximas etapas.
 ## [Unreleased]
 
 ### Adicionado
+
+- **Gravação de janela no app GPUI:** `RecordingMode::Window` usa
+  `KWinWindowInfoClient::queryWindowInfo` (seleção interativa) +
+  `zkde_screencast_unstable_v1` (`stream_window` por uuid) e captura os quadros
+  BGRA/BGRx pelo PipeWire (crate `pipewire`, sem KPipeWire C++), com throttle de
+  fps e escrita em FFmpeg; áudio sistema/microfone segue via `pulse`. A GUI
+  ganhou botão "Gravar janela", o menu da bandeja inclui "Gravar janela" e
+  `--record window` funciona (modo background segue não suportado). Probe
+  `scripts/qa/gpui_window_record_probe.sh` valida em KWin 6.8.80 virtual +
+  weston-simple-shm + PipeWire: WebM VP9+Opus 480x300 48 kHz stereo com tom de
+  440 Hz (RMS conferido); AppImage passa a embutir `libpipewire-0.3.so.0` e os
+  workflows instalam `libpipewire-0.3-dev`/`clang`/`libclang-dev`.
 
 - **Bandeja StatusNotifierItem no app GPUI:** novo `tray.rs` via `ksni`
   (sem KStatusNotifierItem/Qt) com ícone ARGB do logo (`specrust`), título

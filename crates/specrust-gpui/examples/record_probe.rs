@@ -33,6 +33,7 @@ fn main() -> ExitCode {
     let mut microphone = false;
     let mut fps = DEFAULT_FPS;
     let mut region: Option<(u32, u32, u32, u32)> = None;
+    let mut mode_name: Option<String> = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -54,6 +55,10 @@ fn main() -> ExitCode {
                     .get(i)
                     .and_then(|v| v.parse().ok())
                     .unwrap_or(DEFAULT_FPS);
+            }
+            "--mode" => {
+                i += 1;
+                mode_name = args.get(i).cloned();
             }
             "--region" => {
                 i += 1;
@@ -94,10 +99,16 @@ fn main() -> ExitCode {
             }
         }
     }
-    let mode = if region.is_some() {
-        RecordingMode::Region
-    } else {
-        RecordingMode::Screen
+    let mode = match mode_name.as_deref() {
+        Some("screen") => RecordingMode::Screen,
+        Some("region") => RecordingMode::Region,
+        Some("window") => RecordingMode::Window,
+        Some(other) => {
+            eprintln!("RECORD_GPUI_RESULT ok=false error=modo inválido {other}");
+            return ExitCode::from(2);
+        }
+        None if region.is_some() => RecordingMode::Region,
+        None => RecordingMode::Screen,
     };
     let config = RecordConfig {
         mode,

@@ -170,6 +170,14 @@ impl Tray for SpecRustTray {
             }
             .into(),
             StandardItem {
+                label: "Gravar janela".to_string(),
+                icon_name: "media-record".to_string(),
+                enabled: !recording,
+                activate: Box::new(|this: &mut Self| this.send("RecordWindow")),
+                ..Default::default()
+            }
+            .into(),
+            StandardItem {
                 label: "Parar gravação".to_string(),
                 icon_name: "media-playback-stop".to_string(),
                 enabled: recording,
@@ -235,6 +243,7 @@ mod tests {
             ("Capturar tela inteira", "FullScreenScreenShot"),
             ("Gravar tela", "RecordScreen"),
             ("Gravar região", "RecordRegion"),
+            ("Gravar janela", "RecordWindow"),
             ("Parar gravação", TRAY_STOP_RECORDING_ACTION),
             ("Abrir SpecRust", "OpenWithoutScreenshot"),
             ("Sair", TRAY_QUIT_ACTION),
@@ -267,6 +276,7 @@ mod tests {
             .collect();
         assert!(labels.iter().any(|label| label == "Capturar tela inteira"));
         assert!(labels.iter().any(|label| label == "Gravar tela"));
+        assert!(labels.iter().any(|label| label == "Gravar janela"));
         assert!(labels.iter().any(|label| label == "Parar gravação"));
         assert!(labels.iter().any(|label| label == "Sair"));
     }

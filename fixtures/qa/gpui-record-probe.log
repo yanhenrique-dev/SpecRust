@@ -1,9 +1,9 @@
-GPUI recording probe — 2026-12-28T14:45:55Z
-probe=8b9fe18f231335b050c550ed6a3942f2a42657938af5a146cf58840d480bba1e kwin=kwin 6.8.80
+GPUI recording probe — 2026-12-28T15:04:07Z
+probe=7f0b811a7f15387aa953e806710019da15630767d54bb059efea76834e82afed kwin=kwin 6.8.80
 audio_sink=specrust_sink audio_source=specrust_mic
 screenshot3_dbus=(<uint32 1>,)
-RECORD_GPUI_EVENT started path=/tmp/gpui-rec.m7T8X5/home/videos/sys.webm format=WebmVp9 fps=8 system_audio=true microphone=false
-RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.m7T8X5/home/videos/sys.webm format=WebmVp9 bytes=40572 fps=8 system_audio=true microphone=false
+RECORD_GPUI_EVENT started path=/tmp/gpui-rec.ixo4Ud/home/videos/sys.webm format=WebmVp9 fps=8 system_audio=true microphone=false
+RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.ixo4Ud/home/videos/sys.webm format=WebmVp9 bytes=33608 fps=8 system_audio=true microphone=false
 index=0
 codec_name=vp9
 codec_type=video
@@ -14,10 +14,10 @@ codec_name=opus
 codec_type=audio
 sample_rate=48000
 channels=2
-sys_audio_samples=104640 peak=2965 rms=1920
+sys_audio_samples=104640 peak=3119 rms=1765
 system_audio_recording=ok video=sys.webm model=VP9+Opus
-RECORD_GPUI_EVENT started path=/tmp/gpui-rec.m7T8X5/home/videos/mic.webm format=WebmVp9 fps=8 system_audio=false microphone=true
-RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.m7T8X5/home/videos/mic.webm format=WebmVp9 bytes=41569 fps=8 system_audio=false microphone=true
+RECORD_GPUI_EVENT started path=/tmp/gpui-rec.ixo4Ud/home/videos/mic.webm format=WebmVp9 fps=8 system_audio=false microphone=true
+RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.ixo4Ud/home/videos/mic.webm format=WebmVp9 bytes=43877 fps=8 system_audio=false microphone=true
 index=0
 codec_name=vp9
 codec_type=video
@@ -28,18 +28,18 @@ codec_name=opus
 codec_type=audio
 sample_rate=48000
 channels=2
-mic_audio_samples=94080 peak=12166 rms=8502
+mic_audio_samples=99840 peak=12164 rms=8503
 microphone_recording=ok video=mic.webm model=VP9+Opus
-RECORD_GPUI_EVENT started path=/tmp/gpui-rec.m7T8X5/home/videos/clip.mp4 format=Mp4H264 fps=8 system_audio=false microphone=false
-RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.m7T8X5/home/videos/clip.mp4 format=Mp4H264 bytes=2426 fps=8 system_audio=false microphone=false
+RECORD_GPUI_EVENT started path=/tmp/gpui-rec.ixo4Ud/home/videos/clip.mp4 format=Mp4H264 fps=8 system_audio=false microphone=false
+RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.ixo4Ud/home/videos/clip.mp4 format=Mp4H264 bytes=2426 fps=8 system_audio=false microphone=false
 codec_name=h264
 width=960
 height=300
-RECORD_GPUI_EVENT started path=/tmp/gpui-rec.m7T8X5/home/videos/clip.gif format=Gif fps=8 system_audio=false microphone=false
-RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.m7T8X5/home/videos/clip.gif format=Gif bytes=1945 fps=8 system_audio=false microphone=false
+RECORD_GPUI_EVENT started path=/tmp/gpui-rec.ixo4Ud/home/videos/clip.gif format=Gif fps=8 system_audio=false microphone=false
+RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.ixo4Ud/home/videos/clip.gif format=Gif bytes=1920 fps=8 system_audio=false microphone=false
 formats_mp4_gif=ok
-RECORD_GPUI_EVENT started path=/tmp/gpui-rec.m7T8X5/home/videos/region.webm format=WebmVp9 fps=8 system_audio=false microphone=false
-RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.m7T8X5/home/videos/region.webm format=WebmVp9 bytes=803 fps=8 system_audio=false microphone=false
+RECORD_GPUI_EVENT started path=/tmp/gpui-rec.ixo4Ud/home/videos/region.webm format=WebmVp9 fps=8 system_audio=false microphone=false
+RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.ixo4Ud/home/videos/region.webm format=WebmVp9 bytes=803 fps=8 system_audio=false microphone=false
 codec_name=vp9
 width=200
 height=120

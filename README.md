@@ -35,19 +35,21 @@ Tesseract CLI (cópia automática para a área de transferência, notificação 
 abertura em editor), cópia de imagem, configurações editáveis, notificações
 desktop, D-Bus/instância única (`org.specrust.SpecRust`, `KDBusService` e
 atalhos `KGlobalAccel`), bandeja StatusNotifierItem (`ksni`) e gravação de
-tela/workspace/região com captura contínua ScreenShot3/XCB + FFmpeg (WebM
-VP9/Opus, MP4 H264/AAC, GIF, WebP) com áudio do sistema/microfone via
-PipeWire/PulseAudio. O crate `crates/specrust-qt` (QML/Kirigami via CXX-Qt)
-permanece no repositório como app legado de referência até a paridade final dos
-fluxos ainda não portados (gravação de janela e impressão/QR/Purpose).
+tela/workspace/região/janela com FFmpeg (WebM VP9/Opus, MP4 H264/AAC, GIF,
+WebP) e áudio do sistema/microfone via PipeWire/PulseAudio — tela/região por
+ScreenShot3/XCB e janela por `zkde_screencast` + PipeWire. O crate
+`crates/specrust-qt` (QML/Kirigami via CXX-Qt) permanece no repositório como
+app legado de referência até a paridade final dos fluxos ainda não portados
+(texto/número nas anotações, editor de atalhos e alguns campos de
+preferências).
 
 A captura usa `org.kde.KWin.ScreenShot3` com fallback para `ScreenShot2` no
 Plasma/KWin e o backend XCB em sessões X11. O app GPUI grava em ciclos de
-captura ScreenShot3/XCB alimentando o FFmpeg; o app Qt/QML legado usa o
-protocolo `zkde_screencast_unstable_v1` + KPipeWire. Probes do app GPUI:
+captura ScreenShot3/XCB alimentando o FFmpeg e, para janelas, captura pelo
+PipeWire via `zkde_screencast` (sem KPipeWire C++). Probes do app GPUI:
 `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`, `gpui_x11_probe.sh`,
-`gpui_record_probe.sh`, `gpui_dbus_probe.sh`, `gpui_tray_probe.sh` e
-`scripts/release/appimage_gpui_probe.sh`.
+`gpui_record_probe.sh`, `gpui_window_record_probe.sh`, `gpui_dbus_probe.sh`,
+`gpui_tray_probe.sh` e `scripts/release/appimage_gpui_probe.sh`.
 
 ## Recursos
 
@@ -66,35 +68,37 @@ protocolo `zkde_screencast_unstable_v1` + KPipeWire. Probes do app GPUI:
 
 ## Instalação
 
-A release pública atual é a **v3.0.0-alpha.1** (pré-release): o AppImage do
-app **Rust puro + GPUI**, sem Qt/C++/CMake, com dados OCR `eng`/`por` e desktop
-próprio. A release anterior **v2.1.0** (`spectacle-rs`) e a série 3.0.0 com
+A release pública atual é a **v3.0.0-alpha.2** (pré-release): o AppImage do
+app **Rust puro + GPUI**, sem Qt/C++/CMake, com dados OCR `eng`/`por`, desktop
+próprio e `libpipewire-0.3` embutida para gravação de janela via PipeWire. A release anterior **v2.1.0** (`spectacle-rs`) e a série 3.0.0 com
 interface Qt/QML legada seguem disponíveis no histórico; o Flatpak não é
 distribuído por enquanto.
 
-### AppImage Rust puro + GPUI (v3.0.0-alpha.1)
+### AppImage Rust puro + GPUI (v3.0.0-alpha.2)
 
-Baixe `specrust-3.0.0-alpha.1-x86_64.AppImage` em
+Baixe `specrust-3.0.0-alpha.2-x86_64.AppImage` em
 [Releases](https://github.com/yanhenrique-dev/SpecRust/releases/latest):
 
 ```bash
-chmod +x specrust-3.0.0-alpha.1-x86_64.AppImage
-./specrust-3.0.0-alpha.1-x86_64.AppImage
+chmod +x specrust-3.0.0-alpha.2-x86_64.AppImage
+./specrust-3.0.0-alpha.2-x86_64.AppImage
 ```
 
 Em sistemas sem FUSE 2 use
-`APPIMAGE_EXTRACT_AND_RUN=1 ./specrust-3.0.0-alpha.1-x86_64.AppImage`.
+`APPIMAGE_EXTRACT_AND_RUN=1 ./specrust-3.0.0-alpha.2-x86_64.AppImage`.
 O AppImage depende do stack gráfico do host (Vulkan/EGL, Wayland/X11,
-fontconfig) e usa Tesseract do sistema ou os dados embutidos `eng`/`por`. Para
-gravar vídeo com áudio é necessário PipeWire/PulseAudio em execução.
-Limitações desta alpha: gravação de janela/região, D-Bus/instância única,
-bandeja, atalhos globais e impressão/QR/Purpose ainda não foram portados.
+fontconfig) e usa Tesseract do sistema ou os dados embutidos `eng`/`por`; a
+biblioteca `libpipewire-0.3` vai embutida. Para gravar vídeo com áudio é
+necessário PipeWire/PulseAudio em execução. Limitações desta alpha:
+texto/número nas anotações, editor de atalhos e alguns campos de preferências
+ainda não foram portados; o app Qt/QML legado permanece no repositório até a
+remoção final do C++/CMake.
 
 Para gerar e validar o AppImage localmente (inclusive com sufixo de versão):
 
 ```bash
 cargo build --release -p specrust-gpui --bin specrust-gpui
-SPECRUST_APPIMAGE_VERSION=3.0.0-alpha.1 \
+SPECRUST_APPIMAGE_VERSION=3.0.0-alpha.2 \
   scripts/release/appimage_gpui_probe.sh target/dist target/release/specrust-gpui
 ```
 
@@ -244,7 +248,7 @@ Scripts individuais:
 | `scripts/release/package_probe.sh` | Destroot, tarball determinístico, `.deb`, `makepkg` Arch e manifesto. |
 | `scripts/release/release_probe.sh` / `scripts/release/reproducible_build.sh` | SBOM, checksums, smoke X11/offscreen e build reproduzível. |
 | `scripts/release/cutover_probe.sh` / `rollback_probe.sh` | Coexistência/rollback do pacote Arch `specrust` com pacman real. |
-| `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`, `gpui_x11_probe.sh`, `gpui_record_probe.sh`, `gpui_dbus_probe.sh`, `gpui_tray_probe.sh` | Smoke do app Rust puro/GPUI, E2E KWin ScreenShot3 (2 saídas, DPR 1.5), X11 Xorg dummy (2 monitores, DPR 1.5), gravação VP9/Opus com áudio do sistema/microfone em KWin+PipeWire virtuais, D-Bus/instância única com encaminhamento de argumentos e bandeja StatusNotifierItem (Title/IconName/Activate); grupo `gpui` do `test_all.sh` agrega tudo com o AppImage GPUI. |
+| `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`, `gpui_x11_probe.sh`, `gpui_record_probe.sh`, `gpui_window_record_probe.sh`, `gpui_dbus_probe.sh`, `gpui_tray_probe.sh` | Smoke do app Rust puro/GPUI, E2E KWin ScreenShot3 (2 saídas, DPR 1.5), X11 Xorg dummy (2 monitores, DPR 1.5), gravação VP9/Opus com áudio do sistema/microfone em KWin+PipeWire virtuais (tela, região e janela via zkde_screencast+PipeWire), D-Bus/instância única com encaminhamento de argumentos e bandeja StatusNotifierItem (Title/IconName/Activate); grupo `gpui` do `test_all.sh` agrega tudo com o AppImage GPUI. |
 
 Logs das últimas execuções ficam em `fixtures/qa/`. O workflow
 `.github/workflows/ci-gpui.yml` roda `fmt`, `clippy`, testes e smoke do app
@@ -283,11 +287,12 @@ container Arch). A fronteira C++/Rust antiga está descrita em
   6.8.x usa automaticamente o fallback `ScreenShot2`.
 - O `.deb` não embute Qt/KF6; para sistemas sem essas bibliotecas prefira o
   AppImage.
-- A release `v3.0.0-alpha.1` publica o app GPUI (captura/edição/OCR e gravação
-  de tela/workspace); na branch de migração já foram adicionados também
-  D-Bus/instância única, atalhos globais, bandeja e gravação de região. Ainda
-  não portados nesta branch: gravação de janela e impressão/QR/Purpose — use o
-  app Qt/QML legado para esses fluxos até a paridade.
+- A release `v3.0.0-alpha.2` publica o app GPUI com captura/edição/OCR,
+  gravação de tela/região/janela com áudio, D-Bus/instância única, atalhos
+  globais e bandeja StatusNotifierItem. Ainda não portados nesta branch:
+  texto/número nas anotações, editor de atalhos e alguns campos de
+  preferências; o app Qt/QML legado permanece até esses fluxos e a remoção
+  final de C++/CMake.
 - O QA em hardware físico (multi-monitor real, DPR fracionário de painel e placa
   de áudio física) deve ser repetido em uma máquina com GPU/áudio reais; o
   ambiente virtual cobre Wayland com 2 saídas, X11 com 2 monitores e áudio via

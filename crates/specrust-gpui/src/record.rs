@@ -2,20 +2,32 @@
 //! codificação por FFmpeg (VP9/WebM, H264/MP4, GIF, WebP) com áudio opcional
 //! do sistema/microfone via PulseAudio/PipeWire (`pactl` + entrada `pulse` do
 //! FFmpeg). Sem Qt/KPipeWire C++.
+use std::cell::RefCell;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use chrono::{TimeZone, Utc};
+use pipewire as pw;
+use pw::properties::properties;
+use pw::spa;
+use spa::param::format::{MediaSubtype, MediaType};
+use spa::param::format_utils;
+use spa::param::video::{VideoFormat as SpaVideoFormat, VideoInfoRaw};
 use specrust_config::Settings;
 use specrust_config::settings::file_url_to_path;
 use specrust_domain::{EnglishDateTimeFormatter, RecordingMode, VideoFormat};
 use specrust_export::{autosave_filename, ensure_location_exists};
 use specrust_record::format_for_output;
+use specrust_record_kwin::{
+    CursorMode, KWinWindowInfoClient, ScreencastBackend, StreamEvent, StreamRequest,
+    WaylandScreencast, WindowInfoError,
+};
 
 use crate::annotate;
 use crate::capture::FrameGrabber;
@@ -124,6 +136,20 @@ pub fn build_ffmpeg_args(
     output: &Path,
     audio_sources: &[String],
 ) -> Vec<String> {
+    build_ffmpeg_args_with_pix_fmt(width, height, fps, format, output, audio_sources, "rgba")
+}
+
+/// Como [`build_ffmpeg_args`], mas com pixel format de entrada configurável
+/// (`rgba` para capturas ScreenShot3/XCB, `bgra`/`bgr0` para PipeWire).
+pub fn build_ffmpeg_args_with_pix_fmt(
+    width: u32,
+    height: u32,
+    fps: u32,
+    format: VideoFormat,
+    output: &Path,
+    audio_sources: &[String],
+    input_pix_fmt: &str,
+) -> Vec<String> {
     let mut args: Vec<String> = vec![
         "-hide_banner".to_string(),
         "-loglevel".to_string(),
@@ -132,7 +158,7 @@ pub fn build_ffmpeg_args(
         "-f".to_string(),
         "rawvideo".to_string(),
         "-pix_fmt".to_string(),
-        "rgba".to_string(),
+        input_pix_fmt.to_string(),
         "-s".to_string(),
         format!("{width}x{height}"),
         "-r".to_string(),
@@ -328,12 +354,7 @@ pub fn start_recording(config: RecordConfig) -> Result<RecordingHandle, String> 
         RecordingMode::Region => {
             return Err("gravação de região requer uma área selecionada".to_string());
         }
-        RecordingMode::Window => {
-            return Err(
-                "gravação de janela ainda não suportada no app GPUI (use tela ou região)"
-                    .to_string(),
-            );
-        }
+        RecordingMode::Window => {}
     }
     let fps = config.fps.max(1);
     let audio_supported = matches!(config.format, VideoFormat::WebmVp9 | VideoFormat::Mp4H264);
@@ -342,6 +363,9 @@ pub fn start_recording(config: RecordConfig) -> Result<RecordingHandle, String> 
     } else {
         Vec::new()
     };
+    if config.mode == RecordingMode::Window {
+        return start_window_recording(config, audio_sources);
+    }
     let mut grabber = FrameGrabber::new(
         config.include_pointer,
         config.include_decorations,
@@ -464,6 +488,425 @@ pub fn start_recording(config: RecordConfig) -> Result<RecordingHandle, String> 
     })
 }
 
+struct FfmpegSink {
+    stdin: Option<ChildStdin>,
+    child: Child,
+    output_path: PathBuf,
+}
+
+impl FfmpegSink {
+    fn start(
+        width: u32,
+        height: u32,
+        fps: u32,
+        format: VideoFormat,
+        output_path: &Path,
+        audio_sources: &[String],
+        input_pix_fmt: &str,
+    ) -> Result<Self, String> {
+        let args = build_ffmpeg_args_with_pix_fmt(
+            width,
+            height,
+            fps,
+            format,
+            output_path,
+            audio_sources,
+            input_pix_fmt,
+        );
+        let mut child = Command::new("ffmpeg")
+            .args(&args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|error| format!("falha ao iniciar ffmpeg: {error}"))?;
+        let stdin = child
+            .stdin
+            .take()
+            .ok_or_else(|| "ffmpeg sem stdin".to_string())?;
+        Ok(Self {
+            stdin: Some(stdin),
+            child,
+            output_path: output_path.to_path_buf(),
+        })
+    }
+
+    fn write(&mut self, bytes: &[u8]) -> Result<(), String> {
+        let Some(stdin) = self.stdin.as_mut() else {
+            return Err("ffmpeg já finalizado".to_string());
+        };
+        stdin
+            .write_all(bytes)
+            .map_err(|error| format!("falha ao escrever quadro no ffmpeg: {error}"))
+    }
+
+    fn finish(mut self) -> Result<PathBuf, String> {
+        self.stdin.take();
+        let output = self
+            .child
+            .wait_with_output()
+            .map_err(|error| format!("falha ao finalizar ffmpeg: {error}"))?;
+        if output.status.success() {
+            Ok(self.output_path)
+        } else {
+            Err(format!(
+                "ffmpeg falhou ({}): {}",
+                output.status,
+                String::from_utf8_lossy(&output.stderr).trim()
+            ))
+        }
+    }
+}
+
+struct WindowCaptureState {
+    format: VideoInfoRaw,
+    width: u32,
+    height: u32,
+    pix_fmt: Option<&'static str>,
+    sink: Option<FfmpegSink>,
+    error: Option<String>,
+    frames: u64,
+    fps: u32,
+    video_format: VideoFormat,
+    output_path: PathBuf,
+    audio_sources: Vec<String>,
+    stop: Arc<AtomicBool>,
+    last_written: Option<Instant>,
+    frame_interval: Duration,
+}
+
+fn wait_for_stream_node(
+    screencast: &mut WaylandScreencast,
+    stream_id: u32,
+    timeout: Duration,
+) -> Result<u32, String> {
+    let start = Instant::now();
+    loop {
+        match screencast.poll_events() {
+            Ok(events) => {
+                for event in events {
+                    match event {
+                        StreamEvent::Created {
+                            stream, node_id, ..
+                        } if stream == stream_id => return Ok(node_id),
+                        StreamEvent::Failed { stream, error } if stream == stream_id => {
+                            return Err(format!("screencast falhou: {error}"));
+                        }
+                        StreamEvent::Closed { stream } if stream == stream_id => {
+                            return Err("stream de janela fechado antes do início".to_string());
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            Err(error) => return Err(format!("erro Wayland no screencast: {error}")),
+        }
+        if start.elapsed() >= timeout {
+            return Err("tempo esgotado aguardando o stream PipeWire da janela".to_string());
+        }
+        thread::sleep(Duration::from_millis(50));
+    }
+}
+
+fn start_window_recording(
+    config: RecordConfig,
+    audio_sources: Vec<String>,
+) -> Result<RecordingHandle, String> {
+    let client = KWinWindowInfoClient::connect()
+        .map_err(|error| format!("KWin queryWindowInfo indisponível: {error}"))?;
+    let info = client.query_window_info().map_err(|error| match error {
+        WindowInfoError::Cancelled => "seleção de janela cancelada".to_string(),
+        other => format!("queryWindowInfo falhou: {other}"),
+    })?;
+    let uuid = info.uuid_value().to_string();
+    if uuid.is_empty() {
+        return Err("KWin não retornou uuid da janela selecionada".to_string());
+    }
+    let mut screencast = WaylandScreencast::connect()
+        .map_err(|error| format!("screencast Wayland indisponível: {error}"))?;
+    let cursor = CursorMode::from_include_pointer(config.include_pointer);
+    let stream_id = screencast
+        .request_stream(StreamRequest::Window { uuid, cursor })
+        .map_err(|error| format!("falha ao criar stream da janela: {error}"))?;
+    let node_id = wait_for_stream_node(&mut screencast, stream_id, Duration::from_secs(8))?;
+    let stop = Arc::new(AtomicBool::new(false));
+    let stop_thread = stop.clone();
+    let output_path = config.output_path.clone();
+    let join = thread::spawn(move || -> Result<PathBuf, String> {
+        record_window_pipewire(config, audio_sources, screencast, node_id, stop_thread)
+    });
+    Ok(RecordingHandle {
+        stop,
+        join: Some(join),
+        output_path,
+    })
+}
+
+fn record_window_pipewire(
+    config: RecordConfig,
+    audio_sources: Vec<String>,
+    screencast: WaylandScreencast,
+    node_id: u32,
+    stop: Arc<AtomicBool>,
+) -> Result<PathBuf, String> {
+    pw::init();
+    let mainloop = pw::main_loop::MainLoopRc::new(None)
+        .map_err(|error| format!("falha ao criar mainloop PipeWire: {error}"))?;
+    let context = pw::context::ContextRc::new(&mainloop, None)
+        .map_err(|error| format!("falha ao criar contexto PipeWire: {error}"))?;
+    let core = context
+        .connect_rc(None)
+        .map_err(|error| format!("falha ao conectar no PipeWire: {error}"))?;
+    let props = properties! {
+        *pw::keys::MEDIA_TYPE => "Video",
+        *pw::keys::MEDIA_CATEGORY => "Capture",
+        *pw::keys::MEDIA_ROLE => "ScreenCapture",
+        *pw::keys::NODE_NAME => "specrust-gpui-window",
+    };
+    let stream = pw::stream::StreamRc::new(core, "specrust-window-capture", props)
+        .map_err(|error| format!("falha ao criar stream PipeWire: {error}"))?;
+    let fps = config.fps.max(1);
+    let state = Rc::new(RefCell::new(WindowCaptureState {
+        format: VideoInfoRaw::new(),
+        width: 0,
+        height: 0,
+        pix_fmt: None,
+        sink: None,
+        error: None,
+        frames: 0,
+        fps,
+        video_format: config.format,
+        output_path: config.output_path.clone(),
+        audio_sources,
+        stop: stop.clone(),
+        last_written: None,
+        frame_interval: Duration::from_secs_f64(1.0 / fps as f64),
+    }));
+    let listener_state = state.clone();
+    let _listener = stream
+        .add_local_listener_with_user_data(listener_state)
+        .param_changed(|_, state, id, param| {
+            let Some(param) = param else {
+                return;
+            };
+            if id != spa::param::ParamType::Format.as_raw() {
+                return;
+            }
+            let Ok((media_type, media_subtype)) = format_utils::parse_format(param) else {
+                return;
+            };
+            if media_type != MediaType::Video || media_subtype != MediaSubtype::Raw {
+                return;
+            }
+            let mut state = state.borrow_mut();
+            if let Err(error) = state.format.parse(param) {
+                state.error = Some(format!("formato PipeWire inválido: {error:?}"));
+                state.stop.store(true, Ordering::Relaxed);
+                return;
+            }
+            let size = state.format.size();
+            state.width = size.width;
+            state.height = size.height;
+            state.pix_fmt = match state.format.format() {
+                SpaVideoFormat::BGRA => Some("bgra"),
+                SpaVideoFormat::BGRx => Some("bgr0"),
+                other => {
+                    state.error = Some(format!("formato PipeWire não suportado: {other:?}"));
+                    state.stop.store(true, Ordering::Relaxed);
+                    None
+                }
+            };
+        })
+        .process(|stream, state| {
+            let mut state = state.borrow_mut();
+            if state.error.is_some() || state.stop.load(Ordering::Relaxed) {
+                return;
+            }
+            let Some(mut buffer) = stream.dequeue_buffer() else {
+                return;
+            };
+            if state.width == 0 || state.height == 0 {
+                return;
+            }
+            let Some(pix_fmt) = state.pix_fmt else {
+                return;
+            };
+            let now = Instant::now();
+            if let Some(last) = state.last_written
+                && now.duration_since(last) < state.frame_interval
+            {
+                return;
+            }
+            if state.sink.is_none() {
+                match FfmpegSink::start(
+                    state.width,
+                    state.height,
+                    state.fps,
+                    state.video_format,
+                    &state.output_path,
+                    &state.audio_sources,
+                    pix_fmt,
+                ) {
+                    Ok(sink) => state.sink = Some(sink),
+                    Err(error) => {
+                        state.error = Some(error);
+                        state.stop.store(true, Ordering::Relaxed);
+                        return;
+                    }
+                }
+            }
+            let (width, height) = (state.width as usize, state.height as usize);
+            let datas = buffer.datas_mut();
+            if datas.is_empty() {
+                return;
+            }
+            let data = &mut datas[0];
+            let (offset, size, stride) = {
+                let chunk = data.chunk();
+                (
+                    chunk.offset() as usize,
+                    chunk.size() as usize,
+                    chunk.stride(),
+                )
+            };
+            let Some(raw) = data.data() else {
+                return;
+            };
+            let row_bytes = width * 4;
+            let frame_bytes = row_bytes * height;
+            let stride_abs = stride.unsigned_abs() as usize;
+            let frame = if stride_abs == row_bytes
+                && offset + frame_bytes <= raw.len()
+                && size >= frame_bytes
+            {
+                raw[offset..offset + frame_bytes].to_vec()
+            } else if stride > 0
+                && stride_abs >= row_bytes
+                && offset + stride_abs * height <= raw.len()
+            {
+                let mut packed = Vec::with_capacity(frame_bytes);
+                for row in 0..height {
+                    let start = offset + row * stride_abs;
+                    packed.extend_from_slice(&raw[start..start + row_bytes]);
+                }
+                packed
+            } else if offset + frame_bytes <= raw.len() {
+                raw[offset..offset + frame_bytes].to_vec()
+            } else {
+                return;
+            };
+            let result = state.sink.as_mut().expect("sink iniciado").write(&frame);
+            if let Err(error) = result {
+                state.error = Some(error);
+                state.stop.store(true, Ordering::Relaxed);
+                return;
+            }
+            state.last_written = Some(now);
+            state.frames += 1;
+        })
+        .register()
+        .map_err(|error| format!("falha ao registrar listener PipeWire: {error}"))?;
+
+    let obj = spa::pod::object!(
+        spa::utils::SpaTypes::ObjectParamFormat,
+        spa::param::ParamType::EnumFormat,
+        spa::pod::property!(
+            spa::param::format::FormatProperties::MediaType,
+            Id,
+            MediaType::Video
+        ),
+        spa::pod::property!(
+            spa::param::format::FormatProperties::MediaSubtype,
+            Id,
+            MediaSubtype::Raw
+        ),
+        spa::pod::property!(
+            spa::param::format::FormatProperties::VideoFormat,
+            Choice,
+            Enum,
+            Id,
+            SpaVideoFormat::BGRA,
+            SpaVideoFormat::BGRA,
+            SpaVideoFormat::BGRx
+        ),
+        spa::pod::property!(
+            spa::param::format::FormatProperties::VideoSize,
+            Choice,
+            Range,
+            Rectangle,
+            spa::utils::Rectangle {
+                width: 480,
+                height: 300
+            },
+            spa::utils::Rectangle {
+                width: 1,
+                height: 1
+            },
+            spa::utils::Rectangle {
+                width: 8192,
+                height: 8192
+            }
+        ),
+        spa::pod::property!(
+            spa::param::format::FormatProperties::VideoFramerate,
+            Choice,
+            Range,
+            Fraction,
+            spa::utils::Fraction { num: 30, denom: 1 },
+            spa::utils::Fraction { num: 0, denom: 1 },
+            spa::utils::Fraction { num: 240, denom: 1 }
+        ),
+    );
+    let values: Vec<u8> = spa::pod::serialize::PodSerializer::serialize(
+        std::io::Cursor::new(Vec::new()),
+        &spa::pod::Value::Object(obj),
+    )
+    .map_err(|error| format!("falha ao serializar formato PipeWire: {error:?}"))?
+    .0
+    .into_inner();
+    let mut params = [spa::pod::Pod::from_bytes(&values)
+        .ok_or_else(|| "pod de formato PipeWire inválido".to_string())?];
+    stream
+        .connect(
+            spa::utils::Direction::Input,
+            Some(node_id),
+            pw::stream::StreamFlags::AUTOCONNECT | pw::stream::StreamFlags::MAP_BUFFERS,
+            &mut params,
+        )
+        .map_err(|error| format!("falha ao conectar stream PipeWire ao node {node_id}: {error}"))?;
+
+    let mainloop_timer = mainloop.clone();
+    let stop_timer = stop.clone();
+    let timer = mainloop.loop_().add_timer(move |_| {
+        if stop_timer.load(Ordering::Relaxed) {
+            mainloop_timer.quit();
+        }
+    });
+    timer
+        .update_timer(
+            Some(Duration::from_millis(50)),
+            Some(Duration::from_millis(50)),
+        )
+        .into_result()
+        .map_err(|error| format!("falha ao armar timer PipeWire: {error}"))?;
+    mainloop.run();
+
+    let (sink, error) = {
+        let mut state = state.borrow_mut();
+        (state.sink.take(), state.error.take())
+    };
+    let finished = sink.map(FfmpegSink::finish);
+    drop(screencast);
+    if let Some(error) = error {
+        return Err(error);
+    }
+    match finished {
+        Some(Ok(path)) => Ok(path),
+        Some(Err(error)) => Err(error),
+        None => Err("nenhum quadro capturado da janela".to_string()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -485,6 +928,22 @@ mod tests {
         assert!(joined.contains("-map 0:v:0 -map 1:a:0"));
         assert!(joined.contains("-c:a libopus -b:a 128k -ar 48000 -ac 2"));
         assert!(joined.ends_with("-f webm /tmp/out.webm"));
+    }
+
+    #[test]
+    fn ffmpeg_args_accept_pipewire_bgra_input() {
+        let args = build_ffmpeg_args_with_pix_fmt(
+            480,
+            300,
+            10,
+            VideoFormat::WebmVp9,
+            Path::new("/tmp/out.webm"),
+            &["specrust_sink.monitor".to_string()],
+            "bgra",
+        )
+        .join(" ");
+        assert!(args.contains("-f rawvideo -pix_fmt bgra -s 480x300 -r 10 -i -"));
+        assert!(args.contains("-c:v libvpx-vp9"));
     }
 
     #[test]

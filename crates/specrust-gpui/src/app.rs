@@ -436,10 +436,9 @@ impl SpecRustApp {
             }
             Startup::Record { mode, output } => match mode {
                 RecordingMode::Region => app.start_record_region(output),
-                RecordingMode::Window => {
-                    app.error = Some("Gravação de janela ainda não suportada no app GPUI".into());
+                RecordingMode::Screen | RecordingMode::Window => {
+                    app.begin_recording(mode, output, None, None)
                 }
-                RecordingMode::Screen => app.begin_recording(mode, output, None, None),
             },
             Startup::EditExisting(path) => app.open_existing(&path),
         }
@@ -823,6 +822,18 @@ impl SpecRustApp {
             cx.notify();
         } else {
             self.start_record_region(None);
+            cx.notify();
+        }
+    }
+
+    fn on_record_window(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        if self.recording.is_some() {
+            self.stop_recording(cx);
+        } else if self.recording_finalizing {
+            self.status = Some("Aguarde a gravação finalizar…".to_string());
+            cx.notify();
+        } else {
+            self.begin_recording(RecordingMode::Window, None, None, None);
             cx.notify();
         }
     }
@@ -1885,6 +1896,19 @@ impl SpecRustApp {
                             .hover(|style| style.bg(rgb(0x3a414d)))
                             .on_click(cx.listener(Self::on_record_region))
                             .child("Gravar região"),
+                    )
+                    .child(
+                        div()
+                            .id("launch-record-window")
+                            .px_4()
+                            .py_2()
+                            .rounded_md()
+                            .bg(rgb(0x2a2f38))
+                            .text_color(rgb(0xe8eaed))
+                            .cursor_pointer()
+                            .hover(|style| style.bg(rgb(0x3a414d)))
+                            .on_click(cx.listener(Self::on_record_window))
+                            .child("Gravar janela"),
                     )
                     .child(
                         div()

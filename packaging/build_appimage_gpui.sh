@@ -41,6 +41,12 @@ mkdir -p "$appdir/usr/bin" "$appdir/usr/share/applications" \
     "$appdir/usr/share/locale" "$appdir/usr/share/tessdata"
 
 install -m 0755 "$binary" "$appdir/usr/bin/specrust"
+mkdir -p "$appdir/usr/lib"
+# Biblioteca nativa do PipeWire (usada para gravação de janela via PipeWire).
+for lib in libpipewire-0.3.so.0 libspa-0.2.so.0; do
+    lib_path="$(ldd "$binary" 2>/dev/null | awk -v name="$lib" '$1 == name { print $3; exit }')"
+    [ -n "$lib_path" ] && [ -f "$lib_path" ] && install -m 0644 "$lib_path" "$appdir/usr/lib/$lib"
+done
 desktop_src="$repo_root/packaging/desktop/org.specrust.SpecRust.gpui.desktop"
 install -m 0644 "$desktop_src" "$appdir/org.specrust.SpecRust.desktop"
 install -m 0644 "$desktop_src" "$appdir/usr/share/applications/org.specrust.SpecRust.desktop"
@@ -86,6 +92,7 @@ done
 cat > "$appdir/AppRun" <<'APPRUN'
 #!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"
+export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PATH="$HERE/usr/bin:$PATH"
 export XDG_DATA_DIRS="$HERE/usr/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
 if [ -d "$HERE/usr/share/tessdata" ] && [ -z "${TESSDATA_PREFIX:-}" ]; then

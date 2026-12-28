@@ -204,6 +204,7 @@ if has_group gpui; then
     run_case gpui-kwin-probe 240 "gpui_kwin_probe=ok" "bash scripts/qa/gpui_kwin_probe.sh"
     run_case gpui-x11-probe 180 "gpui_x11_probe=ok" "bash scripts/qa/gpui_x11_probe.sh"
     run_case gpui-record-probe 300 "gpui_record_probe=ok" "bash scripts/qa/gpui_record_probe.sh"
+    run_case gpui-window-record-probe 300 "gpui_window_record_probe=ok" "bash scripts/qa/gpui_window_record_probe.sh"
     run_case gpui-dbus-probe 120 "gpui_dbus_probe=ok" "bash scripts/qa/gpui_dbus_probe.sh"
     run_case gpui-tray-probe 120 "gpui_tray_probe=ok" "bash scripts/qa/gpui_tray_probe.sh"
     run_case gpui-release-build 900 "" "cargo build --release --locked --offline -p specrust-gpui --bin specrust-gpui"

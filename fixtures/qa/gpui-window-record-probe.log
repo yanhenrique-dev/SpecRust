@@ -1,0 +1,18 @@
+GPUI window recording probe — 2026-12-28T15:03:20Z
+probe=7f0b811a7f15387aa953e806710019da15630767d54bb059efea76834e82afed kwin=kwin 6.8.80
+screenshot3_dbus=(<uint32 1>,)
+RECORD_GPUI_EVENT started path=/tmp/gpui-winrec.CbrCVb/home/videos/window.webm format=WebmVp9 fps=10 system_audio=true microphone=false
+RECORD_GPUI_RESULT ok=true path=/tmp/gpui-winrec.CbrCVb/home/videos/window.webm format=WebmVp9 bytes=296263 fps=10 system_audio=true microphone=false
+index=0
+codec_name=vp9
+codec_type=video
+width=480
+height=300
+index=1
+codec_name=opus
+codec_type=audio
+sample_rate=48000
+channels=2
+window_audio_samples=96960 peak=3077 rms=2024
+window_recording=ok video=window.webm VP9+Opus 480x300
+gpui_window_record_probe=ok
