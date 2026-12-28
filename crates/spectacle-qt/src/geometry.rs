@@ -28,12 +28,6 @@ pub mod qobject {
         type QSizeF = cxx_qt_lib::QSizeF;
     }
 
-    unsafe extern "C++" {
-        include!("spectacle-qt/cpp/screens_shim.h");
-        #[cxx_name = "spectacle_qt_screens_rect"]
-        fn screens_rect(logical: bool) -> QRectF;
-    }
-
     extern "RustQt" {
         #[qobject]
         #[qml_element]
@@ -407,11 +401,11 @@ impl qobject::Geometry {
         g::rect_intersects_xywh(rect_from_q(rect), x, y, w, h)
     }
     pub fn logical_screens_rect(&self) -> QRectF {
-        qobject::screens_rect(true)
+        crate::screens::screens_rect(true)
     }
 
     pub fn platform_unified_rect(&self) -> QRectF {
-        qobject::screens_rect(false)
+        crate::screens::screens_rect(false)
     }
 
     pub fn is_empty_wh(&self, w: f64, h: f64) -> bool {

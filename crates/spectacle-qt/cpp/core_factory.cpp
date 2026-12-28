@@ -780,26 +780,6 @@ void spectacle_qt_core_close_recording_overlays()
     }
 }
 
-// Mesmo caminho de `spectacle-qt/src/config.rs::config_path`
-// (`SPECTACLE_CONFIG` ou `$XDG_CONFIG_HOME/spectaclerc` / `$HOME/.config/spectaclerc`).
-QString spectacle_qt_config_path()
-{
-    const QByteArray overridePath = qgetenv("SPECTACLE_CONFIG");
-    if (!overridePath.isEmpty()) {
-        return QString::fromLocal8Bit(overridePath);
-    }
-    const QByteArray configHome = qgetenv("XDG_CONFIG_HOME");
-    if (!configHome.isEmpty()) {
-        return QDir(QString::fromLocal8Bit(configHome)).filePath(QStringLiteral("spectaclerc"));
-    }
-    const QByteArray home = qgetenv("HOME");
-    if (!home.isEmpty()) {
-        return QDir(QString::fromLocal8Bit(home) + QStringLiteral("/.config"))
-            .filePath(QStringLiteral("spectaclerc"));
-    }
-    return QDir::current().filePath(QStringLiteral("spectaclerc"));
-}
-
 int spectacle_qt_export_manager_auto_export_actions()
 {
     QObject *object = g_exportManager.data();

@@ -1245,20 +1245,6 @@ void spectacle_qt_export_scan_qr_async(const QVariant &imageVariant, std::size_t
 #endif
 }
 
-QString spectacle_qt_export_qr_message_text(const QVariant &content)
-{
-    if (content.typeId() == QMetaType::QString) {
-        // Mesma regex/linkificação de SpectacleCore.cpp: URLs http/https/ftp/file.
-        static const QRegularExpression urlRegex(
-            QStringLiteral("(\\b(https?|ftp|file)://[-A-Z0-9+&@#/%?=~_|!:,.;]*[-A-Z0-9+&@#/%=~_|])"),
-            QRegularExpression::CaseInsensitiveOption);
-        QString text = content.toString().toHtmlEscaped();
-        text.replace(urlRegex, QStringLiteral("<a href=\"\\1\">\\1</a>"));
-        return QStringLiteral("<html>Code found: %1</html>").arg(text);
-    }
-    return QStringLiteral("Found QR code with binary content.");
-}
-
 QVariant spectacle_qt_export_make_qr_code(const QVariant &content, int size)
 {
 #ifdef SPECTACLE_QT_KF6_PRISON

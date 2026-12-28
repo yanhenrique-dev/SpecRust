@@ -44,11 +44,6 @@ pub mod qobject {
     }
 
     unsafe extern "C++" {
-        include!("spectacle-qt/cpp/qlocale_shim.h");
-        fn qt_format_date_token(msecs_since_epoch: i64, token: &QString) -> QString;
-    }
-
-    unsafe extern "C++" {
         include!("spectacle-qt/cpp/export_shim.h");
         #[cxx_name = "spectacle_qt_export_image_format_supported"]
         fn image_format_supported(format: &QString) -> bool;
@@ -275,9 +270,10 @@ pub(crate) struct QtLocaleDateFormatter;
 
 impl DateTimeFormatter for QtLocaleDateFormatter {
     fn format_token(&self, timestamp: &DateTime<Utc>, token: &str) -> Option<String> {
-        let token_q = QString::from(token);
-        let formatted = qobject::qt_format_date_token(timestamp.timestamp_millis(), &token_q);
-        Some(String::from(formatted))
+        Some(crate::qt_ffi::format_date_token(
+            timestamp.timestamp_millis(),
+            token,
+        ))
     }
 }
 

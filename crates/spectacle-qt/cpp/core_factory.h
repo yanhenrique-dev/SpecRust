@@ -123,7 +123,6 @@ void spectacle_qt_core_begin_recording_region();
 void spectacle_qt_core_show_recording_overlays();
 void spectacle_qt_core_prepare_recording_overlays();
 void spectacle_qt_core_close_recording_overlays();
-QString spectacle_qt_config_path();
 int spectacle_qt_export_manager_auto_export_actions();
 bool spectacle_qt_export_manager_export_actions(int actions, const QString &url);
 void spectacle_qt_core_set_ocr_config_sync_suspended(bool suspended);
@@ -165,7 +164,6 @@ class QQmlEngine;
 QQmlEngine *spectacle_qt_shared_qml_engine();
 
 // F8.2: runtime mínimo para o binário `spectacle` (main/AppActor -> QML/Core).
-void spectacle_qt_main_set_desktop_file(const QString &desktop_file);
 void spectacle_qt_main_show_dialog();
 bool spectacle_qt_main_dialog_visible();
 int spectacle_qt_main_window_count();
@@ -173,12 +171,6 @@ void spectacle_qt_main_process_events(int max_ms);
 bool spectacle_qt_main_edit_existing(const QString &path);
 bool spectacle_qt_main_start_recording(int mode, bool with_pointer, const QString &output_url);
 void spectacle_qt_main_finish_recording();
-void spectacle_qt_main_capture(int grab_mode,
-                               std::int64_t delay_ms,
-                               bool include_pointer,
-                               bool include_decorations,
-                               bool include_shadow,
-                               int start_mode);
 void spectacle_qt_main_set_fake_recording(bool enabled);
 void spectacle_qt_main_set_capture_delay(int remaining_ms, double progress);
 int spectacle_qt_main_capture_delay_begin();

@@ -35,13 +35,6 @@ QObject *spectacleCoreObject()
 }
 }
 
-void spectacle_qt_main_set_desktop_file(const QString &desktop_file)
-{
-    if (!desktop_file.isEmpty()) {
-        QGuiApplication::setDesktopFileName(desktop_file);
-    }
-}
-
 void spectacle_qt_main_show_dialog()
 {
     spectacle_qt_capture_activation_token();
@@ -112,21 +105,6 @@ void spectacle_qt_main_finish_recording()
     if (QObject *core = spectacleCoreObject()) {
         QMetaObject::invokeMethod(core, "finishRecording", Qt::DirectConnection);
     }
-}
-
-void spectacle_qt_main_capture(int grab_mode,
-                               std::int64_t delay_ms,
-                               bool include_pointer,
-                               bool include_decorations,
-                               bool include_shadow,
-                               int start_mode)
-{
-    qInfo().noquote() << "SPECTACLE_MAIN_CAPTURE"
-                      << "grab_mode=" << grab_mode << "delay_ms=" << delay_ms
-                      << "pointer=" << include_pointer
-                      << "decorations=" << include_decorations
-                      << "shadow=" << include_shadow
-                      << "start_mode=" << start_mode;
 }
 
 namespace {

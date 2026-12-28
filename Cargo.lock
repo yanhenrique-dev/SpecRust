@@ -1065,6 +1065,7 @@ dependencies = [
  "cxx-qt-build",
  "cxx-qt-lib",
  "qt-build-utils",
+ "regex",
  "spectacle-app",
  "spectacle-capture",
  "spectacle-capture-kwin",

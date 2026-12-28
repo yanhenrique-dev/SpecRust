@@ -23,6 +23,7 @@ spectacle-ocr = { path = "../spectacle-ocr" }
 spectacle-record = { path = "../spectacle-record" }
 spectacle-record-kwin = { path = "../spectacle-record-kwin" }
 chrono = { workspace = true }
+regex = { workspace = true }
 
 [build-dependencies]
 cxx-qt-build = "0.10"

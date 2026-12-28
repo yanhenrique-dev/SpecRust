@@ -490,28 +490,6 @@ bool spectacle_qt_kpipewire_is_recording_audio(std::size_t handle)
 #endif
 }
 
-QString spectacle_qt_recording_screens_json()
-{
-    QStringList lines;
-    const auto screens = QGuiApplication::screens();
-    for (int i = 0; i < screens.size(); ++i) {
-        QScreen *screen = screens.at(i);
-        if (!screen) {
-            continue;
-        }
-        const QRect geometry = screen->geometry();
-        lines.append(QStringLiteral("%1\t%2\t%3\t%4\t%5\t%6\t%7")
-                         .arg(screen->name())
-                         .arg(geometry.x())
-                         .arg(geometry.y())
-                         .arg(geometry.width())
-                         .arg(geometry.height())
-                         .arg(screen->devicePixelRatio())
-                         .arg(i));
-    }
-    return lines.join(QChar('\n'));
-}
-
 int spectacle_qt_recording_cursor_x()
 {
     return QCursor::pos().x();

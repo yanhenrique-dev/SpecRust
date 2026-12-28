@@ -24,7 +24,6 @@ void spectacle_qt_kpipewire_set_max_pending(std::size_t handle, std::int32_t fra
 bool spectacle_qt_kpipewire_is_recording_audio(std::size_t handle);
 
 // Ambiente e timer do runtime de gravação (QML).
-QString spectacle_qt_recording_screens_json();
 int spectacle_qt_recording_cursor_x();
 int spectacle_qt_recording_cursor_y();
 void spectacle_qt_recording_timer_start(std::size_t ownerAddress, std::int32_t interval_ms);

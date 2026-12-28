@@ -12,16 +12,15 @@ cola. Todo o C++ vive em `crates/spectacle-qt/cpp/`.
 
 | Arquivo | Linhas | O que faz | Por que ainda é C++ |
 |---|---:|---|---|
-| `core_factory.cpp/.h` | 1285+213 | Cria/registra `SpectacleCore`, `VideoPlatform`/`ImagePlatform` (QML singletons), `InlineMessageModel`, logging (`SPECTACLE_LOG`) e fiações de `QMetaObject`/`QTimer`. | Requer `QML_ELEMENT`/`QQmlEngine`/`QMetaObject` e macros de registro de tipos QML. |
-| `capture_window.cpp/.h` | 1726+295 | `CaptureWindow`: `QQuickView`/QWindow para overlay, diálogo e viewer; eventos de teclado/mouse; posicionamento multi-tela; `xdg_toplevel`. | `QQuickView`, `QWindow`, `QEvent`/`QKeyEvent` e `QQmlComponent` não são ligados pelo cxx-qt-lib. |
-| `export_shim.cpp/.h` | 1490+149 | Save/SaveAs/CopyImage/CopyPath, KIO remoto, KSystemClipboard, QPrinter/QPrintDialog, KNotification, Purpose, DnD, QR (Prison), abrir em apps (KService/KOpenWithDialog). | `QClipboard`, `QPrinter`, `QFileDialog`, KIO/KNotification/Purpose/Prison/KService não têm binding em `cxx-qt-lib`. |
-| `recording_shim.cpp/.h` | 793+65 | `KPipeWireRecord` (VP9/WebM, áudio do sistema/microfone), stream screencast e estado do recorder. | API C++ do KPipeWire (`setRecordSystemAudio`, `setOutput`, `start/stop`). |
+| `core_factory.cpp/.h` | 1265+205 | Cria/registra `SpectacleCore`, `VideoPlatform`/`ImagePlatform` (QML singletons), `InlineMessageModel`, logging (`SPECTACLE_LOG`) e fiações de `QMetaObject`/`QTimer`. | Requer `QML_ELEMENT`/`QQmlEngine`/`QMetaObject` e macros de registro de tipos QML. |
+| `capture_window.cpp/.h` | 1727+295 | `CaptureWindow`: `QQuickView`/QWindow para overlay, diálogo e viewer; eventos de teclado/mouse; posicionamento multi-tela; `xdg_toplevel`. | `QQuickView`, `QWindow`, `QEvent`/`QKeyEvent` e `QQmlComponent` não são ligados pelo cxx-qt-lib. |
+| `export_shim.cpp/.h` | 1476+148 | Save/SaveAs/CopyImage/CopyPath, KIO remoto, KSystemClipboard, QPrinter/QPrintDialog, KNotification, Purpose, DnD, QR (Prison), abrir em apps (KService/KOpenWithDialog). | `QClipboard`, `QPrinter`, `QFileDialog`, KIO/KNotification/Purpose/Prison/KService não têm binding em `cxx-qt-lib`. |
+| `recording_shim.cpp/.h` | 771+64 | `KPipeWireRecord` (VP9/WebM, áudio do sistema/microfone), stream screencast e estado do recorder. | API C++ do KPipeWire (`setRecordSystemAudio`, `setOutput`, `start/stop`). |
 | `ocr_shim.cpp/.h` | 800+56 | Worker Tesseract em thread persistente, timeout, catálogo de idiomas, notificação `ocrTextExtracted`, arquivo temporário e ação "Open in Text Editor" (KIO). | `tesseract::TessBaseAPI` e `KNotificationAction`. |
 | `annotation_shim.cpp/.h` | 640+65 | Ponte para KQuickImageEditor (`AnnotationDocument`, `AnnotationTool`, render/crop/sync) e diálogos de fonte/cor. | Classes C++ do KQuickImageEditor (`kquickimageeditor/annotationdocument.h`). |
-| `main_runtime.cpp` | 463 | Bootstrap do binário `spectacle`: `QApplication`, loop de eventos, janela de região/diálogo, `spectacle_qt_main_*`, `spectacle_qt_main_shutdown` (fecha CaptureWindows e encerra o worker OCR). | Ponto de entrada que precisa instanciar `QGuiApplication`/`QQuickView`. |
+| `main_runtime.cpp` | 441 | Bootstrap do binário `spectacle`: `QApplication`, loop de eventos, janela de região/diálogo, `spectacle_qt_main_*`, `spectacle_qt_main_shutdown` (fecha CaptureWindows e encerra o worker OCR). | Ponto de entrada que precisa instanciar `QGuiApplication`/`QQuickView`. |
+| `qt_ffi.cpp/.h` | 65+26 | Thunks mecânicos de binding (estilo cxx-qt-lib): `QLocale` por valor (`system`/`from_name`/`toString`/nomes), enumeração de `QScreen`, `platformName`, `devicePixelRatio` e `setDesktopFileName`. | cxx não mapeia retorno por valor de tipos opacos nem `QList<QScreen*>`; toda a lógica (parse das telas, união dos retângulos, JSON de gravação, formatação/idiomas, caminho de configuração) está em `src/qt_ffi.rs` e `src/screens.rs`. |
 | `menu_shim.cpp/.h` | 392+50 | `QMenu`/`QWidgetAction`/`QDoubleSpinBox` para menus ancorados em itens QML, propriedades Wayland de popup e menu de contexto de texto. | `QMenu`/`QWidgetAction` (Qt Widgets) não existem no cxx-qt-lib. |
-| `screens_shim.cpp/.h` | 51+13 | Enumera `QGuiApplication::screens()` (geometria, DPR), união lógica/plataforma das telas e `platformName()`. | `QScreen`/`QGuiApplication::screens()` não são ligados pelo cxx-qt-lib 0.10. |
-| `qlocale_shim.cpp/.h` | 21+13 | `QLocale::system().toString` para tokens de data/hora e nomes localizados de idiomas. | `QLocale` não é ligado pelo cxx-qt-lib 0.10. |
 | `selection_factory.cpp/.h` | 13+8 | Cria/destrói o QObject `Selection` (definido em Rust via cxx-qt) a partir do `SelectionEditor`. | cxx-qt 0.10 não oferece construtor Rust de QObject; o C++ instancia a classe gerada. |
 | `spectacle_debug.cpp/.h` | 3+7 | `Q_LOGGING_CATEGORY(SPECTACLE_LOG, "spectacle")`. | `QLoggingCategory` não é ligado pelo cxx-qt-lib 0.10. |
 
@@ -48,6 +47,18 @@ número de falhas (exit code). Todos rodam offscreen em `scripts/test_all.sh`
 - Todo o C++ foi movido de `crates/spectacle-qt/*.cpp|h` para
   `crates/spectacle-qt/cpp/`, deixando explícita a fronteira; o `build.rs` e as
   bridges `include!("spectacle-qt/cpp/...")` foram atualizados.
+- **`qlocale_shim` e `screens_shim` removidos:** a formatação localizada de
+  datas (`format_date_token`), os nomes de idioma (`locale_native_language_name`
+  / `locale_language_name`), o parse das telas, a união `logicalScreensRect`/
+  `platformUnifiedRect`, o `recording_screens_json` e o `config_path` passaram
+  para Rust (`src/qt_ffi.rs`, `src/screens.rs`, `src/config.rs`), com testes
+  unitários novos (`qr_message_text`, `screens::united`, `format_dpr`).
+- **`qr_message_text` (QR/HTML) migrado de `export_shim.cpp` para Rust**
+  (`export_manager.rs`): escape HTML + linkificação de URLs http/https/ftp/file
+  com `regex`, coberto por teste unitário e pelo `export_probe`.
+- **`spectacle_qt_main_set_desktop_file` e `spectacle_qt_main_capture`
+  migrados de `main_runtime.cpp` para `main_runtime.rs`** (o segundo agora usa
+  `eprintln!` com o mesmo formato de log).
 - `ocr_shim.cpp`: corrigida a ordem de destruição no encerramento do processo.
   O `Tesseract` mantém singletons globais (`Dict::GlobalDawgCache()` → caches
   de dawgs e `GlobalParams()`); antes, o worker OCR podia estar carregando
@@ -63,6 +74,14 @@ número de falhas (exit code). Todos rodam offscreen em `scripts/test_all.sh`
 - `scripts/` reorganizado em `scripts/qa/` (probes de comportamento) e
   `scripts/release/` (empacotamento/release), com `scripts/test_all.sh` como
   runner único de toda a suíte.
+
+### Estado após a rodada de `qt_ffi`
+
+- C++ restante: 20,7 mil linhas, das quais ~12,0 mil são harnesses de teste
+  (`*_selftest.cpp`); os shims de produção somam ~8,7 mil linhas.
+- Já em Rust: `qlocale`, `screens` (lista parse/união/JSON), `config_path`,
+  `qr_message_text`, `set_desktop_file`, log de `capture`, além de toda a
+  lógica de domínio/config/captura/exportação/OCR/anotação/gravação.
 
 ## Limites da migração restante
 

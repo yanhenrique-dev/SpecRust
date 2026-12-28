@@ -176,14 +176,6 @@ pub mod qobject {
         fn ocr_language_map(codes: &QStringList, names: &QStringList) -> QVariant;
     }
 
-    unsafe extern "C++" {
-        include!("spectacle-qt/cpp/qlocale_shim.h");
-        #[cxx_name = "qt_locale_native_language_name"]
-        fn locale_native_language_name(iso_code: &QString) -> QString;
-        #[cxx_name = "qt_locale_language_name"]
-        fn locale_language_name(iso_code: &QString) -> QString;
-    }
-
     #[qenum(VideoPlatform)]
     enum RecordingMode {
         NoRecordingModes,
@@ -1029,13 +1021,11 @@ fn compute_ocr_language_names(codes: &[String]) -> BTreeMap<String, String> {
         let display = spectacle_ocr::language_display_name(
             code,
             |iso| {
-                let q = QString::from(iso);
-                let value = String::from(&qobject::locale_native_language_name(&q));
+                let value = crate::qt_ffi::locale_native_language_name(iso);
                 (!value.is_empty()).then_some(value)
             },
             |iso| {
-                let q = QString::from(iso);
-                let value = String::from(&qobject::locale_language_name(&q));
+                let value = crate::qt_ffi::locale_language_name(iso);
                 (!value.is_empty()).then_some(value)
             },
         );

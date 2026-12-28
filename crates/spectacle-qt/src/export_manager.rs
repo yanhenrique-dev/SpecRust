@@ -7,11 +7,13 @@
 
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
+use std::sync::OnceLock;
 
 use chrono::{TimeZone, Utc};
 use cxx_qt::CxxQtType;
 use cxx_qt::casting::Upcast;
 use cxx_qt_lib::{QByteArray, QString, QStringList, QVariant};
+use regex::Regex;
 use spectacle_config::Settings;
 use spectacle_config::settings::{file_url_to_path, path_to_file_url};
 use spectacle_domain::ExportAction;
@@ -137,8 +139,6 @@ pub mod qobject {
         fn show_purpose_menu(owner: usize, url: &QString) -> bool;
         #[cxx_name = "spectacle_qt_export_scan_qr_async"]
         fn scan_qr_async(image: &QVariant, owner: usize);
-        #[cxx_name = "spectacle_qt_export_qr_message_text"]
-        fn qr_message_text(content: &QVariant) -> QString;
     }
 
     unsafe extern "C++" {
@@ -1945,8 +1945,7 @@ impl qobject::ExportManager {
     }
 
     pub fn qr_code_scanned(mut self: Pin<&mut Self>, content: &QVariant) {
-        let text = qobject::qr_message_text(content);
-        let text_string = String::from(&text);
+        let text_string = qr_message_text(content);
         {
             let object = self.as_ref();
             object.rust().push_inline_variant(
@@ -2003,5 +2002,71 @@ impl qobject::ExportManager {
         let label = QString::from(spectacle_record::recording_mode_label(mode));
         qobject::notify_recording(actions, save_url, &label, default_video_save_url);
         true
+    }
+}
+
+fn html_escape(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    for ch in input.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+/// Porta de `SpectacleCore.cpp`/`export_shim.cpp` (`qr_message_text`):
+/// string vira HTML escapado com URLs http/https/ftp/file linkificadas;
+/// qualquer outro tipo de conteúdo vira a mensagem de conteúdo binário.
+fn qr_message_text(content: &QVariant) -> String {
+    if content.type_name() == "QString" {
+        let text: QString = content.value_or_default::<QString>();
+        let text = String::from(&text);
+        let escaped = html_escape(&text);
+        static URL_RE: OnceLock<Regex> = OnceLock::new();
+        let re = URL_RE.get_or_init(|| {
+            Regex::new(r"(?i)(\b(https?|ftp|file)://[-A-Z0-9+&@#/%?=~_|!:,.;]*[-A-Z0-9+&@#/%=~_|])")
+                .expect("regex de URL do QR valida")
+        });
+        let linked = re.replace_all(&escaped, "<a href=\"$1\">$1</a>");
+        format!("<html>Code found: {linked}</html>")
+    } else {
+        "Found QR code with binary content.".to_string()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn qr_message_text_linkifies_urls_and_escapes_html() {
+        let content = QVariant::from(&QString::from(
+            "Veja https://example.org/a?b=1 e ftp://files.example.org/f.txt e file:///tmp/x.png <fim>",
+        ));
+        assert_eq!(
+            qr_message_text(&content),
+            "<html>Code found: Veja <a href=\"https://example.org/a?b=1\">https://example.org/a?b=1</a> e \
+             <a href=\"ftp://files.example.org/f.txt\">ftp://files.example.org/f.txt</a> e \
+             <a href=\"file:///tmp/x.png\">file:///tmp/x.png</a> &lt;fim&gt;</html>"
+        );
+    }
+
+    #[test]
+    fn qr_message_text_binary_and_plain_string() {
+        let binary = QVariant::from(&QByteArray::from(&[1u8, 2, 3][..]));
+        assert_eq!(
+            qr_message_text(&binary),
+            "Found QR code with binary content."
+        );
+        let plain = QVariant::from(&QString::from("sem links"));
+        assert_eq!(
+            qr_message_text(&plain),
+            "<html>Code found: sem links</html>"
+        );
     }
 }

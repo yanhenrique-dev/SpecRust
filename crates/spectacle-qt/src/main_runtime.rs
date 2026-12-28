@@ -15,19 +15,10 @@ pub mod qobject {
     }
     unsafe extern "C++" {
         include!("spectacle-qt/cpp/core_factory.h");
-        include!("spectacle-qt/cpp/screens_shim.h");
         #[cxx_name = "spectacle_qt_main_apply_platform_modes"]
         fn apply_platform_modes_raw(grab_modes: i32, shutter_modes: i32);
-        #[cxx_name = "spectacle_qt_platform_is_wayland"]
-        fn platform_is_wayland() -> bool;
-        #[cxx_name = "spectacle_qt_screen_entries"]
-        fn screen_entries_raw() -> QStringList;
-        #[cxx_name = "spectacle_qt_device_pixel_ratio"]
-        fn device_pixel_ratio_raw() -> f64;
         #[cxx_name = "spectacle_qt_main_set_no_notify"]
         fn set_no_notify_raw(no_notify: bool);
-        #[cxx_name = "spectacle_qt_main_set_desktop_file"]
-        fn set_desktop_file(desktop_file: &QString);
         #[cxx_name = "spectacle_qt_main_show_dialog"]
         fn show_dialog();
         #[cxx_name = "spectacle_qt_main_dialog_visible"]
@@ -92,15 +83,6 @@ pub mod qobject {
             output_url: &QString,
             start_mode: i32,
         ) -> bool;
-        #[cxx_name = "spectacle_qt_main_capture"]
-        fn capture(
-            grab_mode: i32,
-            delay_ms: i64,
-            include_pointer: bool,
-            include_decorations: bool,
-            include_shadow: bool,
-            start_mode: i32,
-        );
     }
 }
 
@@ -109,7 +91,7 @@ pub fn set_no_notify(no_notify: bool) {
 }
 
 pub fn set_desktop_file(name: &str) {
-    qobject::set_desktop_file(&QString::from(name));
+    crate::qt_ffi::set_desktop_file_name(name);
 }
 
 pub fn show_dialog() {
@@ -148,13 +130,9 @@ pub fn capture(
     include_shadow: bool,
     start_mode: i32,
 ) {
-    qobject::capture(
-        grab_mode,
-        delay_ms,
-        include_pointer,
-        include_decorations,
-        include_shadow,
-        start_mode,
+    eprintln!(
+        "SPECTACLE_MAIN_CAPTURE grab_mode= {} delay_ms= {} pointer= {} decorations= {} shadow= {} start_mode= {}",
+        grab_mode, delay_ms, include_pointer, include_decorations, include_shadow, start_mode
     );
 }
 
@@ -163,16 +141,15 @@ pub fn apply_platform_modes(grab_modes: i32, shutter_modes: i32) {
 }
 
 pub fn platform_is_wayland() -> bool {
-    qobject::platform_is_wayland()
+    crate::screens::platform_is_wayland()
 }
 
 pub fn screen_entries() -> Vec<String> {
-    let list = qobject::screen_entries_raw();
-    list.iter().map(|s| s.to_string()).collect()
+    crate::qt_ffi::screen_entries()
 }
 
 pub fn device_pixel_ratio() -> f64 {
-    qobject::device_pixel_ratio_raw()
+    crate::screens::device_pixel_ratio()
 }
 
 pub fn set_fake_recording(enabled: bool) {

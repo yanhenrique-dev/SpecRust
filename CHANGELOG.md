@@ -29,6 +29,12 @@
 
 - C++ reorganizado em `crates/spectacle-qt/cpp/` (cola Qt/KDE e harnesses de
   teste), com `build.rs` e bridges atualizados.
+- Migração C++ → Rust continuada com a ponte `qt_ffi` (`src/qt_ffi.rs` +
+  thunks mínimos `cpp/qt_ffi.cpp`): removidos `qlocale_shim.cpp/.h` e
+  `screens_shim.cpp/.h`; formatação localizada de datas, nomes de idiomas,
+  parse/união das telas, `recording_screens_json`, `config_path`, log de
+  captura e `qr_message_text` (escape HTML + links, com testes unitários)
+  agora vivem em Rust.
 - Scripts reorganizados em `scripts/qa/` (probes de comportamento) e
   `scripts/release/` (empacotamento, reproducibilidade, Flatpak, AppImage e
   cutover/rollback).

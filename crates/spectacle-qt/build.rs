@@ -82,13 +82,11 @@ fn main() {
     .qt_module("Concurrent")
     .qt_module("Widgets")
     .qt_module("Test")
-    .cpp_file("cpp/qlocale_shim.cpp")
     .cpp_file("cpp/selection_factory.cpp")
     .cpp_file("cpp/core_factory.cpp")
     .cpp_file(CppFile::from("cpp/capture_window.h"))
     .cpp_file("cpp/capture_window.cpp")
     .cpp_file("cpp/overlay_selftest.cpp")
-    .cpp_file("cpp/screens_shim.cpp")
     .cpp_file("cpp/menu_shim.cpp")
     .cpp_file("cpp/pages_selftest.cpp")
     .cpp_file("cpp/export_shim.cpp")
@@ -98,6 +96,7 @@ fn main() {
     .cpp_file("cpp/sys_selftest.cpp")
     .cpp_file("cpp/spectacle_debug.cpp")
     .cpp_file("cpp/main_runtime.cpp")
+    .cpp_file("cpp/qt_ffi.cpp")
     .cpp_file("cpp/annotation_shim.cpp")
     .cpp_file("cpp/annotation_selftest.cpp")
     .cpp_file("cpp/ocr_shim.cpp")
@@ -120,6 +119,7 @@ fn main() {
         "src/main_runtime.rs",
         "src/video_format_model.rs",
         "src/recording.rs",
+        "src/qt_ffi.rs",
     ]);
     // Flatpak/Ninja modules instalam em /app/lib (ou multilib) e /app/include.
     for dir in ["/app/lib", "/app/lib/x86_64-linux-gnu", "/app/lib64"] {

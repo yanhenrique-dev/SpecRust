@@ -47,7 +47,6 @@ pub mod ffi {
         fn spectacle_qt_kpipewire_set_max_pending(handle: usize, frames: i32);
         fn spectacle_qt_kpipewire_is_recording_audio(handle: usize) -> bool;
 
-        fn spectacle_qt_recording_screens_json() -> QString;
         fn spectacle_qt_recording_cursor_x() -> i32;
         fn spectacle_qt_recording_cursor_y() -> i32;
         fn spectacle_qt_recording_timer_start(owner: usize, interval_ms: i32);
@@ -162,7 +161,7 @@ pub fn load_environment() -> ((i32, i32), Vec<spectacle_record_kwin::ScreenInfo>
         ffi::spectacle_qt_recording_cursor_x(),
         ffi::spectacle_qt_recording_cursor_y(),
     );
-    let screens = String::from(&ffi::spectacle_qt_recording_screens_json());
+    let screens = crate::screens::recording_screens_json();
     (cursor, parse_screens(&screens))
 }
 

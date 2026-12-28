@@ -1,3 +1,4 @@
+#include "spectacle-qt/src/qt_ffi.cxx.h"
 #include "annotation_selftest.h"
 
 #include <QApplication>

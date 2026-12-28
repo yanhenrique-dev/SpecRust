@@ -124,7 +124,6 @@ bool spectacle_qt_export_open_with_dialog(const QString &url);
 bool spectacle_qt_export_qr_available();
 QVariant spectacle_qt_export_scan_qr_code(const QVariant &image);
 void spectacle_qt_export_scan_qr_async(const QVariant &image, std::size_t owner);
-QString spectacle_qt_export_qr_message_text(const QVariant &content);
 QVariant spectacle_qt_export_make_qr_code(const QVariant &content, int size);
 int spectacle_qt_export_qr_scan_count();
 

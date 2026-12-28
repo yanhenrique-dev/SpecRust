@@ -37,7 +37,7 @@
 #include "core_factory.h"
 #include "export_shim.h"
 #include "ocr_shim.h"
-#include "qlocale_shim.h"
+#include "spectacle-qt/src/qt_ffi.cxx.h"
 #include "recording_shim.h"
 
 namespace {
@@ -260,7 +260,7 @@ int spectacle_qt_i18n_selftest()
             settings->setProperty("captureDelay", 0.0);
             pump(4);
         }
-        const QString month = qt_format_date_token(0, QStringLiteral("MMMM"));
+        const QString month = spectacle_qt_format_date_token(0, QStringLiteral("MMMM"));
         check("locale_date_token_pt_BR",
               month.compare(QStringLiteral("janeiro"), Qt::CaseInsensitive) == 0, month);
 
