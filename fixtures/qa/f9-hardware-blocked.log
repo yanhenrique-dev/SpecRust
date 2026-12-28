@@ -7,3 +7,4 @@ virtual_kwin_multioutput=ok(/opt/kwin-master kwin 6.8.80, 2 saídas Virtual-0/Vi
 virtual_x11=ok(Xorg dummy 2 monitores LEFT/RIGHT 400x600, DPR 1.5; fixtures/qa/gpui-x11-probe.log)
 kwin_screenshot3_e2e=ok(/opt/kwin-master expõe org.kde.KWin.ScreenShot3 Version=1; captura real 960x300/480x300/640x200 via app Rust puro)
 physical_wayland_x11_multimonitor_dpr_audio=blocked(no physical GPU/audio/display session in this environment; requires hardware/manual QA)
+virtual_gpui_recording=ok(KWin 6.8.80 virtual 2 saidas DPR 1.5 + PipeWire virtual; VP9+Opus com audio sistema/microfone, MP4 e GIF; fixtures/qa/gpui-record-probe.log)

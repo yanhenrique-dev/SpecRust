@@ -484,7 +484,7 @@ pub fn fake_frame(width: u32, height: u32, seed: u8) -> CaptureFrame {
     }
 }
 
-fn frame_from_image(
+pub(crate) fn frame_from_image(
     image: CapturedImage,
     backend: &'static str,
 ) -> Result<CaptureFrame, CaptureError> {
@@ -698,6 +698,83 @@ pub fn capture(
         ImagePlatform::Null => Err(CaptureError::CaptureFailed(
             "No capture backend available".to_string(),
         )),
+    }
+}
+
+/// Mantém um backend conectado para capturar quadros consecutivos (gravação).
+pub struct FrameGrabber {
+    platform: ImagePlatform,
+    is_x11: bool,
+    screens: Vec<ScreenInfo>,
+    options: CaptureOptions,
+    kwin: Option<KWinBackend>,
+    xcb: Option<XcbBackend>,
+}
+
+impl FrameGrabber {
+    pub fn new(
+        include_pointer: bool,
+        include_decorations: bool,
+        include_shadow: bool,
+    ) -> Result<Self, CaptureError> {
+        let runtime = detect_runtime_platform();
+        let screens = runtime_screens(runtime.is_x11);
+        let options = CaptureOptions {
+            include_cursor: include_pointer,
+            include_decorations,
+            include_shadow,
+            native_size: true,
+        };
+        let kwin = if matches!(runtime.platform, ImagePlatform::KWin) {
+            Some(KWinBackend::connect()?)
+        } else {
+            None
+        };
+        let xcb = if matches!(runtime.platform, ImagePlatform::Xcb) {
+            Some(XcbBackend::connect()?)
+        } else {
+            None
+        };
+        Ok(Self {
+            platform: runtime.platform,
+            is_x11: runtime.is_x11,
+            screens,
+            options,
+            kwin,
+            xcb,
+        })
+    }
+
+    /// Captura o workspace inteiro com o backend já conectado.
+    pub fn grab_workspace(&mut self) -> Result<CaptureFrame, CaptureError> {
+        match self.platform {
+            ImagePlatform::KWin => {
+                let backend = self.kwin.as_ref().ok_or_else(|| {
+                    CaptureError::CaptureFailed("KWin indisponível para gravação".into())
+                })?;
+                capture_kwin_frame(
+                    backend,
+                    GRAB_ALL_SCREENS,
+                    &self.options,
+                    &self.screens,
+                    self.is_x11,
+                )
+            }
+            ImagePlatform::Xcb => {
+                let backend = self.xcb.as_ref().ok_or_else(|| {
+                    CaptureError::CaptureFailed("XCB indisponível para gravação".into())
+                })?;
+                let mut image = backend.capture_workspace(&self.options)?;
+                let dpr = device_pixel_ratio();
+                if dpr > 0.0 && (dpr - 1.0).abs() > f64::EPSILON {
+                    image.scale = dpr;
+                }
+                frame_from_image(image, "xcb")
+            }
+            ImagePlatform::Null => Err(CaptureError::CaptureFailed(
+                "nenhum backend de captura disponível para gravação".into(),
+            )),
+        }
     }
 }
 

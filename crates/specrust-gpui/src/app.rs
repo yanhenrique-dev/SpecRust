@@ -14,13 +14,14 @@ use gpui::{
 };
 use gpui_platform::application;
 use specrust_config::{ClipboardGroup, Settings};
-use specrust_domain::CaptureMode;
+use specrust_domain::{CaptureMode, RecordingMode, VideoFormat};
 
 use crate::annotate::{self, DEFAULT_STROKE_WIDTH, ShapeTool};
 use crate::capture::{self, CaptureFrame, RuntimePlatform, grab_mode_for_capture_mode};
 use crate::config as app_config;
 use crate::export;
 use crate::i18n;
+use crate::record::{self, DEFAULT_FPS, RecordConfig, RecordingHandle};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AutoCapturePolicy {
@@ -54,6 +55,10 @@ pub enum Startup {
     AutoCapture {
         grab_mode: i32,
         policy: AutoCapturePolicy,
+    },
+    Record {
+        mode: RecordingMode,
+        output: Option<String>,
     },
     EditExisting(PathBuf),
 }
@@ -131,6 +136,9 @@ enum SettingToggle {
     IncludeDecorations,
     IncludeShadow,
     QuitAfterSave,
+    VideoSystemAudio,
+    VideoMicrophone,
+    VideoIncludePointer,
 }
 
 impl SettingToggle {
@@ -142,6 +150,9 @@ impl SettingToggle {
             SettingToggle::IncludeDecorations => "Incluir decorações",
             SettingToggle::IncludeShadow => "Incluir sombra",
             SettingToggle::QuitAfterSave => "Sair após salvar/copiar",
+            SettingToggle::VideoSystemAudio => "Áudio do sistema na gravação",
+            SettingToggle::VideoMicrophone => "Microfone na gravação",
+            SettingToggle::VideoIncludePointer => "Ponteiro na gravação",
         }
     }
 
@@ -153,6 +164,9 @@ impl SettingToggle {
             SettingToggle::IncludeDecorations => "setting-include-decorations",
             SettingToggle::IncludeShadow => "setting-include-shadow",
             SettingToggle::QuitAfterSave => "setting-quit-after-save",
+            SettingToggle::VideoSystemAudio => "setting-video-system-audio",
+            SettingToggle::VideoMicrophone => "setting-video-microphone",
+            SettingToggle::VideoIncludePointer => "setting-video-pointer",
         }
     }
 }
@@ -186,6 +200,30 @@ fn next_capture_mode(current: CaptureMode) -> CaptureMode {
         .position(|mode| *mode == current)
         .unwrap_or(0);
     CAPTURE_MODES[(position + 1) % CAPTURE_MODES.len()]
+}
+
+const VIDEO_FORMATS: [VideoFormat; 4] = [
+    VideoFormat::WebmVp9,
+    VideoFormat::Mp4H264,
+    VideoFormat::WebP,
+    VideoFormat::Gif,
+];
+
+fn next_video_format(current: VideoFormat) -> VideoFormat {
+    let position = VIDEO_FORMATS
+        .iter()
+        .position(|format| *format == current)
+        .unwrap_or(0);
+    VIDEO_FORMATS[(position + 1) % VIDEO_FORMATS.len()]
+}
+
+fn video_format_label(format: VideoFormat) -> &'static str {
+    match format {
+        VideoFormat::WebmVp9 => "WebM (VP9/Opus)",
+        VideoFormat::Mp4H264 => "MP4 (H.264/AAC)",
+        VideoFormat::WebP => "WebP animado",
+        VideoFormat::Gif => "GIF",
+    }
 }
 
 fn next_image_format(current: &str) -> &'static str {
@@ -222,6 +260,8 @@ pub struct SpecRustApp {
     region_pending: bool,
     ocr_available: Vec<String>,
     pending_policy: Option<AutoCapturePolicy>,
+    recording: Option<RecordingHandle>,
+    recording_finalizing: bool,
 }
 
 fn displayed_image_rect(
@@ -314,12 +354,17 @@ impl SpecRustApp {
             region_pending: false,
             ocr_available: crate::ocr::available_languages(None),
             pending_policy: None,
+            recording: None,
+            recording_finalizing: false,
         };
         match startup {
             Startup::Dialog => {}
             Startup::AutoCapture { grab_mode, policy } => {
                 app.pending_policy = Some(policy);
                 app.do_capture(grab_mode);
+            }
+            Startup::Record { mode, output } => {
+                app.begin_recording(mode, output);
             }
             Startup::EditExisting(path) => match export::load_image_file(&path) {
                 Ok(loaded) => {
@@ -481,6 +526,91 @@ impl SpecRustApp {
         }
     }
 
+    fn begin_recording(&mut self, mode: RecordingMode, output: Option<String>) {
+        if self.recording.is_some() || self.recording_finalizing {
+            return;
+        }
+        let (output_path, format) =
+            match record::resolve_video_output(&self.settings, output.as_deref()) {
+                Ok(resolved) => resolved,
+                Err(error) => {
+                    self.status = None;
+                    self.error = Some(format!("Falha ao preparar gravação: {error}"));
+                    return;
+                }
+            };
+        let config = RecordConfig {
+            mode,
+            output_path: output_path.clone(),
+            format,
+            fps: DEFAULT_FPS,
+            include_pointer: self.settings.gui.video_include_pointer,
+            include_decorations: true,
+            include_shadow: true,
+            record_system_audio: self.settings.gui.video_record_system_audio,
+            record_microphone: self.settings.gui.video_record_microphone,
+        };
+        match record::start_recording(config) {
+            Ok(handle) => {
+                self.recording = Some(handle);
+                self.error = None;
+                self.status = Some(format!("Gravando em {}…", output_path.display()));
+                let _ = crate::notifications::notify(
+                    "Gravação iniciada",
+                    &format!("Gravando em {}", output_path.display()),
+                );
+            }
+            Err(error) => {
+                self.status = None;
+                self.error = Some(format!("Falha ao iniciar gravação: {error}"));
+            }
+        }
+    }
+
+    fn on_toggle_recording(
+        &mut self,
+        _: &ClickEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(handle) = self.recording.take() {
+            self.recording_finalizing = true;
+            self.status = Some("Finalizando gravação…".to_string());
+            cx.notify();
+            cx.spawn(async move |this, cx| {
+                let result = cx
+                    .background_executor()
+                    .spawn(async move { handle.stop_and_wait() })
+                    .await;
+                let _ = this.update(cx, |app, cx| {
+                    app.recording_finalizing = false;
+                    match result {
+                        Ok(path) => {
+                            app.error = None;
+                            app.status = Some(format!("Vídeo salvo em {}", path.display()));
+                            let _ = crate::notifications::notify(
+                                "Gravação salva",
+                                &format!("Salvo em {}", path.display()),
+                            );
+                        }
+                        Err(error) => {
+                            app.status = None;
+                            app.error = Some(format!("Falha ao finalizar gravação: {error}"));
+                        }
+                    }
+                    cx.notify();
+                });
+            })
+            .detach();
+        } else if self.recording_finalizing {
+            self.status = Some("Aguarde a gravação finalizar…".to_string());
+            cx.notify();
+        } else {
+            self.begin_recording(RecordingMode::Screen, None);
+            cx.notify();
+        }
+    }
+
     fn on_capture(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
         let mode = grab_mode_for_capture_mode(self.settings.gui.capture_mode);
         self.do_capture(mode);
@@ -591,6 +721,20 @@ impl SpecRustApp {
         );
     }
 
+    fn on_cycle_video_format(
+        &mut self,
+        _: &ClickEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let next = next_video_format(self.settings.video_save.preferred_video_format);
+        self.apply_settings_update(
+            |settings| settings.video_save.preferred_video_format = next,
+            format!("Formato de vídeo: {}", video_format_label(next)),
+            cx,
+        );
+    }
+
     fn on_toggle_setting(
         &mut self,
         toggle: SettingToggle,
@@ -605,6 +749,9 @@ impl SpecRustApp {
             SettingToggle::IncludeDecorations => !self.settings.gui.include_decorations,
             SettingToggle::IncludeShadow => !self.settings.gui.include_shadow,
             SettingToggle::QuitAfterSave => !self.settings.gui.quit_after_save_copy_export,
+            SettingToggle::VideoSystemAudio => !self.settings.gui.video_record_system_audio,
+            SettingToggle::VideoMicrophone => !self.settings.gui.video_record_microphone,
+            SettingToggle::VideoIncludePointer => !self.settings.gui.video_include_pointer,
         };
         self.apply_settings_update(
             |settings| match toggle {
@@ -614,6 +761,9 @@ impl SpecRustApp {
                 SettingToggle::IncludeDecorations => settings.gui.include_decorations = value,
                 SettingToggle::IncludeShadow => settings.gui.include_shadow = value,
                 SettingToggle::QuitAfterSave => settings.gui.quit_after_save_copy_export = value,
+                SettingToggle::VideoSystemAudio => settings.gui.video_record_system_audio = value,
+                SettingToggle::VideoMicrophone => settings.gui.video_record_microphone = value,
+                SettingToggle::VideoIncludePointer => settings.gui.video_include_pointer = value,
             },
             format!(
                 "{}: {}",
@@ -1211,6 +1361,29 @@ impl SpecRustApp {
                     )
                     .child(
                         div()
+                            .id("launch-record")
+                            .px_4()
+                            .py_2()
+                            .rounded_md()
+                            .bg(if self.recording.is_some() {
+                                rgb(0x991b1b)
+                            } else {
+                                rgb(0x2a2f38)
+                            })
+                            .text_color(rgb(0xe8eaed))
+                            .cursor_pointer()
+                            .hover(|style| style.bg(rgb(0x3a414d)))
+                            .on_click(cx.listener(Self::on_toggle_recording))
+                            .child(if self.recording.is_some() {
+                                "Parar gravação"
+                            } else if self.recording_finalizing {
+                                "Finalizando…"
+                            } else {
+                                "Gravar tela"
+                            }),
+                    )
+                    .child(
+                        div()
                             .id("launch-settings")
                             .px_4()
                             .py_2()
@@ -1585,6 +1758,13 @@ impl SpecRustApp {
                         cx,
                         Self::on_cycle_image_format,
                     ))
+                    .child(self.clickable_setting_row(
+                        "Formato de vídeo",
+                        "setting-video-format",
+                        video_format_label(settings.video_save.preferred_video_format).to_string(),
+                        cx,
+                        Self::on_cycle_video_format,
+                    ))
                     .children(static_rows.into_iter().map(|(label, value)| {
                         div()
                             .flex()
@@ -1626,6 +1806,21 @@ impl SpecRustApp {
                     .child(self.setting_toggle_row(
                         SettingToggle::QuitAfterSave,
                         settings.gui.quit_after_save_copy_export,
+                        cx,
+                    ))
+                    .child(self.setting_toggle_row(
+                        SettingToggle::VideoSystemAudio,
+                        settings.gui.video_record_system_audio,
+                        cx,
+                    ))
+                    .child(self.setting_toggle_row(
+                        SettingToggle::VideoMicrophone,
+                        settings.gui.video_record_microphone,
+                        cx,
+                    ))
+                    .child(self.setting_toggle_row(
+                        SettingToggle::VideoIncludePointer,
+                        settings.gui.video_include_pointer,
                         cx,
                     ))
                     .child(
@@ -1786,6 +1981,12 @@ mod tests {
         assert_eq!(next_image_format(".WebP"), "gif");
         assert_eq!(next_image_format("desconhecido"), "png");
         assert_eq!(next_image_format("ico"), "png");
+        assert_eq!(
+            next_video_format(VideoFormat::WebmVp9),
+            VideoFormat::Mp4H264
+        );
+        assert_eq!(next_video_format(VideoFormat::Gif), VideoFormat::WebmVp9);
+        assert_eq!(video_format_label(VideoFormat::WebP), "WebP animado");
     }
 
     #[test]

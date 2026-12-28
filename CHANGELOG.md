@@ -40,6 +40,17 @@
   externo (`xdg-open`); salvar/copiar respeitam `quitAfterSaveCopyExport` e
   `closeAfterOcr`. O visualizador registra `SPECRUST_MAIN_CAPTURE_RESULT ...
   viewer=true` para probes E2E.
+- **Gravação de tela no app GPUI (Rust puro + FFmpeg):** novo `record.rs` com
+  `FrameGrabber` mantendo o backend KWin ScreenShot3/XCB conectado e alimentando
+  o FFmpeg via stdin `rawvideo` RGBA; formatos WebM VP9/Opus, MP4 H264/AAC, GIF
+  e WebP animado; áudio do sistema (`<sink>.monitor`) e microfone via `pactl` +
+  entrada `pulse` do FFmpeg (com `-shortest`). A GUI ganhou botão
+  Gravar/Parar, configurações de formato/áudio/ponteiro e `--record screen`
+  abre a janela já gravando; gravação em segundo plano e modos janela/região
+  retornam erro explícito. Probe `scripts/qa/gpui_record_probe.sh` valida em
+  KWin 6.8.80 virtual (2 saídas, DPR 1.5, ScreenShot3 real) + PipeWire virtual:
+  VP9+Opus 960x300/48kHz stereo com áudio do sistema (tom 440 Hz) e microfone
+  (tom 880 Hz, RMS/peak conferidos), MP4 H264 e GIF.
 - **Resolução de CLI/plano no app GPUI:** `main.rs` passa a usar
   `specrust_cli::resolve_with_paths`/`export_actions` (mesma precedência de
   modos, atraso `-d`, ponteiro/decorações/sombra, `-c/--copy-image`,

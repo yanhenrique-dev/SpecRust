@@ -32,9 +32,10 @@ implementa o app em Rust puro + GPUI (sem Qt/C++/CMake): CLI, config
 exportação local, visualizador com anotações/recorte/desfazer, seleção de
 região, OCR via Tesseract CLI (cópia automática para a área de transferência,
 notificação e abertura em editor), cópia de imagem, configurações editáveis e
-notificações desktop. A gravação de vídeo e as integrações finais (bandeja,
-impressão/QR/Purpose e atalhos globais) ainda estão sendo portadas para o app
-GPUI. Probes do app GPUI: `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`,
+notificações desktop e gravação de tela/workspace com FFmpeg (WebM VP9/Opus,
+MP4 H264/AAC, GIF, WebP) e áudio do sistema/microfone via PipeWire/PulseAudio.
+As integrações finais (bandeja, impressão/QR/Purpose, atalhos globais, D-Bus e
+gravação de janela/região) ainda estão sendo portadas para o app GPUI. Probes do app GPUI: `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`,
 `gpui_x11_probe.sh` e `scripts/release/appimage_gpui_probe.sh`.
 
 A captura
@@ -225,7 +226,7 @@ Scripts individuais:
 | `scripts/release/package_probe.sh` | Destroot, tarball determinístico, `.deb`, `makepkg` Arch e manifesto. |
 | `scripts/release/release_probe.sh` / `scripts/release/reproducible_build.sh` | SBOM, checksums, smoke X11/offscreen e build reproduzível. |
 | `scripts/release/cutover_probe.sh` / `rollback_probe.sh` | Coexistência/rollback do pacote Arch `specrust` com pacman real. |
-| `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`, `gpui_x11_probe.sh` | Smoke do app Rust puro/GPUI e E2E KWin ScreenShot3 (2 saídas, DPR 1.5) e X11 Xorg dummy (2 monitores, DPR 1.5); grupo `gpui` do `test_all.sh` agrega tudo com o AppImage GPUI. |
+| `scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh`, `gpui_x11_probe.sh`, `gpui_record_probe.sh` | Smoke do app Rust puro/GPUI, E2E KWin ScreenShot3 (2 saídas, DPR 1.5), X11 Xorg dummy (2 monitores, DPR 1.5) e gravação VP9/Opus com áudio do sistema/microfone em KWin+PipeWire virtuais; grupo `gpui` do `test_all.sh` agrega tudo com o AppImage GPUI. |
 
 Logs das últimas execuções ficam em `fixtures/qa/`. O workflow
 `.github/workflows/ci.yml` roda `fmt`, `clippy`, `cargo test --workspace
@@ -262,9 +263,9 @@ AppImage, SBOM e checksums em tags `v*`. A fronteira C++/Rust está descrita em
   6.8.x usa automaticamente o fallback `ScreenShot2`.
 - O `.deb` não embute Qt/KF6; para sistemas sem essas bibliotecas prefira o
   AppImage.
-- O app GPUI em migração ainda não grava vídeo nem integra bandeja, atalhos
-  globais, impressão/QR/Purpose; use o app Qt/QML para esses fluxos até a
-  paridade.
+- O app GPUI em migração grava a tela/workspace (gravador de janela/região,
+  bandeja, atalhos globais, D-Bus/instância única e impressão/QR/Purpose ainda
+  não foram portados); use o app Qt/QML para esses fluxos até a paridade.
 - O QA em hardware físico (multi-monitor real, DPR fracionário de painel e placa
   de áudio física) deve ser repetido em uma máquina com GPU/áudio reais; o
   ambiente virtual cobre Wayland com 2 saídas, X11 com 2 monitores e áudio via

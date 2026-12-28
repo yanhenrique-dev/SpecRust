@@ -1,0 +1,41 @@
+GPUI recording probe — 2026-12-28T14:10:09Z
+probe=63e5f9d29f7e401e119510c0c9b4a63a084011d31856e9d96dfd1f51afb5b355 kwin=kwin 6.8.80
+audio_sink=specrust_sink audio_source=specrust_mic
+screenshot3_dbus=(<uint32 1>,)
+RECORD_GPUI_EVENT started path=/tmp/gpui-rec.BrjAWy/home/videos/sys.webm format=WebmVp9 fps=8 system_audio=true microphone=false
+RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.BrjAWy/home/videos/sys.webm format=WebmVp9 bytes=36274 fps=8 system_audio=true microphone=false
+index=0
+codec_name=vp9
+codec_type=video
+width=960
+height=300
+index=1
+codec_name=opus
+codec_type=audio
+sample_rate=48000
+channels=2
+sys_audio_samples=106560 peak=2915 rms=1772
+system_audio_recording=ok video=sys.webm model=VP9+Opus
+RECORD_GPUI_EVENT started path=/tmp/gpui-rec.BrjAWy/home/videos/mic.webm format=WebmVp9 fps=8 system_audio=false microphone=true
+RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.BrjAWy/home/videos/mic.webm format=WebmVp9 bytes=44309 fps=8 system_audio=false microphone=true
+index=0
+codec_name=vp9
+codec_type=video
+width=960
+height=300
+index=1
+codec_name=opus
+codec_type=audio
+sample_rate=48000
+channels=2
+mic_audio_samples=100800 peak=12164 rms=8502
+microphone_recording=ok video=mic.webm model=VP9+Opus
+RECORD_GPUI_EVENT started path=/tmp/gpui-rec.BrjAWy/home/videos/clip.mp4 format=Mp4H264 fps=8 system_audio=false microphone=false
+RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.BrjAWy/home/videos/clip.mp4 format=Mp4H264 bytes=2426 fps=8 system_audio=false microphone=false
+codec_name=h264
+width=960
+height=300
+RECORD_GPUI_EVENT started path=/tmp/gpui-rec.BrjAWy/home/videos/clip.gif format=Gif fps=8 system_audio=false microphone=false
+RECORD_GPUI_RESULT ok=true path=/tmp/gpui-rec.BrjAWy/home/videos/clip.gif format=Gif bytes=1920 fps=8 system_audio=false microphone=false
+formats_mp4_gif=ok
+gpui_record_probe=ok

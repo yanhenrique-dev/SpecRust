@@ -36,7 +36,9 @@ fn notify_unless_silent(plan: &ActivationPlan, title: &str, body: &str) {
 
 fn run_background(settings: &Settings, plan: &ActivationPlan) -> ExitCode {
     if plan.action == ActionKind::RecordVideo {
-        eprintln!("specrust-gpui: gravação de tela ainda não está disponível no app GPUI");
+        eprintln!(
+            "specrust-gpui: gravação em segundo plano não é suportada; use --record screen na janela do app"
+        );
         return ExitCode::from(1);
     }
     if plan.action == ActionKind::Quit {
@@ -121,10 +123,19 @@ fn run_gui_mode(settings: &Settings, plan: &ActivationPlan) -> ExitCode {
     let startup = match plan.action {
         ActionKind::Quit => return ExitCode::from(1),
         ActionKind::RecordVideo => {
-            eprintln!(
-                "specrust-gpui: gravação de tela ainda não está disponível no app GPUI (use o app Qt/QML nesta fase)"
-            );
-            return ExitCode::from(1);
+            if plan.start_mode == StartMode::Background {
+                eprintln!(
+                    "specrust-gpui: gravação em segundo plano não é suportada; use a janela do app (--record screen sem --background)"
+                );
+                return ExitCode::from(1);
+            }
+            let mode = plan
+                .recording_mode
+                .unwrap_or(specrust_domain::RecordingMode::Screen);
+            Startup::Record {
+                mode,
+                output: plan.output.clone(),
+            }
         }
         ActionKind::DbusOnly => {
             eprintln!("specrust-gpui: modo D-Bus/instância única ainda não suportado no app GPUI");

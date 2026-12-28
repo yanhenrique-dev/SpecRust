@@ -30,3 +30,4 @@ specrust-capture-kwin = { path = "../specrust-capture-kwin" }
 specrust-capture-xcb = { path = "../specrust-capture-xcb" }
 specrust-export = { path = "../specrust-export" }
 specrust-ocr = { path = "../specrust-ocr" }
+specrust-record = { path = "../specrust-record" }
