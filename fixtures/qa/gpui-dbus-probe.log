@@ -1,5 +1,5 @@
-GPUI D-Bus probe — 2026-12-28T14:46:24Z
-binary=bfc1f3fc5fde2c8de0bc200aca3a91346c605fa13cb393a167ada06469574c89
+GPUI D-Bus probe — 2026-12-28T14:48:14Z
+binary=1f790cca4b5dfffe93d785616b8bc182459d730924ce4fce9fac88f6b4063563
 primary_registered=org.specrust.SpecRust
 dbus_method_fullscreen=ok viewer=true
 single_instance_forward=ok saved=PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced primary_captures=2

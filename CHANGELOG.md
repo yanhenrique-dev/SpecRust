@@ -16,6 +16,12 @@ bandeja, atalhos globais e impressão/QR/Purpose ficam para as próximas etapas.
 
 ### Adicionado
 
+- **Ferramentas de anotação restantes no app GPUI:** `annotate.rs` ganhou mão
+  livre (`draw_polyline`), desfoque de caixa separável (`blur_region`, raio 8) e
+  pixelado por blocos (`pixelate_region`, bloco 12), com testes unitários de
+  pixels preservando o exterior da região editada; o visualizador ganhou as
+  três ferramentas na barra (com prévia do traço livre) e desfazer reaproveita
+  o histórico existente. Texto/número continuam pendentes.
 - **Gravação de região no app GPUI:** `RecordConfig.crop` recorta cada quadro do
   workspace (KWin ScreenShot3/XCB) antes do FFmpeg, mantendo dimensões fixas
   (redimensiona se necessário); `--record region` e o botão "Gravar região"

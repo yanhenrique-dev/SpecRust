@@ -8,9 +8,9 @@ use std::time::Duration;
 
 use gpui::{
     App, AppContext, Bounds, ClickEvent, Context, FontWeight, ImageSource, IntoElement,
-    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ObjectFit, Pixels, Point, Render,
-    RenderImage, Styled, StyledImage, Window, WindowBounds, WindowOptions, canvas, div, img, point,
-    prelude::*, px, quad, rgb, size,
+    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ObjectFit, PathBuilder, Pixels,
+    Point, Render, RenderImage, Styled, StyledImage, Window, WindowBounds, WindowOptions, canvas,
+    div, img, point, prelude::*, px, quad, rgb, size,
 };
 use gpui_platform::application;
 use specrust_app::{AppActor, AppCommand};
@@ -18,7 +18,7 @@ use specrust_config::{ClipboardGroup, Settings};
 use specrust_domain::{CaptureMode, RecordingMode, VideoFormat};
 use specrust_ipc::{IpcEvent, ServiceHandle};
 
-use crate::annotate::{self, DEFAULT_STROKE_WIDTH, ShapeTool};
+use crate::annotate::{self, DEFAULT_STROKE_COLOR, DEFAULT_STROKE_WIDTH, ShapeTool};
 use crate::capture::{self, CaptureFrame, RuntimePlatform, grab_mode_for_capture_mode};
 use crate::config as app_config;
 use crate::export;
@@ -83,10 +83,13 @@ enum EditorTool {
     Line,
     Arrow,
     Highlighter,
+    Freehand,
+    Blur,
+    Pixelate,
 }
 
 impl EditorTool {
-    const ALL: [EditorTool; 7] = [
+    const ALL: [EditorTool; 10] = [
         EditorTool::None,
         EditorTool::Crop,
         EditorTool::Rectangle,
@@ -94,6 +97,9 @@ impl EditorTool {
         EditorTool::Line,
         EditorTool::Arrow,
         EditorTool::Highlighter,
+        EditorTool::Freehand,
+        EditorTool::Blur,
+        EditorTool::Pixelate,
     ];
 
     fn label(self) -> &'static str {
@@ -105,6 +111,9 @@ impl EditorTool {
             EditorTool::Line => "Linha",
             EditorTool::Arrow => "Seta",
             EditorTool::Highlighter => "Marca-texto",
+            EditorTool::Freehand => "Mão livre",
+            EditorTool::Blur => "Desfoque",
+            EditorTool::Pixelate => "Pixelado",
         }
     }
 
@@ -117,6 +126,9 @@ impl EditorTool {
             EditorTool::Line => "editor-tool-line",
             EditorTool::Arrow => "editor-tool-arrow",
             EditorTool::Highlighter => "editor-tool-highlighter",
+            EditorTool::Freehand => "editor-tool-freehand",
+            EditorTool::Blur => "editor-tool-blur",
+            EditorTool::Pixelate => "editor-tool-pixelate",
         }
     }
 
@@ -127,7 +139,9 @@ impl EditorTool {
             EditorTool::Line => ShapeTool::Line,
             EditorTool::Arrow => ShapeTool::Arrow,
             EditorTool::Highlighter => ShapeTool::Highlighter,
-            EditorTool::None | EditorTool::Crop => return None,
+            EditorTool::Blur => ShapeTool::Blur,
+            EditorTool::Pixelate => ShapeTool::Pixelate,
+            EditorTool::None | EditorTool::Crop | EditorTool::Freehand => return None,
         })
     }
 }
@@ -259,6 +273,7 @@ pub struct SpecRustApp {
     editor_tool: EditorTool,
     drag_start: Option<(f64, f64)>,
     drag_current: Option<(f64, f64)>,
+    drag_points: Vec<(f64, f64)>,
     history: Vec<DisplayedImage>,
     stage_bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
     region_pending: bool,
@@ -360,6 +375,7 @@ impl SpecRustApp {
             editor_tool: EditorTool::None,
             drag_start: None,
             drag_current: None,
+            drag_points: Vec::new(),
             history: Vec::new(),
             stage_bounds: Rc::new(Cell::new(None)),
             region_pending: false,
@@ -577,6 +593,7 @@ impl SpecRustApp {
                     self.history.clear();
                     self.drag_start = None;
                     self.drag_current = None;
+                    self.drag_points.clear();
                     self.region_pending = grab_mode == capture::GRAB_REGION;
                     self.editor_tool = if self.region_pending {
                         EditorTool::Crop
@@ -858,6 +875,7 @@ impl SpecRustApp {
         self.editor_tool = EditorTool::None;
         self.drag_start = None;
         self.drag_current = None;
+        self.drag_points.clear();
         self.history.clear();
         self.record_region_pending = false;
         self.record_region_output = None;
@@ -879,6 +897,7 @@ impl SpecRustApp {
         }
         self.drag_start = None;
         self.drag_current = None;
+        self.drag_points.clear();
     }
 
     fn apply_settings_update(
@@ -1038,6 +1057,7 @@ impl SpecRustApp {
         }
         self.drag_start = None;
         self.drag_current = None;
+        self.drag_points.clear();
         cx.notify();
     }
 
@@ -1071,6 +1091,8 @@ impl SpecRustApp {
         };
         self.drag_start = Some(image_point);
         self.drag_current = Some(image_point);
+        self.drag_points.clear();
+        self.drag_points.push(image_point);
         cx.notify();
     }
 
@@ -1095,6 +1117,16 @@ impl SpecRustApp {
         if let Some(image_point) = window_to_image(event.position, stage, image.width, image.height)
         {
             self.drag_current = Some(image_point);
+            if self.editor_tool == EditorTool::Freehand {
+                let should_push = self.drag_points.last().is_none_or(|last| {
+                    let dx = image_point.0 - last.0;
+                    let dy = image_point.1 - last.1;
+                    dx * dx + dy * dy >= 4.0
+                });
+                if should_push {
+                    self.drag_points.push(image_point);
+                }
+            }
             cx.notify();
         }
     }
@@ -1119,6 +1151,7 @@ impl SpecRustApp {
     }
 
     fn commit_editor_drag(&mut self) {
+        let points = std::mem::take(&mut self.drag_points);
         let (Some(start), Some(end)) = (self.drag_start.take(), self.drag_current.take()) else {
             return;
         };
@@ -1126,7 +1159,10 @@ impl SpecRustApp {
         if tool == EditorTool::None {
             return;
         }
-        if (end.0 - start.0).abs() < 1.0 && (end.1 - start.1).abs() < 1.0 {
+        if tool != EditorTool::Freehand
+            && (end.0 - start.0).abs() < 1.0
+            && (end.1 - start.1).abs() < 1.0
+        {
             return;
         }
         let Some((width, height, title, current_rgba)) = self.image.as_ref().map(|image| {
@@ -1139,6 +1175,37 @@ impl SpecRustApp {
         }) else {
             return;
         };
+        if tool == EditorTool::Freehand {
+            if points.len() < 2 {
+                return;
+            }
+            let mut rgba = current_rgba;
+            annotate::draw_polyline(
+                &mut rgba,
+                width,
+                height,
+                &points,
+                DEFAULT_STROKE_COLOR,
+                DEFAULT_STROKE_WIDTH,
+            );
+            match render_image_from_rgba(width, height, &rgba) {
+                Ok(render) => {
+                    self.push_history();
+                    self.image = Some(DisplayedImage {
+                        width,
+                        height,
+                        rgba,
+                        render,
+                        title,
+                    });
+                    self.ocr_text = None;
+                    self.error = None;
+                    self.status = Some(format!("Anotação aplicada: {}", tool.label()));
+                }
+                Err(error) => self.error = Some(error),
+            }
+            return;
+        }
         if tool == EditorTool::Crop {
             let (x, y, region_width, region_height) = annotate::normalize_drag(start, end);
             let crop_bounds =
@@ -1659,6 +1726,12 @@ impl SpecRustApp {
         };
         let drag_start = self.drag_start;
         let drag_current = self.drag_current;
+        let preview_freehand = self.editor_tool == EditorTool::Freehand;
+        let drag_points = if preview_freehand {
+            self.drag_points.clone()
+        } else {
+            Vec::new()
+        };
         let bounds_slot = self.stage_bounds.clone();
         let stage = div()
             .id("image-stage")
@@ -1680,7 +1753,27 @@ impl SpecRustApp {
                         bounds_slot.set(Some(bounds));
                     },
                     move |bounds, _, window, _| {
-                        if let (Some(start), Some(current)) = (drag_start, drag_current) {
+                        if preview_freehand {
+                            if drag_points.len() >= 2 {
+                                let mut builder = PathBuilder::stroke(px(4.0));
+                                for (index, image_point) in drag_points.iter().enumerate() {
+                                    let window_point = image_to_window(
+                                        *image_point,
+                                        bounds,
+                                        image_width,
+                                        image_height,
+                                    );
+                                    if index == 0 {
+                                        builder.move_to(window_point);
+                                    } else {
+                                        builder.line_to(window_point);
+                                    }
+                                }
+                                if let Ok(path) = builder.build() {
+                                    window.paint_path(path, rgb(0x60a5fa));
+                                }
+                            }
+                        } else if let (Some(start), Some(current)) = (drag_start, drag_current) {
                             let a = image_to_window(start, bounds, image_width, image_height);
                             let b = image_to_window(current, bounds, image_width, image_height);
                             let left = a.x.min(b.x);
@@ -1710,6 +1803,7 @@ impl SpecRustApp {
             .flex()
             .flex_row()
             .items_center()
+            .flex_wrap()
             .gap_2()
             .px_4()
             .py_2()
@@ -1729,7 +1823,7 @@ impl SpecRustApp {
                     } else {
                         rgb(0x232832)
                     })
-                    .text_sm()
+                    .text_xs()
                     .cursor_pointer()
                     .hover(|style| style.bg(rgb(0x334155)))
                     .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {

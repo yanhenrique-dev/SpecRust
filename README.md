@@ -27,7 +27,8 @@ Por ser um rebrand completo, pode conviver com o pacote C++ `spectacle`.
 O núcleo é escrito em Rust. O crate `crates/specrust-gpui` é o app principal
 (Rust puro + GPUI, sem Qt/C++/CMake): CLI, config `specrustrc`, i18n gettext
 `.mo`, captura KWin/XCB/Wayland (ScreenShot3 real), exportação local,
-visualizador com anotações/recorte/desfazer, seleção de região, OCR via
+visualizador com anotações (retângulo, elipse, linha, seta, marca-texto, mão
+livre, desfoque, pixelado), recorte e desfazer, seleção de região, OCR via
 Tesseract CLI (cópia automática para a área de transferência, notificação e
 abertura em editor), cópia de imagem, configurações editáveis, notificações
 desktop, D-Bus/instância única (`org.specrust.SpecRust`, `KDBusService` e

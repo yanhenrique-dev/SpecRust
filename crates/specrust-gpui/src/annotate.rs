@@ -9,11 +9,15 @@ pub enum ShapeTool {
     Line,
     Arrow,
     Highlighter,
+    Blur,
+    Pixelate,
 }
 
 pub const DEFAULT_STROKE_COLOR: [u8; 4] = [255, 59, 48, 255];
 pub const DEFAULT_HIGHLIGHTER_COLOR: [u8; 4] = [255, 235, 59, 110];
 pub const DEFAULT_STROKE_WIDTH: f64 = 4.0;
+pub const DEFAULT_BLUR_RADIUS: u32 = 8;
+pub const DEFAULT_PIXELATE_BLOCK: u32 = 12;
 
 fn blend_pixel(
     rgba: &mut [u8],
@@ -169,6 +173,158 @@ pub fn draw_arrow(
     }
 }
 
+/// Desenha um traço livre ligando os pontos em sequência (mão livre).
+pub fn draw_polyline(
+    rgba: &mut [u8],
+    width: u32,
+    height: u32,
+    points: &[(f64, f64)],
+    color: [u8; 4],
+    stroke_width: f64,
+) {
+    if points.len() < 2 {
+        return;
+    }
+    for pair in points.windows(2) {
+        draw_segment(rgba, width, height, pair[0], pair[1], color, stroke_width);
+    }
+}
+
+/// Aplica desfoque de caixa separável (horizontal + vertical) na região.
+pub fn blur_region(
+    rgba: &mut [u8],
+    width: u32,
+    height: u32,
+    start: (f64, f64),
+    end: (f64, f64),
+    radius: u32,
+) {
+    if width == 0 || height == 0 || rgba.len() < (width * height * 4) as usize {
+        return;
+    }
+    let (x0, y0, region_w, region_h) = normalize_drag(start, end);
+    let Some((left, top, w, h)) = crop_rect_bounds(width, height, x0, y0, region_w, region_h)
+    else {
+        return;
+    };
+    let radius = radius.max(1) as i64;
+    let w_usize = w as usize;
+    let h_usize = h as usize;
+    let mut source = vec![0u8; w_usize * h_usize * 4];
+    for row in 0..h_usize {
+        let src_start = (((top as usize + row) * width as usize) + left as usize) * 4;
+        let dst_start = row * w_usize * 4;
+        source[dst_start..dst_start + w_usize * 4]
+            .copy_from_slice(&rgba[src_start..src_start + w_usize * 4]);
+    }
+    let mut temp = vec![0u8; source.len()];
+    let horizontal_window = (radius * 2 + 1) as usize;
+    for row in 0..h_usize {
+        let mut sums = [0i64; 4];
+        let row_start = row * w_usize * 4;
+        for dx in -(radius as isize)..=(radius as isize) {
+            let sx = dx.clamp(0, w as isize - 1) as usize;
+            let idx = row_start + sx * 4;
+            for channel in 0..4 {
+                sums[channel] += source[idx + channel] as i64;
+            }
+        }
+        for col in 0..w_usize {
+            let dst_idx = row_start + col * 4;
+            for channel in 0..4 {
+                temp[dst_idx + channel] = (sums[channel] / horizontal_window as i64) as u8;
+            }
+            let remove_x = (col as isize - radius as isize).clamp(0, w as isize - 1) as usize;
+            let add_x = (col as isize + radius as isize + 1).clamp(0, w as isize - 1) as usize;
+            let remove_idx = row_start + remove_x * 4;
+            let add_idx = row_start + add_x * 4;
+            for channel in 0..4 {
+                sums[channel] +=
+                    source[add_idx + channel] as i64 - source[remove_idx + channel] as i64;
+            }
+        }
+    }
+    for col in 0..w_usize {
+        let mut sums = [0i64; 4];
+        for dy in -(radius as isize)..=(radius as isize) {
+            let sy = dy.clamp(0, h as isize - 1) as usize;
+            let idx = sy * w_usize * 4 + col * 4;
+            for channel in 0..4 {
+                sums[channel] += temp[idx + channel] as i64;
+            }
+        }
+        for row in 0..h_usize {
+            let dst_start = (((top as usize + row) * width as usize) + left as usize) * 4 + col * 4;
+            for channel in 0..4 {
+                rgba[dst_start + channel] = (sums[channel] / horizontal_window as i64) as u8;
+            }
+            let remove_y = (row as isize - radius as isize).clamp(0, h as isize - 1) as usize;
+            let add_y = (row as isize + radius as isize + 1).clamp(0, h as isize - 1) as usize;
+            let remove_idx = remove_y * w_usize * 4 + col * 4;
+            let add_idx = add_y * w_usize * 4 + col * 4;
+            for channel in 0..4 {
+                sums[channel] += temp[add_idx + channel] as i64 - temp[remove_idx + channel] as i64;
+            }
+        }
+    }
+}
+
+/// Pixeliza a região em blocos de `block_size` pixels (média por bloco).
+pub fn pixelate_region(
+    rgba: &mut [u8],
+    width: u32,
+    height: u32,
+    start: (f64, f64),
+    end: (f64, f64),
+    block_size: u32,
+) {
+    if width == 0 || height == 0 || rgba.len() < (width * height * 4) as usize {
+        return;
+    }
+    let (x0, y0, region_w, region_h) = normalize_drag(start, end);
+    let Some((left, top, w, h)) = crop_rect_bounds(width, height, x0, y0, region_w, region_h)
+    else {
+        return;
+    };
+    let block = block_size.max(1);
+    let mut block_y = 0;
+    while block_y < h {
+        let height_px = block.min(h - block_y);
+        let mut block_x = 0;
+        while block_x < w {
+            let width_px = block.min(w - block_x);
+            let mut sums = [0i64; 4];
+            let count = (width_px * height_px) as i64;
+            for dy in 0..height_px {
+                let row = top + block_y + dy;
+                for dx in 0..width_px {
+                    let col = left + block_x + dx;
+                    let idx = ((row * width + col) * 4) as usize;
+                    for channel in 0..4 {
+                        sums[channel] += rgba[idx + channel] as i64;
+                    }
+                }
+            }
+            let average = [
+                (sums[0] / count) as u8,
+                (sums[1] / count) as u8,
+                (sums[2] / count) as u8,
+                (sums[3] / count) as u8,
+            ];
+            for dy in 0..height_px {
+                let row = top + block_y + dy;
+                for dx in 0..width_px {
+                    let col = left + block_x + dx;
+                    let idx = ((row * width + col) * 4) as usize;
+                    rgba[idx..idx + 4].copy_from_slice(&average);
+                }
+            }
+            block_x += block;
+        }
+        block_y += block;
+    }
+}
+
 /// Aplica a ferramenta escolhida diretamente no buffer RGBA.
 pub fn apply_shape(
     rgba: &mut [u8],
@@ -199,6 +355,12 @@ pub fn apply_shape(
         }
         ShapeTool::Highlighter => {
             draw_segment(rgba, width, height, start, end, color, stroke);
+        }
+        ShapeTool::Blur => {
+            blur_region(rgba, width, height, start, end, DEFAULT_BLUR_RADIUS);
+        }
+        ShapeTool::Pixelate => {
+            pixelate_region(rgba, width, height, start, end, DEFAULT_PIXELATE_BLOCK);
         }
     }
 }
@@ -400,6 +562,79 @@ mod tests {
         );
         assert_eq!(crop_rect_bounds(100, 80, 150.0, 0.0, 10.0, 10.0), None);
         assert_eq!(crop_rect_bounds(100, 80, 0.0, 0.0, 0.0, 10.0), None);
+    }
+
+    #[test]
+    fn freehand_draws_segments_along_points() {
+        let width = 64;
+        let height = 64;
+        let mut rgba = solid(width, height, [0, 0, 0, 255]);
+        draw_polyline(
+            &mut rgba,
+            width,
+            height,
+            &[(4.0, 4.0), (30.0, 4.0), (30.0, 40.0)],
+            DEFAULT_STROKE_COLOR,
+            4.0,
+        );
+        assert_eq!(pixel(&rgba, width, 16, 4), [255, 59, 48, 255]);
+        assert_eq!(pixel(&rgba, width, 30, 20), [255, 59, 48, 255]);
+        assert_eq!(pixel(&rgba, width, 10, 30), [0, 0, 0, 255]);
+    }
+
+    #[test]
+    fn blur_region_smooths_inside_and_keeps_outside() {
+        let width = 32;
+        let height = 32;
+        let mut rgba = solid(width, height, [0, 0, 0, 255]);
+        // Metade esquerda branca, direita preta dentro da região 8..24.
+        for y in 0..height {
+            for x in 8..16 {
+                let idx = ((y * width + x) * 4) as usize;
+                rgba[idx..idx + 4].copy_from_slice(&[255, 255, 255, 255]);
+            }
+        }
+        blur_region(&mut rgba, width, height, (8.0, 8.0), (24.0, 24.0), 2);
+        let inside_edge = pixel(&rgba, width, 16, 16);
+        assert!(
+            inside_edge[0] > 20 && inside_edge[0] < 235,
+            "borda deveria suavizar: {inside_edge:?}"
+        );
+        // Fora da região permanece intacto.
+        assert_eq!(pixel(&rgba, width, 2, 2), [0, 0, 0, 255]);
+        assert_eq!(pixel(&rgba, width, 30, 2), [0, 0, 0, 255]);
+        assert_eq!(pixel(&rgba, width, 10, 2), [255, 255, 255, 255]);
+    }
+
+    #[test]
+    fn pixelate_region_averages_blocks_and_keeps_outside() {
+        let width = 48;
+        let height = 48;
+        let mut rgba = solid(width, height, [0, 0, 0, 255]);
+        for y in 0..height {
+            for x in 0..width {
+                if x < 12 && y < 12 {
+                    let idx = ((y * width + x) * 4) as usize;
+                    rgba[idx..idx + 4].copy_from_slice(&[200, 100, 50, 255]);
+                }
+            }
+        }
+        pixelate_region(&mut rgba, width, height, (0.0, 0.0), (24.0, 24.0), 12);
+        // Bloco 0..12 continha só (200,100,50); bloco 12..24 era preto.
+        assert_eq!(pixel(&rgba, width, 5, 5), [200, 100, 50, 255]);
+        assert_eq!(pixel(&rgba, width, 20, 20), [0, 0, 0, 255]);
+        // Bloco misto: metade colorida/metade preta em 0..12 x? usar novo teste simples.
+        let mut mixed = solid(24, 24, [0, 0, 0, 255]);
+        for y in 0..12 {
+            for x in 0..6 {
+                let idx = ((y * 24 + x) * 4) as usize;
+                mixed[idx..idx + 4].copy_from_slice(&[200, 100, 50, 255]);
+            }
+        }
+        pixelate_region(&mut mixed, 24, 24, (0.0, 0.0), (12.0, 12.0), 12);
+        let avg = pixel(&mixed, 24, 0, 0);
+        assert_eq!(avg, [100, 50, 25, 255]);
+        assert_eq!(pixel(&mixed, 24, 20, 20), [0, 0, 0, 255]);
     }
 
     #[test]
