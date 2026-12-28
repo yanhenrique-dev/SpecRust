@@ -28,6 +28,12 @@
   limites, antialias e composição alfa) integrado ao visualizador com barra de
   ferramentas, arraste na imagem com pré-visualização e desfazer (20 níveis);
   salvar/OCR usam a imagem editada e o OCR é limpo ao editar.
+- **Configurações editáveis e região no app GPUI:** página de configurações
+  passa a alternar modo de captura, formato preferido, salvar automaticamente,
+  fechar após OCR, ponteiro/decorações/sombra, sair após salvar e idiomas OCR
+  (chips com os idiomas do Tesseract, até 4), persistindo em `specrustrc` via
+  `specrust-config`. O modo "Região retangular" (botão no lançamento e
+  `--region`) captura a tela e abre o recorte interativo no visualizador.
 
 ## [3.0.0] — 2026-12-28 (base Spectacle 6.8.80)
 

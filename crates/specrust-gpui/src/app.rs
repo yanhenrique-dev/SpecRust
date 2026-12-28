@@ -93,6 +93,79 @@ impl EditorTool {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SettingToggle {
+    AutoSaveImage,
+    CloseAfterOcr,
+    IncludePointer,
+    IncludeDecorations,
+    IncludeShadow,
+    QuitAfterSave,
+}
+
+impl SettingToggle {
+    fn label(self) -> &'static str {
+        match self {
+            SettingToggle::AutoSaveImage => "Salvar automaticamente",
+            SettingToggle::CloseAfterOcr => "Fechar após OCR",
+            SettingToggle::IncludePointer => "Incluir ponteiro",
+            SettingToggle::IncludeDecorations => "Incluir decorações",
+            SettingToggle::IncludeShadow => "Incluir sombra",
+            SettingToggle::QuitAfterSave => "Sair após salvar/copiar",
+        }
+    }
+
+    fn id(self) -> &'static str {
+        match self {
+            SettingToggle::AutoSaveImage => "setting-auto-save",
+            SettingToggle::CloseAfterOcr => "setting-close-after-ocr",
+            SettingToggle::IncludePointer => "setting-include-pointer",
+            SettingToggle::IncludeDecorations => "setting-include-decorations",
+            SettingToggle::IncludeShadow => "setting-include-shadow",
+            SettingToggle::QuitAfterSave => "setting-quit-after-save",
+        }
+    }
+}
+
+const CAPTURE_MODES: [CaptureMode; 7] = [
+    CaptureMode::RectangularRegion,
+    CaptureMode::AllScreens,
+    CaptureMode::AllScreensScaled,
+    CaptureMode::CurrentScreen,
+    CaptureMode::ActiveWindow,
+    CaptureMode::WindowUnderCursor,
+    CaptureMode::FullScreen,
+];
+
+const IMAGE_FORMATS: [&str; 7] = ["png", "jpeg", "webp", "gif", "bmp", "tiff", "ico"];
+
+fn capture_mode_label(mode: CaptureMode) -> &'static str {
+    match mode {
+        CaptureMode::RectangularRegion => "Região retangular",
+        CaptureMode::AllScreens | CaptureMode::FullScreen => "Todas as telas",
+        CaptureMode::AllScreensScaled => "Todas as telas (escalada)",
+        CaptureMode::CurrentScreen => "Tela atual",
+        CaptureMode::ActiveWindow => "Janela ativa",
+        CaptureMode::WindowUnderCursor => "Janela sob o cursor",
+    }
+}
+
+fn next_capture_mode(current: CaptureMode) -> CaptureMode {
+    let position = CAPTURE_MODES
+        .iter()
+        .position(|mode| *mode == current)
+        .unwrap_or(0);
+    CAPTURE_MODES[(position + 1) % CAPTURE_MODES.len()]
+}
+
+fn next_image_format(current: &str) -> &'static str {
+    let current = current.trim().trim_start_matches('.').to_ascii_lowercase();
+    match IMAGE_FORMATS.iter().position(|format| *format == current) {
+        Some(position) => IMAGE_FORMATS[(position + 1) % IMAGE_FORMATS.len()],
+        None => "png",
+    }
+}
+
 #[derive(Clone)]
 struct DisplayedImage {
     width: u32,
@@ -116,6 +189,8 @@ pub struct SpecRustApp {
     drag_current: Option<(f64, f64)>,
     history: Vec<DisplayedImage>,
     stage_bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
+    region_pending: bool,
+    ocr_available: Vec<String>,
 }
 
 fn displayed_image_rect(
@@ -205,6 +280,8 @@ impl SpecRustApp {
             drag_current: None,
             history: Vec::new(),
             stage_bounds: Rc::new(Cell::new(None)),
+            region_pending: false,
+            ocr_available: crate::ocr::available_languages(None),
         };
         match startup {
             Startup::Dialog => {}
@@ -257,13 +334,22 @@ impl SpecRustApp {
                     self.ocr_text = None;
                     self.ocr_running = false;
                     self.history.clear();
-                    self.editor_tool = EditorTool::None;
                     self.drag_start = None;
                     self.drag_current = None;
-                    self.status = Some(format!(
-                        "Capturado via {} ({}x{} @ {}x)",
-                        frame.backend, frame.width, frame.height, frame.scale
-                    ));
+                    self.region_pending = grab_mode == capture::GRAB_REGION;
+                    self.editor_tool = if self.region_pending {
+                        EditorTool::Crop
+                    } else {
+                        EditorTool::None
+                    };
+                    self.status = Some(if self.region_pending {
+                        "Arraste na captura para selecionar a região".to_string()
+                    } else {
+                        format!(
+                            "Capturado via {} ({}x{} @ {}x)",
+                            frame.backend, frame.width, frame.height, frame.scale
+                        )
+                    });
                 }
                 Err(error) => self.error = Some(error),
             },
@@ -284,6 +370,11 @@ impl SpecRustApp {
         cx: &mut Context<Self>,
     ) {
         self.do_capture(capture::GRAB_ALL_SCREENS);
+        cx.notify();
+    }
+
+    fn on_capture_region(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        self.do_capture(capture::GRAB_REGION);
         cx.notify();
     }
 
@@ -321,8 +412,126 @@ impl SpecRustApp {
         } else {
             tool
         };
+        if self.editor_tool != EditorTool::Crop {
+            self.region_pending = false;
+        }
         self.drag_start = None;
         self.drag_current = None;
+    }
+
+    fn apply_settings_update(
+        &mut self,
+        mutate: impl FnOnce(&mut Settings),
+        success_message: String,
+        cx: &mut Context<Self>,
+    ) {
+        match app_config::update_settings(mutate) {
+            Ok(settings) => {
+                self.settings = settings;
+                self.error = None;
+                self.status = Some(success_message);
+            }
+            Err(error) => {
+                self.status = None;
+                self.error = Some(format!("Falha ao salvar configuração: {error}"));
+            }
+        }
+        cx.notify();
+    }
+
+    fn on_cycle_capture_mode(
+        &mut self,
+        _: &ClickEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let next = next_capture_mode(self.settings.gui.capture_mode);
+        self.apply_settings_update(
+            |settings| settings.gui.capture_mode = next,
+            format!("Modo de captura: {}", capture_mode_label(next)),
+            cx,
+        );
+    }
+
+    fn on_cycle_image_format(
+        &mut self,
+        _: &ClickEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let next = next_image_format(&self.settings.image_save.preferred_image_format);
+        self.apply_settings_update(
+            |settings| settings.image_save.preferred_image_format = next.to_string(),
+            format!("Formato preferido: {next}"),
+            cx,
+        );
+    }
+
+    fn on_toggle_setting(
+        &mut self,
+        toggle: SettingToggle,
+        _: &ClickEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let value = match toggle {
+            SettingToggle::AutoSaveImage => !self.settings.general.auto_save_image,
+            SettingToggle::CloseAfterOcr => !self.settings.general.close_after_ocr,
+            SettingToggle::IncludePointer => !self.settings.gui.include_pointer,
+            SettingToggle::IncludeDecorations => !self.settings.gui.include_decorations,
+            SettingToggle::IncludeShadow => !self.settings.gui.include_shadow,
+            SettingToggle::QuitAfterSave => !self.settings.gui.quit_after_save_copy_export,
+        };
+        self.apply_settings_update(
+            |settings| match toggle {
+                SettingToggle::AutoSaveImage => settings.general.auto_save_image = value,
+                SettingToggle::CloseAfterOcr => settings.general.close_after_ocr = value,
+                SettingToggle::IncludePointer => settings.gui.include_pointer = value,
+                SettingToggle::IncludeDecorations => settings.gui.include_decorations = value,
+                SettingToggle::IncludeShadow => settings.gui.include_shadow = value,
+                SettingToggle::QuitAfterSave => settings.gui.quit_after_save_copy_export = value,
+            },
+            format!(
+                "{}: {}",
+                toggle.label(),
+                if value { "ativado" } else { "desativado" }
+            ),
+            cx,
+        );
+    }
+
+    fn on_toggle_ocr_language(
+        &mut self,
+        language: String,
+        _: &ClickEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let current = self.settings.general.ocr_languages.clone();
+        let mut languages = current.clone();
+        if let Some(index) = languages.iter().position(|code| code == &language) {
+            if languages.len() > 1 {
+                languages.remove(index);
+            }
+        } else if languages.len() < specrust_ocr::MAX_OCR_LANGUAGES {
+            languages.push(language);
+        }
+        let available = if self.ocr_available.is_empty() {
+            current.clone()
+        } else {
+            self.ocr_available.clone()
+        };
+        let validated = specrust_ocr::validate_languages(&languages, &available);
+        let final_languages = if validated.is_empty() {
+            current
+        } else {
+            validated
+        };
+        self.apply_settings_update(
+            |settings| settings.general.ocr_languages = final_languages.clone(),
+            format!("Idiomas OCR: {}", final_languages.join(", ")),
+            cx,
+        );
     }
 
     fn on_editor_tool_click(
@@ -474,7 +683,13 @@ impl SpecRustApp {
                     });
                     self.ocr_text = None;
                     self.error = None;
-                    self.status = Some(format!("Recortado para {new_width}×{new_height}"));
+                    if self.region_pending {
+                        self.region_pending = false;
+                        self.editor_tool = EditorTool::None;
+                        self.status = Some(format!("Região capturada: {new_width}×{new_height}"));
+                    } else {
+                        self.status = Some(format!("Recortado para {new_width}×{new_height}"));
+                    }
                 }
                 Err(error) => self.error = Some(error),
             }
@@ -693,14 +908,7 @@ impl SpecRustApp {
             .map(|backend| format!("KWin {backend}"))
             .unwrap_or_else(|| self.platform.platform.class_name().to_string());
         let mode = self.settings.gui.capture_mode;
-        let mode_label = match mode {
-            CaptureMode::RectangularRegion => "Região retangular",
-            CaptureMode::AllScreens | CaptureMode::FullScreen => "Todas as telas",
-            CaptureMode::AllScreensScaled => "Todas as telas (escalada)",
-            CaptureMode::CurrentScreen => "Tela atual",
-            CaptureMode::ActiveWindow => "Janela ativa",
-            CaptureMode::WindowUnderCursor => "Janela sob o cursor",
-        };
+        let mode_label = capture_mode_label(mode);
         div()
             .size_full()
             .flex()
@@ -762,6 +970,18 @@ impl SpecRustApp {
                     .flex()
                     .flex_row()
                     .gap_3()
+                    .child(
+                        div()
+                            .id("launch-region")
+                            .px_4()
+                            .py_2()
+                            .rounded_md()
+                            .bg(rgb(0x2a2f38))
+                            .cursor_pointer()
+                            .hover(|style| style.bg(rgb(0x3a414d)))
+                            .on_click(cx.listener(Self::on_capture_region))
+                            .child("Região retangular"),
+                    )
                     .child(
                         div()
                             .id("launch-settings")
@@ -973,35 +1193,101 @@ impl SpecRustApp {
             })
     }
 
+    fn setting_toggle_row(
+        &self,
+        toggle: SettingToggle,
+        value: bool,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .justify_between()
+            .gap_6()
+            .border_b_1()
+            .border_color(rgb(0x252a33))
+            .pb_2()
+            .child(
+                div()
+                    .text_sm()
+                    .text_color(rgb(0x9aa0a6))
+                    .child(toggle.label()),
+            )
+            .child(
+                div()
+                    .id(toggle.id())
+                    .px_3()
+                    .py_1()
+                    .rounded_md()
+                    .bg(if value { rgb(0x1f6f43) } else { rgb(0x2a2f38) })
+                    .text_sm()
+                    .cursor_pointer()
+                    .hover(|style| style.bg(rgb(0x3a414d)))
+                    .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
+                        this.on_toggle_setting(toggle, event, window, cx);
+                    }))
+                    .child(if value { "Ativado" } else { "Desativado" }),
+            )
+    }
+
+    fn clickable_setting_row(
+        &self,
+        label: &'static str,
+        id: &'static str,
+        value: String,
+        cx: &mut Context<Self>,
+        handler: fn(&mut Self, &ClickEvent, &mut Window, &mut Context<Self>),
+    ) -> impl IntoElement {
+        div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .justify_between()
+            .gap_6()
+            .border_b_1()
+            .border_color(rgb(0x252a33))
+            .pb_2()
+            .child(div().text_sm().text_color(rgb(0x9aa0a6)).child(label))
+            .child(
+                div()
+                    .id(id)
+                    .px_3()
+                    .py_1()
+                    .rounded_md()
+                    .bg(rgb(0x2a2f38))
+                    .text_sm()
+                    .cursor_pointer()
+                    .hover(|style| style.bg(rgb(0x3a414d)))
+                    .on_click(cx.listener(handler))
+                    .child(format!("{value} ▸")),
+            )
+    }
+
     fn settings_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let settings = &self.settings;
-        let rows = vec![
-            (
-                "Modo de captura",
-                format!("{:?}", settings.gui.capture_mode),
-            ),
+        let mode = settings.gui.capture_mode;
+        let format_value = settings.image_save.preferred_image_format.clone();
+        let ocr_languages = settings.general.ocr_languages.clone();
+        let mut chip_languages = self.ocr_available.clone();
+        for code in &ocr_languages {
+            if !chip_languages.iter().any(|available| available == code) {
+                chip_languages.push(code.clone());
+            }
+        }
+        let static_rows = vec![
             (
                 "Local de salvamento",
                 settings.image_save.image_save_location.clone(),
-            ),
-            (
-                "Formato preferido",
-                settings.image_save.preferred_image_format.clone(),
             ),
             (
                 "Template de nome",
                 settings.image_save.image_filename_template.clone(),
             ),
             (
-                "Salvar automaticamente",
-                settings.general.auto_save_image.to_string(),
+                "Qualidade de compressão",
+                settings.image_save.image_compression_quality.to_string(),
             ),
-            ("Incluir ponteiro", settings.gui.include_pointer.to_string()),
-            (
-                "Incluir decorações",
-                settings.gui.include_decorations.to_string(),
-            ),
-            ("Idiomas OCR", settings.general.ocr_languages.join(", ")),
         ];
         div()
             .size_full()
@@ -1034,29 +1320,125 @@ impl SpecRustApp {
                             .child(i18n::tr("Back")),
                     ),
             )
+            .child(div().text_xs().text_color(rgb(0x9aa0a6)).child(format!(
+                "Arquivo: {} • clique nos valores para alterar e salvar",
+                app_config::config_path().display()
+            )))
             .child(
                 div()
-                    .text_xs()
-                    .text_color(rgb(0x9aa0a6))
-                    .child(format!("Arquivo: {}", app_config::config_path().display())),
-            )
-            .child(
-                div()
+                    .id("settings-scroll")
+                    .flex_1()
+                    .overflow_y_scroll()
                     .flex()
                     .flex_col()
                     .gap_2()
-                    .children(rows.into_iter().map(|(label, value)| {
+                    .child(self.clickable_setting_row(
+                        "Modo de captura",
+                        "setting-capture-mode",
+                        capture_mode_label(mode).to_string(),
+                        cx,
+                        Self::on_cycle_capture_mode,
+                    ))
+                    .child(self.clickable_setting_row(
+                        "Formato preferido",
+                        "setting-image-format",
+                        format_value,
+                        cx,
+                        Self::on_cycle_image_format,
+                    ))
+                    .children(static_rows.into_iter().map(|(label, value)| {
                         div()
                             .flex()
                             .flex_row()
+                            .items_center()
                             .justify_between()
                             .gap_6()
                             .border_b_1()
                             .border_color(rgb(0x252a33))
-                            .pb_1()
+                            .pb_2()
                             .child(div().text_sm().text_color(rgb(0x9aa0a6)).child(label))
                             .child(div().text_sm().child(value))
-                    })),
+                    }))
+                    .child(self.setting_toggle_row(
+                        SettingToggle::AutoSaveImage,
+                        settings.general.auto_save_image,
+                        cx,
+                    ))
+                    .child(self.setting_toggle_row(
+                        SettingToggle::CloseAfterOcr,
+                        settings.general.close_after_ocr,
+                        cx,
+                    ))
+                    .child(self.setting_toggle_row(
+                        SettingToggle::IncludePointer,
+                        settings.gui.include_pointer,
+                        cx,
+                    ))
+                    .child(self.setting_toggle_row(
+                        SettingToggle::IncludeDecorations,
+                        settings.gui.include_decorations,
+                        cx,
+                    ))
+                    .child(self.setting_toggle_row(
+                        SettingToggle::IncludeShadow,
+                        settings.gui.include_shadow,
+                        cx,
+                    ))
+                    .child(self.setting_toggle_row(
+                        SettingToggle::QuitAfterSave,
+                        settings.gui.quit_after_save_copy_export,
+                        cx,
+                    ))
+                    .child(
+                        div()
+                            .pt_1()
+                            .text_sm()
+                            .text_color(rgb(0x9aa0a6))
+                            .child(format!(
+                                "Idiomas OCR (máx. {}): {}",
+                                specrust_ocr::MAX_OCR_LANGUAGES,
+                                if ocr_languages.is_empty() {
+                                    "automático".to_string()
+                                } else {
+                                    ocr_languages.join(", ")
+                                }
+                            )),
+                    )
+                    .when(self.ocr_available.is_empty(), |element| {
+                        element.child(div().text_xs().text_color(rgb(0xf28b82)).child(
+                            "Tesseract não detectado; instale tesseract-ocr e os dados de idioma.",
+                        ))
+                    })
+                    .child(div().flex().flex_row().flex_wrap().gap_2().children(
+                        chip_languages.into_iter().map(|code| {
+                            let selected = ocr_languages.iter().any(|current| current == &code);
+                            let click_code = code.clone();
+                            div()
+                                .id(format!("setting-ocr-{code}"))
+                                .px_3()
+                                .py_1()
+                                .rounded_md()
+                                .bg(if selected {
+                                    rgb(0x2563eb)
+                                } else {
+                                    rgb(0x2a2f38)
+                                })
+                                .text_sm()
+                                .cursor_pointer()
+                                .hover(|style| style.bg(rgb(0x3a414d)))
+                                .on_click(cx.listener(
+                                    move |this, event: &ClickEvent, window, cx| {
+                                        this.on_toggle_ocr_language(
+                                            click_code.clone(),
+                                            event,
+                                            window,
+                                            cx,
+                                        );
+                                    },
+                                ))
+                                .child(code)
+                        }),
+                    )),
             )
     }
 }
@@ -1145,4 +1527,41 @@ pub fn run_gui(startup: Startup, probe_timeout_ms: Option<u64>) {
             .detach();
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cycles_capture_modes_and_image_formats() {
+        assert_eq!(
+            next_capture_mode(CaptureMode::RectangularRegion),
+            CaptureMode::AllScreens
+        );
+        assert_eq!(
+            next_capture_mode(CaptureMode::FullScreen),
+            CaptureMode::RectangularRegion
+        );
+        assert_eq!(next_image_format("png"), "jpeg");
+        assert_eq!(next_image_format(".WebP"), "gif");
+        assert_eq!(next_image_format("desconhecido"), "png");
+        assert_eq!(next_image_format("ico"), "png");
+    }
+
+    #[test]
+    fn maps_letterboxed_stage_coordinates_to_image_pixels() {
+        let stage = Bounds::new(point(px(0.0), px(0.0)), size(px(800.0), px(600.0)));
+        let (origin_x, origin_y, width, height) = displayed_image_rect(stage, 400, 400);
+        assert_eq!(
+            (origin_x, origin_y, width, height),
+            (100.0, 0.0, 600.0, 600.0)
+        );
+        let mapped = window_to_image(point(px(400.0), px(300.0)), stage, 400, 400).unwrap();
+        assert!((mapped.0 - 200.0).abs() < 1e-6 && (mapped.1 - 200.0).abs() < 1e-6);
+        assert!(window_to_image(point(px(50.0), px(300.0)), stage, 400, 400).is_none());
+        let window = image_to_window((200.0, 200.0), stage, 400, 400);
+        assert!((window.x.as_f32() - 400.0).abs() < 1e-4);
+        assert!((window.y.as_f32() - 300.0).abs() < 1e-4);
+    }
 }
