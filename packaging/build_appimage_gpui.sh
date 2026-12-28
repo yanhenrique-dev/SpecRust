@@ -42,8 +42,8 @@ mkdir -p "$appdir/usr/bin" "$appdir/usr/share/applications" \
 
 install -m 0755 "$binary" "$appdir/usr/bin/specrust"
 mkdir -p "$appdir/usr/lib"
-# Biblioteca nativa do PipeWire (usada para gravação de janela via PipeWire).
-for lib in libpipewire-0.3.so.0 libspa-0.2.so.0; do
+# Bibliotecas nativas: PipeWire (gravação de janela) e xkbcommon (Wayland/X11).
+for lib in libpipewire-0.3.so.0 libspa-0.2.so.0 libxkbcommon.so.0 libxkbcommon-x11.so.0; do
     lib_path="$(ldd "$binary" 2>/dev/null | awk -v name="$lib" '$1 == name { print $3; exit }')"
     [ -n "$lib_path" ] && [ -f "$lib_path" ] && install -m 0644 "$lib_path" "$appdir/usr/lib/$lib"
 done

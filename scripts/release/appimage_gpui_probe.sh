@@ -41,6 +41,9 @@ mkdir -p "$work/extract"
 [ -f "$work/extract/squashfs-root/usr/share/applications/org.specrust.SpecRust.desktop" ]
 [ -f "$work/extract/squashfs-root/usr/share/icons/hicolor/512x512/apps/specrust.png" ]
 [ -f "$work/extract/squashfs-root/AppRun" ]
+[ -f "$work/extract/squashfs-root/usr/lib/libpipewire-0.3.so.0" ]
+[ -f "$work/extract/squashfs-root/usr/lib/libxkbcommon.so.0" ]
+[ -f "$work/extract/squashfs-root/usr/lib/libxkbcommon-x11.so.0" ]
 grep -q "TESSDATA_PREFIX" "$work/extract/squashfs-root/AppRun"
 bundled="$(cd "$work/extract/squashfs-root/usr/share/tessdata" 2>/dev/null && ls *.traineddata 2>/dev/null | sed 's/\.traineddata$//' | paste -sd, - || true)"
 if [ -n "$bundled" ]; then

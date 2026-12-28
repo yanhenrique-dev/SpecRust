@@ -67,7 +67,8 @@ arboard, ksni, zbus, ashpd) ou subprocessos (FFmpeg, Tesseract, `pactl`,
 ## Instalação
 
 A release pública atual é a **v3.0.0** (`Latest`): AppImage do app Rust puro +
-GPUI, com dados OCR `eng`/`por` e `libpipewire-0.3` embutidos.
+GPUI, com dados OCR `eng`/`por` e `libpipewire-0.3` embutidos. Builds gerados a
+partir de `main` também embutem `libxkbcommon`/`libxkbcommon-x11`.
 
 ### AppImage
 
@@ -95,8 +96,8 @@ SPECRUST_APPIMAGE_VERSION=3.0.0 \
 
 O script gera `target/dist/specrust-<versão>-x86_64.AppImage` e `.sha256`,
 extrai/valida o conteúdo (desktop GPUI, ícone, locales, tessdata, AppRun,
-`libpipewire-0.3`), testa `--version`/`--help`, captura fake `--background` e
-visualizador GPUI headless.
+`libpipewire-0.3`, `libxkbcommon`), testa `--version`/`--help`, captura fake
+`--background` e visualizador GPUI headless.
 
 ## Uso
 
@@ -125,8 +126,9 @@ cargo build -p specrust-gpui --bin specrust-gpui
 cargo test --workspace --all-targets
 ```
 
-Deps de build adicionais (Ubuntu): `pkg-config libpipewire-0.3-dev clang
-libclang-dev` (pipewire-sys usa bindgen). Runtime de QA/testes: `ffmpeg ffprobe
+Deps de build adicionais (Ubuntu): `pkg-config libpipewire-0.3-dev
+libxkbcommon-dev libxkbcommon-x11-dev clang libclang-dev` (pipewire-sys usa
+bindgen). Runtime de QA/testes: `ffmpeg ffprobe
 pactl pipewire pipewire-pulse wireplumber tesseract kdialog/zenity
 xdg-desktop-portal(-kde) weston-simple-shm xdotool wayland-scanner gcc`.
 
