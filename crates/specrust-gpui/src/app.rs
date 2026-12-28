@@ -28,7 +28,10 @@ use crate::config as app_config;
 use crate::export;
 use crate::i18n;
 use crate::record::{self, DEFAULT_FPS, RecordConfig, RecordingHandle};
-use crate::region::{self, FrameRect, OverlayConfig, OverlaySession, RegionOutcome, RegionOverlay};
+use crate::region::{
+    self, FrameRect, OverlayConfig, OverlaySession, RegionFinalizeAction, RegionOutcome,
+    RegionOverlay,
+};
 use crate::tray::SpecRustTray;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -403,7 +406,7 @@ fn request_setting_text(
     Err("kdialog/zenity indisponível para editar preferências".to_string())
 }
 
-fn request_annotation_text() -> Result<Option<String>, String> {
+pub(crate) fn request_annotation_text() -> Result<Option<String>, String> {
     if let Ok(value) = std::env::var("SPECRUST_ANNOTATION_TEXT") {
         let trimmed = value.trim().to_string();
         return Ok((!trimmed.is_empty()).then_some(trimmed));
@@ -1114,12 +1117,13 @@ impl SpecRustApp {
         let initial = self.remembered_selection_frame(&frame);
         let record_region = self.record_region_pending;
         let record_output = self.record_region_output.clone();
-        let session = OverlaySession::new();
+        let session = OverlaySession::new(frame.width, frame.height, frame.rgba.clone());
         session.set_selection(initial);
         let main_app = cx.entity();
         let config = OverlayConfig {
             release_to_capture: self.settings.general.use_release_to_capture,
             light_mask: self.settings.general.use_light_mask_color,
+            editor: !record_region,
         };
         self.pending_region_capture = Some(PendingRegionCapture {
             frame: frame.clone(),
@@ -1228,6 +1232,10 @@ impl SpecRustApp {
         outcome: RegionOutcome,
         cx: &mut Context<Self>,
     ) {
+        let annotated = self
+            .region_overlay_session
+            .as_ref()
+            .map(OverlaySession::annotated_rgba);
         if let Some(session) = self.region_overlay_session.take() {
             for handle in session.take_windows() {
                 let _ = handle.update(cx, |_, window, _| window.remove_window());
@@ -1253,98 +1261,137 @@ impl SpecRustApp {
                 cx.notify();
             }
             RegionOutcome::Selected(selection) => {
-                let frame = pending.frame.clone();
-                let Some(crop_bounds) = selection.pixel_crop(frame.width, frame.height) else {
-                    self.record_region_pending = false;
-                    self.record_region_output = None;
-                    self.status = None;
-                    self.error = Some("Região de recorte vazia".to_string());
-                    self.show_main_window(cx);
-                    cx.notify();
-                    return;
-                };
-                let Some((cropped, new_width, new_height)) = annotate::crop_rgba(
-                    &frame.rgba,
-                    frame.width,
-                    frame.height,
-                    crop_bounds.0 as f64,
-                    crop_bounds.1 as f64,
-                    crop_bounds.2 as f64,
-                    crop_bounds.3 as f64,
-                ) else {
-                    self.record_region_pending = false;
-                    self.record_region_output = None;
-                    self.status = None;
-                    self.error = Some("Região de recorte vazia".to_string());
-                    self.show_main_window(cx);
-                    cx.notify();
-                    return;
-                };
-                match render_image_from_rgba(new_width, new_height, &cropped) {
-                    Ok(render) => {
-                        self.store_region_selection(&frame, selection);
-                        self.image = Some(DisplayedImage {
-                            width: new_width,
-                            height: new_height,
-                            rgba: cropped,
-                            render,
-                            title: frame.title.clone(),
-                        });
-                        self.page = Page::Viewer;
-                        self.error = None;
-                        self.ocr_text = None;
-                        self.ocr_running = false;
-                        self.history.clear();
-                        self.drag_start = None;
-                        self.drag_current = None;
-                        self.drag_points.clear();
-                        self.next_marker = 1;
-                        self.region_pending = false;
-                        self.editor_tool = EditorTool::None;
-                        self.current_image_path = None;
-                        eprintln!(
-                            "SPECRUST_MAIN_CAPTURE_RESULT backend={} ok=true width={} height={} scale={} logical={},{} sub_geometries={} screen={} viewer=true output=",
-                            frame.backend,
-                            new_width,
-                            new_height,
-                            frame.scale,
-                            frame.logical_x,
-                            frame.logical_y,
-                            frame.sub_geometries_string(),
-                            frame.screen.as_deref().unwrap_or("")
-                        );
-                        self.status =
-                            Some(format!("Região capturada: {}×{} px", new_width, new_height));
-                        self.apply_capture_policy(pending.policy);
-                        if pending.record_region {
-                            self.record_region_pending = false;
-                            self.record_region_output = None;
-                            let output = pending.record_output;
-                            self.begin_recording(
-                                RecordingMode::Region,
-                                output,
-                                None,
-                                Some(crop_bounds),
-                            );
-                        } else {
-                            self.record_region_pending = false;
-                            self.record_region_output = None;
-                        }
-                        if self.main_window.is_none() {
-                            self.show_main_window(cx);
-                        }
-                    }
-                    Err(error) => {
-                        self.record_region_pending = false;
-                        self.record_region_output = None;
-                        self.status = None;
-                        self.error = Some(error);
-                        self.show_main_window(cx);
-                    }
-                }
-                cx.notify();
+                self.finish_region_capture(pending, selection, annotated, None, cx);
+            }
+            RegionOutcome::Finalize(selection, action) => {
+                self.finish_region_capture(pending, selection, annotated, Some(action), cx);
             }
         }
+    }
+
+    fn finish_region_capture(
+        &mut self,
+        pending: PendingRegionCapture,
+        selection: FrameRect,
+        annotated: Option<Vec<u8>>,
+        finalize: Option<RegionFinalizeAction>,
+        cx: &mut Context<Self>,
+    ) {
+        let frame = pending.frame.clone();
+        let source = annotated.as_deref().unwrap_or(&frame.rgba);
+        let Some(crop_bounds) = selection.pixel_crop(frame.width, frame.height) else {
+            self.record_region_pending = false;
+            self.record_region_output = None;
+            self.status = None;
+            self.error = Some("Região de recorte vazia".to_string());
+            self.show_main_window(cx);
+            cx.notify();
+            return;
+        };
+        let Some((cropped, new_width, new_height)) = annotate::crop_rgba(
+            source,
+            frame.width,
+            frame.height,
+            crop_bounds.0 as f64,
+            crop_bounds.1 as f64,
+            crop_bounds.2 as f64,
+            crop_bounds.3 as f64,
+        ) else {
+            self.record_region_pending = false;
+            self.record_region_output = None;
+            self.status = None;
+            self.error = Some("Região de recorte vazia".to_string());
+            self.show_main_window(cx);
+            cx.notify();
+            return;
+        };
+        match render_image_from_rgba(new_width, new_height, &cropped) {
+            Ok(render) => {
+                self.store_region_selection(&frame, selection);
+                self.image = Some(DisplayedImage {
+                    width: new_width,
+                    height: new_height,
+                    rgba: cropped,
+                    render,
+                    title: frame.title.clone(),
+                });
+                self.page = Page::Viewer;
+                self.error = None;
+                self.ocr_text = None;
+                self.ocr_running = false;
+                self.history.clear();
+                self.drag_start = None;
+                self.drag_current = None;
+                self.drag_points.clear();
+                self.next_marker = 1;
+                self.region_pending = false;
+                self.editor_tool = EditorTool::None;
+                self.current_image_path = None;
+                eprintln!(
+                    "SPECRUST_MAIN_CAPTURE_RESULT backend={} ok=true width={} height={} scale={} logical={},{} sub_geometries={} screen={} viewer=true output=",
+                    frame.backend,
+                    new_width,
+                    new_height,
+                    frame.scale,
+                    frame.logical_x,
+                    frame.logical_y,
+                    frame.sub_geometries_string(),
+                    frame.screen.as_deref().unwrap_or("")
+                );
+                self.status = Some(format!("Região capturada: {}×{} px", new_width, new_height));
+                match finalize {
+                    None | Some(RegionFinalizeAction::OpenEditor) => {
+                        self.apply_capture_policy(pending.policy);
+                    }
+                    Some(RegionFinalizeAction::Save) => {
+                        let mut policy = AutoCapturePolicy::from_settings(&self.settings);
+                        policy.save = true;
+                        policy.copy_image = false;
+                        policy.copy_path = false;
+                        policy.explicit_output = pending.policy.explicit_output.clone();
+                        policy.no_notify = false;
+                        self.apply_capture_policy(policy);
+                        if self.error.is_none() && self.settings.gui.quit_after_save_copy_export {
+                            cx.quit();
+                            return;
+                        }
+                    }
+                    Some(RegionFinalizeAction::Copy) => {
+                        let mut policy = AutoCapturePolicy::from_settings(&self.settings);
+                        policy.save = false;
+                        policy.copy_image = true;
+                        policy.copy_path = false;
+                        policy.explicit_output = None;
+                        policy.no_notify = false;
+                        self.apply_capture_policy(policy);
+                        if self.error.is_none() && self.settings.gui.quit_after_save_copy_export {
+                            cx.quit();
+                            return;
+                        }
+                    }
+                }
+                if pending.record_region {
+                    self.record_region_pending = false;
+                    self.record_region_output = None;
+                    let output = pending.record_output;
+                    self.begin_recording(RecordingMode::Region, output, None, Some(crop_bounds));
+                } else {
+                    self.record_region_pending = false;
+                    self.record_region_output = None;
+                }
+                if self.main_window.is_none() {
+                    self.show_main_window(cx);
+                }
+            }
+            Err(error) => {
+                self.record_region_pending = false;
+                self.record_region_output = None;
+                self.status = None;
+                self.error = Some(error);
+                self.show_main_window(cx);
+            }
+        }
+        cx.notify();
     }
 
     fn apply_capture_policy(&mut self, policy: AutoCapturePolicy) {

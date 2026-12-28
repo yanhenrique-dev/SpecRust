@@ -12,11 +12,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use gpui::{
-    AnyWindowHandle, BorderStyle, Bounds, Context, CursorStyle, DisplayId, Entity, FocusHandle,
-    ImageSource, InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, ObjectFit, Pixels, PlatformDisplay, Point, Render, RenderImage,
-    Styled, StyledImage, Window, WindowBounds, WindowDecorations, WindowKind, WindowOptions,
-    canvas, div, img, point, prelude::*, px, quad, rgb, rgba, size,
+    AnyWindowHandle, BorderStyle, Bounds, ClickEvent, Context, CursorStyle, DisplayId, Entity,
+    FocusHandle, ImageSource, InteractiveElement, IntoElement, KeyDownEvent, MouseButton,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, ObjectFit, PathBuilder, Pixels, PlatformDisplay,
+    Point, Render, RenderImage, Styled, StyledImage, Window, WindowBounds, WindowDecorations,
+    WindowKind, WindowOptions, canvas, div, img, point, prelude::*, px, quad, rgb, rgba, size,
 };
 use uuid::Uuid;
 
@@ -482,25 +482,277 @@ fn clamp_point(point: (f64, f64), bounds: FrameRect) -> (f64, f64) {
     )
 }
 
+/// Ação escolhida na barra finalizadora do overlay.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RegionFinalizeAction {
+    OpenEditor,
+    Save,
+    Copy,
+}
+
 /// Resultado da seleção de região entregue ao app.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum RegionOutcome {
     Selected(FrameRect),
+    Finalize(FrameRect, RegionFinalizeAction),
     Cancelled,
 }
 
+/// Ferramentas da barra de anotações do overlay (estilo Spectacle).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OverlayTool {
+    None,
+    Freehand,
+    Highlighter,
+    Line,
+    Arrow,
+    Rectangle,
+    Ellipse,
+    Pixelate,
+    Blur,
+    Text,
+    Number,
+}
+
+impl OverlayTool {
+    const ALL: [Self; 11] = [
+        Self::None,
+        Self::Freehand,
+        Self::Highlighter,
+        Self::Line,
+        Self::Arrow,
+        Self::Rectangle,
+        Self::Ellipse,
+        Self::Pixelate,
+        Self::Blur,
+        Self::Text,
+        Self::Number,
+    ];
+
+    fn id(self) -> &'static str {
+        match self {
+            Self::None => "region-tool-none",
+            Self::Freehand => "region-tool-freehand",
+            Self::Highlighter => "region-tool-highlighter",
+            Self::Line => "region-tool-line",
+            Self::Arrow => "region-tool-arrow",
+            Self::Rectangle => "region-tool-rectangle",
+            Self::Ellipse => "region-tool-ellipse",
+            Self::Pixelate => "region-tool-pixelate",
+            Self::Blur => "region-tool-blur",
+            Self::Text => "region-tool-text",
+            Self::Number => "region-tool-number",
+        }
+    }
+
+    fn icon(self) -> &'static str {
+        match self {
+            Self::None => "M",
+            Self::Freehand => "✎",
+            Self::Highlighter => "H",
+            Self::Line => "╱",
+            Self::Arrow => "↗",
+            Self::Rectangle => "▭",
+            Self::Ellipse => "◯",
+            Self::Pixelate => "▦",
+            Self::Blur => "◌",
+            Self::Text => "T",
+            Self::Number => "1",
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::None => "Mover",
+            Self::Freehand => "Mão livre",
+            Self::Highlighter => "Marca-texto",
+            Self::Line => "Linha",
+            Self::Arrow => "Seta",
+            Self::Rectangle => "Retângulo",
+            Self::Ellipse => "Elipse",
+            Self::Pixelate => "Pixelado",
+            Self::Blur => "Desfoque",
+            Self::Text => "Texto",
+            Self::Number => "Número",
+        }
+    }
+
+    fn shape(self) -> Option<annotate::ShapeTool> {
+        Some(match self {
+            Self::Line => annotate::ShapeTool::Line,
+            Self::Arrow => annotate::ShapeTool::Arrow,
+            Self::Rectangle => annotate::ShapeTool::Rectangle,
+            Self::Ellipse => annotate::ShapeTool::Ellipse,
+            Self::Pixelate => annotate::ShapeTool::Pixelate,
+            Self::Blur => annotate::ShapeTool::Blur,
+            Self::None | Self::Freehand | Self::Highlighter | Self::Text | Self::Number => {
+                return None;
+            }
+        })
+    }
+
+    fn uses_style(self) -> bool {
+        matches!(
+            self,
+            Self::Freehand
+                | Self::Highlighter
+                | Self::Line
+                | Self::Arrow
+                | Self::Rectangle
+                | Self::Ellipse
+                | Self::Text
+        )
+    }
+
+    fn color_alpha(self) -> u8 {
+        if self == Self::Highlighter { 120 } else { 255 }
+    }
+
+    fn stroke_scale(self) -> f64 {
+        if self == Self::Highlighter { 4.0 } else { 1.0 }
+    }
+}
+
+const TOOL_COLORS: [u32; 5] = [0xff3b30, 0xffffff, 0xffeb3b, 0x34c759, 0x0a84ff];
+const TOOL_COLOR_NAMES: [&str; 5] = ["Vermelho", "Branco", "Amarelo", "Verde", "Azul"];
+const TOOL_WIDTHS: [f64; 4] = [2.0, 4.0, 8.0, 12.0];
+
+fn color_rgba(hex: u32, alpha: u8) -> [u8; 4] {
+    [
+        ((hex >> 16) & 0xff) as u8,
+        ((hex >> 8) & 0xff) as u8,
+        (hex & 0xff) as u8,
+        alpha,
+    ]
+}
+
+fn color_gpui(rgba_color: [u8; 4]) -> gpui::Rgba {
+    rgba(
+        (rgba_color[0] as u32) << 24
+            | (rgba_color[1] as u32) << 16
+            | (rgba_color[2] as u32) << 8
+            | rgba_color[3] as u32,
+    )
+}
+
+fn tool_text_size(stroke_width: f64) -> f32 {
+    (annotate::DEFAULT_TEXT_SIZE as f64 * (stroke_width / 4.0)).clamp(14.0, 120.0) as f32
+}
+
+#[derive(Debug, Clone)]
+struct AnnotationDrag {
+    start: (f64, f64),
+    current: (f64, f64),
+    points: Vec<(f64, f64)>,
+}
+
+/// Recorte da seleção usado como canvas de anotação: assim como no Spectacle,
+/// o desenho é limitado à área selecionada e nunca vaza para fora da máscara.
+struct SelectionCanvas {
+    origin_x: u32,
+    origin_y: u32,
+    width: u32,
+    height: u32,
+    pixels: Vec<u8>,
+}
+
+impl SelectionCanvas {
+    fn extract(
+        annotated: &[u8],
+        frame_width: u32,
+        frame_height: u32,
+        selection: FrameRect,
+    ) -> Option<Self> {
+        if frame_width == 0
+            || frame_height == 0
+            || annotated.len() < (frame_width * frame_height * 4) as usize
+        {
+            return None;
+        }
+        let (origin_x, origin_y, width, height) = annotate::crop_rect_bounds(
+            frame_width,
+            frame_height,
+            selection.x,
+            selection.y,
+            selection.width,
+            selection.height,
+        )?;
+        let row_bytes = (width * 4) as usize;
+        let mut pixels = Vec::with_capacity(row_bytes * height as usize);
+        for row in origin_y..origin_y + height {
+            let start = ((row * frame_width + origin_x) * 4) as usize;
+            pixels.extend_from_slice(&annotated[start..start + row_bytes]);
+        }
+        Some(Self {
+            origin_x,
+            origin_y,
+            width,
+            height,
+            pixels,
+        })
+    }
+
+    fn to_local(&self, point: (f64, f64)) -> (f64, f64) {
+        (
+            point.0 - self.origin_x as f64,
+            point.1 - self.origin_y as f64,
+        )
+    }
+
+    fn paste_into(&self, target: &mut [u8], frame_width: u32, frame_height: u32) -> bool {
+        if target.len() < (frame_width * frame_height * 4) as usize {
+            return false;
+        }
+        let row_bytes = (self.width * 4) as usize;
+        for row in 0..self.height {
+            let dst_row = self.origin_y + row;
+            if dst_row >= frame_height || self.origin_x + self.width > frame_width {
+                return false;
+            }
+            let dst_start = ((dst_row * frame_width + self.origin_x) * 4) as usize;
+            let src_start = (row * self.width * 4) as usize;
+            target[dst_start..dst_start + row_bytes]
+                .copy_from_slice(&self.pixels[src_start..src_start + row_bytes]);
+        }
+        true
+    }
+}
+
 /// Estado compartilhado entre todas as janelas do overlay de uma captura.
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct OverlaySession {
     finished: Rc<Cell<bool>>,
     windows: Rc<RefCell<Vec<AnyWindowHandle>>>,
     probe_claimed: Rc<Cell<bool>>,
     selection: Rc<RefCell<Option<FrameRect>>>,
+    frame_width: u32,
+    frame_height: u32,
+    annotated: Rc<RefCell<Vec<u8>>>,
+    revision: Rc<Cell<u64>>,
+    undo: Rc<RefCell<Vec<Vec<u8>>>>,
+    next_marker: Rc<Cell<u32>>,
+    tool: Rc<RefCell<OverlayTool>>,
+    color_index: Rc<Cell<usize>>,
+    width_index: Rc<Cell<usize>>,
 }
 
 impl OverlaySession {
-    pub fn new() -> Self {
-        Self::default()
+    pub fn new(frame_width: u32, frame_height: u32, rgba: Vec<u8>) -> Self {
+        Self {
+            finished: Rc::new(Cell::new(false)),
+            windows: Rc::new(RefCell::new(Vec::new())),
+            probe_claimed: Rc::new(Cell::new(false)),
+            selection: Rc::new(RefCell::new(None)),
+            frame_width,
+            frame_height,
+            annotated: Rc::new(RefCell::new(rgba)),
+            revision: Rc::new(Cell::new(0)),
+            undo: Rc::new(RefCell::new(Vec::new())),
+            next_marker: Rc::new(Cell::new(1)),
+            tool: Rc::new(RefCell::new(OverlayTool::None)),
+            color_index: Rc::new(Cell::new(0)),
+            width_index: Rc::new(Cell::new(1)),
+        }
     }
 
     pub fn is_finished(&self) -> bool {
@@ -519,8 +771,114 @@ impl OverlaySession {
         *self.selection.borrow_mut() = selection;
     }
 
+    pub fn annotated_rgba(&self) -> Vec<u8> {
+        self.annotated.borrow().clone()
+    }
+
+    fn crop_annotated(
+        &self,
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+    ) -> Option<(Vec<u8>, u32, u32)> {
+        let annotated = self.annotated.borrow();
+        annotate::crop_rgba(
+            &annotated,
+            self.frame_width,
+            self.frame_height,
+            x,
+            y,
+            width,
+            height,
+        )
+    }
+
+    fn frame_size(&self) -> (u32, u32) {
+        (self.frame_width, self.frame_height)
+    }
+
+    fn revision(&self) -> u64 {
+        self.revision.get()
+    }
+
+    fn tool(&self) -> OverlayTool {
+        *self.tool.borrow()
+    }
+
+    fn set_tool(&self, tool: OverlayTool) {
+        *self.tool.borrow_mut() = tool;
+    }
+
+    fn color_index(&self) -> usize {
+        self.color_index.get().min(TOOL_COLORS.len() - 1)
+    }
+
+    fn set_color_index(&self, index: usize) {
+        self.color_index.set(index.min(TOOL_COLORS.len() - 1));
+    }
+
+    fn width_index(&self) -> usize {
+        self.width_index.get().min(TOOL_WIDTHS.len() - 1)
+    }
+
+    fn set_width_index(&self, index: usize) {
+        self.width_index.set(index.min(TOOL_WIDTHS.len() - 1));
+    }
+
+    fn color_hex(&self) -> u32 {
+        TOOL_COLORS[self.color_index()]
+    }
+
+    fn stroke_width(&self) -> f64 {
+        TOOL_WIDTHS[self.width_index()]
+    }
+
+    fn annotation_color(&self) -> [u8; 4] {
+        color_rgba(self.color_hex(), self.tool().color_alpha())
+    }
+
+    fn annotation_stroke(&self) -> f64 {
+        self.stroke_width() * self.tool().stroke_scale()
+    }
+
+    fn annotation_text_size(&self) -> f32 {
+        tool_text_size(self.stroke_width())
+    }
+
+    fn push_undo(&self, before: Vec<u8>, after: Vec<u8>) {
+        let mut undo = self.undo.borrow_mut();
+        if undo.len() >= 8 {
+            undo.remove(0);
+        }
+        undo.push(before);
+        *self.annotated.borrow_mut() = after;
+        self.revision.set(self.revision.get().saturating_add(1));
+    }
+
+    fn undo_annotation(&self) -> bool {
+        let previous = self.undo.borrow_mut().pop();
+        if let Some(previous) = previous {
+            *self.annotated.borrow_mut() = previous;
+            self.revision.set(self.revision.get().saturating_add(1));
+            true
+        } else {
+            false
+        }
+    }
+
+    fn next_marker(&self) -> u32 {
+        let number = self.next_marker.get().max(1);
+        self.next_marker.set(number.saturating_add(1));
+        number
+    }
+
     pub fn register_window(&self, handle: AnyWindowHandle) {
         self.windows.borrow_mut().push(handle);
+    }
+
+    fn window_handles(&self) -> Vec<AnyWindowHandle> {
+        self.windows.borrow().clone()
     }
 
     pub fn take_windows(&self) -> Vec<AnyWindowHandle> {
@@ -536,6 +894,8 @@ impl OverlaySession {
 pub struct OverlayConfig {
     pub release_to_capture: bool,
     pub light_mask: bool,
+    /// Exibe barra de anotações e ações depois que há uma seleção.
+    pub editor: bool,
 }
 
 /// Uma janela de overlay (uma por saída no Wayland; uma única no X11).
@@ -768,6 +1128,9 @@ pub struct RegionOverlay {
     main_app: Entity<crate::app::SpecRustApp>,
     session: OverlaySession,
     rendered: bool,
+    render_revision: u64,
+    annotation_drag: Option<AnnotationDrag>,
+    toolbar_logged: bool,
 }
 
 impl RegionOverlay {
@@ -791,6 +1154,9 @@ impl RegionOverlay {
             main_app,
             session,
             rendered: false,
+            render_revision: 0,
+            annotation_drag: None,
+            toolbar_logged: false,
         };
         if let Some(probe) = probe_plan(&view.spec, &view.session) {
             eprintln!(
@@ -872,8 +1238,18 @@ impl RegionOverlay {
         ))
     }
 
+    fn annotation_tool_active(&self) -> bool {
+        self.config.editor
+            && self.state.selection().is_some()
+            && self.session.tool() != OverlayTool::None
+    }
+
     fn update_cursor(&mut self) {
-        self.cursor = self.state.cursor().gpui();
+        self.cursor = if self.annotation_tool_active() {
+            CursorStyle::Crosshair
+        } else {
+            self.state.cursor().gpui()
+        };
     }
 
     fn sync_selection(&self) {
@@ -884,9 +1260,44 @@ impl RegionOverlay {
         self.state.selection().or_else(|| self.session.selection())
     }
 
-    fn finish(
+    fn notify_all_windows(&self, cx: &mut Context<Self>) {
+        for handle in self.session.window_handles() {
+            let _ = handle.update(cx, |root_view, _, cx| cx.notify(root_view.entity_id()));
+        }
+    }
+
+    fn sync_annotated_render(&mut self) {
+        let revision = self.session.revision();
+        if self.render_revision == revision {
+            return;
+        }
+        let slice = self.spec.slice;
+        match self
+            .session
+            .crop_annotated(slice.x, slice.y, slice.width, slice.height)
+        {
+            Some((cropped, width, height)) => {
+                match crate::app::render_image_from_rgba(width, height, &cropped) {
+                    Ok(render) => {
+                        self.spec.render = render;
+                        self.render_revision = revision;
+                    }
+                    Err(error) => {
+                        eprintln!("SPECRUST_REGION_RENDER_ERROR error={error}");
+                        self.render_revision = revision;
+                    }
+                }
+            }
+            None => {
+                eprintln!("SPECRUST_REGION_RENDER_ERROR error=empty_slice");
+                self.render_revision = revision;
+            }
+        }
+    }
+
+    fn finish_outcome(
         &mut self,
-        selection: Option<FrameRect>,
+        outcome: RegionOutcome,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -894,21 +1305,391 @@ impl RegionOverlay {
             return;
         }
         self.session.mark_finished();
-        let outcome = match selection {
-            Some(rect) => RegionOutcome::Selected(rect),
-            None => RegionOutcome::Cancelled,
-        };
         match outcome {
             RegionOutcome::Selected(rect) => eprintln!(
                 "SPECRUST_REGION_CONFIRMED x={:.2} y={:.2} width={:.2} height={:.2}",
                 rect.x, rect.y, rect.width, rect.height
             ),
+            RegionOutcome::Finalize(rect, action) => {
+                let name = match action {
+                    RegionFinalizeAction::OpenEditor => "editor",
+                    RegionFinalizeAction::Save => "save",
+                    RegionFinalizeAction::Copy => "copy",
+                };
+                eprintln!(
+                    "SPECRUST_REGION_FINALIZE action={name} x={:.2} y={:.2} width={:.2} height={:.2}",
+                    rect.x, rect.y, rect.width, rect.height
+                );
+            }
             RegionOutcome::Cancelled => eprintln!("SPECRUST_REGION_CANCELLED"),
         }
         self.main_app.update(cx, |app, cx| {
             app.finish_region_selection(outcome, cx);
         });
         window.remove_window();
+    }
+
+    fn finish(
+        &mut self,
+        selection: Option<FrameRect>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let outcome = match selection {
+            Some(rect) => RegionOutcome::Selected(rect),
+            None => RegionOutcome::Cancelled,
+        };
+        self.finish_outcome(outcome, window, cx);
+    }
+
+    fn finalize_action(
+        &mut self,
+        action: RegionFinalizeAction,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(selection) = self.confirm_selection() else {
+            return;
+        };
+        self.finish_outcome(RegionOutcome::Finalize(selection, action), window, cx);
+    }
+
+    fn select_tool(&mut self, tool: OverlayTool, cx: &mut Context<Self>) {
+        self.session.set_tool(tool);
+        self.annotation_drag = None;
+        self.update_cursor();
+        eprintln!(
+            "SPECRUST_REGION_TOOL tool={} color={} width={:.1}",
+            tool.id(),
+            TOOL_COLOR_NAMES[self.session.color_index()],
+            self.session.stroke_width()
+        );
+        self.notify_all_windows(cx);
+        cx.notify();
+    }
+
+    fn select_color(&mut self, index: usize, cx: &mut Context<Self>) {
+        self.session.set_color_index(index);
+        eprintln!(
+            "SPECRUST_REGION_STYLE color={} width={:.1}",
+            TOOL_COLOR_NAMES[self.session.color_index()],
+            self.session.stroke_width()
+        );
+        self.notify_all_windows(cx);
+        cx.notify();
+    }
+
+    fn select_width(&mut self, index: usize, cx: &mut Context<Self>) {
+        self.session.set_width_index(index);
+        eprintln!(
+            "SPECRUST_REGION_STYLE color={} width={:.1}",
+            TOOL_COLOR_NAMES[self.session.color_index()],
+            self.session.stroke_width()
+        );
+        self.notify_all_windows(cx);
+        cx.notify();
+    }
+
+    fn undo_annotation(&mut self, cx: &mut Context<Self>) {
+        if self.session.undo_annotation() {
+            eprintln!("SPECRUST_REGION_UNDO revision={}", self.session.revision());
+            self.notify_all_windows(cx);
+        } else {
+            eprintln!("SPECRUST_REGION_UNDO available=false");
+        }
+        cx.notify();
+    }
+
+    fn commit_annotation(
+        &mut self,
+        before: Vec<u8>,
+        after: Vec<u8>,
+        detail: &str,
+        cx: &mut Context<Self>,
+    ) {
+        self.session.push_undo(before, after);
+        eprintln!(
+            "SPECRUST_REGION_ANNOTATION {detail} revision={}",
+            self.session.revision()
+        );
+        self.notify_all_windows(cx);
+        cx.notify();
+    }
+
+    fn place_text(&mut self, point: (f64, f64), cx: &mut Context<Self>) {
+        let Some(selection) = self.state.selection() else {
+            return;
+        };
+        let origin = clamp_point(point, selection);
+        let color = color_rgba(self.session.color_hex(), 255);
+        let font_size = self.session.annotation_text_size();
+        match crate::app::request_annotation_text() {
+            Ok(Some(text)) => {
+                let (frame_width, frame_height) = self.session.frame_size();
+                let before = self.session.annotated_rgba();
+                let Some(mut canvas) =
+                    SelectionCanvas::extract(&before, frame_width, frame_height, selection)
+                else {
+                    eprintln!("SPECRUST_REGION_ANNOTATION_ERROR tool=text error=empty_selection");
+                    return;
+                };
+                let local = canvas.to_local(origin);
+                match annotate::draw_text(
+                    &mut canvas.pixels,
+                    canvas.width,
+                    canvas.height,
+                    local,
+                    &text,
+                    color,
+                    font_size,
+                ) {
+                    Ok(()) => {
+                        let mut after = before.clone();
+                        if !canvas.paste_into(&mut after, frame_width, frame_height) {
+                            eprintln!(
+                                "SPECRUST_REGION_ANNOTATION_ERROR tool=text error=paste_failed"
+                            );
+                            return;
+                        }
+                        let detail = format!(
+                            "tool=text x={:.1} y={:.1} size={:.0} chars={}",
+                            origin.0,
+                            origin.1,
+                            font_size,
+                            text.chars().count()
+                        );
+                        self.commit_annotation(before, after, &detail, cx);
+                    }
+                    Err(error) => {
+                        eprintln!("SPECRUST_REGION_ANNOTATION_ERROR tool=text error={error}");
+                    }
+                }
+            }
+            Ok(None) => eprintln!("SPECRUST_REGION_ANNOTATION_CANCELLED tool=text"),
+            Err(error) => {
+                eprintln!("SPECRUST_REGION_ANNOTATION_ERROR tool=text error={error}");
+            }
+        }
+    }
+
+    fn place_number(&mut self, point: (f64, f64), cx: &mut Context<Self>) {
+        let Some(selection) = self.state.selection() else {
+            return;
+        };
+        let center = clamp_point(point, selection);
+        let (frame_width, frame_height) = self.session.frame_size();
+        let before = self.session.annotated_rgba();
+        let Some(mut canvas) =
+            SelectionCanvas::extract(&before, frame_width, frame_height, selection)
+        else {
+            eprintln!("SPECRUST_REGION_ANNOTATION_ERROR tool=number error=empty_selection");
+            return;
+        };
+        let number = self.session.next_marker();
+        let stroke_width = self.session.stroke_width();
+        let local = canvas.to_local(center);
+        match annotate::draw_number_marker(
+            &mut canvas.pixels,
+            canvas.width,
+            canvas.height,
+            local,
+            number,
+            stroke_width,
+        ) {
+            Ok(()) => {
+                let mut after = before.clone();
+                if !canvas.paste_into(&mut after, frame_width, frame_height) {
+                    eprintln!("SPECRUST_REGION_ANNOTATION_ERROR tool=number error=paste_failed");
+                    return;
+                }
+                let detail = format!(
+                    "tool=number marker={} x={:.1} y={:.1} width={:.1}",
+                    number, center.0, center.1, stroke_width
+                );
+                self.commit_annotation(before, after, &detail, cx);
+            }
+            Err(error) => {
+                eprintln!("SPECRUST_REGION_ANNOTATION_ERROR tool=number error={error}");
+            }
+        }
+    }
+
+    fn start_annotation_drag(&mut self, point: (f64, f64), selection: FrameRect) {
+        let point = clamp_point(point, selection);
+        self.annotation_drag = Some(AnnotationDrag {
+            start: point,
+            current: point,
+            points: vec![point],
+        });
+    }
+
+    fn commit_annotation_drag(&mut self, cx: &mut Context<Self>) {
+        let Some(drag) = self.annotation_drag.take() else {
+            return;
+        };
+        let Some(selection) = self.state.selection() else {
+            return;
+        };
+        let tool = self.session.tool();
+        let (frame_width, frame_height) = self.session.frame_size();
+        let before = self.session.annotated_rgba();
+        let Some(mut canvas) =
+            SelectionCanvas::extract(&before, frame_width, frame_height, selection)
+        else {
+            return;
+        };
+        let color = self.session.annotation_color();
+        let stroke_width = self.session.annotation_stroke().max(1.0);
+        let detail = match tool {
+            OverlayTool::Freehand | OverlayTool::Highlighter => {
+                let mut points = drag.points.clone();
+                if points.last().is_none_or(|last| {
+                    (last.0 - drag.current.0).abs() > 0.01 || (last.1 - drag.current.1).abs() > 0.01
+                }) {
+                    points.push(drag.current);
+                }
+                if points.len() < 2 {
+                    return;
+                }
+                let local_points: Vec<(f64, f64)> =
+                    points.iter().map(|point| canvas.to_local(*point)).collect();
+                annotate::draw_polyline(
+                    &mut canvas.pixels,
+                    canvas.width,
+                    canvas.height,
+                    &local_points,
+                    color,
+                    stroke_width,
+                );
+                format!(
+                    "tool={} points={} width={:.1}",
+                    tool.id(),
+                    points.len(),
+                    stroke_width
+                )
+            }
+            _ => {
+                let Some(shape) = tool.shape() else {
+                    return;
+                };
+                if (drag.current.0 - drag.start.0).abs() < 1.0
+                    && (drag.current.1 - drag.start.1).abs() < 1.0
+                {
+                    return;
+                }
+                let local_start = canvas.to_local(drag.start);
+                let local_current = canvas.to_local(drag.current);
+                annotate::apply_shape_styled(
+                    &mut canvas.pixels,
+                    canvas.width,
+                    canvas.height,
+                    shape,
+                    local_start,
+                    local_current,
+                    color,
+                    stroke_width,
+                );
+                format!(
+                    "tool={} x0={:.1} y0={:.1} x1={:.1} y1={:.1} width={:.1}",
+                    tool.id(),
+                    drag.start.0,
+                    drag.start.1,
+                    drag.current.0,
+                    drag.current.1,
+                    stroke_width
+                )
+            }
+        };
+        let mut after = before.clone();
+        if !canvas.paste_into(&mut after, frame_width, frame_height) {
+            eprintln!(
+                "SPECRUST_REGION_ANNOTATION_ERROR tool={} error=paste_failed",
+                tool.id()
+            );
+            return;
+        }
+        self.commit_annotation(before, after, &detail, cx);
+    }
+
+    fn finalize_button(
+        id: &'static str,
+        label: &'static str,
+        action: RegionFinalizeAction,
+        compact: bool,
+        primary: bool,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        let base = div()
+            .id(id)
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded_md()
+            .bg(if primary {
+                rgb(0x2563eb)
+            } else {
+                rgb(0x232832)
+            })
+            .text_xs()
+            .text_color(rgb(0xffffff))
+            .cursor_pointer()
+            .hover(|style| style.bg(rgb(0x334155)))
+            .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                this.finalize_action(action, window, cx);
+            }));
+        if compact {
+            base.w(px(52.0)).h(px(22.0)).child(label)
+        } else {
+            base.px_2().py_1().child(label)
+        }
+    }
+
+    fn finalize_controls(dims: String, compact: bool, cx: &mut Context<Self>) -> impl IntoElement {
+        let dims_text = if compact {
+            dims.replace(" × ", "×").replace(" px", "")
+        } else {
+            dims
+        };
+        let dims_element = div().text_xs().text_color(rgb(0xcfd4dc)).child(dims_text);
+        let dims_element = if compact {
+            dims_element.w(px(52.0)).flex().justify_center()
+        } else {
+            dims_element
+        };
+        div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap_2()
+            .child(dims_element)
+            .child(Self::finalize_button(
+                "region-finalize-editor",
+                if compact { "Editor" } else { "Abrir editor" },
+                RegionFinalizeAction::OpenEditor,
+                compact,
+                false,
+                cx,
+            ))
+            .child(Self::finalize_button(
+                "region-finalize-save",
+                "Salvar",
+                RegionFinalizeAction::Save,
+                compact,
+                true,
+                cx,
+            ))
+            .child(Self::finalize_button(
+                "region-finalize-copy",
+                "Copiar",
+                RegionFinalizeAction::Copy,
+                compact,
+                false,
+                cx,
+            ))
+    }
+
+    fn on_undo_click(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        self.undo_annotation(cx);
     }
 
     fn on_mouse_down(
@@ -924,6 +1705,22 @@ impl RegionOverlay {
             return;
         };
         window.focus(&self.focus_handle, cx);
+        if self.annotation_tool_active()
+            && let Some(selection) = self.state.selection()
+            && selection.contains_point(point)
+        {
+            match self.session.tool() {
+                OverlayTool::Text => {
+                    self.place_text(point, cx);
+                    window.focus(&self.focus_handle, cx);
+                }
+                OverlayTool::Number => self.place_number(point, cx),
+                _ => self.start_annotation_drag(point, selection),
+            }
+            cx.stop_propagation();
+            cx.notify();
+            return;
+        }
         if event.click_count >= 2
             && let Some(selection) = self.confirm_selection()
         {
@@ -954,6 +1751,11 @@ impl RegionOverlay {
         if self.session.is_finished() {
             return;
         }
+        if self.annotation_drag.is_some() {
+            self.annotation_drag = None;
+            cx.notify();
+            return;
+        }
         self.finish(None, window, cx);
     }
 
@@ -969,13 +1771,44 @@ impl RegionOverlay {
         let Some(point) = self.local_to_frame(event.position, window) else {
             return;
         };
+        self.pointer_frame = Some(point);
+        if self.annotation_drag.is_some() {
+            let tool = self.session.tool();
+            let selection = self.state.selection();
+            if let Some(selection) = selection
+                && let Some(drag) = self.annotation_drag.as_mut()
+            {
+                let point = clamp_point(point, selection);
+                drag.current = point;
+                if matches!(tool, OverlayTool::Freehand | OverlayTool::Highlighter) {
+                    let should_push = drag.points.last().is_none_or(|last| {
+                        let dx = point.0 - last.0;
+                        let dy = point.1 - last.1;
+                        dx * dx + dy * dy >= 4.0
+                    });
+                    if should_push {
+                        drag.points.push(point);
+                    }
+                }
+            } else {
+                self.annotation_drag = None;
+            }
+            cx.notify();
+            return;
+        }
+        if self.annotation_tool_active() {
+            if self.cursor != CursorStyle::Crosshair {
+                self.cursor = CursorStyle::Crosshair;
+                cx.notify();
+            }
+            return;
+        }
         let tolerance = self.tolerance(window);
         let changed = self.state.on_mouse_move(point, self.spec.slice, tolerance);
         if changed {
             self.sync_selection();
         }
         self.state.update_hover(point, tolerance);
-        self.pointer_frame = Some(point);
         let new_cursor = self.state.cursor().gpui();
         let cursor_changed = self.cursor != new_cursor;
         self.cursor = new_cursor;
@@ -991,6 +1824,24 @@ impl RegionOverlay {
         let Some(point) = self.local_to_frame(event.position, window) else {
             return;
         };
+        if self.annotation_drag.is_some() {
+            let selection = self.state.selection();
+            if let Some(selection) = selection
+                && let Some(drag) = self.annotation_drag.as_mut()
+            {
+                drag.current = clamp_point(point, selection);
+            } else {
+                self.annotation_drag = None;
+            }
+            self.commit_annotation_drag(cx);
+            cx.stop_propagation();
+            cx.notify();
+            return;
+        }
+        if self.annotation_tool_active() {
+            cx.notify();
+            return;
+        }
         if let Some(selection) =
             self.state
                 .on_mouse_up(point, self.spec.slice, self.config.release_to_capture)
@@ -1009,10 +1860,22 @@ impl RegionOverlay {
             return;
         }
         let key = event.keystroke.key.as_str();
+        if event.keystroke.modifiers.control && key == "z" {
+            if !event.is_held {
+                self.undo_annotation(cx);
+            }
+            cx.stop_propagation();
+            return;
+        }
         match key {
             "escape" => {
                 if !event.is_held {
-                    self.finish(None, window, cx);
+                    if self.annotation_drag.is_some() {
+                        self.annotation_drag = None;
+                        cx.notify();
+                    } else {
+                        self.finish(None, window, cx);
+                    }
                 }
             }
             "enter" | "return" | "kp_enter" => {
@@ -1023,6 +1886,9 @@ impl RegionOverlay {
                 }
             }
             "left" | "right" | "up" | "down" => {
+                if self.annotation_tool_active() {
+                    return;
+                }
                 let step = if event.keystroke.modifiers.shift {
                     1.0
                 } else {
@@ -1105,8 +1971,154 @@ fn paint_quad(
     ));
 }
 
+#[derive(Debug, Clone)]
+struct AnnotationPreview {
+    tool: OverlayTool,
+    start: (f64, f64),
+    current: (f64, f64),
+    points: Vec<(f64, f64)>,
+    color: [u8; 4],
+    stroke_width: f64,
+}
+
+fn paint_annotation_preview(
+    window: &mut Window,
+    bounds: Bounds<Pixels>,
+    slice: FrameRect,
+    preview: &AnnotationPreview,
+) {
+    let Some((sx, sy)) = frame_point_to_local(preview.start, slice, bounds) else {
+        return;
+    };
+    let Some((cx, cy)) = frame_point_to_local(preview.current, slice, bounds) else {
+        return;
+    };
+    let win_w = bounds.size.width.as_f32() as f64;
+    let scale = if slice.width > 0.0 {
+        win_w / slice.width
+    } else {
+        1.0
+    };
+    let stroke = px((preview.stroke_width * scale).max(1.0) as f32);
+    let color = color_gpui(preview.color);
+    match preview.tool {
+        OverlayTool::Freehand | OverlayTool::Highlighter => {
+            let mut points = preview.points.clone();
+            if points.last().is_none_or(|last| {
+                (last.0 - preview.current.0).abs() > 0.01
+                    || (last.1 - preview.current.1).abs() > 0.01
+            }) {
+                points.push(preview.current);
+            }
+            if points.len() < 2 {
+                return;
+            }
+            let mut builder = PathBuilder::stroke(stroke);
+            let mut first = true;
+            for frame_point in points {
+                let Some((x, y)) = frame_point_to_local(frame_point, slice, bounds) else {
+                    continue;
+                };
+                if first {
+                    builder.move_to(point(px(x as f32), px(y as f32)));
+                    first = false;
+                } else {
+                    builder.line_to(point(px(x as f32), px(y as f32)));
+                }
+            }
+            if let Ok(path) = builder.build() {
+                window.paint_path(path, color);
+            }
+        }
+        OverlayTool::Line => {
+            let mut builder = PathBuilder::stroke(stroke);
+            builder.move_to(point(px(sx as f32), px(sy as f32)));
+            builder.line_to(point(px(cx as f32), px(cy as f32)));
+            if let Ok(path) = builder.build() {
+                window.paint_path(path, color);
+            }
+        }
+        OverlayTool::Arrow => {
+            let mut builder = PathBuilder::stroke(stroke);
+            builder.move_to(point(px(sx as f32), px(sy as f32)));
+            builder.line_to(point(px(cx as f32), px(cy as f32)));
+            let angle = (cy - sy).atan2(cx - sx);
+            let head = 14.0_f64.max(stroke_width_f64(stroke) * 3.0);
+            for offset in [0.45_f64, -0.45_f64] {
+                let hx = cx - head * (angle + offset).cos();
+                let hy = cy - head * (angle + offset).sin();
+                builder.move_to(point(px(cx as f32), px(cy as f32)));
+                builder.line_to(point(px(hx as f32), px(hy as f32)));
+            }
+            if let Ok(path) = builder.build() {
+                window.paint_path(path, color);
+            }
+        }
+        OverlayTool::Rectangle => {
+            let mut builder = PathBuilder::stroke(stroke);
+            builder.move_to(point(px(sx as f32), px(sy as f32)));
+            builder.line_to(point(px(cx as f32), px(sy as f32)));
+            builder.line_to(point(px(cx as f32), px(cy as f32)));
+            builder.line_to(point(px(sx as f32), px(cy as f32)));
+            builder.close();
+            if let Ok(path) = builder.build() {
+                window.paint_path(path, color);
+            }
+        }
+        OverlayTool::Ellipse => {
+            let mut builder = PathBuilder::stroke(stroke);
+            let center_x = (sx + cx) / 2.0;
+            let center_y = (sy + cy) / 2.0;
+            let radius_x = (cx - sx).abs() / 2.0;
+            let radius_y = (cy - sy).abs() / 2.0;
+            if radius_x <= 0.0 || radius_y <= 0.0 {
+                return;
+            }
+            for step in 0..=40 {
+                let theta = step as f64 / 40.0 * std::f64::consts::TAU;
+                let x = center_x + radius_x * theta.cos();
+                let y = center_y + radius_y * theta.sin();
+                if step == 0 {
+                    builder.move_to(point(px(x as f32), px(y as f32)));
+                } else {
+                    builder.line_to(point(px(x as f32), px(y as f32)));
+                }
+            }
+            builder.close();
+            if let Ok(path) = builder.build() {
+                window.paint_path(path, color);
+            }
+        }
+        OverlayTool::Blur | OverlayTool::Pixelate => {
+            let left = sx.min(cx);
+            let top = sy.min(cy);
+            let width = (cx - sx).abs();
+            let height = (cy - sy).abs();
+            if width > 0.0 && height > 0.0 {
+                window.paint_quad(quad(
+                    Bounds::new(
+                        point(px(left as f32), px(top as f32)),
+                        size(px(width as f32), px(height as f32)),
+                    ),
+                    px(0.0),
+                    rgba(0x3daee933),
+                    px(2.0),
+                    rgb(0x3daee9),
+                    BorderStyle::Solid,
+                ));
+            }
+        }
+        OverlayTool::None | OverlayTool::Text | OverlayTool::Number => {}
+    }
+}
+
+fn stroke_width_f64(stroke: Pixels) -> f64 {
+    stroke.as_f32() as f64
+}
+
 impl Render for RegionOverlay {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.sync_annotated_render();
         let selection = self.state.selection();
         let slice = self.spec.slice;
         let light_mask = self.config.light_mask;
@@ -1125,48 +2137,268 @@ impl Render for RegionOverlay {
                 viewport.height.as_f32() as i32
             );
         }
+        let compact = viewport.width < px(640.0) || viewport.height < px(420.0);
+        let editor_visible = self.config.editor
+            && !self.config.release_to_capture
+            && selection.is_some()
+            && !self.state.dragging_create();
+        if editor_visible && !self.toolbar_logged {
+            self.toolbar_logged = true;
+            eprintln!(
+                "SPECRUST_REGION_TOOLBAR visible=true tools={} viewport={}x{} selected={:?}",
+                OverlayTool::ALL.len(),
+                viewport.width.as_f32() as i32,
+                viewport.height.as_f32() as i32,
+                selection
+            );
+        }
+        let selected_tool = self.session.tool();
+        let annotation_active = self.annotation_tool_active();
+        let color_index = self.session.color_index();
+        let width_index = self.session.width_index();
+        let annotation_preview = self.annotation_drag.as_ref().map(|drag| AnnotationPreview {
+            tool: selected_tool,
+            start: drag.start,
+            current: drag.current,
+            points: drag.points.clone(),
+            color: self.session.annotation_color(),
+            stroke_width: self.session.annotation_stroke(),
+        });
+        let render_image = self.spec.render.clone();
         let bounds = Bounds::new(point(px(0.0), px(0.0)), viewport);
         let local_selection = selection.and_then(|rect| selection_to_local(rect, slice, bounds));
         let hint = if self.config.release_to_capture {
             "Clique e arraste para capturar a região  •  Esc cancela"
+        } else if editor_visible {
+            if compact {
+                "Enter captura  •  Esc cancela"
+            } else {
+                "Escolha uma ferramenta para anotar  •  Enter ou duplo clique captura  •  Esc cancela"
+            }
         } else if selection.is_some() {
             "Arraste para mover  •  Use as alças para ajustar  •  Enter ou duplo clique captura  •  Esc cancela"
         } else {
             "Clique e arraste para selecionar a região  •  Esc cancela"
         };
-        let label = local_selection.map(|(left, top, width, height)| {
-            let (l, t, _, h) = (left as f32, top as f32, width as f32, height as f32);
-            let dims = selection.map(|rect| {
-                let crop_w = rect.width.round().max(1.0) as u32;
-                let crop_h = rect.height.round().max(1.0) as u32;
-                (crop_w, crop_h)
-            });
-            let text = dims
-                .map(|(w, h)| format!("{w} × {h} px"))
-                .unwrap_or_default();
-            let clamp_left = l.clamp(8.0, (bounds.size.width.as_f32() - 120.0).max(8.0));
-            let label_top = if t >= 34.0 {
-                t - 30.0
-            } else {
-                (t + h + 8.0).min(bounds.size.height.as_f32() - 30.0)
-            };
-            div()
-                .absolute()
-                .left(px(clamp_left))
-                .top(px(label_top.max(8.0)))
-                .px_2()
-                .py_1()
-                .rounded_md()
-                .bg(rgba(0x101317e6))
-                .text_xs()
-                .text_color(rgb(0xffffff))
-                .child(text)
-        });
+        let label = if editor_visible {
+            None
+        } else {
+            local_selection.map(|(left, top, width, height)| {
+                let (l, t, _, h) = (left as f32, top as f32, width as f32, height as f32);
+                let dims = selection.map(|rect| {
+                    let crop_w = rect.width.round().max(1.0) as u32;
+                    let crop_h = rect.height.round().max(1.0) as u32;
+                    (crop_w, crop_h)
+                });
+                let text = dims
+                    .map(|(w, h)| format!("{w} × {h} px"))
+                    .unwrap_or_default();
+                let clamp_left = l.clamp(8.0, (bounds.size.width.as_f32() - 120.0).max(8.0));
+                let label_top = if t >= 34.0 {
+                    t - 30.0
+                } else {
+                    (t + h + 8.0).min(bounds.size.height.as_f32() - 30.0)
+                };
+                div()
+                    .absolute()
+                    .left(px(clamp_left))
+                    .top(px(label_top.max(8.0)))
+                    .px_2()
+                    .py_1()
+                    .rounded_md()
+                    .bg(rgba(0x101317e6))
+                    .text_xs()
+                    .text_color(rgb(0xffffff))
+                    .child(text)
+            })
+        };
         let mask_color = if light_mask {
             rgba(0xf2f2f2a6)
         } else {
             rgba(0x00000099)
         };
+        let dims = selection
+            .map(|rect| {
+                format!(
+                    "{} × {} px",
+                    rect.width.round().max(1.0) as u32,
+                    rect.height.round().max(1.0) as u32
+                )
+            })
+            .unwrap_or_default();
+        let action_bar = if editor_visible && !compact {
+            let bar = div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .gap_2()
+                .px_3()
+                .py_1()
+                .rounded_lg()
+                .bg(rgba(0x0b0d12f0))
+                .border_1()
+                .border_color(rgba(0xffffff24))
+                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
+                .child(Self::finalize_controls(dims.clone(), false, cx));
+            Some(
+                div()
+                    .absolute()
+                    .top(px(10.0))
+                    .left(px(0.0))
+                    .right(px(0.0))
+                    .flex()
+                    .justify_center()
+                    .child(bar),
+            )
+        } else {
+            None
+        };
+        let toolbar_panel = if editor_visible {
+            let tool_buttons = OverlayTool::ALL.into_iter().map(|tool| {
+                let selected = selected_tool == tool;
+                let base = div()
+                    .id(tool.id())
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded_md()
+                    .bg(if selected {
+                        rgb(0x2563eb)
+                    } else {
+                        rgb(0x232832)
+                    })
+                    .text_color(rgb(0xffffff))
+                    .cursor_pointer()
+                    .hover(|style| style.bg(rgb(0x334155)))
+                    .on_click(cx.listener(move |this, _: &ClickEvent, _window, cx| {
+                        this.select_tool(tool, cx);
+                    }));
+                if compact {
+                    base.w(px(22.0)).h(px(20.0)).text_xs().child(tool.icon())
+                } else {
+                    base.px_2()
+                        .py_1()
+                        .text_xs()
+                        .child(format!("{} {}", tool.icon(), tool.label()))
+                }
+            });
+            let undo_base = div()
+                .id("region-undo")
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded_md()
+                .bg(rgb(0x232832))
+                .text_color(rgb(0xffffff))
+                .cursor_pointer()
+                .hover(|style| style.bg(rgb(0x334155)))
+                .on_click(cx.listener(Self::on_undo_click));
+            let undo_button = if compact {
+                undo_base.w(px(22.0)).h(px(20.0)).text_xs().child("↶")
+            } else {
+                undo_base
+                    .ml_auto()
+                    .px_2()
+                    .py_1()
+                    .text_xs()
+                    .child("Desfazer")
+            };
+            let tools_row = if compact {
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap_0p5()
+                    .children(tool_buttons)
+                    .child(undo_button)
+            } else {
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap_1()
+                    .children(tool_buttons)
+                    .child(undo_button)
+            };
+            let mut panel = div()
+                .flex()
+                .flex_col()
+                .items_center()
+                .gap_1()
+                .px_2()
+                .py_1()
+                .rounded_lg()
+                .bg(rgba(0x0b0d12f0))
+                .border_1()
+                .border_color(rgba(0xffffff24))
+                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation());
+            if compact {
+                panel = panel.child(Self::finalize_controls(dims.clone(), true, cx));
+            }
+            panel = panel.child(tools_row);
+            if selected_tool.uses_style() {
+                let color_buttons = (0..TOOL_COLORS.len()).map(|index| {
+                    let selected = color_index == index;
+                    div()
+                        .id(format!("region-color-{index}"))
+                        .w(px(if compact { 16.0 } else { 18.0 }))
+                        .h(px(if compact { 16.0 } else { 18.0 }))
+                        .rounded_full()
+                        .bg(rgb(TOOL_COLORS[index]))
+                        .border_1()
+                        .border_color(if selected {
+                            rgb(0x3daee9)
+                        } else {
+                            rgba(0xffffff59)
+                        })
+                        .cursor_pointer()
+                        .on_click(cx.listener(move |this, _: &ClickEvent, _window, cx| {
+                            this.select_color(index, cx);
+                        }))
+                });
+                let width_buttons = (0..TOOL_WIDTHS.len()).map(|index| {
+                    let selected = width_index == index;
+                    let label = if compact {
+                        format!("{:.0}", TOOL_WIDTHS[index])
+                    } else {
+                        format!("{:.0} px", TOOL_WIDTHS[index])
+                    };
+                    div()
+                        .id(format!("region-width-{index}"))
+                        .px_2()
+                        .py_1()
+                        .rounded_md()
+                        .bg(if selected {
+                            rgb(0x2563eb)
+                        } else {
+                            rgb(0x232832)
+                        })
+                        .text_xs()
+                        .text_color(rgb(0xffffff))
+                        .cursor_pointer()
+                        .hover(|style| style.bg(rgb(0x334155)))
+                        .on_click(cx.listener(move |this, _: &ClickEvent, _window, cx| {
+                            this.select_width(index, cx);
+                        }))
+                        .child(label)
+                });
+                let style_row = div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap_1()
+                    .children(color_buttons)
+                    .child(div().w(px(1.0)).h(px(14.0)).bg(rgba(0xffffff33)))
+                    .children(width_buttons);
+                panel = panel.child(style_row);
+            }
+            Some(panel)
+        } else {
+            None
+        };
+        let show_handles = !annotation_active;
         div()
             .id("region-overlay")
             .size_full()
@@ -1182,7 +2414,7 @@ impl Render for RegionOverlay {
             .on_mouse_up_out(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .on_key_down(cx.listener(Self::on_key_down))
             .child(
-                img(ImageSource::Render(self.spec.render.clone()))
+                img(ImageSource::Render(render_image))
                     .size_full()
                     .object_fit(ObjectFit::Fill),
             )
@@ -1269,7 +2501,7 @@ impl Render for RegionOverlay {
                             px(2.0),
                             rgb(0x3daee9),
                         );
-                        if let Some(selection) = selection {
+                        if show_handles && let Some(selection) = selection {
                             for (handle, _) in Handle::ALL {
                                 let (hx, hy) = handle.position(selection);
                                 let Some((lx, ly)) = frame_point_to_local((hx, hy), slice, bounds)
@@ -1315,6 +2547,9 @@ impl Render for RegionOverlay {
                                 rgba(0x00000000),
                             );
                         }
+                        if let Some(preview) = annotation_preview {
+                            paint_annotation_preview(window, bounds, slice, &preview);
+                        }
                     },
                 )
                 .absolute()
@@ -1323,27 +2558,33 @@ impl Render for RegionOverlay {
                 .size_full(),
             )
             .children(label)
+            .children(action_bar)
             .child(
                 div()
                     .absolute()
-                    .bottom(px(24.0))
+                    .bottom(px(if compact { 0.0 } else { 16.0 }))
                     .left(px(0.0))
                     .right(px(0.0))
                     .flex()
-                    .flex_row()
-                    .justify_center()
+                    .flex_col()
                     .items_center()
-                    .child(
-                        div()
-                            .px_4()
-                            .py_2()
-                            .rounded_lg()
-                            .bg(rgba(0x0b0d12e6))
-                            .text_sm()
-                            .font_weight(gpui::FontWeight::MEDIUM)
-                            .text_color(rgb(0xffffff))
-                            .child(hint),
-                    ),
+                    .gap_1()
+                    .children(toolbar_panel)
+                    .when(!(compact && editor_visible), |dock| {
+                        dock.child(
+                            div()
+                                .px_3()
+                                .py_1()
+                                .rounded_lg()
+                                .bg(rgba(0x0b0d12e6))
+                                .text_xs()
+                                .font_weight(gpui::FontWeight::MEDIUM)
+                                .text_color(rgb(0xffffff))
+                                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                                .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
+                                .child(hint),
+                        )
+                    }),
             )
     }
 }
@@ -1530,5 +2771,90 @@ mod tests {
             slice_for_screen(&frame, &right),
             Some(FrameRect::new(480.0, 0.0, 480.0, 300.0))
         );
+    }
+
+    #[test]
+    fn annotation_session_commits_and_undoes() {
+        let initial = vec![0u8; 4 * 4 * 4];
+        let session = OverlaySession::new(4, 4, initial.clone());
+        assert_eq!(session.revision(), 0);
+        let mut after = initial.clone();
+        after[(4 + 2) * 4] = 255;
+        session.push_undo(initial.clone(), after.clone());
+        assert_eq!(session.revision(), 1);
+        assert_eq!(session.annotated_rgba(), after);
+        assert!(session.undo_annotation());
+        assert_eq!(session.revision(), 2);
+        assert_eq!(session.annotated_rgba(), initial);
+        assert!(!session.undo_annotation());
+        assert_eq!(session.revision(), 2);
+    }
+
+    #[test]
+    fn tool_style_defaults_and_text_sizes() {
+        let session = OverlaySession::new(2, 2, vec![0u8; 16]);
+        assert_eq!(session.tool(), OverlayTool::None);
+        assert_eq!(session.stroke_width(), 4.0);
+        assert_eq!(
+            session.annotation_color(),
+            [255, 59, 48, 255],
+            "cor padrão vermelha opaca"
+        );
+        session.set_tool(OverlayTool::Highlighter);
+        session.set_color_index(2);
+        session.set_width_index(2);
+        assert_eq!(session.annotation_color(), [255, 235, 59, 120]);
+        assert_eq!(session.annotation_stroke(), 32.0);
+        assert!(session.tool().uses_style());
+        session.set_tool(OverlayTool::Blur);
+        assert!(!session.tool().uses_style());
+        session.set_tool(OverlayTool::Text);
+        assert_eq!(session.annotation_stroke(), 8.0);
+        assert_eq!(session.annotation_text_size(), 56.0);
+        session.set_width_index(99);
+        assert_eq!(session.stroke_width(), 12.0);
+        session.set_color_index(99);
+        assert_eq!(session.color_index(), TOOL_COLORS.len() - 1);
+    }
+
+    #[test]
+    fn selection_canvas_clips_annotations_to_selection() {
+        let mut annotated = vec![0u8; 20 * 10 * 4];
+        let selection = FrameRect::new(5.0, 2.0, 6.0, 4.0);
+        let mut canvas = SelectionCanvas::extract(&annotated, 20, 10, selection).unwrap();
+        assert_eq!((canvas.origin_x, canvas.origin_y), (5, 2));
+        assert_eq!((canvas.width, canvas.height), (6, 4));
+        annotate::draw_rectangle(
+            &mut canvas.pixels,
+            canvas.width,
+            canvas.height,
+            (1.0, 1.0),
+            (5.0, 3.0),
+            [255, 0, 0, 255],
+            2.0,
+        );
+        assert!(canvas.pixels.chunks(4).any(|pixel| pixel[3] > 0));
+        assert!(canvas.paste_into(&mut annotated, 20, 10));
+        let pixel = |x: u32, y: u32| {
+            let start = ((y * 20 + x) * 4) as usize;
+            [
+                annotated[start],
+                annotated[start + 1],
+                annotated[start + 2],
+                annotated[start + 3],
+            ]
+        };
+        let inside_changed = (5..11)
+            .flat_map(|x| (2..6).map(move |y| (x, y)))
+            .filter(|(x, y)| pixel(*x, *y)[3] > 0)
+            .count();
+        assert!(inside_changed > 0);
+        for y in 0..10 {
+            for x in 0..20 {
+                if !(5..11).contains(&x) || !(2..6).contains(&y) {
+                    assert_eq!(pixel(x, y), [0, 0, 0, 0], "fora da seleção intacto");
+                }
+            }
+        }
     }
 }

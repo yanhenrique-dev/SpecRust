@@ -40,9 +40,15 @@ arboard, ksni, zbus, ashpd) ou subprocessos (FFmpeg, Tesseract, `pactl`,
   congelada, máscara escura (ou clara), retângulo com alças, arraste para
   criar/mover/redimensionar, setas para ajuste fino, Enter/duplo clique para
   capturar, Esc/botão direito para cancelar e opção de aceitar ao soltar o
-  botão do mouse (`useReleaseToCapture`). No X11 cobre o workspace inteiro;
-  no Wayland usa `wlr-layer-shell` por saída (uma janela em cada monitor).
-  Se o compositor não suportar o overlay, cai para o recorte no visualizador.
+  botão do mouse (`useReleaseToCapture`). Assim que a região é selecionada,
+  sem precisar de Enter, surge a barra flutuante de edição com as mesmas
+  ferramentas do visualizador (mover, mão livre, marca-texto, linha, seta,
+  retângulo, elipse, pixelado, desfoque, texto e número), opções de cor/largura,
+  desfazer (Ctrl+Z) e ações **Editor**, **Salvar** e **Copiar**; as anotações
+  são recortadas à seleção e seguem para o visualizador/arquivo final. No X11
+  cobre o workspace inteiro; no Wayland usa `wlr-layer-shell` por saída (uma
+  janela em cada monitor). Se o compositor não suportar o overlay, cai para o
+  recorte no visualizador.
 - **Visualizador/editor**: recorte interativo, desfazer (20 níveis), retângulo,
   elipse, linha, seta, marca-texto, mão livre, desfoque, pixelado, texto
   (fontes do sistema via cosmic-text; entrada por `kdialog`/`zenity`) e
@@ -149,7 +155,7 @@ O runner grava logs em `fixtures/qa/test-all/` e imprime `PASS/FAIL/SKIP`;
 |---|---|
 | `scripts/qa/gpui_smoke.sh` | CLI/versão/ajuda, captura fake `--background`, janela GPUI headless. |
 | `scripts/qa/gpui_kwin_probe.sh` | KWin 6.8.80 virtual com ScreenShot3 real, 2 saídas, DPR 1.5: workspace 960x300, tela atual 480x300, `--scaled` 640x200 e visualizador. |
-| `scripts/qa/gpui_region_probe.sh` | Overlay de região em KWin virtual: arraste/Enter/Esc reais via `org_kde_kwin_fake_input` em 2 saídas DPR 1.5 (crop 200x120 na Virtual-1 conferido pixel a pixel), cancelamento e visual do overlay em 1 saída (máscara/borda azul/seleção preservada). |
+| `scripts/qa/gpui_region_probe.sh` | Overlay de região em KWin virtual: arraste/Enter/Esc reais via `org_kde_kwin_fake_input` em 2 saídas DPR 1.5 (crop 200x120 na Virtual-1 conferido pixel a pixel), cancelamento, visual do overlay em 1 saída (máscara/borda azul/seleção preservada/barra visível) e edição inline sem Enter (ferramentas texto/seta/mão livre, cor Azul, largura 8, desfazer e Salvar direto pela barra, conferindo os pixels anotados no PNG final). |
 | `scripts/qa/gpui_x11_probe.sh` | Xorg dummy com 2 monitores RandR e DPR 1.5, captura XCB 800x600, visualizador e overlay de região com arraste/Enter reais via `xdotool`. |
 | `scripts/qa/gpui_record_probe.sh` | KWin virtual + PipeWire virtual: VP9/Opus com áudio do sistema (440 Hz) e microfone (880 Hz, RMS/peak), MP4 H.264, GIF e gravação de região 200x120. |
 | `scripts/qa/gpui_window_record_probe.sh` | Gravação de janela `weston-simple-shm` via `zkde_screencast` + PipeWire + FFmpeg: VP9/Opus 480x300 48 kHz com áudio (RMS). |

@@ -485,7 +485,8 @@ pub fn draw_number_marker(
     draw_text(rgba, width, height, origin, &label, TEXT_COLOR, font_size)
 }
 
-/// Aplica a ferramenta escolhida diretamente no buffer RGBA.
+/// Aplica a ferramenta escolhida diretamente no buffer RGBA usando as cores e
+/// largura do editor padrão.
 pub fn apply_shape(
     rgba: &mut [u8],
     width: u32,
@@ -499,7 +500,30 @@ pub fn apply_shape(
         ShapeTool::Highlighter => (DEFAULT_HIGHLIGHTER_COLOR, 4.0),
         _ => (DEFAULT_STROKE_COLOR, 1.0),
     };
-    let stroke = (stroke_width * width_scale).max(1.0);
+    apply_shape_styled(
+        rgba,
+        width,
+        height,
+        tool,
+        start,
+        end,
+        color,
+        (stroke_width * width_scale).max(1.0),
+    );
+}
+
+/// Aplica a ferramenta escolhida com cor e largura de traço explícitas.
+pub fn apply_shape_styled(
+    rgba: &mut [u8],
+    width: u32,
+    height: u32,
+    tool: ShapeTool,
+    start: (f64, f64),
+    end: (f64, f64),
+    color: [u8; 4],
+    stroke_width: f64,
+) {
+    let stroke = stroke_width.max(1.0);
     match tool {
         ShapeTool::Rectangle => {
             draw_rectangle(rgba, width, height, start, end, color, stroke);

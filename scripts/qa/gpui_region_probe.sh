@@ -264,29 +264,69 @@ grep -q "SPECRUST_MAIN_CAPTURE_RESULT backend=kwin ok=true width=480 height=300 
 file -b "$work/base1.png" | grep -q "480 x 300"
 
 region1_log="$work/region1.log"
-SPECRUST_CONFIG="$work/auto.rc" SPECRUST_MAIN_PROBE_TIMEOUT_MS=25000 \
-    timeout 30 "$bin" --new-instance -r -o "$work/region1.png" > "$region1_log" 2>&1 &
+SPECRUST_CONFIG="$work/auto.rc" SPECRUST_ANNOTATION_TEXT="Spec" \
+    SPECRUST_MAIN_PROBE_TIMEOUT_MS=30000 \
+    timeout 35 "$bin" --new-instance -r -o "$work/region1.png" > "$region1_log" 2>&1 &
 region1_pid=$!
 pids+=("$region1_pid")
 wait_log_count "$region1_log" "SPECRUST_REGION_RENDERED" 1 || {
     echo "gpui_region_probe=failed(overlay 1 saída)"; cat "$region1_log"; exit 1; }
 sleep 0.4
+# Arraste real (coords lógicas -> frame 480x300 em DPR 1.5), sem Enter.
 "$work/wl_fake_input" motion 66.6667 33.3333 sleep 150 down 272 sleep 150 \
     motion 133.3333 73.3333 sleep 150 motion 200 113.3333 sleep 150 \
-    up 272 sleep 2000 key 0xff0d >/dev/null 2>&1 &
-fake_pid=$!
-pids+=("$fake_pid")
-sleep 0.7
+    up 272 sleep 400 >/dev/null 2>&1
+wait_log_count "$region1_log" "SPECRUST_REGION_TOOLBAR visible=true" 1 || {
+    echo "gpui_region_probe=failed(toolbar não apareceu após seleção)"; cat "$region1_log"; exit 1; }
+grep -q "SPECRUST_REGION_TOOLBAR visible=true tools=11 viewport=320x200" "$region1_log"
+grep -q "SPECRUST_REGION_TOOLBAR.*height: 120\.0" "$region1_log"
+sleep 0.2
+# Captura o overlay com a barra de edição visível (antes de anotar).
 SPECRUST_CONFIG="$work/empty.rc" timeout 25 "$bin" --new-instance --background -f \
     -o "$work/overlay1.png" > "$work/overlay1.log" 2>&1
 file -b "$work/overlay1.png" | grep -q "480 x 300"
-wait "$fake_pid" 2>/dev/null || true
+# Ferramenta Texto (10ª da barra compacta), cor Azul e largura 8.
+"$work/wl_fake_input" motion 243.3333 181.3333 sleep 120 down 272 sleep 60 \
+    up 272 sleep 350 >/dev/null 2>&1
+grep -q "SPECRUST_REGION_TOOL tool=region-tool-text" "$region1_log"
+"$work/wl_fake_input" motion 138.3333 181.3333 sleep 120 down 272 sleep 60 \
+    up 272 sleep 250 motion 223.0 181.3333 sleep 120 down 272 sleep 60 \
+    up 272 sleep 350 >/dev/null 2>&1
+grep -q "SPECRUST_REGION_STYLE color=Azul width=8.0" "$region1_log"
+# Clique dentro da seleção em frame (130,90) -> lógica (86.6667,60).
+"$work/wl_fake_input" motion 86.6667 60.0 sleep 120 down 272 sleep 60 \
+    up 272 sleep 450 >/dev/null 2>&1
+grep -q "SPECRUST_REGION_ANNOTATION tool=text x=130.0 y=90.0 size=56 chars=4 revision=1" "$region1_log"
+# Desfaz e reinsere o texto (revisão 3).
+"$work/wl_fake_input" motion 291.3333 153.6667 sleep 120 down 272 sleep 60 \
+    up 272 sleep 300 >/dev/null 2>&1
+grep -q "SPECRUST_REGION_UNDO revision=2" "$region1_log"
+"$work/wl_fake_input" motion 86.6667 60.0 sleep 120 down 272 sleep 60 \
+    up 272 sleep 450 >/dev/null 2>&1
+grep -q "SPECRUST_REGION_ANNOTATION tool=text x=130.0 y=90.0 size=56 chars=4 revision=3" "$region1_log"
+# Seta (5ª ferramenta) arrastando em frame (160,105)->(240,135).
+"$work/wl_fake_input" motion 123.3333 153.6667 sleep 120 down 272 sleep 60 \
+    up 272 sleep 300 motion 106.6667 70.0 sleep 100 down 272 sleep 120 \
+    motion 160.0 90.0 sleep 120 up 272 sleep 450 >/dev/null 2>&1
+grep -q "SPECRUST_REGION_TOOL tool=region-tool-arrow" "$region1_log"
+grep -q "SPECRUST_REGION_ANNOTATION tool=region-tool-arrow x0=160.0 y0=105.0 x1=240.0 y1=135.0 width=8.0 revision=4" "$region1_log"
+# Mão livre (2ª ferramenta) em frame (120,140)->(150,120)->(180,145).
+"$work/wl_fake_input" motion 51.3333 153.6667 sleep 120 down 272 sleep 60 \
+    up 272 sleep 300 motion 80.0 93.3333 sleep 100 down 272 sleep 120 \
+    motion 100.0 80.0 sleep 120 motion 120.0 96.6667 sleep 120 \
+    up 272 sleep 450 >/dev/null 2>&1
+grep -q "SPECRUST_REGION_TOOL tool=region-tool-freehand" "$region1_log"
+grep -q "SPECRUST_REGION_ANNOTATION tool=region-tool-freehand points=.* width=8.0 revision=5" "$region1_log"
+# Salvar direto pela barra (sem Enter).
+"$work/wl_fake_input" motion 189.6667 128.6667 sleep 120 down 272 sleep 60 \
+    up 272 sleep 600 >/dev/null 2>&1
 wait_file "$work/region1.png" || {
-    echo "gpui_region_probe=failed(crop 1 saída não salvo)"; cat "$region1_log"; exit 1; }
+    echo "gpui_region_probe=failed(salvar toolbar não gerou arquivo)"; cat "$region1_log"; exit 1; }
 sleep 0.3
 kill "$region1_pid" 2>/dev/null || true
 wait "$region1_pid" 2>/dev/null || true
-grep -q "SPECRUST_REGION_CONFIRMED x=100.00 y=50.00 width=200.00 height=120.00" "$region1_log"
+grep -q "SPECRUST_REGION_FINALIZE action=save x=100.00 y=50.00 width=200.00 height=120.00" "$region1_log"
+grep -q "SPECRUST_MAIN_CAPTURE_RESULT backend=kwin ok=true width=200 height=120 scale=1.5 .* viewer=true" "$region1_log"
 file -b "$work/region1.png" | grep -q "200 x 120"
 ffmpeg -hide_banner -loglevel error -i "$work/base1.png" \
     -f rawvideo -pix_fmt rgba "$work/base1.raw" -y
@@ -296,7 +336,6 @@ ffmpeg -hide_banner -loglevel error -i "$work/base1.png" \
     -vf "crop=200:120:100:50" -f rawvideo -pix_fmt rgba "$work/base1-crop.raw" -y
 ffmpeg -hide_banner -loglevel error -i "$work/region1.png" \
     -f rawvideo -pix_fmt rgba "$work/region1.raw" -y
-cmp "$work/base1-crop.raw" "$work/region1.raw"
 python3 - "$work/base1.raw" "$work/overlay1.raw" <<'PY'
 import sys
 base = open(sys.argv[1], "rb").read()
@@ -336,8 +375,42 @@ for y in range(45, 180):
 print(f"overlay_border_blue_pixels={blue}")
 if blue < 500:
     raise SystemExit("gpui_region_probe=failed(borda azul ausente)")
+toolbar_blue = 0
+for y in range(160, height):
+    for x in range(width):
+        i = (y * width + x) * 4
+        r, g, b = overlay[i], overlay[i + 1], overlay[i + 2]
+        if b > 180 and b > r + 80 and 60 < g < 170:
+            toolbar_blue += 1
+print(f"overlay_toolbar_blue_pixels={toolbar_blue}")
+if toolbar_blue < 300:
+    raise SystemExit("gpui_region_probe=failed(barra de edição ausente no overlay)")
 PY
-echo "overlay_visual=ok mask=dim selection=preserved border=blue"
+python3 - "$work/base1-crop.raw" "$work/region1.raw" <<'PY'
+import sys
+base = open(sys.argv[1], "rb").read()
+crop = open(sys.argv[2], "rb").read()
+width, height = 200, 120
+if len(base) != width * height * 4 or len(crop) != width * height * 4:
+    raise SystemExit("gpui_region_probe=failed(crop raw size)")
+diff = 0
+blue_text = 0
+for y in range(height):
+    for x in range(width):
+        i = (y * width + x) * 4
+        if max(abs(base[i + c] - crop[i + c]) for c in range(4)) > 24:
+            diff += 1
+            r, g, b = crop[i], crop[i + 1], crop[i + 2]
+            if b > 140 and b > r + 50 and b > g + 30:
+                blue_text += 1
+print(f"region_annotation diff_pixels={diff} blue_text_pixels={blue_text}")
+if diff < 300 or blue_text < 100:
+    raise SystemExit("gpui_region_probe=failed(anotação inline ausente no crop)")
+if diff > 5000:
+    raise SystemExit("gpui_region_probe=failed(anotação alterou área demais)")
+PY
+echo "region_toolbar=ok tool=text,arrow,freehand color=Azul width=8.0 revisions=5 undo=ok finalize=save"
+echo "overlay_visual=ok mask=dim selection=preserved border=blue toolbar=visible"
 kill "$base_app1" 2>/dev/null || true
 wait "$base_app1" 2>/dev/null || true
 echo "gpui_region_probe=ok"

@@ -17,12 +17,27 @@
   em outro monitor. Configurações ganharam toggles para aceitar ao soltar e
   máscara clara; seleção pode ser lembrada (`rememberSelectionRect`). Se o
   overlay não estiver disponível, mantém o fallback de recorte no visualizador.
+- **Barra de edição imediata no overlay de região (estilo Spectacle):**
+  ao soltar o mouse após selecionar a região, a barra flutuante aparece na
+  hora, sem exigir Enter, com mover, mão livre, marca-texto, linha, seta,
+  retângulo, elipse, pixelado, desfoque, texto e número, opções de cor (5
+  cores) e largura (2/4/8/12 px, também tamanho do texto), desfazer (botão ou
+  Ctrl+Z) e ações Editor/Salvar/Copiar. As anotações são feitas no recorte da
+  seleção (sem vazar para a máscara), ficam disponíveis para desfazer e são
+  embutidas no PNG salvo/visualizador; Enter e duplo clique seguem
+  confirmando, Esc/botão direito cancelam e `--record region` mantém o overlay
+  sem barra de edição. Layout compacto (`viewport < 640×420`) reorganiza a
+  barra em painel inferior para caber em telas pequenas.
 - **Probe E2E `scripts/qa/gpui_region_probe.sh`:** KWin virtual com
   `org_kde_kwin_fake_input` injeta arraste/Enter/Esc reais em 2 saídas DPR 1.5
   (crop 200x120 na Virtual-1 conferido pixel a pixel contra a captura de
   referência), valida cancelamento sem salvar e confere o visual do overlay em
-  1 saída DPR 1.5 (máscara fora ~0.39x, seleção preservada 1.0x e borda azul).
-  `gpui_x11_probe.sh` ganhou recorte interativo real com `xdotool`.
+  1 saída DPR 1.5 (máscara fora ~0.39x, seleção preservada 1.0x, borda azul e
+  barra de edição visível). Também seleciona sem Enter, clica em Texto, cor
+  Azul e largura 8, insere texto, desfaz/reinsere, desenha seta e mão livre e
+  salva direto pelo botão Salvar da barra, conferindo por difusão de pixels
+  que a anotação entrou no PNG final. `gpui_x11_probe.sh` ganhou recorte
+  interativo real com `xdotool`.
 
 ### Corrigido
 
