@@ -748,9 +748,13 @@ int spectacle_qt_ocr_selftest()
                   .arg(scroll ? scroll->property("enabled").toString() : QStringLiteral("?"))
                   .arg(applyButton ? applyButton->property("enabled").toString() : QStringLiteral("?")));
         closePreferencesCancel(prefsRoot);
+        // O clipboard é gravado por metacall enfileirado
+        // (setClipboardMimeDataAsync), então espera também pelo texto.
         const bool done = waitUntil(
             [&] {
                 return core->property("ocrStatus").toInt() == 0
+                    && QGuiApplication::clipboard()->text()
+                        == QStringLiteral("prefs processing")
                     && spectacle_qt_ocr_notification_count() > notificationsBefore;
             },
             400);
@@ -919,8 +923,10 @@ int spectacle_qt_ocr_selftest()
     spectacle_qt_export_clipboard_set_text(QStringLiteral("previous"));
     const int notificationsBeforeFake = spectacle_qt_ocr_notification_count();
     const bool fakeStarted = startDefault();
+    // O clipboard é gravado por metacall enfileirado (setClipboardMimeDataAsync).
     const bool fakeDone = waitUntil([&] {
         return core->property("ocrStatus").toInt() == 0
+            && QGuiApplication::clipboard()->text() == QStringLiteral("hello from ocr")
             && spectacle_qt_ocr_notification_count() > notificationsBeforeFake;
     }, 200);
     check("ocr_fake_success_flow",

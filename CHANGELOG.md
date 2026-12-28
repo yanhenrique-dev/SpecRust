@@ -4,6 +4,7 @@
 
 ### Corrigido
 
+- **Harness OCR sob contenção de CPU:** os testes `preferences_cancel_while_processing_resumes_sync` e `ocr_fake_success_flow` liam `QClipboard` sem esperar o metacall enfileirado que grava o texto (`setClipboardMimeDataAsync`), o que falhava de forma intermitente no runner do CI (17/18 no job `probes`). O predicado do `waitUntil` agora inclui o texto do clipboard; validado com 8/8 execuções sob `taskset` + carga de CPU.
 - **OCR/teardown (double-free intermitente):** o worker Tesseract podia estar
   carregando modelos quando o processo chamava `exit()`; os singletons globais
   do Tesseract (`DawgCache`/`ObjectCache`, `GlobalParams`) eram então
@@ -35,6 +36,8 @@
   parse/união das telas, `recording_screens_json`, `config_path`, log de
   captura e `qr_message_text` (escape HTML + links, com testes unitários)
   agora vivem em Rust.
+- `scripts/test_all.sh` imprime o detalhe dos checks que falham (`exit`,
+  últimas linhas do log ou log da checagem) no resumo e no log do CI.
 - Scripts reorganizados em `scripts/qa/` (probes de comportamento) e
   `scripts/release/` (empacotamento, reproducibilidade, Flatpak, AppImage e
   cutover/rollback).

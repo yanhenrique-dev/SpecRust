@@ -1,65 +1,65 @@
-PASS unit-fmt                     1s
-PASS unit-clippy                  16s
-PASS unit-test                    23s
-PASS build-workspace              6s
+PASS unit-fmt                     2s
+PASS unit-clippy                  82s
+PASS unit-test                    74s
+PASS build-workspace              8s
 PASS qt-harness-settings          0s
-PASS qt-harness-selection         1s TEST_RESULT pass=32 fail=0
+PASS qt-harness-selection         0s TEST_RESULT pass=32 fail=0
 PASS qt-harness-geometry          0s TEST_RESULT pass=33 fail=0
-PASS qt-harness-models            0s TEST_RESULT pass=44 fail=0
-PASS qt-settings-dialog           8s TEST_RESULT pass= 27 fail= 0
-PASS qt-export                    12s TEST_RESULT pass= 150 fail= 0
-PASS qt-pages                     11s TEST_RESULT pass= 161 fail= 0
-PASS qt-annotation                12s TEST_RESULT pass= 72 fail= 0
-PASS qt-ocr                       8s TEST_RESULT pass= 63 fail= 0
-PASS qt-overlay                   1s TEST_RESULT pass= 84 fail= 0
-PASS qt-i18n                      2s TEST_RESULT pass= 28 fail= 0
+PASS qt-harness-models            1s TEST_RESULT pass=44 fail=0
+PASS qt-settings-dialog           17s TEST_RESULT pass= 27 fail= 0
+PASS qt-export                    15s TEST_RESULT pass= 150 fail= 0
+PASS qt-pages                     15s TEST_RESULT pass= 161 fail= 0
+PASS qt-annotation                14s TEST_RESULT pass= 72 fail= 0
+PASS qt-ocr                       14s TEST_RESULT pass= 63 fail= 0
+PASS qt-overlay                   4s TEST_RESULT pass= 84 fail= 0
+PASS qt-i18n                      4s TEST_RESULT pass= 28 fail= 0
 PASS qt-sys                       1s TEST_RESULT pass= 7 fail= 0
 PASS cli-probe                    0s TEST_RESULT pass=20 fail=0
-PASS ipc-probe                    0s TEST_RESULT pass=18 fail=0
-PASS dual-run                     0s TEST_RESULT pass=20 fail=0
-PASS main-probe                   25s
-PASS cap-probe                    98s _probe=ok
-PASS kwin-live                    31s
+PASS ipc-probe                    1s TEST_RESULT pass=18 fail=0
+PASS dual-run                     3s TEST_RESULT pass=20 fail=0
+PASS main-probe                   28s
+PASS cap-probe                    91s _probe=ok
+PASS kwin-live                    27s
 PASS kwin-multioutput             5s _probe=ok
-PASS qa-env-probe                 40s _probe=ok
-PASS release-probe                36s
-PASS package-probe                63s
+PASS qa-env-probe                 43s _probe=ok
+PASS release-probe                39s
+PASS package-probe                73s
 PASS rollback-probe               2s
-PASS reproducible-build           138s
-PASS build-release                95s
-PASS appimage-probe               42s _probe=ok
+PASS reproducible-build           97s
+PASS build-release                52s
+PASS appimage-probe               81s _probe=ok
 
 === Resumo (logs em /home/BaianoUser/Projetos/Open/spectacle-rust/fixtures/qa/test-all) ===
-PASS  unit-fmt              1s
-PASS  unit-clippy           16s
-PASS  unit-test             23s
-PASS  build-workspace       6s
+PASS  unit-fmt              2s
+PASS  unit-clippy           82s
+PASS  unit-test             74s
+PASS  build-workspace       8s
 PASS  qt-harness-settings   0s
-PASS  qt-harness-selection  1s TEST_RESULT pass=32 fail=0
+PASS  qt-harness-selection  0s TEST_RESULT pass=32 fail=0
 PASS  qt-harness-geometry   0s TEST_RESULT pass=33 fail=0
-PASS  qt-harness-models     0s TEST_RESULT pass=44 fail=0
-PASS  qt-settings-dialog    8s TEST_RESULT pass= 27 fail= 0
-PASS  qt-export             12s TEST_RESULT pass= 150 fail= 0
-PASS  qt-pages              11s TEST_RESULT pass= 161 fail= 0
-PASS  qt-annotation         12s TEST_RESULT pass= 72 fail= 0
-PASS  qt-ocr                8s TEST_RESULT pass= 63 fail= 0
-PASS  qt-overlay            1s TEST_RESULT pass= 84 fail= 0
-PASS  qt-i18n               2s TEST_RESULT pass= 28 fail= 0
+PASS  qt-harness-models     1s TEST_RESULT pass=44 fail=0
+PASS  qt-settings-dialog    17s TEST_RESULT pass= 27 fail= 0
+PASS  qt-export             15s TEST_RESULT pass= 150 fail= 0
+PASS  qt-pages              15s TEST_RESULT pass= 161 fail= 0
+PASS  qt-annotation         14s TEST_RESULT pass= 72 fail= 0
+PASS  qt-ocr                14s TEST_RESULT pass= 63 fail= 0
+PASS  qt-overlay            4s TEST_RESULT pass= 84 fail= 0
+PASS  qt-i18n               4s TEST_RESULT pass= 28 fail= 0
 PASS  qt-sys                1s TEST_RESULT pass= 7 fail= 0
 PASS  cli-probe             0s TEST_RESULT pass=20 fail=0
-PASS  ipc-probe             0s TEST_RESULT pass=18 fail=0
-PASS  dual-run              0s TEST_RESULT pass=20 fail=0
-PASS  main-probe            25s
-PASS  cap-probe             98s _probe=ok
-PASS  kwin-live             31s
+PASS  ipc-probe             1s TEST_RESULT pass=18 fail=0
+PASS  dual-run              3s TEST_RESULT pass=20 fail=0
+PASS  main-probe            28s
+PASS  cap-probe             91s _probe=ok
+PASS  kwin-live             27s
 PASS  kwin-multioutput      5s _probe=ok
-PASS  qa-env-probe          40s _probe=ok
-PASS  release-probe         36s
-PASS  package-probe         63s
+PASS  qa-env-probe          43s _probe=ok
+PASS  release-probe         39s
+PASS  package-probe         73s
 PASS  rollback-probe        2s
-PASS  reproducible-build    138s
-PASS  build-release         95s
-PASS  appimage-probe        42s _probe=ok
+PASS  reproducible-build    97s
+PASS  build-release         52s
+PASS  appimage-probe        81s _probe=ok
 test_all total=30 pass=30 fail=0 skip=0 groups=unit,qt,cli,scripts,kwin,packaging,repro,appimage
 test_all=ok
 EXIT=0
