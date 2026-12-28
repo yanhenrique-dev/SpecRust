@@ -1,0 +1,4 @@
+gpui_version=specrust 3.0.0 (base Spectacle 6.8.80)
+gpui_background_capture=ok
+gpui_headless_window=ok
+gpui_smoke=ok

@@ -11,6 +11,10 @@ use specrust_capture_kwin::KWinBackend;
 use specrust_capture_xcb::XcbBackend;
 use specrust_cli::platform::{ImagePlatform, select_image_platform};
 use specrust_domain::CaptureMode;
+use wayland_client::globals::{GlobalListContents, registry_queue_init};
+use wayland_client::protocol::{wl_output, wl_registry};
+use wayland_client::{Connection as WaylandConnection, Dispatch, QueueHandle, WEnum};
+use wayland_protocols::xdg::xdg_output::zv1::client::{zxdg_output_manager_v1, zxdg_output_v1};
 use x11rb::connection::Connection as _;
 use x11rb::protocol::randr::ConnectionExt as _;
 use x11rb::protocol::xproto::ConnectionExt as _;
@@ -196,9 +200,228 @@ fn x11_screens() -> Result<Vec<ScreenInfo>, String> {
     Ok(screens)
 }
 
+#[derive(Default, Debug, Clone)]
+struct WaylandOutputInfo {
+    name: String,
+    logical_x: i32,
+    logical_y: i32,
+    logical_width: i32,
+    logical_height: i32,
+    geometry_x: i32,
+    geometry_y: i32,
+    mode_width: i32,
+    mode_height: i32,
+    scale: i32,
+}
+
+#[derive(Default)]
+struct WaylandOutputState {
+    outputs: Vec<WaylandOutputInfo>,
+    wl_outputs: Vec<wl_output::WlOutput>,
+    xdg_outputs: Vec<zxdg_output_v1::ZxdgOutputV1>,
+}
+
+impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for WaylandOutputState {
+    fn event(
+        _state: &mut Self,
+        _proxy: &wl_registry::WlRegistry,
+        _event: wl_registry::Event,
+        _data: &GlobalListContents,
+        _conn: &WaylandConnection,
+        _qh: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+impl Dispatch<wl_output::WlOutput, usize> for WaylandOutputState {
+    fn event(
+        state: &mut Self,
+        _proxy: &wl_output::WlOutput,
+        event: wl_output::Event,
+        index: &usize,
+        _conn: &WaylandConnection,
+        _qh: &QueueHandle<Self>,
+    ) {
+        let Some(info) = state.outputs.get_mut(*index) else {
+            return;
+        };
+        match event {
+            wl_output::Event::Name { name } => info.name = name,
+            wl_output::Event::Scale { factor } => info.scale = factor,
+            wl_output::Event::Geometry { x, y, .. } => {
+                info.geometry_x = x;
+                info.geometry_y = y;
+            }
+            wl_output::Event::Mode {
+                flags,
+                width,
+                height,
+                ..
+            } => {
+                if let WEnum::Value(flags) = flags
+                    && flags.contains(wl_output::Mode::Current)
+                {
+                    info.mode_width = width;
+                    info.mode_height = height;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<zxdg_output_manager_v1::ZxdgOutputManagerV1, ()> for WaylandOutputState {
+    fn event(
+        _state: &mut Self,
+        _proxy: &zxdg_output_manager_v1::ZxdgOutputManagerV1,
+        _event: <zxdg_output_manager_v1::ZxdgOutputManagerV1 as wayland_client::Proxy>::Event,
+        _data: &(),
+        _conn: &WaylandConnection,
+        _qh: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+impl Dispatch<zxdg_output_v1::ZxdgOutputV1, usize> for WaylandOutputState {
+    fn event(
+        state: &mut Self,
+        _proxy: &zxdg_output_v1::ZxdgOutputV1,
+        event: zxdg_output_v1::Event,
+        index: &usize,
+        _conn: &WaylandConnection,
+        _qh: &QueueHandle<Self>,
+    ) {
+        let Some(info) = state.outputs.get_mut(*index) else {
+            return;
+        };
+        match event {
+            zxdg_output_v1::Event::LogicalPosition { x, y } => {
+                info.logical_x = x;
+                info.logical_y = y;
+            }
+            zxdg_output_v1::Event::LogicalSize { width, height } => {
+                info.logical_width = width;
+                info.logical_height = height;
+            }
+            zxdg_output_v1::Event::Name { name } => {
+                if !name.is_empty() {
+                    info.name = name;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn wayland_screens() -> Result<Vec<ScreenInfo>, String> {
+    let connection = WaylandConnection::connect_to_env().map_err(|error| error.to_string())?;
+    let (globals, mut queue) = registry_queue_init::<WaylandOutputState>(&connection)
+        .map_err(|error| error.to_string())?;
+    let qh = queue.handle();
+    let registry = globals.registry();
+    let output_globals: Vec<(u32, u32)> = globals.contents().with_list(|globals| {
+        globals
+            .iter()
+            .filter(|global| global.interface == "wl_output")
+            .map(|global| (global.name, global.version))
+            .collect()
+    });
+    let manager: Option<zxdg_output_manager_v1::ZxdgOutputManagerV1> =
+        globals.bind(&qh, 1..=3, ()).ok();
+    let mut state = WaylandOutputState::default();
+    for (index, (name, version)) in output_globals.into_iter().enumerate() {
+        state.outputs.push(WaylandOutputInfo::default());
+        let wl_output =
+            registry.bind::<wl_output::WlOutput, _, _>(name, version.min(4), &qh, index);
+        if let Some(manager) = &manager {
+            let xdg = manager.get_xdg_output(&wl_output, &qh, index);
+            state.xdg_outputs.push(xdg);
+        }
+        state.wl_outputs.push(wl_output);
+    }
+    connection.flush().map_err(|error| error.to_string())?;
+    let _ = queue.roundtrip(&mut state);
+    let _ = queue.roundtrip(&mut state);
+    if std::env::var_os("SPECRUST_DEBUG_SCREENS").is_some() {
+        eprintln!(
+            "WAYLAND_DEBUG manager={} outputs={:?}",
+            manager.is_some(),
+            state.outputs
+        );
+    }
+    let env_dpr = env_scale_factor();
+    let mut screens = Vec::with_capacity(state.outputs.len());
+    for (index, output) in state.outputs.iter().enumerate() {
+        let name = if output.name.is_empty() {
+            format!("Virtual-{index}")
+        } else {
+            output.name.clone()
+        };
+        let logical_width = if output.logical_width > 0 {
+            output.logical_width
+        } else if output.mode_width > 0 && output.scale > 1 {
+            (output.mode_width + output.scale - 1) / output.scale
+        } else {
+            output.mode_width
+        };
+        let logical_height = if output.logical_height > 0 {
+            output.logical_height
+        } else if output.mode_height > 0 && output.scale > 1 {
+            (output.mode_height + output.scale - 1) / output.scale
+        } else {
+            output.mode_height
+        };
+        let mut width = if logical_width > 0 {
+            logical_width
+        } else {
+            1920
+        } as f64;
+        let mut height = if logical_height > 0 {
+            logical_height
+        } else {
+            1080
+        } as f64;
+        let dpr = if output.mode_width > 0
+            && output.logical_width > 0
+            && output.mode_width != output.logical_width
+        {
+            output.mode_width as f64 / output.logical_width as f64
+        } else if output.scale > 0 {
+            output.scale as f64
+        } else {
+            env_dpr
+        };
+        if output.logical_width <= 0 && output.mode_width > 0 {
+            width /= dpr;
+            height /= dpr;
+        }
+        let x = if output.logical_width > 0 || output.logical_height > 0 {
+            output.logical_x
+        } else {
+            output.geometry_x
+        };
+        let y = if output.logical_width > 0 || output.logical_height > 0 {
+            output.logical_y
+        } else {
+            output.geometry_y
+        };
+        screens.push(ScreenInfo {
+            name,
+            raw_x: x as f64,
+            raw_y: y as f64,
+            width,
+            height,
+            dpr,
+        });
+    }
+    Ok(screens)
+}
+
 pub fn runtime_screens(is_x11: bool) -> Vec<ScreenInfo> {
     if is_x11 {
         x11_screens().unwrap_or_default()
+    } else if std::env::var_os("WAYLAND_DISPLAY").is_some() {
+        wayland_screens().unwrap_or_default()
     } else {
         Vec::new()
     }
