@@ -127,8 +127,8 @@ cargo test --workspace --all-targets
 ```
 
 Deps de build adicionais (Ubuntu): `pkg-config libpipewire-0.3-dev
-libxkbcommon-dev libxkbcommon-x11-dev clang libclang-dev` (pipewire-sys usa
-bindgen). Runtime de QA/testes: `ffmpeg ffprobe
+libxkbcommon-dev libxkbcommon-x11-dev libfontconfig1-dev clang libclang-dev`
+(pipewire-sys usa bindgen). Runtime de QA/testes: `ffmpeg ffprobe
 pactl pipewire pipewire-pulse wireplumber tesseract kdialog/zenity
 xdg-desktop-portal(-kde) weston-simple-shm xdotool wayland-scanner gcc`.
 

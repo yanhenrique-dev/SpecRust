@@ -23,7 +23,7 @@ jobs:
             ca-certificates curl file gettext python3 \
             tesseract-ocr tesseract-ocr-eng \
             pkg-config libpipewire-0.3-dev libxkbcommon-dev libxkbcommon-x11-dev \
-            clang libclang-dev
+            libfontconfig1-dev clang libclang-dev
 
       - name: Install Rust toolchain from rust-toolchain.toml
         run: |

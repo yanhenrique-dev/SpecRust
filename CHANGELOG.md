@@ -33,8 +33,8 @@
   principal durante a seleção de região e reabri-la depois, com
   `on_window_should_close` encerrando o app em fechamentos normais. O
   AppImage passou a embutir `libxkbcommon.so.0`/`libxkbcommon-x11.so.0` (agora
-  linkadas pelo backend gráfico) e o CI instala `libxkbcommon-dev`/
-  `libxkbcommon-x11-dev` antes do build.
+  linkadas pelo backend gráfico) e o CI instala `libxkbcommon-dev`,
+  `libxkbcommon-x11-dev` e `libfontconfig1-dev` antes do build.
 
 ## [3.0.0] — 2026-12-28
 
