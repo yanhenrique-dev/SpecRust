@@ -1,0 +1,7 @@
+CI evidence — 2026-12-28T03:19:07Z
+run=52214038515 conclusion=success sha=241c3e37ef5ecc84cc3d8ab88c2002187a5b9e4d event=push branch=main url=https://github.com/yanhenrique-dev/spectacle-rust/actions/runs/52214038515 created=2026-12-28T03:04:02Z updated=2026-12-28T03:19:07Z
+job=probes Qt + CLI + scripts (Arch Qt6/KF6) conclusion=success
+job=cargo audit (informativo) conclusion=failure
+job=fmt + clippy + test (Arch Qt6/KF6) conclusion=success
+job=Security audit conclusion=failure
+Nota: logs detalhados do run indisponiveis via gh (expirados/rotacao); resumo local test_all 30/30 em fixtures/qa/test-all.log.
