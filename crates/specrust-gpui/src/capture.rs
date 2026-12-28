@@ -304,9 +304,7 @@ impl Dispatch<zxdg_output_v1::ZxdgOutputV1, usize> for WaylandOutputState {
                 info.logical_height = height;
             }
             zxdg_output_v1::Event::Name { name } => {
-                if !name.is_empty() {
-                    info.name = name;
-                }
+                info.name = name;
             }
             _ => {}
         }
