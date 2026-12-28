@@ -1,11 +1,11 @@
-GPUI KWin ScreenShot3 probe — 2026-12-28T06:09:28Z
-binary=d7f5f01adb3a76fcb96d581dab91cedb83677bd846f3a2d12d217b2c1e6d4b70
+GPUI KWin ScreenShot3 probe — 2026-12-28T06:16:33Z
+binary=bf7147f7751ae7208a9f8c1eab6ecd1974eabab761266f9d6cc6d44a57cb94e8
 screenshot3_dbus=(<uint32 1>,)
-SPECRUST_MAIN_CAPTURE_RESULT backend=kwin ok=true width=960 height=300 scale=1.5 logical=0,0 sub_geometries=0,0,320,200,1.5;320,0,320,200,1.5 screen= viewer=false output=file:///tmp/gpui-kwin.3mpz7L/home/shots/ws.png
+SPECRUST_MAIN_CAPTURE_RESULT backend=kwin ok=true width=960 height=300 scale=1.5 logical=0,0 sub_geometries=0,0,320,200,1.5;320,0,320,200,1.5 screen= viewer=false output=file:///tmp/gpui-kwin.DvTWmv/home/shots/ws.png
 workspace=PNG image data, 960 x 300, 8-bit/color RGBA, non-interlaced
-SPECRUST_MAIN_CAPTURE_RESULT backend=kwin ok=true width=480 height=300 scale=1.5 logical=0,0 sub_geometries= screen=Virtual-0 viewer=false output=file:///tmp/gpui-kwin.3mpz7L/home/shots/current.png
+SPECRUST_MAIN_CAPTURE_RESULT backend=kwin ok=true width=480 height=300 scale=1.5 logical=0,0 sub_geometries= screen=Virtual-0 viewer=false output=file:///tmp/gpui-kwin.DvTWmv/home/shots/current.png
 current=PNG image data, 480 x 300, 8-bit/color RGBA, non-interlaced
-SPECRUST_MAIN_CAPTURE_RESULT backend=kwin ok=true width=640 height=200 scale=1 logical=0,0 sub_geometries=0,0,320,200,1;320,0,320,200,1 screen= viewer=false output=file:///tmp/gpui-kwin.3mpz7L/home/shots/scaled.png
+SPECRUST_MAIN_CAPTURE_RESULT backend=kwin ok=true width=640 height=200 scale=1 logical=0,0 sub_geometries=0,0,320,200,1;320,0,320,200,1 screen= viewer=false output=file:///tmp/gpui-kwin.DvTWmv/home/shots/scaled.png
 scaled=PNG image data, 640 x 200, 8-bit/color RGBA, non-interlaced
 viewer_log=0 bytes (sem panic)
 gpui_kwin_probe=ok

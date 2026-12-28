@@ -29,8 +29,8 @@ migração na branch `rewrite/pure-rust-gpui`, o novo crate `crates/specrust-gpu
 implementa a aplicação em Rust puro + GPUI (sem Qt/C++/CMake): CLI, config
 `specrustrc`, i18n gettext `.mo`, captura KWin/XCB/Wayland (ScreenShot3 real),
 exportação local, OCR via Tesseract CLI (com cópia para a área de
-transferência) e janela GPUI; probes em `scripts/qa/gpui_smoke.sh`,
-`gpui_kwin_probe.sh` e `gpui_x11_probe.sh`.
+transferência), editor de anotações/recorte e janela GPUI; probes em
+`scripts/qa/gpui_smoke.sh`, `gpui_kwin_probe.sh` e `gpui_x11_probe.sh`.
 
 A captura
 usa `org.kde.KWin.ScreenShot3` com fallback para `ScreenShot2` no Plasma/KWin e

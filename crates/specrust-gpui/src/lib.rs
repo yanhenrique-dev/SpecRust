@@ -1,6 +1,7 @@
 //! Aplicação SpecRust em Rust puro + GPUI (em migração, sem Qt/C++/CMake).
 #![forbid(unsafe_code)]
 
+pub mod annotate;
 pub mod app;
 pub mod capture;
 pub mod clipboard;

@@ -23,6 +23,11 @@
   botão copia para a área de transferência via `arboard` (X11/Wayland
   data-control). Teste de integração reconhece `HELLO WORLD` do fixture
   `crates/specrust-gpui/tests/fixtures/ocr_hello.png`.
+- **Editor de anotações e recorte no app GPUI:** novo módulo puro `annotate.rs`
+  (retângulo, elipse, linha, seta, marca-texto semitransparente, recorte com
+  limites, antialias e composição alfa) integrado ao visualizador com barra de
+  ferramentas, arraste na imagem com pré-visualização e desfazer (20 níveis);
+  salvar/OCR usam a imagem editada e o OCR é limpo ao editar.
 
 ## [3.0.0] — 2026-12-28 (base Spectacle 6.8.80)
 

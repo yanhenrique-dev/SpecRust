@@ -1,17 +1,21 @@
 //! UI GPUI 0.3 (substitui QML/Kirigami + cxx-qt).
+use std::cell::Cell;
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
 use gpui::{
-    App, AppContext, Bounds, ClickEvent, Context, FontWeight, ImageSource, IntoElement, ObjectFit,
-    Render, RenderImage, Styled, StyledImage, Window, WindowBounds, WindowOptions, div, img,
-    prelude::*, px, rgb, size,
+    App, AppContext, Bounds, ClickEvent, Context, FontWeight, ImageSource, IntoElement,
+    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ObjectFit, Pixels, Point, Render,
+    RenderImage, Styled, StyledImage, Window, WindowBounds, WindowOptions, canvas, div, img, point,
+    prelude::*, px, quad, rgb, size,
 };
 use gpui_platform::application;
 use specrust_config::Settings;
 use specrust_domain::CaptureMode;
 
+use crate::annotate::{self, DEFAULT_STROKE_WIDTH, ShapeTool};
 use crate::capture::{self, CaptureFrame, RuntimePlatform, grab_mode_for_capture_mode};
 use crate::config as app_config;
 use crate::export;
@@ -31,6 +35,65 @@ enum Page {
     Settings,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum EditorTool {
+    None,
+    Crop,
+    Rectangle,
+    Ellipse,
+    Line,
+    Arrow,
+    Highlighter,
+}
+
+impl EditorTool {
+    const ALL: [EditorTool; 7] = [
+        EditorTool::None,
+        EditorTool::Crop,
+        EditorTool::Rectangle,
+        EditorTool::Ellipse,
+        EditorTool::Line,
+        EditorTool::Arrow,
+        EditorTool::Highlighter,
+    ];
+
+    fn label(self) -> &'static str {
+        match self {
+            EditorTool::None => "Nenhuma",
+            EditorTool::Crop => "Cortar",
+            EditorTool::Rectangle => "Retângulo",
+            EditorTool::Ellipse => "Elipse",
+            EditorTool::Line => "Linha",
+            EditorTool::Arrow => "Seta",
+            EditorTool::Highlighter => "Marca-texto",
+        }
+    }
+
+    fn id(self) -> &'static str {
+        match self {
+            EditorTool::None => "editor-tool-none",
+            EditorTool::Crop => "editor-tool-crop",
+            EditorTool::Rectangle => "editor-tool-rectangle",
+            EditorTool::Ellipse => "editor-tool-ellipse",
+            EditorTool::Line => "editor-tool-line",
+            EditorTool::Arrow => "editor-tool-arrow",
+            EditorTool::Highlighter => "editor-tool-highlighter",
+        }
+    }
+
+    fn shape(self) -> Option<ShapeTool> {
+        Some(match self {
+            EditorTool::Rectangle => ShapeTool::Rectangle,
+            EditorTool::Ellipse => ShapeTool::Ellipse,
+            EditorTool::Line => ShapeTool::Line,
+            EditorTool::Arrow => ShapeTool::Arrow,
+            EditorTool::Highlighter => ShapeTool::Highlighter,
+            EditorTool::None | EditorTool::Crop => return None,
+        })
+    }
+}
+
+#[derive(Clone)]
 struct DisplayedImage {
     width: u32,
     height: u32,
@@ -48,6 +111,64 @@ pub struct SpecRustApp {
     platform: RuntimePlatform,
     ocr_text: Option<String>,
     ocr_running: bool,
+    editor_tool: EditorTool,
+    drag_start: Option<(f64, f64)>,
+    drag_current: Option<(f64, f64)>,
+    history: Vec<DisplayedImage>,
+    stage_bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
+}
+
+fn displayed_image_rect(
+    stage: Bounds<Pixels>,
+    image_width: u32,
+    image_height: u32,
+) -> (f64, f64, f64, f64) {
+    let stage_width = stage.size.width.as_f32() as f64;
+    let stage_height = stage.size.height.as_f32() as f64;
+    if stage_width <= 0.0 || stage_height <= 0.0 || image_width == 0 || image_height == 0 {
+        return (0.0, 0.0, 0.0, 0.0);
+    }
+    let scale = (stage_width / image_width as f64).min(stage_height / image_height as f64);
+    let display_width = image_width as f64 * scale;
+    let display_height = image_height as f64 * scale;
+    let origin_x = stage.origin.x.as_f32() as f64 + (stage_width - display_width) / 2.0;
+    let origin_y = stage.origin.y.as_f32() as f64 + (stage_height - display_height) / 2.0;
+    (origin_x, origin_y, display_width, display_height)
+}
+
+fn window_to_image(
+    position: Point<Pixels>,
+    stage: Bounds<Pixels>,
+    image_width: u32,
+    image_height: u32,
+) -> Option<(f64, f64)> {
+    let (origin_x, origin_y, display_width, display_height) =
+        displayed_image_rect(stage, image_width, image_height);
+    if display_width <= 0.0 || display_height <= 0.0 {
+        return None;
+    }
+    let x = (position.x.as_f32() as f64 - origin_x) / display_width * image_width as f64;
+    let y = (position.y.as_f32() as f64 - origin_y) / display_height * image_height as f64;
+    if x < 0.0 || y < 0.0 || x > image_width as f64 || y > image_height as f64 {
+        return None;
+    }
+    Some((
+        x.clamp(0.0, image_width as f64),
+        y.clamp(0.0, image_height as f64),
+    ))
+}
+
+fn image_to_window(
+    image_point: (f64, f64),
+    stage: Bounds<Pixels>,
+    image_width: u32,
+    image_height: u32,
+) -> Point<Pixels> {
+    let (origin_x, origin_y, display_width, display_height) =
+        displayed_image_rect(stage, image_width, image_height);
+    let x = origin_x + image_point.0 / image_width.max(1) as f64 * display_width;
+    let y = origin_y + image_point.1 / image_height.max(1) as f64 * display_height;
+    point(px(x as f32), px(y as f32))
 }
 
 fn render_image_from_rgba(
@@ -79,6 +200,11 @@ impl SpecRustApp {
             platform,
             ocr_text: None,
             ocr_running: false,
+            editor_tool: EditorTool::None,
+            drag_start: None,
+            drag_current: None,
+            history: Vec::new(),
+            stage_bounds: Rc::new(Cell::new(None)),
         };
         match startup {
             Startup::Dialog => {}
@@ -96,6 +222,8 @@ impl SpecRustApp {
                             });
                             app.page = Page::Viewer;
                             app.ocr_text = None;
+                            app.history.clear();
+                            app.editor_tool = EditorTool::None;
                             app.status = Some(format!("Aberto: {}", path.display()));
                         }
                         Err(error) => app.error = Some(error),
@@ -128,6 +256,10 @@ impl SpecRustApp {
                     self.error = None;
                     self.ocr_text = None;
                     self.ocr_running = false;
+                    self.history.clear();
+                    self.editor_tool = EditorTool::None;
+                    self.drag_start = None;
+                    self.drag_current = None;
                     self.status = Some(format!(
                         "Capturado via {} ({}x{} @ {}x)",
                         frame.backend, frame.width, frame.height, frame.scale
@@ -176,7 +308,207 @@ impl SpecRustApp {
         self.error = None;
         self.ocr_text = None;
         self.ocr_running = false;
+        self.editor_tool = EditorTool::None;
+        self.drag_start = None;
+        self.drag_current = None;
+        self.history.clear();
         cx.notify();
+    }
+
+    fn select_editor_tool(&mut self, tool: EditorTool) {
+        self.editor_tool = if self.editor_tool == tool {
+            EditorTool::None
+        } else {
+            tool
+        };
+        self.drag_start = None;
+        self.drag_current = None;
+    }
+
+    fn on_editor_tool_click(
+        &mut self,
+        tool: EditorTool,
+        _: &ClickEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.select_editor_tool(tool);
+        cx.notify();
+    }
+
+    fn on_editor_undo(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(previous) = self.history.pop() {
+            self.image = Some(previous);
+            self.ocr_text = None;
+            self.error = None;
+            self.status = Some("Alteração desfeita".to_string());
+        } else {
+            self.status = Some("Nada para desfazer".to_string());
+        }
+        self.drag_start = None;
+        self.drag_current = None;
+        cx.notify();
+    }
+
+    fn push_history(&mut self) {
+        if let Some(image) = self.image.as_ref() {
+            self.history.push(image.clone());
+            if self.history.len() > 20 {
+                self.history.remove(0);
+            }
+        }
+    }
+
+    fn on_stage_mouse_down(
+        &mut self,
+        event: &MouseDownEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if event.button != MouseButton::Left || self.editor_tool == EditorTool::None {
+            return;
+        }
+        let Some(image) = self.image.as_ref() else {
+            return;
+        };
+        let Some(stage) = self.stage_bounds.get() else {
+            return;
+        };
+        let Some(image_point) = window_to_image(event.position, stage, image.width, image.height)
+        else {
+            return;
+        };
+        self.drag_start = Some(image_point);
+        self.drag_current = Some(image_point);
+        cx.notify();
+    }
+
+    fn on_stage_mouse_move(
+        &mut self,
+        event: &MouseMoveEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.drag_start.is_none() {
+            return;
+        }
+        if event.pressed_button != Some(MouseButton::Left) {
+            return;
+        }
+        let Some(image) = self.image.as_ref() else {
+            return;
+        };
+        let Some(stage) = self.stage_bounds.get() else {
+            return;
+        };
+        if let Some(image_point) = window_to_image(event.position, stage, image.width, image.height)
+        {
+            self.drag_current = Some(image_point);
+            cx.notify();
+        }
+    }
+
+    fn on_stage_mouse_up(
+        &mut self,
+        event: &MouseUpEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if event.button != MouseButton::Left || self.drag_start.is_none() {
+            return;
+        }
+        if let (Some(image), Some(stage)) = (self.image.as_ref(), self.stage_bounds.get())
+            && let Some(image_point) =
+                window_to_image(event.position, stage, image.width, image.height)
+        {
+            self.drag_current = Some(image_point);
+        }
+        self.commit_editor_drag();
+        cx.notify();
+    }
+
+    fn commit_editor_drag(&mut self) {
+        let (Some(start), Some(end)) = (self.drag_start.take(), self.drag_current.take()) else {
+            return;
+        };
+        let tool = self.editor_tool;
+        if tool == EditorTool::None {
+            return;
+        }
+        if (end.0 - start.0).abs() < 1.0 && (end.1 - start.1).abs() < 1.0 {
+            return;
+        }
+        let Some((width, height, title, current_rgba)) = self.image.as_ref().map(|image| {
+            (
+                image.width,
+                image.height,
+                image.title.clone(),
+                image.rgba.clone(),
+            )
+        }) else {
+            return;
+        };
+        if tool == EditorTool::Crop {
+            let (x, y, region_width, region_height) = annotate::normalize_drag(start, end);
+            let Some((cropped, new_width, new_height)) = annotate::crop_rgba(
+                &current_rgba,
+                width,
+                height,
+                x,
+                y,
+                region_width,
+                region_height,
+            ) else {
+                self.error = Some("Região de recorte vazia".to_string());
+                return;
+            };
+            match render_image_from_rgba(new_width, new_height, &cropped) {
+                Ok(render) => {
+                    self.push_history();
+                    self.image = Some(DisplayedImage {
+                        width: new_width,
+                        height: new_height,
+                        rgba: cropped,
+                        render,
+                        title,
+                    });
+                    self.ocr_text = None;
+                    self.error = None;
+                    self.status = Some(format!("Recortado para {new_width}×{new_height}"));
+                }
+                Err(error) => self.error = Some(error),
+            }
+            return;
+        }
+        let Some(shape) = tool.shape() else {
+            return;
+        };
+        let mut rgba = current_rgba;
+        annotate::apply_shape(
+            &mut rgba,
+            width,
+            height,
+            shape,
+            start,
+            end,
+            DEFAULT_STROKE_WIDTH,
+        );
+        match render_image_from_rgba(width, height, &rgba) {
+            Ok(render) => {
+                self.push_history();
+                self.image = Some(DisplayedImage {
+                    width,
+                    height,
+                    rgba,
+                    render,
+                    title,
+                });
+                self.ocr_text = None;
+                self.error = None;
+                self.status = Some(format!("Anotação aplicada: {}", tool.label()));
+            }
+            Err(error) => self.error = Some(error),
+        }
     }
 
     fn on_run_ocr(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
@@ -462,6 +794,8 @@ impl SpecRustApp {
         let info = image
             .map(|image| format!("{} • {}×{} px", image.title, image.width, image.height))
             .unwrap_or_default();
+        let image_width = image.map(|image| image.width).unwrap_or(0);
+        let image_height = image.map(|image| image.height).unwrap_or(0);
         let image_element = match image {
             Some(image) => img(ImageSource::Render(image.render.clone()))
                 .size_full()
@@ -472,6 +806,100 @@ impl SpecRustApp {
             .size_full()
             .object_fit(ObjectFit::Contain),
         };
+        let drag_start = self.drag_start;
+        let drag_current = self.drag_current;
+        let bounds_slot = self.stage_bounds.clone();
+        let stage = div()
+            .id("image-stage")
+            .relative()
+            .flex_1()
+            .w_full()
+            .flex()
+            .items_center()
+            .justify_center()
+            .bg(rgb(0x0c0e12))
+            .overflow_hidden()
+            .on_mouse_down(MouseButton::Left, cx.listener(Self::on_stage_mouse_down))
+            .on_mouse_move(cx.listener(Self::on_stage_mouse_move))
+            .on_mouse_up(MouseButton::Left, cx.listener(Self::on_stage_mouse_up))
+            .child(image_element)
+            .child(
+                canvas(
+                    move |bounds, _, _| {
+                        bounds_slot.set(Some(bounds));
+                    },
+                    move |bounds, _, window, _| {
+                        if let (Some(start), Some(current)) = (drag_start, drag_current) {
+                            let a = image_to_window(start, bounds, image_width, image_height);
+                            let b = image_to_window(current, bounds, image_width, image_height);
+                            let left = a.x.min(b.x);
+                            let top = a.y.min(b.y);
+                            let width = (a.x - b.x).abs();
+                            let height = (a.y - b.y).abs();
+                            if width > px(0.0) && height > px(0.0) {
+                                window.paint_quad(quad(
+                                    Bounds::new(point(left, top), size(width, height)),
+                                    px(0.0),
+                                    gpui::rgba(0x2563eb40),
+                                    px(2.0),
+                                    gpui::rgb(0x60a5fa),
+                                    gpui::BorderStyle::Solid,
+                                ));
+                            }
+                        }
+                    },
+                )
+                .absolute()
+                .top(px(0.0))
+                .left(px(0.0))
+                .size_full(),
+            );
+        let editor_toolbar = div()
+            .w_full()
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap_2()
+            .px_4()
+            .py_2()
+            .bg(rgb(0x15181d))
+            .border_b_1()
+            .border_color(rgb(0x2b2f36))
+            .child(div().text_xs().text_color(rgb(0x9aa0a6)).child("Editar:"))
+            .children(EditorTool::ALL.into_iter().map(|tool| {
+                let selected = self.editor_tool == tool;
+                div()
+                    .id(tool.id())
+                    .px_2()
+                    .py_1()
+                    .rounded_md()
+                    .bg(if selected {
+                        rgb(0x2563eb)
+                    } else {
+                        rgb(0x232832)
+                    })
+                    .text_sm()
+                    .cursor_pointer()
+                    .hover(|style| style.bg(rgb(0x334155)))
+                    .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
+                        this.on_editor_tool_click(tool, event, window, cx);
+                    }))
+                    .child(tool.label())
+            }))
+            .child(
+                div()
+                    .id("editor-undo")
+                    .ml_auto()
+                    .px_2()
+                    .py_1()
+                    .rounded_md()
+                    .bg(rgb(0x232832))
+                    .text_sm()
+                    .cursor_pointer()
+                    .hover(|style| style.bg(rgb(0x334155)))
+                    .on_click(cx.listener(Self::on_editor_undo))
+                    .child("Desfazer"),
+            );
         div()
             .size_full()
             .flex()
@@ -538,17 +966,8 @@ impl SpecRustApp {
                             ),
                     ),
             )
-            .child(
-                div()
-                    .flex_1()
-                    .w_full()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .bg(rgb(0x0c0e12))
-                    .overflow_hidden()
-                    .child(image_element),
-            )
+            .when(image.is_some(), |element| element.child(editor_toolbar))
+            .child(stage)
             .when(self.ocr_running || self.ocr_text.is_some(), |element| {
                 element.child(self.ocr_panel(cx))
             })
