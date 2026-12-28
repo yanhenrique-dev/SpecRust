@@ -16,6 +16,12 @@ bandeja, atalhos globais e impressão/QR/Purpose ficam para as próximas etapas.
 
 ### Adicionado
 
+- **Gravação de região no app GPUI:** `RecordConfig.crop` recorta cada quadro do
+  workspace (KWin ScreenShot3/XCB) antes do FFmpeg, mantendo dimensões fixas
+  (redimensiona se necessário); `--record region` e o botão "Gravar região"
+  capturam a tela, abrem o recorte interativo e iniciam a gravação da área
+  escolhida; `--region x,y,w,h` no probe. `scripts/qa/gpui_record_probe.sh`
+  valida também VP9 200x120 a partir do workspace 960x300.
 - **D-Bus, instância única e atalhos globais no app GPUI:** `main.rs` integra
   `specrust_ipc::start_unique_service` (org.specrust.SpecRust em `/` e
   `KDBusService`/`Application` em `/MainApplication`) e `specrust_app::AppActor`;

@@ -204,4 +204,18 @@ echo "$vc"
 echo "$vc" | grep -q "RECORD_GPUI_RESULT ok=true"
 file -b "$work/home/videos/clip.gif" | grep -q "GIF image data"
 echo "formats_mp4_gif=ok"
+
+# 4) Gravação de região (recorte 100,50 200x120 do workspace 960x300).
+vc=$(timeout 40 env SPECRUST_CONFIG="$work/empty.rc" \
+    "$probe" --seconds 1.0 --output "$work/home/videos/region.webm" --format webm \
+    --fps 8 --region 100,50,200,120 2>&1) || { echo "$vc"; echo "gpui_record_probe=failed(region)"; exit 1; }
+echo "$vc"
+echo "$vc" | grep -q "RECORD_GPUI_RESULT ok=true"
+ffprobe -v error -show_entries stream=codec_name,width,height -of default=nw=1 \
+    "$work/home/videos/region.webm" > "$work/ffprobe-region.txt"
+cat "$work/ffprobe-region.txt"
+grep -q '^codec_name=vp9$' "$work/ffprobe-region.txt"
+grep -q '^width=200$' "$work/ffprobe-region.txt"
+grep -q '^height=120$' "$work/ffprobe-region.txt"
+echo "region_recording=ok video=region.webm 200x120"
 echo "gpui_record_probe=ok"

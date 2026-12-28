@@ -31,12 +31,12 @@ visualizador com anotações/recorte/desfazer, seleção de região, OCR via
 Tesseract CLI (cópia automática para a área de transferência, notificação e
 abertura em editor), cópia de imagem, configurações editáveis, notificações
 desktop, D-Bus/instância única (`org.specrust.SpecRust`, `KDBusService` e
-atalhos `KGlobalAccel`) e gravação de tela/workspace com captura contínua
-ScreenShot3/XCB + FFmpeg (WebM VP9/Opus, MP4 H264/AAC, GIF, WebP) com áudio do
-sistema/microfone via PipeWire/PulseAudio. O crate `crates/specrust-qt`
+atalhos `KGlobalAccel`) e gravação de tela/workspace/região com captura
+contínua ScreenShot3/XCB + FFmpeg (WebM VP9/Opus, MP4 H264/AAC, GIF, WebP) com
+áudio do sistema/microfone via PipeWire/PulseAudio. O crate `crates/specrust-qt`
 (QML/Kirigami via CXX-Qt) permanece no repositório como app legado de
 referência até a paridade final dos fluxos ainda não portados (gravação de
-janela/região, bandeja e impressão/QR/Purpose).
+janela, bandeja e impressão/QR/Purpose).
 
 A captura usa `org.kde.KWin.ScreenShot3` com fallback para `ScreenShot2` no
 Plasma/KWin e o backend XCB em sessões X11. O app GPUI grava em ciclos de
@@ -282,9 +282,9 @@ container Arch). A fronteira C++/Rust antiga está descrita em
   AppImage.
 - A release `v3.0.0-alpha.1` publica o app GPUI (captura/edição/OCR e gravação
   de tela/workspace); na branch de migração já foram adicionados também
-  D-Bus/instância única e atalhos globais. Ainda não portados nesta branch:
-  gravação de janela/região, bandeja e impressão/QR/Purpose — use o app Qt/QML
-  legado para esses fluxos até a paridade.
+  D-Bus/instância única, atalhos globais e gravação de região. Ainda não
+  portados nesta branch: gravação de janela, bandeja e impressão/QR/Purpose —
+  use o app Qt/QML legado para esses fluxos até a paridade.
 - O QA em hardware físico (multi-monitor real, DPR fracionário de painel e placa
   de áudio física) deve ser repetido em uma máquina com GPU/áudio reais; o
   ambiente virtual cobre Wayland com 2 saídas, X11 com 2 monitores e áudio via

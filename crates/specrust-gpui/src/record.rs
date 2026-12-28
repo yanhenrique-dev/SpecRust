@@ -17,6 +17,7 @@ use specrust_domain::{EnglishDateTimeFormatter, RecordingMode, VideoFormat};
 use specrust_export::{autosave_filename, ensure_location_exists};
 use specrust_record::format_for_output;
 
+use crate::annotate;
 use crate::capture::FrameGrabber;
 
 pub const DEFAULT_FPS: u32 = 10;
@@ -25,6 +26,8 @@ pub const DEFAULT_FPS: u32 = 10;
 pub struct RecordConfig {
     pub mode: RecordingMode,
     pub output_path: PathBuf,
+    /// Região de recorte em pixels da captura (para `RecordingMode::Region`).
+    pub crop: Option<(u32, u32, u32, u32)>,
     pub format: VideoFormat,
     pub fps: u32,
     pub include_pointer: bool,
@@ -319,11 +322,18 @@ fn resize_frame(
 /// dimensões do vídeo; quadros posteriores de tamanho diferente são
 /// redimensionados para manter o stream válido.
 pub fn start_recording(config: RecordConfig) -> Result<RecordingHandle, String> {
-    if config.mode != RecordingMode::Screen {
-        return Err(format!(
-            "gravação {:?} ainda não suportada no app GPUI (use gravação de tela)",
-            config.mode
-        ));
+    match config.mode {
+        RecordingMode::Screen => {}
+        RecordingMode::Region if config.crop.is_some() => {}
+        RecordingMode::Region => {
+            return Err("gravação de região requer uma área selecionada".to_string());
+        }
+        RecordingMode::Window => {
+            return Err(
+                "gravação de janela ainda não suportada no app GPUI (use tela ou região)"
+                    .to_string(),
+            );
+        }
     }
     let fps = config.fps.max(1);
     let audio_supported = matches!(config.format, VideoFormat::WebmVp9 | VideoFormat::Mp4H264);
@@ -341,8 +351,22 @@ pub fn start_recording(config: RecordConfig) -> Result<RecordingHandle, String> 
     let first_frame = grabber
         .grab_workspace()
         .map_err(|error| format!("falha na captura inicial da gravação: {error}"))?;
-    let width = first_frame.width;
-    let height = first_frame.height;
+    let (first_rgba, width, height) = match config.crop {
+        Some((x, y, w, h)) => {
+            let cropped = annotate::crop_rgba(
+                &first_frame.rgba,
+                first_frame.width,
+                first_frame.height,
+                x as f64,
+                y as f64,
+                w as f64,
+                h as f64,
+            )
+            .ok_or_else(|| "região de gravação inválida".to_string())?;
+            (cropped.0, cropped.1, cropped.2)
+        }
+        None => (first_frame.rgba, first_frame.width, first_frame.height),
+    };
     let args = build_ffmpeg_args(
         width,
         height,
@@ -363,7 +387,7 @@ pub fn start_recording(config: RecordConfig) -> Result<RecordingHandle, String> 
         .take()
         .ok_or_else(|| "ffmpeg sem stdin".to_string())?;
     stdin
-        .write_all(&first_frame.rgba)
+        .write_all(&first_rgba)
         .map_err(|error| format!("falha ao enviar primeiro quadro ao ffmpeg: {error}"))?;
 
     let stop = Arc::new(AtomicBool::new(false));
@@ -387,10 +411,25 @@ pub fn start_recording(config: RecordConfig) -> Result<RecordingHandle, String> 
             }
             match grabber.grab_workspace() {
                 Ok(frame) => {
-                    let bytes = if frame.width == width && frame.height == height {
-                        frame.rgba
+                    let (source_rgba, source_width, source_height) = match config.crop {
+                        Some((x, y, w, h)) => match annotate::crop_rgba(
+                            &frame.rgba,
+                            frame.width,
+                            frame.height,
+                            x as f64,
+                            y as f64,
+                            w as f64,
+                            h as f64,
+                        ) {
+                            Some((cropped, cw, ch)) => (cropped, cw, ch),
+                            None => continue,
+                        },
+                        None => (frame.rgba, frame.width, frame.height),
+                    };
+                    let bytes = if source_width == width && source_height == height {
+                        source_rgba
                     } else {
-                        resize_frame(&frame.rgba, frame.width, frame.height, width, height)?
+                        resize_frame(&source_rgba, source_width, source_height, width, height)?
                     };
                     if let Err(error) = stdin.write_all(&bytes) {
                         return Err(format!("falha ao escrever quadro no ffmpeg: {error}"));

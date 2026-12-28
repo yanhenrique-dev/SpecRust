@@ -268,6 +268,8 @@ pub struct SpecRustApp {
     recording_finalizing: bool,
     service: Option<ServiceHandle>,
     ipc_actor: AppActor,
+    record_region_pending: bool,
+    record_region_output: Option<String>,
 }
 
 fn displayed_image_rect(
@@ -367,6 +369,8 @@ impl SpecRustApp {
             recording_finalizing: false,
             service,
             ipc_actor: AppActor::new(grab_modes, shutter_modes),
+            record_region_pending: false,
+            record_region_output: None,
         };
         match startup {
             Startup::Dialog => {}
@@ -374,9 +378,13 @@ impl SpecRustApp {
                 app.pending_policy = Some(policy);
                 app.do_capture(grab_mode);
             }
-            Startup::Record { mode, output } => {
-                app.begin_recording(mode, output, None);
-            }
+            Startup::Record { mode, output } => match mode {
+                RecordingMode::Region => app.start_record_region(output),
+                RecordingMode::Window => {
+                    app.error = Some("Gravação de janela ainda não suportada no app GPUI".into());
+                }
+                RecordingMode::Screen => app.begin_recording(mode, output, None, None),
+            },
             Startup::EditExisting(path) => app.open_existing(&path),
         }
         app
@@ -492,7 +500,11 @@ impl SpecRustApp {
                 include_pointer,
                 output,
             } => {
-                self.begin_recording(mode, output, Some(include_pointer));
+                if mode == RecordingMode::Region {
+                    self.start_record_region(output);
+                } else {
+                    self.begin_recording(mode, output, Some(include_pointer), None);
+                }
             }
             AppCommand::FinishRecording => {
                 if self.recording.is_some() {
@@ -673,11 +685,39 @@ impl SpecRustApp {
         }
     }
 
+    fn start_record_region(&mut self, output: Option<String>) {
+        if self.recording.is_some() || self.recording_finalizing || self.record_region_pending {
+            return;
+        }
+        self.record_region_output = output;
+        self.record_region_pending = true;
+        let policy = AutoCapturePolicy::from_settings(&self.settings);
+        self.pending_policy = Some(policy);
+        self.do_capture(capture::GRAB_REGION);
+        if self.error.is_some() || self.image.is_none() {
+            self.record_region_pending = false;
+            self.record_region_output = None;
+        }
+    }
+
+    fn on_record_region(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        if self.recording.is_some() {
+            self.stop_recording(cx);
+        } else if self.recording_finalizing {
+            self.status = Some("Aguarde a gravação finalizar…".to_string());
+            cx.notify();
+        } else {
+            self.start_record_region(None);
+            cx.notify();
+        }
+    }
+
     fn begin_recording(
         &mut self,
         mode: RecordingMode,
         output: Option<String>,
         pointer_override: Option<bool>,
+        crop: Option<(u32, u32, u32, u32)>,
     ) {
         if self.recording.is_some() || self.recording_finalizing {
             return;
@@ -694,6 +734,7 @@ impl SpecRustApp {
         let config = RecordConfig {
             mode,
             output_path: output_path.clone(),
+            crop,
             format,
             fps: DEFAULT_FPS,
             include_pointer: pointer_override.unwrap_or(self.settings.gui.video_include_pointer),
@@ -767,7 +808,7 @@ impl SpecRustApp {
             self.status = Some("Aguarde a gravação finalizar…".to_string());
             cx.notify();
         } else {
-            self.begin_recording(RecordingMode::Screen, None, None);
+            self.begin_recording(RecordingMode::Screen, None, None, None);
             cx.notify();
         }
     }
@@ -818,6 +859,8 @@ impl SpecRustApp {
         self.drag_start = None;
         self.drag_current = None;
         self.history.clear();
+        self.record_region_pending = false;
+        self.record_region_output = None;
         cx.notify();
     }
 
@@ -829,6 +872,10 @@ impl SpecRustApp {
         };
         if self.editor_tool != EditorTool::Crop {
             self.region_pending = false;
+            if self.record_region_pending {
+                self.record_region_pending = false;
+                self.record_region_output = None;
+            }
         }
         self.drag_start = None;
         self.drag_current = None;
@@ -1094,6 +1141,8 @@ impl SpecRustApp {
         };
         if tool == EditorTool::Crop {
             let (x, y, region_width, region_height) = annotate::normalize_drag(start, end);
+            let crop_bounds =
+                annotate::crop_rect_bounds(width, height, x, y, region_width, region_height);
             let Some((cropped, new_width, new_height)) = annotate::crop_rgba(
                 &current_rgba,
                 width,
@@ -1124,6 +1173,13 @@ impl SpecRustApp {
                         self.status = Some(format!("Região capturada: {new_width}×{new_height}"));
                     } else {
                         self.status = Some(format!("Recortado para {new_width}×{new_height}"));
+                    }
+                    if self.record_region_pending {
+                        self.record_region_pending = false;
+                        let output = self.record_region_output.take();
+                        if let Some(bounds) = crop_bounds {
+                            self.begin_recording(RecordingMode::Region, output, None, Some(bounds));
+                        }
                     }
                 }
                 Err(error) => self.error = Some(error),
@@ -1543,6 +1599,19 @@ impl SpecRustApp {
                             } else {
                                 "Gravar tela"
                             }),
+                    )
+                    .child(
+                        div()
+                            .id("launch-record-region")
+                            .px_4()
+                            .py_2()
+                            .rounded_md()
+                            .bg(rgb(0x2a2f38))
+                            .text_color(rgb(0xe8eaed))
+                            .cursor_pointer()
+                            .hover(|style| style.bg(rgb(0x3a414d)))
+                            .on_click(cx.listener(Self::on_record_region))
+                            .child("Gravar região"),
                     )
                     .child(
                         div()

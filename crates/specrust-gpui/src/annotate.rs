@@ -203,6 +203,29 @@ pub fn apply_shape(
     }
 }
 
+/// Limites inteiros `(x, y, largura, altura)` de um recorte, limitados à
+/// imagem. Retorna `None` para região vazia.
+pub fn crop_rect_bounds(
+    width: u32,
+    height: u32,
+    x: f64,
+    y: f64,
+    region_width: f64,
+    region_height: f64,
+) -> Option<(u32, u32, u32, u32)> {
+    if width == 0 || height == 0 || region_width <= 0.0 || region_height <= 0.0 {
+        return None;
+    }
+    let x0 = x.floor().max(0.0) as u32;
+    let y0 = y.floor().max(0.0) as u32;
+    let x1 = ((x + region_width).ceil().max(0.0) as u32).min(width);
+    let y1 = ((y + region_height).ceil().max(0.0) as u32).min(height);
+    if x1 <= x0 || y1 <= y0 {
+        return None;
+    }
+    Some((x0, y0, x1 - x0, y1 - y0))
+}
+
 /// Recorta a região `[x, x+region_width) × [y, y+region_height)` em pixels,
 /// limitando aos limites da imagem. Retorna `None` para região vazia.
 pub fn crop_rgba(
@@ -214,25 +237,13 @@ pub fn crop_rgba(
     region_width: f64,
     region_height: f64,
 ) -> Option<(Vec<u8>, u32, u32)> {
-    if width == 0
-        || height == 0
-        || rgba.len() < (width * height * 4) as usize
-        || region_width <= 0.0
-        || region_height <= 0.0
-    {
+    if width == 0 || height == 0 || rgba.len() < (width * height * 4) as usize {
         return None;
     }
-    let x0 = x.floor().max(0.0) as u32;
-    let y0 = y.floor().max(0.0) as u32;
-    let x1 = ((x + region_width).ceil().max(0.0) as u32).min(width);
-    let y1 = ((y + region_height).ceil().max(0.0) as u32).min(height);
-    if x1 <= x0 || y1 <= y0 {
-        return None;
-    }
-    let new_width = x1 - x0;
-    let new_height = y1 - y0;
+    let (x0, y0, new_width, new_height) =
+        crop_rect_bounds(width, height, x, y, region_width, region_height)?;
     let mut out = Vec::with_capacity((new_width * new_height * 4) as usize);
-    for row in y0..y1 {
+    for row in y0..y0 + new_height {
         let start = ((row * width + x0) * 4) as usize;
         let end = start + (new_width * 4) as usize;
         out.extend_from_slice(&rgba[start..end]);
@@ -371,6 +382,24 @@ mod tests {
         let blended = pixel(&rgba, width, 30, 32);
         assert!(blended[0] > 50 && blended[1] > 50, "{blended:?}");
         assert_eq!(blended[3], 255);
+    }
+
+    #[test]
+    fn crop_rect_bounds_clamps_and_rejects_empty() {
+        assert_eq!(
+            crop_rect_bounds(100, 80, 10.0, 20.0, 30.0, 40.0),
+            Some((10, 20, 30, 40))
+        );
+        assert_eq!(
+            crop_rect_bounds(100, 80, -5.0, -5.0, 20.0, 20.0),
+            Some((0, 0, 15, 15))
+        );
+        assert_eq!(
+            crop_rect_bounds(100, 80, 95.0, 75.0, 30.0, 30.0),
+            Some((95, 75, 5, 5))
+        );
+        assert_eq!(crop_rect_bounds(100, 80, 150.0, 0.0, 10.0, 10.0), None);
+        assert_eq!(crop_rect_bounds(100, 80, 0.0, 0.0, 0.0, 10.0), None);
     }
 
     #[test]

@@ -32,6 +32,7 @@ fn main() -> ExitCode {
     let mut system_audio = false;
     let mut microphone = false;
     let mut fps = DEFAULT_FPS;
+    let mut region: Option<(u32, u32, u32, u32)> = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -53,6 +54,19 @@ fn main() -> ExitCode {
                     .get(i)
                     .and_then(|v| v.parse().ok())
                     .unwrap_or(DEFAULT_FPS);
+            }
+            "--region" => {
+                i += 1;
+                let raw = args.get(i).cloned().unwrap_or_default();
+                let parts: Vec<u32> = raw
+                    .split(',')
+                    .filter_map(|value| value.trim().parse().ok())
+                    .collect();
+                if parts.len() != 4 || parts[2] == 0 || parts[3] == 0 {
+                    eprintln!("RECORD_GPUI_RESULT ok=false error=região inválida {raw}");
+                    return ExitCode::from(2);
+                }
+                region = Some((parts[0], parts[1], parts[2], parts[3]));
             }
             "--system-audio" => system_audio = true,
             "--microphone" => microphone = true,
@@ -80,9 +94,15 @@ fn main() -> ExitCode {
             }
         }
     }
+    let mode = if region.is_some() {
+        RecordingMode::Region
+    } else {
+        RecordingMode::Screen
+    };
     let config = RecordConfig {
-        mode: RecordingMode::Screen,
+        mode,
         output_path: output_path.clone(),
+        crop: region,
         format,
         fps,
         include_pointer: settings.gui.video_include_pointer,
