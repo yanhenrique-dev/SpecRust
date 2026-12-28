@@ -16,6 +16,19 @@ bandeja, atalhos globais e impressão/QR/Purpose ficam para as próximas etapas.
 
 ### Adicionado
 
+- **D-Bus, instância única e atalhos globais no app GPUI:** `main.rs` integra
+  `specrust_ipc::start_unique_service` (org.specrust.SpecRust em `/` e
+  `KDBusService`/`Application` em `/MainApplication`) e `specrust_app::AppActor`;
+  segunda instância encaminha argumentos via `org.kde.KDBusService.CommandLine`
+  e sai; eventos viram capturas/gravações/diálogos no app (incluindo
+  `FullScreen`, `OpenWithoutScreenshot` e `--dbus`), com sinais
+  `ScreenshotTaken`/`RecordingTaken`/`Failed` e registro de atalhos via
+  `KGlobalAccel` (`SPECRUST_MAIN_NO_KGLOBALACCEL` desliga). Probe
+  `scripts/qa/gpui_dbus_probe.sh` valida em `dbus-run-session` headless:
+  registro primário, `FullScreen` D-Bus exibindo captura, encaminhamento de
+  segunda instância com `--background -f -o` salvando PNG 320x200 na primária e
+  `OpenWithoutScreenshot`.
+
 - **Migração para Rust puro + GPUI (em andamento):** novo crate `specrust-gpui`
   (GPUI 0.3 + `gpui_platform`, toolchain nightly fixada) com CLI reaproveitando
   `specrust-cli`, config `specrustrc`, i18n gettext `.mo` em Rust puro, captura

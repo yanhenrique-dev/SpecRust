@@ -22,6 +22,7 @@ smallvec = "1"
 x11rb = { version = "=0.13.2", features = ["randr"] }
 wayland-client = "=0.31.15"
 wayland-protocols = { version = "0.32.13", features = ["client", "unstable"] }
+specrust-app = { path = "../specrust-app" }
 specrust-cli = { path = "../specrust-cli" }
 specrust-config = { path = "../specrust-config" }
 specrust-domain = { path = "../specrust-domain" }
@@ -29,5 +30,6 @@ specrust-capture = { path = "../specrust-capture" }
 specrust-capture-kwin = { path = "../specrust-capture-kwin" }
 specrust-capture-xcb = { path = "../specrust-capture-xcb" }
 specrust-export = { path = "../specrust-export" }
+specrust-ipc = { path = "../specrust-ipc" }
 specrust-ocr = { path = "../specrust-ocr" }
 specrust-record = { path = "../specrust-record" }

@@ -13,6 +13,10 @@ use specrust_domain::ExportAction;
 use specrust_gpui::app::{AutoCapturePolicy, Startup, run_gui};
 use specrust_gpui::capture::{self, GRAB_ALL_SCREENS};
 use specrust_gpui::{clipboard, config as app_config, export, i18n, notifications};
+use specrust_ipc::{
+    ActionRequest, IpcEvent, KGlobalAccelClient, ServiceHandle, ServiceNames, UniqueOutcome,
+    parse_pressed_signal, start_unique_service,
+};
 
 fn resolve_plan(cli: &Cli, settings: &Settings) -> ActivationPlan {
     let runtime = capture::detect_runtime_platform();
@@ -119,7 +123,77 @@ fn run_background(settings: &Settings, plan: &ActivationPlan) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn run_gui_mode(settings: &Settings, plan: &ActivationPlan) -> ExitCode {
+fn setup_kglobalaccel(handle: &ServiceHandle, is_wayland: bool) {
+    if std::env::var_os("SPECRUST_MAIN_NO_KGLOBALACCEL").is_some() {
+        return;
+    }
+    match KGlobalAccelClient::connect() {
+        Ok(mut client) => {
+            client.set_wayland(is_wayland);
+            match client.register_defaults() {
+                Ok(registered) => {
+                    eprintln!("SPECRUST_MAIN_KGLOBALACCEL registered={}", registered.len());
+                    if let Ok(iter) = client.pressed_iterator() {
+                        let queue = handle.events().clone();
+                        std::thread::spawn(move || {
+                            for message in iter {
+                                if let Ok(pressed) = parse_pressed_signal(&message) {
+                                    queue.push(IpcEvent::Action(ActionRequest {
+                                        action_name: pressed.action_id,
+                                        parameter: Vec::new(),
+                                        platform_data: Default::default(),
+                                    }));
+                                }
+                            }
+                        });
+                    }
+                }
+                Err(error) => eprintln!("SPECRUST_MAIN_KGLOBALACCEL unavailable={error}"),
+            }
+        }
+        Err(error) => eprintln!("SPECRUST_MAIN_KGLOBALACCEL unavailable={error}"),
+    }
+}
+
+fn start_service(cli: &Cli, args: &[String]) -> Result<Option<ServiceHandle>, i32> {
+    let working_dir = std::env::current_dir()
+        .map(|path| path.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let names = ServiceNames::default();
+    match start_unique_service(&names, cli.new_instance, args, &working_dir) {
+        Ok(UniqueOutcome::Primary(handle)) => {
+            eprintln!(
+                "SPECRUST_MAIN_READY primary=true unique={} public={}",
+                handle.names().unique,
+                handle.names().public
+            );
+            let _ = specrust_ipc::emit_unity_launcher_update(
+                handle.connection(),
+                "org.specrust.SpecRust",
+                &specrust_ipc::reset_properties(),
+            );
+            let runtime = capture::detect_runtime_platform();
+            setup_kglobalaccel(&handle, runtime.is_wayland);
+            Ok(Some(handle))
+        }
+        Ok(UniqueOutcome::Forwarded { exit_status }) => Err(exit_status.clamp(0, 255)),
+        Ok(UniqueOutcome::Independent) => {
+            eprintln!("SPECRUST_MAIN_READY primary=false new_instance=true");
+            Ok(None)
+        }
+        Err(error) => {
+            eprintln!("specrust-gpui: D-Bus service unavailable: {error}");
+            eprintln!("SPECRUST_MAIN_READY primary=false no_dbus=true");
+            Ok(None)
+        }
+    }
+}
+
+fn run_gui_mode(
+    settings: &Settings,
+    plan: &ActivationPlan,
+    service: Option<ServiceHandle>,
+) -> ExitCode {
     let startup = match plan.action {
         ActionKind::Quit => return ExitCode::from(1),
         ActionKind::RecordVideo => {
@@ -137,10 +211,7 @@ fn run_gui_mode(settings: &Settings, plan: &ActivationPlan) -> ExitCode {
                 output: plan.output.clone(),
             }
         }
-        ActionKind::DbusOnly => {
-            eprintln!("specrust-gpui: modo D-Bus/instância única ainda não suportado no app GPUI");
-            return ExitCode::from(1);
-        }
+        ActionKind::DbusOnly => Startup::Dialog,
         ActionKind::EditExisting => {
             let path = plan.edit_existing.as_deref().unwrap_or_default();
             Startup::EditExisting(export::output_argument_path(path))
@@ -161,6 +232,7 @@ fn run_gui_mode(settings: &Settings, plan: &ActivationPlan) -> ExitCode {
                     copy_image: actions.contains(ExportAction::COPY_IMAGE),
                     copy_path: actions.contains(ExportAction::COPY_PATH),
                     no_notify: plan.no_notify,
+                    explicit_output: plan.output.as_deref().map(export::output_argument_path),
                 },
             }
         }
@@ -170,7 +242,7 @@ fn run_gui_mode(settings: &Settings, plan: &ActivationPlan) -> ExitCode {
         .ok()
         .and_then(|value| value.parse::<u64>().ok());
     i18n::init_default();
-    run_gui(startup, probe_timeout_ms);
+    run_gui(startup, probe_timeout_ms, service);
     ExitCode::SUCCESS
 }
 
@@ -213,10 +285,14 @@ fn main() -> ExitCode {
             for warning in &plan.warnings {
                 eprintln!("specrust-gpui: {warning}");
             }
+            let service = match start_service(&cli, &args) {
+                Ok(service) => service,
+                Err(exit_status) => return ExitCode::from(exit_status as u8),
+            };
             if plan.start_mode == StartMode::Background {
                 run_background(&settings, &plan)
             } else {
-                run_gui_mode(&settings, &plan)
+                run_gui_mode(&settings, &plan, service)
             }
         }
     }

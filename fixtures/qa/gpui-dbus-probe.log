@@ -1,0 +1,7 @@
+GPUI D-Bus probe — 2026-12-28T14:44:51Z
+binary=2b3e6bc20fae77cedc11cdf98a2c23f6dce606e63c3561817e92d825ba9cf5e2
+primary_registered=org.specrust.SpecRust
+dbus_method_fullscreen=ok viewer=true
+single_instance_forward=ok saved=PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced primary_captures=2
+dbus_open_without_screenshot=ok
+gpui_dbus_probe=ok

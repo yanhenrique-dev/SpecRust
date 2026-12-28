@@ -1,6 +1,6 @@
 //! UI GPUI 0.3 (substitui QML/Kirigami + cxx-qt).
 use std::cell::Cell;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -13,8 +13,10 @@ use gpui::{
     prelude::*, px, quad, rgb, size,
 };
 use gpui_platform::application;
+use specrust_app::{AppActor, AppCommand};
 use specrust_config::{ClipboardGroup, Settings};
 use specrust_domain::{CaptureMode, RecordingMode, VideoFormat};
+use specrust_ipc::{IpcEvent, ServiceHandle};
 
 use crate::annotate::{self, DEFAULT_STROKE_WIDTH, ShapeTool};
 use crate::capture::{self, CaptureFrame, RuntimePlatform, grab_mode_for_capture_mode};
@@ -23,7 +25,7 @@ use crate::export;
 use crate::i18n;
 use crate::record::{self, DEFAULT_FPS, RecordConfig, RecordingHandle};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AutoCapturePolicy {
     pub include_pointer: bool,
     pub include_decorations: bool,
@@ -32,6 +34,7 @@ pub struct AutoCapturePolicy {
     pub copy_image: bool,
     pub copy_path: bool,
     pub no_notify: bool,
+    pub explicit_output: Option<PathBuf>,
 }
 
 impl AutoCapturePolicy {
@@ -45,6 +48,7 @@ impl AutoCapturePolicy {
             copy_path: settings.general.clipboard_group
                 == ClipboardGroup::PostScreenshotCopyLocation,
             no_notify: false,
+            explicit_output: None,
         }
     }
 }
@@ -262,6 +266,8 @@ pub struct SpecRustApp {
     pending_policy: Option<AutoCapturePolicy>,
     recording: Option<RecordingHandle>,
     recording_finalizing: bool,
+    service: Option<ServiceHandle>,
+    ipc_actor: AppActor,
 }
 
 fn displayed_image_rect(
@@ -334,9 +340,12 @@ fn render_image_from_rgba(
 }
 
 impl SpecRustApp {
-    fn new(startup: Startup) -> Self {
+    fn new(startup: Startup, service: Option<ServiceHandle>) -> Self {
         let settings = app_config::load_settings();
         let platform = capture::detect_runtime_platform();
+        let screen_count = capture::runtime_screens(platform.is_x11).len();
+        let (grab_modes, shutter_modes) =
+            capture::platform_modes_for(platform.platform, screen_count, None);
         let mut app = Self {
             settings,
             page: Page::Launch,
@@ -356,6 +365,8 @@ impl SpecRustApp {
             pending_policy: None,
             recording: None,
             recording_finalizing: false,
+            service,
+            ipc_actor: AppActor::new(grab_modes, shutter_modes),
         };
         match startup {
             Startup::Dialog => {}
@@ -364,32 +375,153 @@ impl SpecRustApp {
                 app.do_capture(grab_mode);
             }
             Startup::Record { mode, output } => {
-                app.begin_recording(mode, output);
+                app.begin_recording(mode, output, None);
             }
-            Startup::EditExisting(path) => match export::load_image_file(&path) {
-                Ok(loaded) => {
-                    match render_image_from_rgba(loaded.width, loaded.height, &loaded.rgba) {
-                        Ok(render) => {
-                            app.image = Some(DisplayedImage {
-                                width: loaded.width,
-                                height: loaded.height,
-                                rgba: loaded.rgba,
-                                render,
-                                title: loaded.title,
-                            });
-                            app.page = Page::Viewer;
-                            app.ocr_text = None;
-                            app.history.clear();
-                            app.editor_tool = EditorTool::None;
-                            app.status = Some(format!("Aberto: {}", path.display()));
-                        }
-                        Err(error) => app.error = Some(error),
-                    }
-                }
-                Err(error) => app.error = Some(format!("Falha ao abrir imagem: {error}")),
-            },
+            Startup::EditExisting(path) => app.open_existing(&path),
         }
         app
+    }
+
+    fn open_existing(&mut self, path: &Path) {
+        match export::load_image_file(path) {
+            Ok(loaded) => match render_image_from_rgba(loaded.width, loaded.height, &loaded.rgba) {
+                Ok(render) => {
+                    self.image = Some(DisplayedImage {
+                        width: loaded.width,
+                        height: loaded.height,
+                        rgba: loaded.rgba,
+                        render,
+                        title: loaded.title,
+                    });
+                    self.page = Page::Viewer;
+                    self.ocr_text = None;
+                    self.history.clear();
+                    self.editor_tool = EditorTool::None;
+                    self.error = None;
+                    self.status = Some(format!("Aberto: {}", path.display()));
+                }
+                Err(error) => {
+                    self.status = None;
+                    self.error = Some(error);
+                }
+            },
+            Err(error) => {
+                self.status = None;
+                self.error = Some(format!("Falha ao abrir imagem: {error}"));
+            }
+        }
+    }
+
+    fn emit_screenshot_taken(&self, path: &Path) {
+        if let Some(service) = &self.service {
+            let name = path
+                .file_name()
+                .and_then(|value| value.to_str())
+                .unwrap_or("");
+            let _ = service.emit_screenshot_taken(name);
+        }
+    }
+
+    fn emit_screenshot_failed(&self, message: &str) {
+        if let Some(service) = &self.service {
+            let _ = service.emit_screenshot_failed(message);
+        }
+    }
+
+    fn emit_recording_taken(&self, path: &Path) {
+        if let Some(service) = &self.service {
+            let name = path
+                .file_name()
+                .and_then(|value| value.to_str())
+                .unwrap_or("");
+            let _ = service.emit_recording_taken(name);
+        }
+    }
+
+    fn emit_recording_failed(&self, message: &str) {
+        if let Some(service) = &self.service {
+            let _ = service.emit_recording_failed(message);
+        }
+    }
+
+    fn handle_ipc_events(&mut self, events: Vec<IpcEvent>, cx: &mut Context<Self>) {
+        let mut commands = Vec::new();
+        for event in events {
+            let settings = &self.settings;
+            let actor = &mut self.ipc_actor;
+            commands.extend(actor.handle_ipc_event(event, settings));
+        }
+        if commands.is_empty() {
+            return;
+        }
+        eprintln!("SPECRUST_MAIN_IPC commands={}", commands.len());
+        for command in commands {
+            eprintln!("SPECRUST_MAIN_CMD command={command:?}");
+            self.execute_app_command(command, cx);
+        }
+        cx.notify();
+    }
+
+    fn execute_app_command(&mut self, command: AppCommand, cx: &mut Context<Self>) {
+        match command {
+            AppCommand::Capture {
+                grab_mode,
+                delay_ms,
+                include_pointer,
+                include_decorations,
+                include_shadow,
+                output,
+                ..
+            } => {
+                if delay_ms > 0 {
+                    std::thread::sleep(Duration::from_millis(delay_ms as u64));
+                }
+                let mut policy = AutoCapturePolicy::from_settings(&self.settings);
+                policy.include_pointer = include_pointer;
+                policy.include_decorations = include_decorations;
+                policy.include_shadow = include_shadow;
+                if let Some(output) = output {
+                    policy.save = true;
+                    policy.explicit_output = Some(export::output_argument_path(&output));
+                }
+                self.pending_policy = Some(policy);
+                self.do_capture(capture::grab_bits_for_grab_mode(grab_mode));
+            }
+            AppCommand::StartRecording {
+                mode,
+                include_pointer,
+                output,
+            } => {
+                self.begin_recording(mode, output, Some(include_pointer));
+            }
+            AppCommand::FinishRecording => {
+                if self.recording.is_some() {
+                    self.stop_recording(cx);
+                }
+            }
+            AppCommand::OpenDialog { .. } => {
+                self.page = Page::Launch;
+                self.error = None;
+                self.status = Some("SpecRust pronto".to_string());
+            }
+            AppCommand::EditExisting { path, .. } => {
+                self.open_existing(Path::new(&path));
+            }
+            AppCommand::OpenUris { uris } => {
+                for uri in uris {
+                    let raw = uri.strip_prefix("file://").unwrap_or(&uri);
+                    let path = Path::new(raw);
+                    if path.exists() {
+                        self.open_existing(path);
+                        break;
+                    }
+                }
+            }
+            AppCommand::PrintAndQuit { text } => {
+                print!("{text}");
+            }
+            AppCommand::Quit => cx.quit(),
+        }
     }
 
     fn do_capture(&mut self, grab_mode: i32) {
@@ -449,9 +581,16 @@ impl SpecRustApp {
                     });
                     self.apply_capture_policy(policy);
                 }
-                Err(error) => self.error = Some(error),
+                Err(error) => {
+                    self.emit_screenshot_failed(&error);
+                    self.error = Some(error);
+                }
             },
-            Err(error) => self.error = Some(format!("Falha na captura: {error}")),
+            Err(error) => {
+                let message = format!("Falha na captura: {error}");
+                self.emit_screenshot_failed(&message);
+                self.error = Some(message);
+            }
         }
     }
 
@@ -470,7 +609,13 @@ impl SpecRustApp {
         let mut messages = Vec::new();
         let mut saved_path: Option<PathBuf> = None;
         if policy.save {
-            match export::save_image(&rgba, width, height, &settings, None) {
+            match export::save_image(
+                &rgba,
+                width,
+                height,
+                &settings,
+                policy.explicit_output.as_deref(),
+            ) {
                 Ok(path) => {
                     if !policy.no_notify {
                         let _ = crate::notifications::notify(
@@ -478,10 +623,12 @@ impl SpecRustApp {
                             &format!("Salvo em {}", path.display()),
                         );
                     }
+                    self.emit_screenshot_taken(&path);
                     messages.push(format!("Salvo em {}", path.display()));
                     saved_path = Some(path);
                 }
                 Err(error) => {
+                    self.emit_screenshot_failed(&error);
                     self.error = Some(error);
                     return;
                 }
@@ -526,7 +673,12 @@ impl SpecRustApp {
         }
     }
 
-    fn begin_recording(&mut self, mode: RecordingMode, output: Option<String>) {
+    fn begin_recording(
+        &mut self,
+        mode: RecordingMode,
+        output: Option<String>,
+        pointer_override: Option<bool>,
+    ) {
         if self.recording.is_some() || self.recording_finalizing {
             return;
         }
@@ -544,7 +696,7 @@ impl SpecRustApp {
             output_path: output_path.clone(),
             format,
             fps: DEFAULT_FPS,
-            include_pointer: self.settings.gui.video_include_pointer,
+            include_pointer: pointer_override.unwrap_or(self.settings.gui.video_include_pointer),
             include_decorations: true,
             include_shadow: true,
             record_system_audio: self.settings.gui.video_record_system_audio,
@@ -567,46 +719,55 @@ impl SpecRustApp {
         }
     }
 
+    fn stop_recording(&mut self, cx: &mut Context<Self>) {
+        let Some(handle) = self.recording.take() else {
+            return;
+        };
+        self.recording_finalizing = true;
+        self.status = Some("Finalizando gravação…".to_string());
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let result = cx
+                .background_executor()
+                .spawn(async move { handle.stop_and_wait() })
+                .await;
+            let _ = this.update(cx, |app, cx| {
+                app.recording_finalizing = false;
+                match result {
+                    Ok(path) => {
+                        app.error = None;
+                        app.emit_recording_taken(&path);
+                        app.status = Some(format!("Vídeo salvo em {}", path.display()));
+                        let _ = crate::notifications::notify(
+                            "Gravação salva",
+                            &format!("Salvo em {}", path.display()),
+                        );
+                    }
+                    Err(error) => {
+                        app.emit_recording_failed(&error);
+                        app.status = None;
+                        app.error = Some(format!("Falha ao finalizar gravação: {error}"));
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
     fn on_toggle_recording(
         &mut self,
         _: &ClickEvent,
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if let Some(handle) = self.recording.take() {
-            self.recording_finalizing = true;
-            self.status = Some("Finalizando gravação…".to_string());
-            cx.notify();
-            cx.spawn(async move |this, cx| {
-                let result = cx
-                    .background_executor()
-                    .spawn(async move { handle.stop_and_wait() })
-                    .await;
-                let _ = this.update(cx, |app, cx| {
-                    app.recording_finalizing = false;
-                    match result {
-                        Ok(path) => {
-                            app.error = None;
-                            app.status = Some(format!("Vídeo salvo em {}", path.display()));
-                            let _ = crate::notifications::notify(
-                                "Gravação salva",
-                                &format!("Salvo em {}", path.display()),
-                            );
-                        }
-                        Err(error) => {
-                            app.status = None;
-                            app.error = Some(format!("Falha ao finalizar gravação: {error}"));
-                        }
-                    }
-                    cx.notify();
-                });
-            })
-            .detach();
+        if self.recording.is_some() {
+            self.stop_recording(cx);
         } else if self.recording_finalizing {
             self.status = Some("Aguarde a gravação finalizar…".to_string());
             cx.notify();
         } else {
-            self.begin_recording(RecordingMode::Screen, None);
+            self.begin_recording(RecordingMode::Screen, None, None);
             cx.notify();
         }
     }
@@ -1235,6 +1396,7 @@ impl SpecRustApp {
                     "Captura salva",
                     &format!("Salvo em {}", path.display()),
                 );
+                self.emit_screenshot_taken(&path);
                 self.status = Some(format!("Salvo em {}", path.display()));
                 self.error = None;
                 if self.settings.gui.quit_after_save_copy_export {
@@ -1940,16 +2102,43 @@ impl Render for SpecRustApp {
     }
 }
 
-pub fn run_gui(startup: Startup, probe_timeout_ms: Option<u64>) {
+pub fn run_gui(startup: Startup, probe_timeout_ms: Option<u64>, service: Option<ServiceHandle>) {
+    let ipc_queue = service.as_ref().map(|handle| handle.events().clone());
     application().run(move |cx: &mut App| {
-        let view = SpecRustApp::new(startup);
         let bounds = Bounds::centered(None, size(px(960.0), px(640.0)), cx);
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             ..Default::default()
         };
-        cx.open_window(options, |_, cx| cx.new(|_| view))
-            .detach_and_log_err(cx);
+        cx.open_window(options, move |_, cx| {
+            cx.new(move |cx| {
+                let app = SpecRustApp::new(startup, service);
+                if let Some(queue) = ipc_queue {
+                    cx.spawn(async move |this, cx| {
+                        loop {
+                            cx.background_executor()
+                                .timer(Duration::from_millis(80))
+                                .await;
+                            if queue.is_empty() {
+                                continue;
+                            }
+                            let events = queue.drain();
+                            if this
+                                .update(cx, |app: &mut SpecRustApp, cx| {
+                                    app.handle_ipc_events(events, cx)
+                                })
+                                .is_err()
+                            {
+                                break;
+                            }
+                        }
+                    })
+                    .detach();
+                }
+                app
+            })
+        })
+        .detach_and_log_err(cx);
         cx.activate(true);
         if let Some(ms) = probe_timeout_ms {
             cx.spawn(async move |cx| {
