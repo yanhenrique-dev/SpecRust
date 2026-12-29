@@ -37,18 +37,25 @@ arboard, ksni, zbus, ashpd) ou subprocessos (FFmpeg, Tesseract, `pactl`,
   retangular, com atraso configurável (0–10 s), ponteiro, decorações e sombra;
   enumeração Wayland de saídas via `wl_output`/`xdg-output` com DPR fracionário.
 - **Seleção de região estilo Spectacle**: overlay em tela cheia com a captura
-  congelada, máscara escura (ou clara), retângulo com alças, arraste para
-  criar/mover/redimensionar, setas para ajuste fino, Enter/duplo clique para
-  capturar, Esc/botão direito para cancelar e opção de aceitar ao soltar o
-  botão do mouse (`useReleaseToCapture`). Assim que a região é selecionada,
-  sem precisar de Enter, surge a barra flutuante de edição com as mesmas
-  ferramentas do visualizador (mover, mão livre, marca-texto, linha, seta,
-  retângulo, elipse, pixelado, desfoque, texto e número), opções de cor/largura,
-  desfazer (Ctrl+Z) e ações **Editor**, **Salvar** e **Copiar**; as anotações
-  são recortadas à seleção e seguem para o visualizador/arquivo final. No X11
-  cobre o workspace inteiro; no Wayland usa `wlr-layer-shell` por saída (uma
-  janela em cada monitor). Se o compositor não suportar o overlay, cai para o
-  recorte no visualizador.
+  congelada, máscara de 50% (escura ou clara), borda fina e alças azuis estilo
+  Breeze, arraste para criar/mover/redimensionar, setas para ajuste fino,
+  Enter/duplo clique para capturar, Esc/botão direito para cancelar e opção de
+  aceitar ao soltar o botão do mouse (`useReleaseToCapture`). Assim que a
+  região é selecionada, sem precisar de Enter, aparecem as barras flutuantes
+  no estilo do Spectacle original: barra de anotações acima da seleção (com
+  ícones vetoriais Breeze, dicas e desfazer/refazer), barra contextual de
+  opções anexada (Traço/Tamanho/Força/Número com passos −/+ e paleta de 5
+  cores) e barra finalizadora abaixo da seleção com tamanho, **Capturar**,
+  **Cancelar**, **Salvar** e **Copiar**. As ferramentas são selecionar região,
+  mão livre, marca-texto, linha, seta, retângulo, elipse, pixelado, desfoque,
+  texto e número; as anotações são recortadas à seleção e seguem para o
+  visualizador/arquivo final. Em modo de gravação (`--record region` ou botão
+  "Gravar região") a barra finalizadora mostra **Gravar** (ícone vermelho) e
+  **Cancelar**. Em telas pequenas (`viewport < 640×420`) as barras se
+  reorganizam em um painel compacto abaixo da seleção. No X11 cobre o workspace
+  inteiro; no Wayland usa `wlr-layer-shell` por saída (uma janela em cada
+  monitor). Se o compositor não suportar o overlay, cai para o recorte no
+  visualizador.
 - **Visualizador/editor**: recorte interativo, desfazer (20 níveis), retângulo,
   elipse, linha, seta, marca-texto, mão livre, desfoque, pixelado, texto
   (fontes do sistema via cosmic-text; entrada por `kdialog`/`zenity`) e
@@ -60,9 +67,13 @@ arboard, ksni, zbus, ashpd) ou subprocessos (FFmpeg, Tesseract, `pactl`,
   `org.freedesktop.portal.FileChooser` (`ashpd`), copiar imagem, copiar
   caminho, formatos PNG/JPEG/WebP/GIF/BMP/TIFF/ICO.
 - **Gravação** com FFmpeg (WebM VP9/Opus, MP4 H.264/AAC, GIF, WebP animado):
-  tela/workspace (ScreenShot3/XCB em ciclo), região (seleção no overlay) e
-  janela (`queryWindowInfo` + `zkde_screencast` + PipeWire), com áudio do
-  sistema (`<sink>.monitor`) e microfone via PulseAudio/PipeWire.
+  tela/workspace (ScreenShot3/XCB em ciclo), região (seleção no overlay com
+  botão **Gravar**) e janela (`queryWindowInfo` + `zkde_screencast` +
+  PipeWire), com áudio do sistema (`<sink>.monitor`) e microfone via
+  PulseAudio/PipeWire. Durante a gravação a janela do app fica oculta para não
+  aparecer no vídeo; para parar use o atalho global, a bandeja ("Parar
+  gravação"), o botão no cabeçalho ao reabrir a janela ou uma segunda instância
+  do app. Fechar/sair com gravação ativa finaliza o arquivo antes de encerrar.
 - **Desktop**: instância única/D-Bus (`org.kde.KDBusService.CommandLine`,
   métodos `org.specrust.SpecRust` e sinais), atalhos globais `KGlobalAccel`,
   bandeja `StatusNotifierItem` (`ksni`), notificações `notify-rust`, clipboard
@@ -155,7 +166,8 @@ O runner grava logs em `fixtures/qa/test-all/` e imprime `PASS/FAIL/SKIP`;
 |---|---|
 | `scripts/qa/gpui_smoke.sh` | CLI/versão/ajuda, captura fake `--background`, janela GPUI headless. |
 | `scripts/qa/gpui_kwin_probe.sh` | KWin 6.8.80 virtual com ScreenShot3 real, 2 saídas, DPR 1.5: workspace 960x300, tela atual 480x300, `--scaled` 640x200 e visualizador. |
-| `scripts/qa/gpui_region_probe.sh` | Overlay de região em KWin virtual: arraste/Enter/Esc reais via `org_kde_kwin_fake_input` em 2 saídas DPR 1.5 (crop 200x120 na Virtual-1 conferido pixel a pixel), cancelamento, visual do overlay em 1 saída (máscara/borda azul/seleção preservada/barra visível) e edição inline sem Enter (ferramentas texto/seta/mão livre, cor Azul, largura 8, desfazer e Salvar direto pela barra, conferindo os pixels anotados no PNG final). |
+| `scripts/qa/gpui_region_probe.sh` | Overlay de região em KWin virtual: arraste/Enter/Esc reais via `org_kde_kwin_fake_input` em 2 saídas DPR 1.5 (crop 200x120 na Virtual-1 conferido pixel a pixel), cancelamento, visual do overlay em 1 saída (máscara/borda azul/seleção preservada/barra visível) e edição inline sem Enter (ferramentas texto/seta/mão livre, cor Azul, largura 8 pelo passo +, desfazer/refazer e Salvar direto pela barra, conferindo os pixels anotados no PNG final). |
+| `scripts/qa/gpui_region_record_probe.sh` | Gravação de região pelo overlay em KWin virtual: barra finalizadora com botão vermelho **Gravar**, janela principal oculta durante a captura (tela idêntica ao fundo estático), WebM VP9 200x120 válido, finalização por segunda instância/D-Bus e reabertura da janela principal após salvar. |
 | `scripts/qa/gpui_x11_probe.sh` | Xorg dummy com 2 monitores RandR e DPR 1.5, captura XCB 800x600, visualizador e overlay de região com arraste/Enter reais via `xdotool`. |
 | `scripts/qa/gpui_record_probe.sh` | KWin virtual + PipeWire virtual: VP9/Opus com áudio do sistema (440 Hz) e microfone (880 Hz, RMS/peak), MP4 H.264, GIF e gravação de região 200x120. |
 | `scripts/qa/gpui_window_record_probe.sh` | Gravação de janela `weston-simple-shm` via `zkde_screencast` + PipeWire + FFmpeg: VP9/Opus 480x300 48 kHz com áudio (RMS). |

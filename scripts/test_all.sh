@@ -3,7 +3,7 @@
 #
 # Grupos:
 #   unit   cargo fmt --all --check, clippy -D warnings e cargo test --workspace
-#   gpui   smoke, KWin ScreenShot3, overlay de região (KWin/X11), X11,
+#   gpui   smoke, KWin ScreenShot3, overlay de região (KWin/X11/gravação), X11,
 #          gravação (tela/região/janela + áudio),
 #          D-Bus/instância única, bandeja StatusNotifierItem e AppImage GPUI
 #
@@ -89,6 +89,7 @@ if has_group gpui; then
     run_case gpui-smoke 180 "gpui_smoke=ok" "bash scripts/qa/gpui_smoke.sh"
     run_case gpui-kwin-probe 240 "gpui_kwin_probe=ok" "bash scripts/qa/gpui_kwin_probe.sh"
     run_case gpui-region-probe 240 "gpui_region_probe=ok" "bash scripts/qa/gpui_region_probe.sh"
+    run_case gpui-region-record-probe 180 "gpui_region_record_probe=ok" "bash scripts/qa/gpui_region_record_probe.sh"
     run_case gpui-x11-probe 180 "gpui_x11_probe=ok" "bash scripts/qa/gpui_x11_probe.sh"
     run_case gpui-record-probe 300 "gpui_record_probe=ok" "bash scripts/qa/gpui_record_probe.sh"
     run_case gpui-window-record-probe 300 "gpui_window_record_probe=ok" "bash scripts/qa/gpui_window_record_probe.sh"

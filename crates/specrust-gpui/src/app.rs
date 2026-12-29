@@ -329,6 +329,7 @@ pub struct SpecRustApp {
     main_window: Option<AnyWindowHandle>,
     recording: Option<RecordingHandle>,
     recording_finalizing: bool,
+    quit_after_recording: bool,
     service: Option<ServiceHandle>,
     ipc_actor: AppActor,
     record_region_pending: bool,
@@ -620,6 +621,7 @@ impl SpecRustApp {
             main_window: None,
             recording: None,
             recording_finalizing: false,
+            quit_after_recording: false,
             service,
             ipc_actor: AppActor::new(grab_modes, shutter_modes),
             record_region_pending: false,
@@ -633,6 +635,9 @@ impl SpecRustApp {
     }
 
     fn show_main_window(&mut self, cx: &mut Context<Self>) {
+        if self.main_window.is_some() {
+            return;
+        }
         let bounds = Bounds::centered(None, size(px(960.0), px(640.0)), cx);
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -640,9 +645,14 @@ impl SpecRustApp {
         };
         let root_entity = cx.entity();
         let state_entity = cx.entity();
+        let close_entity = cx.entity();
         let opening = cx.open_window(options, move |window, cx| {
-            window.on_window_should_close(cx, |_, cx| {
-                cx.defer(|cx| cx.quit());
+            let entity = close_entity.clone();
+            window.on_window_should_close(cx, move |_, cx| {
+                let entity = entity.clone();
+                cx.defer(move |cx| {
+                    entity.update(cx, |app, cx| app.request_quit(cx));
+                });
                 true
             });
             root_entity
@@ -650,8 +660,12 @@ impl SpecRustApp {
         cx.spawn(async move |_this, cx| {
             if let Ok(handle) = opening.await {
                 let any: AnyWindowHandle = handle.into();
-                state_entity.update(cx, |app, _| {
-                    app.main_window = Some(any);
+                state_entity.update(cx, |app, cx| {
+                    if app.recording.is_some() || app.recording_finalizing {
+                        let _ = any.update(cx, |_, window, _| window.remove_window());
+                    } else {
+                        app.main_window = Some(any);
+                    }
                 });
             }
         })
@@ -710,7 +724,7 @@ impl SpecRustApp {
                     }
                 }
                 RecordingMode::Screen | RecordingMode::Window => {
-                    self.begin_recording(mode, output, None, None);
+                    self.begin_recording(mode, output, None, None, cx);
                     cx.notify();
                 }
             },
@@ -840,12 +854,12 @@ impl SpecRustApp {
             let actor = &mut self.ipc_actor;
             commands.extend(actor.handle_ipc_event(event, settings));
         }
+        if quit {
+            self.request_quit(cx);
+            return;
+        }
         if stop_recording && self.recording.is_some() {
             self.stop_recording(cx);
-        }
-        if quit {
-            cx.quit();
-            return;
         }
         if commands.is_empty() {
             return;
@@ -916,7 +930,7 @@ impl SpecRustApp {
                         self.start_record_region(output, cx);
                     }
                 } else {
-                    self.begin_recording(mode, output, Some(include_pointer), None);
+                    self.begin_recording(mode, output, Some(include_pointer), None, cx);
                 }
             }
             AppCommand::FinishRecording => {
@@ -927,7 +941,14 @@ impl SpecRustApp {
             AppCommand::OpenDialog { .. } => {
                 self.page = Page::Launch;
                 self.error = None;
-                self.status = Some("SpecRust pronto".to_string());
+                self.status = Some(if self.recording.is_some() {
+                    "Gravando… use o botão Parar gravação para finalizar".to_string()
+                } else {
+                    "SpecRust pronto".to_string()
+                });
+                if self.main_window.is_none() {
+                    self.show_main_window(cx);
+                }
             }
             AppCommand::EditExisting { path, .. } => {
                 self.open_existing(Path::new(&path));
@@ -945,7 +966,7 @@ impl SpecRustApp {
             AppCommand::PrintAndQuit { text } => {
                 print!("{text}");
             }
-            AppCommand::Quit => cx.quit(),
+            AppCommand::Quit => self.request_quit(cx),
         }
     }
 
@@ -1124,6 +1145,7 @@ impl SpecRustApp {
             release_to_capture: self.settings.general.use_release_to_capture,
             light_mask: self.settings.general.use_light_mask_color,
             editor: !record_region,
+            record_mode: record_region,
         };
         self.pending_region_capture = Some(PendingRegionCapture {
             frame: frame.clone(),
@@ -1339,48 +1361,59 @@ impl SpecRustApp {
                     frame.screen.as_deref().unwrap_or("")
                 );
                 self.status = Some(format!("Região capturada: {}×{} px", new_width, new_height));
-                match finalize {
-                    None | Some(RegionFinalizeAction::OpenEditor) => {
-                        self.apply_capture_policy(pending.policy);
-                    }
-                    Some(RegionFinalizeAction::Save) => {
-                        let mut policy = AutoCapturePolicy::from_settings(&self.settings);
-                        policy.save = true;
-                        policy.copy_image = false;
-                        policy.copy_path = false;
-                        policy.explicit_output = pending.policy.explicit_output.clone();
-                        policy.no_notify = false;
-                        self.apply_capture_policy(policy);
-                        if self.error.is_none() && self.settings.gui.quit_after_save_copy_export {
-                            cx.quit();
-                            return;
+                if !pending.record_region {
+                    match finalize {
+                        None
+                        | Some(RegionFinalizeAction::OpenEditor)
+                        | Some(RegionFinalizeAction::Record) => {
+                            self.apply_capture_policy(pending.policy);
+                        }
+                        Some(RegionFinalizeAction::Save) => {
+                            let mut policy = AutoCapturePolicy::from_settings(&self.settings);
+                            policy.save = true;
+                            policy.copy_image = false;
+                            policy.copy_path = false;
+                            policy.explicit_output = pending.policy.explicit_output.clone();
+                            policy.no_notify = false;
+                            self.apply_capture_policy(policy);
+                            if self.error.is_none() && self.settings.gui.quit_after_save_copy_export
+                            {
+                                cx.quit();
+                                return;
+                            }
+                        }
+                        Some(RegionFinalizeAction::Copy) => {
+                            let mut policy = AutoCapturePolicy::from_settings(&self.settings);
+                            policy.save = false;
+                            policy.copy_image = true;
+                            policy.copy_path = false;
+                            policy.explicit_output = None;
+                            policy.no_notify = false;
+                            self.apply_capture_policy(policy);
+                            if self.error.is_none() && self.settings.gui.quit_after_save_copy_export
+                            {
+                                cx.quit();
+                                return;
+                            }
                         }
                     }
-                    Some(RegionFinalizeAction::Copy) => {
-                        let mut policy = AutoCapturePolicy::from_settings(&self.settings);
-                        policy.save = false;
-                        policy.copy_image = true;
-                        policy.copy_path = false;
-                        policy.explicit_output = None;
-                        policy.no_notify = false;
-                        self.apply_capture_policy(policy);
-                        if self.error.is_none() && self.settings.gui.quit_after_save_copy_export {
-                            cx.quit();
-                            return;
-                        }
+                    if self.main_window.is_none() {
+                        self.show_main_window(cx);
                     }
-                }
-                if pending.record_region {
-                    self.record_region_pending = false;
-                    self.record_region_output = None;
-                    let output = pending.record_output;
-                    self.begin_recording(RecordingMode::Region, output, None, Some(crop_bounds));
                 } else {
                     self.record_region_pending = false;
                     self.record_region_output = None;
-                }
-                if self.main_window.is_none() {
-                    self.show_main_window(cx);
+                    let output = pending.record_output;
+                    self.begin_recording(
+                        RecordingMode::Region,
+                        output,
+                        None,
+                        Some(crop_bounds),
+                        cx,
+                    );
+                    if self.recording.is_none() && self.main_window.is_none() {
+                        self.show_main_window(cx);
+                    }
                 }
             }
             Err(error) => {
@@ -1522,7 +1555,7 @@ impl SpecRustApp {
             self.status = Some("Aguarde a gravação finalizar…".to_string());
             cx.notify();
         } else {
-            self.begin_recording(RecordingMode::Window, None, None, None);
+            self.begin_recording(RecordingMode::Window, None, None, None, cx);
             cx.notify();
         }
     }
@@ -1533,6 +1566,7 @@ impl SpecRustApp {
         output: Option<String>,
         pointer_override: Option<bool>,
         crop: Option<(u32, u32, u32, u32)>,
+        cx: &mut Context<Self>,
     ) {
         if self.recording.is_some() || self.recording_finalizing {
             return;
@@ -1561,9 +1595,17 @@ impl SpecRustApp {
         match record::start_recording(config) {
             Ok(handle) => {
                 self.recording = Some(handle);
+                self.ipc_actor.recording_started(mode);
                 self.set_tray_recording(true);
                 self.error = None;
                 self.status = Some(format!("Gravando em {}…", output_path.display()));
+                eprintln!(
+                    "SPECRUST_RECORD_STARTED mode={} output={}",
+                    Self::recording_mode_name(mode),
+                    output_path.display()
+                );
+                // A janela do app não pode aparecer na gravação.
+                self.close_main_window(cx);
                 let _ = crate::notifications::notify(
                     "Gravação iniciada",
                     &format!("Gravando em {}", output_path.display()),
@@ -1572,6 +1614,7 @@ impl SpecRustApp {
             Err(error) => {
                 self.status = None;
                 self.error = Some(format!("Falha ao iniciar gravação: {error}"));
+                eprintln!("SPECRUST_RECORD_ERROR error={error}");
             }
         }
     }
@@ -1590,12 +1633,14 @@ impl SpecRustApp {
                 .await;
             let _ = this.update(cx, |app, cx| {
                 app.recording_finalizing = false;
+                app.ipc_actor.recording_finished();
                 match result {
                     Ok(path) => {
                         app.error = None;
                         app.set_tray_recording(false);
                         app.emit_recording_taken(&path);
                         app.status = Some(format!("Vídeo salvo em {}", path.display()));
+                        eprintln!("SPECRUST_RECORD_SAVED path={}", path.display());
                         let _ = crate::notifications::notify(
                             "Gravação salva",
                             &format!("Salvo em {}", path.display()),
@@ -1606,7 +1651,16 @@ impl SpecRustApp {
                         app.emit_recording_failed(&error);
                         app.status = None;
                         app.error = Some(format!("Falha ao finalizar gravação: {error}"));
+                        eprintln!("SPECRUST_RECORD_FAILED error={error}");
                     }
+                }
+                if app.quit_after_recording {
+                    app.quit_after_recording = false;
+                    cx.quit();
+                    return;
+                }
+                if app.main_window.is_none() {
+                    app.show_main_window(cx);
                 }
                 cx.notify();
             });
@@ -1626,7 +1680,7 @@ impl SpecRustApp {
             self.status = Some("Aguarde a gravação finalizar…".to_string());
             cx.notify();
         } else {
-            self.begin_recording(RecordingMode::Screen, None, None, None);
+            self.begin_recording(RecordingMode::Screen, None, None, None, cx);
             cx.notify();
         }
     }
@@ -2206,7 +2260,7 @@ impl SpecRustApp {
         {
             self.drag_current = Some(image_point);
         }
-        self.commit_editor_drag();
+        self.commit_editor_drag(cx);
         cx.notify();
     }
 
@@ -2297,7 +2351,7 @@ impl SpecRustApp {
         }
     }
 
-    fn commit_editor_drag(&mut self) {
+    fn commit_editor_drag(&mut self, cx: &mut Context<Self>) {
         let points = std::mem::take(&mut self.drag_points);
         let (Some(start), Some(end)) = (self.drag_start.take(), self.drag_current.take()) else {
             return;
@@ -2392,7 +2446,13 @@ impl SpecRustApp {
                         self.record_region_pending = false;
                         let output = self.record_region_output.take();
                         if let Some(bounds) = crop_bounds {
-                            self.begin_recording(RecordingMode::Region, output, None, Some(bounds));
+                            self.begin_recording(
+                                RecordingMode::Region,
+                                output,
+                                None,
+                                Some(bounds),
+                                cx,
+                            );
                         }
                     }
                 }
@@ -2777,8 +2837,38 @@ impl SpecRustApp {
         cx.notify();
     }
 
+    fn recording_mode_name(mode: RecordingMode) -> &'static str {
+        match mode {
+            RecordingMode::Screen => "screen",
+            RecordingMode::Window => "window",
+            RecordingMode::Region => "region",
+        }
+    }
+
+    fn request_quit(&mut self, cx: &mut Context<Self>) {
+        if self.recording.is_some() {
+            self.quit_after_recording = true;
+            self.status = Some("Finalizando gravação antes de sair…".to_string());
+            self.stop_recording(cx);
+        } else if self.recording_finalizing {
+            self.quit_after_recording = true;
+        } else {
+            cx.quit();
+        }
+        cx.notify();
+    }
+
+    fn on_stop_recording_header(
+        &mut self,
+        _: &ClickEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.stop_recording(cx);
+    }
+
     fn on_quit(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
-        cx.quit();
+        self.request_quit(cx);
     }
 
     fn launch_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -3597,10 +3687,61 @@ impl Render for SpecRustApp {
                     .font_weight(FontWeight::BOLD)
                     .child(format!("SpecRust {}", specrust_cli::APP_VERSION)),
             )
-            .child(div().text_xs().text_color(rgb(0x9aa0a6)).child(format!(
-                "{} • GPUI/Rust",
-                self.platform.platform.class_name()
-            )));
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap_3()
+                    .when(self.recording.is_some(), |row| {
+                        row.child(
+                            div()
+                                .flex()
+                                .flex_row()
+                                .items_center()
+                                .gap_2()
+                                .px_2()
+                                .py_1()
+                                .rounded_md()
+                                .bg(rgb(0x3a1518))
+                                .border_1()
+                                .border_color(rgb(0x7f1d1d))
+                                .child(div().w(px(8.0)).h(px(8.0)).rounded_full().bg(rgb(0xda4453)))
+                                .child(div().text_xs().text_color(rgb(0xfca5a5)).child("Gravando"))
+                                .child(
+                                    div()
+                                        .id("header-stop-recording")
+                                        .px_2()
+                                        .py_0p5()
+                                        .rounded_md()
+                                        .bg(rgb(0x991b1b))
+                                        .text_xs()
+                                        .text_color(rgb(0xffffff))
+                                        .cursor_pointer()
+                                        .hover(|style| style.bg(rgb(0xb91c1c)))
+                                        .on_click(cx.listener(Self::on_stop_recording_header))
+                                        .child("Parar gravação"),
+                                ),
+                        )
+                    })
+                    .when(self.recording_finalizing, |row| {
+                        row.child(
+                            div()
+                                .flex()
+                                .flex_row()
+                                .items_center()
+                                .gap_2()
+                                .text_xs()
+                                .text_color(rgb(0xfca5a5))
+                                .child(div().w(px(8.0)).h(px(8.0)).rounded_full().bg(rgb(0xda4453)))
+                                .child("Finalizando…"),
+                        )
+                    })
+                    .child(div().text_xs().text_color(rgb(0x9aa0a6)).child(format!(
+                        "{} • GPUI/Rust",
+                        self.platform.platform.class_name()
+                    ))),
+            );
 
         let body = match self.page {
             Page::Launch => self.launch_page(cx).into_any_element(),
@@ -3655,6 +3796,10 @@ pub fn run_gui(startup: Startup, probe_timeout_ms: Option<u64>, service: Option<
                 app.spawn_ipc_poll(cx);
                 app
             });
+            // Mantém a entidade viva mesmo sem janela aberta (gravação em
+            // andamento, bandeja/D-Bus e reabertura do visualizador). O handle
+            // vive até o fim do processo, como o app no Qt.
+            let _keepalive = Box::leak(Box::new(entity.clone()));
             entity.update(cx, |app, cx| {
                 if !region_startup {
                     app.show_main_window(cx);

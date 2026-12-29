@@ -6,6 +6,8 @@
 //! A geometria da seleção é mantida em pixels do quadro completo (o mesmo
 //! espaço de `CaptureFrame::rgba`), independente do DPR e do número de saídas.
 
+#![allow(clippy::too_many_arguments)]
+
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -488,6 +490,7 @@ pub enum RegionFinalizeAction {
     OpenEditor,
     Save,
     Copy,
+    Record,
 }
 
 /// Resultado da seleção de região entregue ao app.
@@ -512,6 +515,42 @@ enum OverlayTool {
     Blur,
     Text,
     Number,
+}
+
+/// Conjunto de opções exibido na barra contextual (estilo Spectacle).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+enum ToolOptions {
+    #[default]
+    None,
+    Stroke,
+    Text,
+    Effect,
+    Number,
+}
+
+/// Ícones vetoriais desenhados em Rust puro (estilo Breeze), sem tema externo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OverlayIcon {
+    Undo,
+    Redo,
+    Crop,
+    Freehand,
+    Highlighter,
+    Line,
+    Arrow,
+    Rectangle,
+    Ellipse,
+    Pixelate,
+    Blur,
+    Text,
+    Number,
+    Accept,
+    Cancel,
+    Save,
+    Copy,
+    Record,
+    Minus,
+    Plus,
 }
 
 impl OverlayTool {
@@ -545,25 +584,25 @@ impl OverlayTool {
         }
     }
 
-    fn icon(self) -> &'static str {
+    fn icon(self) -> OverlayIcon {
         match self {
-            Self::None => "M",
-            Self::Freehand => "✎",
-            Self::Highlighter => "H",
-            Self::Line => "╱",
-            Self::Arrow => "↗",
-            Self::Rectangle => "▭",
-            Self::Ellipse => "◯",
-            Self::Pixelate => "▦",
-            Self::Blur => "◌",
-            Self::Text => "T",
-            Self::Number => "1",
+            Self::None => OverlayIcon::Crop,
+            Self::Freehand => OverlayIcon::Freehand,
+            Self::Highlighter => OverlayIcon::Highlighter,
+            Self::Line => OverlayIcon::Line,
+            Self::Arrow => OverlayIcon::Arrow,
+            Self::Rectangle => OverlayIcon::Rectangle,
+            Self::Ellipse => OverlayIcon::Ellipse,
+            Self::Pixelate => OverlayIcon::Pixelate,
+            Self::Blur => OverlayIcon::Blur,
+            Self::Text => OverlayIcon::Text,
+            Self::Number => OverlayIcon::Number,
         }
     }
 
     fn label(self) -> &'static str {
         match self {
-            Self::None => "Mover",
+            Self::None => "Selecionar região",
             Self::Freehand => "Mão livre",
             Self::Highlighter => "Marca-texto",
             Self::Line => "Linha",
@@ -574,6 +613,21 @@ impl OverlayTool {
             Self::Blur => "Desfoque",
             Self::Text => "Texto",
             Self::Number => "Número",
+        }
+    }
+
+    fn options_kind(self) -> ToolOptions {
+        match self {
+            Self::None => ToolOptions::None,
+            Self::Freehand
+            | Self::Highlighter
+            | Self::Line
+            | Self::Arrow
+            | Self::Rectangle
+            | Self::Ellipse => ToolOptions::Stroke,
+            Self::Text => ToolOptions::Text,
+            Self::Pixelate | Self::Blur => ToolOptions::Effect,
+            Self::Number => ToolOptions::Number,
         }
     }
 
@@ -591,19 +645,6 @@ impl OverlayTool {
         })
     }
 
-    fn uses_style(self) -> bool {
-        matches!(
-            self,
-            Self::Freehand
-                | Self::Highlighter
-                | Self::Line
-                | Self::Arrow
-                | Self::Rectangle
-                | Self::Ellipse
-                | Self::Text
-        )
-    }
-
     fn color_alpha(self) -> u8 {
         if self == Self::Highlighter { 120 } else { 255 }
     }
@@ -615,7 +656,14 @@ impl OverlayTool {
 
 const TOOL_COLORS: [u32; 5] = [0xff3b30, 0xffffff, 0xffeb3b, 0x34c759, 0x0a84ff];
 const TOOL_COLOR_NAMES: [&str; 5] = ["Vermelho", "Branco", "Amarelo", "Verde", "Azul"];
-const TOOL_WIDTHS: [f64; 4] = [2.0, 4.0, 8.0, 12.0];
+const STROKE_WIDTH_MIN: u32 = 1;
+const STROKE_WIDTH_MAX: u32 = 32;
+const STROKE_WIDTH_DEFAULT: u32 = 4;
+const STRENGTH_MIN: u32 = 1;
+const STRENGTH_MAX: u32 = 10;
+const STRENGTH_DEFAULT: u32 = 5;
+const MARKER_MIN: u32 = 1;
+const MARKER_MAX: u32 = 999;
 
 fn color_rgba(hex: u32, alpha: u8) -> [u8; 4] {
     [
@@ -730,10 +778,12 @@ pub struct OverlaySession {
     annotated: Rc<RefCell<Vec<u8>>>,
     revision: Rc<Cell<u64>>,
     undo: Rc<RefCell<Vec<Vec<u8>>>>,
+    redo: Rc<RefCell<Vec<Vec<u8>>>>,
     next_marker: Rc<Cell<u32>>,
     tool: Rc<RefCell<OverlayTool>>,
     color_index: Rc<Cell<usize>>,
-    width_index: Rc<Cell<usize>>,
+    stroke_width: Rc<Cell<u32>>,
+    strength: Rc<Cell<u32>>,
 }
 
 impl OverlaySession {
@@ -748,10 +798,12 @@ impl OverlaySession {
             annotated: Rc::new(RefCell::new(rgba)),
             revision: Rc::new(Cell::new(0)),
             undo: Rc::new(RefCell::new(Vec::new())),
+            redo: Rc::new(RefCell::new(Vec::new())),
             next_marker: Rc::new(Cell::new(1)),
             tool: Rc::new(RefCell::new(OverlayTool::None)),
             color_index: Rc::new(Cell::new(0)),
-            width_index: Rc::new(Cell::new(1)),
+            stroke_width: Rc::new(Cell::new(STROKE_WIDTH_DEFAULT)),
+            strength: Rc::new(Cell::new(STRENGTH_DEFAULT)),
         }
     }
 
@@ -818,20 +870,44 @@ impl OverlaySession {
         self.color_index.set(index.min(TOOL_COLORS.len() - 1));
     }
 
-    fn width_index(&self) -> usize {
-        self.width_index.get().min(TOOL_WIDTHS.len() - 1)
-    }
-
-    fn set_width_index(&self, index: usize) {
-        self.width_index.set(index.min(TOOL_WIDTHS.len() - 1));
-    }
-
     fn color_hex(&self) -> u32 {
         TOOL_COLORS[self.color_index()]
     }
 
+    fn stroke_width_value(&self) -> u32 {
+        self.stroke_width
+            .get()
+            .clamp(STROKE_WIDTH_MIN, STROKE_WIDTH_MAX)
+    }
+
+    fn adjust_stroke_width(&self, delta: i32) -> u32 {
+        let current = self.stroke_width_value() as i32;
+        let next = (current + delta).clamp(STROKE_WIDTH_MIN as i32, STROKE_WIDTH_MAX as i32);
+        self.stroke_width.set(next as u32);
+        next as u32
+    }
+
     fn stroke_width(&self) -> f64 {
-        TOOL_WIDTHS[self.width_index()]
+        self.stroke_width_value() as f64
+    }
+
+    fn strength_value(&self) -> u32 {
+        self.strength.get().clamp(STRENGTH_MIN, STRENGTH_MAX)
+    }
+
+    fn adjust_strength(&self, delta: i32) -> u32 {
+        let current = self.strength_value() as i32;
+        let next = (current + delta).clamp(STRENGTH_MIN as i32, STRENGTH_MAX as i32);
+        self.strength.set(next as u32);
+        next as u32
+    }
+
+    fn blur_radius(&self) -> u32 {
+        self.strength_value() + 3
+    }
+
+    fn pixelate_block(&self) -> u32 {
+        self.strength_value() * 2 + 2
     }
 
     fn annotation_color(&self) -> [u8; 4] {
@@ -846,12 +922,24 @@ impl OverlaySession {
         tool_text_size(self.stroke_width())
     }
 
+    fn peek_marker(&self) -> u32 {
+        self.next_marker.get().clamp(MARKER_MIN, MARKER_MAX)
+    }
+
+    fn adjust_marker(&self, delta: i32) -> u32 {
+        let current = self.peek_marker() as i32;
+        let next = (current + delta).clamp(MARKER_MIN as i32, MARKER_MAX as i32);
+        self.next_marker.set(next as u32);
+        next as u32
+    }
+
     fn push_undo(&self, before: Vec<u8>, after: Vec<u8>) {
         let mut undo = self.undo.borrow_mut();
         if undo.len() >= 8 {
             undo.remove(0);
         }
         undo.push(before);
+        self.redo.borrow_mut().clear();
         *self.annotated.borrow_mut() = after;
         self.revision.set(self.revision.get().saturating_add(1));
     }
@@ -859,6 +947,11 @@ impl OverlaySession {
     fn undo_annotation(&self) -> bool {
         let previous = self.undo.borrow_mut().pop();
         if let Some(previous) = previous {
+            let mut redo = self.redo.borrow_mut();
+            if redo.len() >= 8 {
+                redo.remove(0);
+            }
+            redo.push(self.annotated.borrow().clone());
             *self.annotated.borrow_mut() = previous;
             self.revision.set(self.revision.get().saturating_add(1));
             true
@@ -867,9 +960,34 @@ impl OverlaySession {
         }
     }
 
+    fn redo_annotation(&self) -> bool {
+        let next = self.redo.borrow_mut().pop();
+        if let Some(next) = next {
+            let mut undo = self.undo.borrow_mut();
+            if undo.len() >= 8 {
+                undo.remove(0);
+            }
+            undo.push(self.annotated.borrow().clone());
+            *self.annotated.borrow_mut() = next;
+            self.revision.set(self.revision.get().saturating_add(1));
+            true
+        } else {
+            false
+        }
+    }
+
+    fn can_undo(&self) -> bool {
+        !self.undo.borrow().is_empty()
+    }
+
+    fn can_redo(&self) -> bool {
+        !self.redo.borrow().is_empty()
+    }
+
     fn next_marker(&self) -> u32 {
-        let number = self.next_marker.get().max(1);
-        self.next_marker.set(number.saturating_add(1));
+        let number = self.peek_marker();
+        self.next_marker
+            .set(number.saturating_add(1).min(MARKER_MAX + 1));
         number
     }
 
@@ -896,6 +1014,8 @@ pub struct OverlayConfig {
     pub light_mask: bool,
     /// Exibe barra de anotações e ações depois que há uma seleção.
     pub editor: bool,
+    /// Modo de gravação de região: mostra a barra finalizadora com "Gravar".
+    pub record_mode: bool,
 }
 
 /// Uma janela de overlay (uma por saída no Wayland; uma única no X11).
@@ -1118,6 +1238,500 @@ pub fn overlay_window_options(spec: &OverlaySpec, is_wayland: bool) -> WindowOpt
     }
 }
 
+const BREEZE_HIGHLIGHT: u32 = 0x3daee9;
+const BREEZE_RECORD: u32 = 0xda4453;
+
+fn breeze_toolbar_bg() -> gpui::Rgba {
+    rgba(0x232629f2)
+}
+
+fn breeze_toolbar_border() -> gpui::Rgba {
+    rgba(0xfcfcfc33)
+}
+
+fn breeze_hover_bg() -> gpui::Rgba {
+    rgba(0xfcfcfc1a)
+}
+
+fn breeze_text() -> gpui::Rgba {
+    rgb(0xfcfcfc)
+}
+
+fn breeze_muted_text() -> gpui::Rgba {
+    rgba(0xfcfcfc99)
+}
+
+fn breeze_disabled_text() -> gpui::Rgba {
+    rgba(0xfcfcfc59)
+}
+
+struct OverlayTooltip {
+    text: String,
+}
+
+impl Render for OverlayTooltip {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .px_2()
+            .py_1()
+            .rounded_md()
+            .bg(rgb(0x1b1e20))
+            .border_1()
+            .border_color(breeze_toolbar_border())
+            .text_xs()
+            .text_color(breeze_text())
+            .child(self.text.clone())
+    }
+}
+
+fn paint_icon(window: &mut Window, bounds: Bounds<Pixels>, icon: OverlayIcon, color: gpui::Rgba) {
+    let w = bounds.size.width.as_f32();
+    let h = bounds.size.height.as_f32();
+    let size = w.min(h);
+    let box_size = size * 0.68;
+    let ox = bounds.origin.x.as_f32() + (w - box_size) / 2.0;
+    let oy = bounds.origin.y.as_f32() + (h - box_size) / 2.0;
+    let k = box_size / 24.0;
+    let p = move |x: f32, y: f32| point(px(ox + x * k), px(oy + y * k));
+    let sw = px((size * 0.078).clamp(1.25, 2.2));
+    let mut pb = PathBuilder::stroke(sw);
+    let mut fill_pb: Option<PathBuilder> = None;
+    let push_circle = |builder: &mut PathBuilder, cx: f32, cy: f32, r: f32, segments: usize| {
+        for index in 0..segments {
+            let angle = index as f32 / segments as f32 * std::f32::consts::TAU;
+            let pt = p(cx + r * angle.cos(), cy + r * angle.sin());
+            if index == 0 {
+                builder.move_to(pt);
+            } else {
+                builder.line_to(pt);
+            }
+        }
+        builder.close();
+    };
+    match icon {
+        OverlayIcon::Undo => {
+            pb.move_to(p(8.5, 4.5));
+            pb.line_to(p(3.0, 10.0));
+            pb.line_to(p(8.5, 15.5));
+            pb.move_to(p(3.0, 10.0));
+            pb.line_to(p(13.5, 10.0));
+            pb.cubic_bezier_to(p(20.5, 17.5), p(17.5, 10.0), p(20.5, 12.5));
+        }
+        OverlayIcon::Redo => {
+            pb.move_to(p(15.5, 4.5));
+            pb.line_to(p(21.0, 10.0));
+            pb.line_to(p(15.5, 15.5));
+            pb.move_to(p(21.0, 10.0));
+            pb.line_to(p(10.5, 10.0));
+            pb.cubic_bezier_to(p(3.5, 17.5), p(6.5, 10.0), p(3.5, 12.5));
+        }
+        OverlayIcon::Crop => {
+            pb.move_to(p(7.0, 3.0));
+            pb.line_to(p(7.0, 17.0));
+            pb.line_to(p(21.0, 17.0));
+            pb.move_to(p(3.0, 7.0));
+            pb.line_to(p(17.0, 7.0));
+            pb.line_to(p(17.0, 21.0));
+        }
+        OverlayIcon::Freehand => {
+            for index in 0..=24 {
+                let t = index as f32 / 24.0;
+                let x = 4.0 + t * 16.0;
+                let y = 12.0 - 4.6 * (t * std::f32::consts::TAU).sin();
+                if index == 0 {
+                    pb.move_to(p(x, y));
+                } else {
+                    pb.line_to(p(x, y));
+                }
+            }
+        }
+        OverlayIcon::Highlighter => {
+            let mut fb = PathBuilder::fill();
+            fb.add_polygon(&[p(4.5, 20.0), p(6.8, 14.6), p(9.8, 17.6)], true);
+            fb.add_polygon(
+                &[p(8.2, 12.6), p(15.6, 5.0), p(19.4, 8.6), p(12.0, 16.4)],
+                true,
+            );
+            fill_pb = Some(fb);
+        }
+        OverlayIcon::Line => {
+            pb.move_to(p(5.0, 19.0));
+            pb.line_to(p(19.0, 5.0));
+        }
+        OverlayIcon::Arrow => {
+            pb.move_to(p(5.0, 19.0));
+            pb.line_to(p(18.5, 5.5));
+            pb.move_to(p(11.0, 5.5));
+            pb.line_to(p(18.5, 5.5));
+            pb.line_to(p(18.5, 13.0));
+        }
+        OverlayIcon::Rectangle => {
+            pb.move_to(p(4.0, 6.0));
+            pb.line_to(p(20.0, 6.0));
+            pb.line_to(p(20.0, 18.0));
+            pb.line_to(p(4.0, 18.0));
+            pb.close();
+        }
+        OverlayIcon::Ellipse => {
+            push_circle(&mut pb, 12.0, 12.0, 8.0, 36);
+        }
+        OverlayIcon::Pixelate => {
+            let mut fb = PathBuilder::fill();
+            for row in 0..3 {
+                for col in 0..3 {
+                    if (row + col) % 2 == 0 {
+                        let x = 4.0 + col as f32 * 5.3333;
+                        let y = 4.0 + row as f32 * 5.3333;
+                        fb.add_polygon(
+                            &[
+                                p(x + 0.35, y + 0.35),
+                                p(x + 4.98, y + 0.35),
+                                p(x + 4.98, y + 4.98),
+                                p(x + 0.35, y + 4.98),
+                            ],
+                            true,
+                        );
+                    }
+                }
+            }
+            fill_pb = Some(fb);
+            pb.move_to(p(4.0, 4.0));
+            pb.line_to(p(20.0, 4.0));
+            pb.line_to(p(20.0, 20.0));
+            pb.line_to(p(4.0, 20.0));
+            pb.close();
+        }
+        OverlayIcon::Blur => {
+            let mut fb = PathBuilder::fill();
+            for index in 0..8 {
+                let angle = index as f32 / 8.0 * std::f32::consts::TAU;
+                push_circle(
+                    &mut fb,
+                    12.0 + 7.6 * angle.cos(),
+                    12.0 + 7.6 * angle.sin(),
+                    1.45,
+                    10,
+                );
+            }
+            push_circle(&mut fb, 12.0, 12.0, 2.3, 12);
+            fill_pb = Some(fb);
+        }
+        OverlayIcon::Text => {
+            pb.move_to(p(5.0, 5.5));
+            pb.line_to(p(19.0, 5.5));
+            pb.move_to(p(12.0, 5.5));
+            pb.line_to(p(12.0, 19.5));
+            pb.move_to(p(9.0, 19.5));
+            pb.line_to(p(15.0, 19.5));
+        }
+        OverlayIcon::Number => {
+            push_circle(&mut pb, 12.0, 12.0, 8.4, 32);
+            pb.move_to(p(12.4, 8.0));
+            pb.line_to(p(10.2, 9.8));
+            pb.move_to(p(12.4, 8.0));
+            pb.line_to(p(12.4, 16.0));
+            pb.move_to(p(9.4, 16.0));
+            pb.line_to(p(15.4, 16.0));
+        }
+        OverlayIcon::Accept => {
+            pb.move_to(p(4.8, 12.5));
+            pb.line_to(p(9.8, 17.5));
+            pb.line_to(p(19.4, 6.8));
+        }
+        OverlayIcon::Cancel => {
+            pb.move_to(p(6.0, 6.0));
+            pb.line_to(p(18.0, 18.0));
+            pb.move_to(p(18.0, 6.0));
+            pb.line_to(p(6.0, 18.0));
+        }
+        OverlayIcon::Save => {
+            pb.move_to(p(12.0, 4.0));
+            pb.line_to(p(12.0, 15.0));
+            pb.move_to(p(8.0, 11.0));
+            pb.line_to(p(12.0, 15.0));
+            pb.line_to(p(16.0, 11.0));
+            pb.move_to(p(4.0, 15.0));
+            pb.line_to(p(4.0, 20.0));
+            pb.line_to(p(20.0, 20.0));
+            pb.line_to(p(20.0, 15.0));
+        }
+        OverlayIcon::Copy => {
+            pb.move_to(p(8.5, 8.5));
+            pb.line_to(p(8.5, 4.0));
+            pb.line_to(p(20.0, 4.0));
+            pb.line_to(p(20.0, 15.5));
+            pb.line_to(p(15.5, 15.5));
+            pb.move_to(p(4.0, 8.5));
+            pb.line_to(p(15.5, 8.5));
+            pb.line_to(p(15.5, 20.0));
+            pb.line_to(p(4.0, 20.0));
+            pb.close();
+        }
+        OverlayIcon::Record => {
+            let mut fb = PathBuilder::fill();
+            push_circle(&mut fb, 12.0, 12.0, 6.0, 24);
+            fill_pb = Some(fb);
+        }
+        OverlayIcon::Minus => {
+            pb.move_to(p(6.0, 12.0));
+            pb.line_to(p(18.0, 12.0));
+        }
+        OverlayIcon::Plus => {
+            pb.move_to(p(6.0, 12.0));
+            pb.line_to(p(18.0, 12.0));
+            pb.move_to(p(12.0, 6.0));
+            pb.line_to(p(12.0, 18.0));
+        }
+    }
+    if let Ok(path) = pb.build() {
+        window.paint_path(path, color);
+    }
+    if let Some(fill) = fill_pb
+        && let Ok(path) = fill.build()
+    {
+        window.paint_path(path, color);
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+struct OverlayMetrics {
+    compact: bool,
+    button: f32,
+    gap: f32,
+    pad_x: f32,
+    pad_y: f32,
+    border: f32,
+    finalizer_h: f32,
+    size_w: f32,
+    accept_w: f32,
+    cancel_w: f32,
+    save_w: f32,
+    copy_w: f32,
+    record_w: f32,
+    options_h: f32,
+    option_step: f32,
+    option_value_w: f32,
+    swatch: f32,
+}
+
+impl OverlayMetrics {
+    fn new(compact: bool) -> Self {
+        if compact {
+            Self {
+                compact,
+                button: 18.0,
+                gap: 2.0,
+                pad_x: 4.0,
+                pad_y: 2.0,
+                border: 1.0,
+                finalizer_h: 24.0,
+                size_w: 56.0,
+                accept_w: 66.0,
+                cancel_w: 64.0,
+                save_w: 24.0,
+                copy_w: 24.0,
+                record_w: 62.0,
+                options_h: 22.0,
+                option_step: 16.0,
+                option_value_w: 36.0,
+                swatch: 16.0,
+            }
+        } else {
+            Self {
+                compact,
+                button: 30.0,
+                gap: 4.0,
+                pad_x: 6.0,
+                pad_y: 4.0,
+                border: 1.0,
+                finalizer_h: 40.0,
+                size_w: 104.0,
+                accept_w: 88.0,
+                cancel_w: 88.0,
+                save_w: 32.0,
+                copy_w: 32.0,
+                record_w: 100.0,
+                options_h: 32.0,
+                option_step: 22.0,
+                option_value_w: 46.0,
+                swatch: 20.0,
+            }
+        }
+    }
+
+    fn annotation_width(&self) -> f32 {
+        13.0 * self.button + 1.0 + 13.0 * self.gap + 2.0 * self.pad_x + 2.0 * self.border
+    }
+
+    fn annotation_height(&self) -> f32 {
+        self.button + 2.0 * self.pad_y + 2.0 * self.border
+    }
+
+    fn finalizer_width(&self, record_mode: bool) -> f32 {
+        if record_mode {
+            self.size_w
+                + self.record_w
+                + self.cancel_w
+                + 2.0 * self.gap
+                + 2.0 * self.pad_x
+                + 2.0 * self.border
+        } else {
+            self.size_w
+                + self.accept_w
+                + self.cancel_w
+                + self.save_w
+                + self.copy_w
+                + 4.0 * self.gap
+                + 2.0 * self.pad_x
+                + 2.0 * self.border
+        }
+    }
+
+    fn options_width(&self, kind: ToolOptions) -> f32 {
+        match kind {
+            ToolOptions::None => 0.0,
+            ToolOptions::Stroke | ToolOptions::Text => {
+                if self.compact {
+                    228.0
+                } else {
+                    312.0
+                }
+            }
+            ToolOptions::Effect => {
+                if self.compact {
+                    124.0
+                } else {
+                    156.0
+                }
+            }
+            ToolOptions::Number => {
+                if self.compact {
+                    136.0
+                } else {
+                    176.0
+                }
+            }
+        }
+    }
+}
+
+#[derive(Debug, Default, Clone, Copy)]
+struct OverlayLayout {
+    finalizer_pos: Option<(f32, f32)>,
+    stack_pos: Option<(f32, f32)>,
+    stack_options_above: bool,
+    options_kind: ToolOptions,
+    annotation_w: f32,
+    annotation_h: f32,
+    options_w: f32,
+    options_h: f32,
+    finalizer_w: f32,
+    finalizer_h: f32,
+}
+
+fn layout_overlays(
+    viewport_w: f32,
+    viewport_h: f32,
+    selection_local: Option<(f64, f64, f64, f64)>,
+    allow_toolbars: bool,
+    editor_visible: bool,
+    record_mode: bool,
+    options_kind: ToolOptions,
+    metrics: &OverlayMetrics,
+) -> OverlayLayout {
+    let mut layout = OverlayLayout {
+        finalizer_w: metrics.finalizer_width(record_mode),
+        finalizer_h: metrics.finalizer_h,
+        annotation_w: metrics.annotation_width(),
+        annotation_h: metrics.annotation_height(),
+        options_kind: if editor_visible {
+            options_kind
+        } else {
+            ToolOptions::None
+        },
+        ..Default::default()
+    };
+    if !allow_toolbars {
+        return layout;
+    }
+    let Some((sx, sy, sw, sh)) = selection_local else {
+        return layout;
+    };
+    let sx = sx as f32;
+    let sy = sy as f32;
+    let sw = sw as f32;
+    let sh = sh as f32;
+    let margin = if metrics.compact { 4.0 } else { 8.0 };
+    let gap = if metrics.compact { 3.0 } else { 6.0 };
+    let center_x = sx + sw / 2.0;
+    let clamp_x = |width: f32| -> f32 {
+        (center_x - width / 2.0).clamp(margin, (viewport_w - width - margin).max(margin))
+    };
+    let finalizer_visible = editor_visible || record_mode;
+    let mut finalizer_below = false;
+    if finalizer_visible {
+        let fx = clamp_x(layout.finalizer_w);
+        let below = sy + sh + gap;
+        let above = sy - gap - layout.finalizer_h;
+        let fy = if below + layout.finalizer_h <= viewport_h - margin {
+            finalizer_below = true;
+            below
+        } else if above >= margin {
+            above
+        } else {
+            (viewport_h - layout.finalizer_h - margin).max(margin)
+        };
+        layout.finalizer_pos = Some((fx, fy));
+    }
+    if editor_visible {
+        layout.options_w = metrics.options_width(layout.options_kind);
+        layout.options_h = if layout.options_kind == ToolOptions::None {
+            0.0
+        } else {
+            metrics.options_h
+        };
+        let stack_w = layout.annotation_w.max(layout.options_w);
+        let stack_h = layout.annotation_h
+            + if layout.options_h > 0.0 {
+                2.0 + layout.options_h
+            } else {
+                0.0
+            };
+        let ax = clamp_x(stack_w);
+        let above = sy - gap - stack_h;
+        let below_selection = sy + sh + gap;
+        let below_finalizer = if finalizer_below {
+            layout
+                .finalizer_pos
+                .map(|(_, fy)| fy + layout.finalizer_h + gap)
+        } else {
+            None
+        };
+        let ay = if metrics.compact {
+            if below_finalizer.is_some_and(|fy| fy + stack_h <= viewport_h - margin) {
+                below_finalizer.unwrap_or(below_selection)
+            } else if above >= margin {
+                above
+            } else if below_selection + stack_h <= viewport_h - margin {
+                below_selection
+            } else {
+                (viewport_h - stack_h - margin).max(margin)
+            }
+        } else if above >= margin {
+            above
+        } else if below_finalizer.is_some_and(|fy| fy + stack_h <= viewport_h - margin) {
+            below_finalizer.unwrap_or(below_selection)
+        } else if below_selection + stack_h <= viewport_h - margin {
+            below_selection
+        } else {
+            (viewport_h - stack_h - margin).max(margin)
+        };
+        layout.stack_pos = Some((ax, ay));
+        layout.stack_options_above = ay + stack_h <= sy + 0.5;
+    }
+    layout
+}
+
 pub struct RegionOverlay {
     spec: OverlaySpec,
     config: OverlayConfig,
@@ -1315,6 +1929,7 @@ impl RegionOverlay {
                     RegionFinalizeAction::OpenEditor => "editor",
                     RegionFinalizeAction::Save => "save",
                     RegionFinalizeAction::Copy => "copy",
+                    RegionFinalizeAction::Record => "record",
                 };
                 eprintln!(
                     "SPECRUST_REGION_FINALIZE action={name} x={:.2} y={:.2} width={:.2} height={:.2}",
@@ -1379,13 +1994,27 @@ impl RegionOverlay {
         cx.notify();
     }
 
-    fn select_width(&mut self, index: usize, cx: &mut Context<Self>) {
-        self.session.set_width_index(index);
+    fn adjust_stroke(&mut self, delta: i32, cx: &mut Context<Self>) {
+        self.session.adjust_stroke_width(delta);
         eprintln!(
             "SPECRUST_REGION_STYLE color={} width={:.1}",
             TOOL_COLOR_NAMES[self.session.color_index()],
             self.session.stroke_width()
         );
+        self.notify_all_windows(cx);
+        cx.notify();
+    }
+
+    fn adjust_strength(&mut self, delta: i32, cx: &mut Context<Self>) {
+        let strength = self.session.adjust_strength(delta);
+        eprintln!("SPECRUST_REGION_OPTION strength={strength}");
+        self.notify_all_windows(cx);
+        cx.notify();
+    }
+
+    fn adjust_marker(&mut self, delta: i32, cx: &mut Context<Self>) {
+        let marker = self.session.adjust_marker(delta);
+        eprintln!("SPECRUST_REGION_OPTION marker={marker}");
         self.notify_all_windows(cx);
         cx.notify();
     }
@@ -1396,6 +2025,16 @@ impl RegionOverlay {
             self.notify_all_windows(cx);
         } else {
             eprintln!("SPECRUST_REGION_UNDO available=false");
+        }
+        cx.notify();
+    }
+
+    fn redo_annotation(&mut self, cx: &mut Context<Self>) {
+        if self.session.redo_annotation() {
+            eprintln!("SPECRUST_REGION_REDO revision={}", self.session.revision());
+            self.notify_all_windows(cx);
+        } else {
+            eprintln!("SPECRUST_REGION_REDO available=false");
         }
         cx.notify();
     }
@@ -1579,7 +2218,7 @@ impl RegionOverlay {
                 }
                 let local_start = canvas.to_local(drag.start);
                 let local_current = canvas.to_local(drag.current);
-                annotate::apply_shape_styled(
+                annotate::apply_shape_styled_with_effect(
                     &mut canvas.pixels,
                     canvas.width,
                     canvas.height,
@@ -1588,6 +2227,8 @@ impl RegionOverlay {
                     local_current,
                     color,
                     stroke_width,
+                    self.session.blur_radius(),
+                    self.session.pixelate_block(),
                 );
                 format!(
                     "tool={} x0={:.1} y0={:.1} x1={:.1} y1={:.1} width={:.1}",
@@ -1611,85 +2252,361 @@ impl RegionOverlay {
         self.commit_annotation(before, after, &detail, cx);
     }
 
-    fn finalize_button(
-        id: &'static str,
-        label: &'static str,
-        action: RegionFinalizeAction,
-        compact: bool,
-        primary: bool,
+    fn icon_button(
+        id: String,
+        icon: OverlayIcon,
+        tooltip: &'static str,
+        size: f32,
+        checked: bool,
+        enabled: bool,
         cx: &mut Context<Self>,
-    ) -> impl IntoElement {
-        let base = div()
+        on_click: impl Fn(&mut Self, &ClickEvent, &mut Window, &mut Context<Self>) + 'static,
+    ) -> impl IntoElement + 'static {
+        let icon_color = if enabled {
+            breeze_text()
+        } else {
+            breeze_disabled_text()
+        };
+        div()
             .id(id)
             .flex()
             .items_center()
             .justify_center()
+            .w(px(size))
+            .h(px(size))
             .rounded_md()
-            .bg(if primary {
-                rgb(0x2563eb)
+            .bg(if checked {
+                rgb(BREEZE_HIGHLIGHT)
             } else {
-                rgb(0x232832)
+                rgba(0x00000000)
             })
-            .text_xs()
-            .text_color(rgb(0xffffff))
-            .cursor_pointer()
-            .hover(|style| style.bg(rgb(0x334155)))
-            .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
-                this.finalize_action(action, window, cx);
-            }));
-        if compact {
-            base.w(px(52.0)).h(px(22.0)).child(label)
-        } else {
-            base.px_2().py_1().child(label)
-        }
+            .when(enabled, |style| style.cursor_pointer())
+            .hover(move |style| {
+                if checked {
+                    style.bg(rgb(0x2d9bd4))
+                } else {
+                    style.bg(breeze_hover_bg())
+                }
+            })
+            .tooltip(move |_, cx| {
+                cx.new(|_| OverlayTooltip {
+                    text: tooltip.to_string(),
+                })
+                .into()
+            })
+            .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
+                if enabled {
+                    on_click(this, event, window, cx);
+                }
+            }))
+            .child(
+                canvas(
+                    |_, _, _| {},
+                    move |bounds, _, window, _| paint_icon(window, bounds, icon, icon_color),
+                )
+                .size_full(),
+            )
     }
 
-    fn finalize_controls(dims: String, compact: bool, cx: &mut Context<Self>) -> impl IntoElement {
-        let dims_text = if compact {
-            dims.replace(" × ", "×").replace(" px", "")
-        } else {
-            dims
-        };
-        let dims_element = div().text_xs().text_color(rgb(0xcfd4dc)).child(dims_text);
-        let dims_element = if compact {
-            dims_element.w(px(52.0)).flex().justify_center()
-        } else {
-            dims_element
-        };
+    fn icon_action_button(
+        id: &'static str,
+        icon: OverlayIcon,
+        tooltip: &'static str,
+        width: f32,
+        height: f32,
+        icon_color: gpui::Rgba,
+        hover_bg: gpui::Rgba,
+        cx: &mut Context<Self>,
+        on_click: impl Fn(&mut Self, &ClickEvent, &mut Window, &mut Context<Self>) + 'static,
+    ) -> impl IntoElement + 'static {
         div()
+            .id(id)
+            .flex()
+            .items_center()
+            .justify_center()
+            .w(px(width))
+            .h(px(height))
+            .rounded_md()
+            .bg(rgba(0x00000000))
+            .cursor_pointer()
+            .hover(move |style| style.bg(hover_bg))
+            .tooltip(move |_, cx| {
+                cx.new(|_| OverlayTooltip {
+                    text: tooltip.to_string(),
+                })
+                .into()
+            })
+            .on_click(cx.listener(on_click))
+            .child(
+                canvas(
+                    |_, _, _| {},
+                    move |bounds, _, window, _| paint_icon(window, bounds, icon, icon_color),
+                )
+                .size_full(),
+            )
+    }
+
+    fn text_icon_button(
+        id: &'static str,
+        icon: OverlayIcon,
+        label: &'static str,
+        tooltip: &'static str,
+        width: f32,
+        height: f32,
+        compact: bool,
+        icon_color: gpui::Rgba,
+        text_color: gpui::Rgba,
+        hover_bg: gpui::Rgba,
+        cx: &mut Context<Self>,
+        on_click: impl Fn(&mut Self, &ClickEvent, &mut Window, &mut Context<Self>) + 'static,
+    ) -> impl IntoElement + 'static {
+        let icon_size = if compact { 12.0 } else { 18.0 };
+        let base = div()
+            .id(id)
             .flex()
             .flex_row()
             .items_center()
-            .gap_2()
-            .child(dims_element)
-            .child(Self::finalize_button(
-                "region-finalize-editor",
-                if compact { "Editor" } else { "Abrir editor" },
-                RegionFinalizeAction::OpenEditor,
-                compact,
-                false,
-                cx,
-            ))
-            .child(Self::finalize_button(
-                "region-finalize-save",
-                "Salvar",
-                RegionFinalizeAction::Save,
-                compact,
+            .justify_center()
+            .w(px(width))
+            .h(px(height))
+            .rounded_md()
+            .bg(rgba(0x00000000))
+            .text_color(text_color)
+            .cursor_pointer()
+            .hover(move |style| style.bg(hover_bg))
+            .tooltip(move |_, cx| {
+                cx.new(|_| OverlayTooltip {
+                    text: tooltip.to_string(),
+                })
+                .into()
+            })
+            .on_click(cx.listener(on_click))
+            .child(
+                div().w(px(icon_size)).h(px(icon_size)).child(
+                    canvas(
+                        |_, _, _| {},
+                        move |bounds, _, window, _| paint_icon(window, bounds, icon, icon_color),
+                    )
+                    .size_full(),
+                ),
+            )
+            .child(label);
+        if compact {
+            base.gap_0p5().text_xs()
+        } else {
+            base.gap_1().text_sm()
+        }
+    }
+
+    fn color_swatch_button(
+        index: usize,
+        selected: bool,
+        metrics: &OverlayMetrics,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + 'static {
+        let inner = (metrics.swatch - 4.0).max(8.0);
+        div()
+            .id(format!("region-color-{index}"))
+            .flex()
+            .items_center()
+            .justify_center()
+            .w(px(metrics.swatch))
+            .h(px(metrics.swatch))
+            .rounded_full()
+            .border_1()
+            .border_color(if selected {
+                rgb(0xfcfcfc)
+            } else {
+                rgba(0x00000000)
+            })
+            .cursor_pointer()
+            .hover(|style| style.bg(breeze_hover_bg()))
+            .tooltip(move |_, cx| {
+                cx.new(|_| OverlayTooltip {
+                    text: format!("Cor: {}", TOOL_COLOR_NAMES[index]),
+                })
+                .into()
+            })
+            .on_click(cx.listener(move |this, _: &ClickEvent, _window, cx| {
+                this.select_color(index, cx);
+            }))
+            .child(
+                div()
+                    .w(px(inner))
+                    .h(px(inner))
+                    .rounded_full()
+                    .bg(rgb(TOOL_COLORS[index]))
+                    .border_1()
+                    .border_color(rgba(0xfcfcfc4d)),
+            )
+    }
+
+    fn options_panel(
+        kind: ToolOptions,
+        metrics: &OverlayMetrics,
+        color_index: usize,
+        stroke_width: u32,
+        strength: u32,
+        marker: u32,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + 'static {
+        let (label, value, is_stroke, can_dec, can_inc) = match kind {
+            ToolOptions::Stroke => (
+                "Traço:",
+                format!("{stroke_width} px"),
                 true,
-                cx,
-            ))
-            .child(Self::finalize_button(
-                "region-finalize-copy",
-                "Copiar",
-                RegionFinalizeAction::Copy,
-                compact,
+                stroke_width > STROKE_WIDTH_MIN,
+                stroke_width < STROKE_WIDTH_MAX,
+            ),
+            ToolOptions::Text => (
+                "Tamanho:",
+                format!("{:.0} px", tool_text_size(stroke_width as f64)),
+                true,
+                stroke_width > STROKE_WIDTH_MIN,
+                stroke_width < STROKE_WIDTH_MAX,
+            ),
+            ToolOptions::Effect => (
+                "Força:",
+                strength.to_string(),
                 false,
+                strength > STRENGTH_MIN,
+                strength < STRENGTH_MAX,
+            ),
+            ToolOptions::Number => (
+                "Número:",
+                marker.to_string(),
+                false,
+                marker > MARKER_MIN,
+                marker < MARKER_MAX,
+            ),
+            ToolOptions::None => ("", String::new(), false, false, false),
+        };
+        let step = metrics.option_step;
+        let mut row = div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .justify_center()
+            .w(px(metrics.options_width(kind)))
+            .h(px(metrics.options_h))
+            .rounded_md()
+            .bg(breeze_toolbar_bg())
+            .border_1()
+            .border_color(breeze_toolbar_border())
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation());
+        row = if metrics.compact {
+            row.px_1().gap_0p5()
+        } else {
+            row.px_1p5().gap_1()
+        };
+        row = row
+            .child(
+                div()
+                    .when(metrics.compact, |el| el.text_xs())
+                    .when(!metrics.compact, |el| el.text_sm())
+                    .text_color(breeze_text())
+                    .child(label),
+            )
+            .child(Self::icon_action_button(
+                "region-option-minus",
+                OverlayIcon::Minus,
+                "Diminuir",
+                step,
+                step,
+                if can_dec {
+                    breeze_text()
+                } else {
+                    breeze_disabled_text()
+                },
+                breeze_hover_bg(),
                 cx,
+                move |this, _, _, cx| {
+                    if can_dec {
+                        match kind {
+                            ToolOptions::Stroke | ToolOptions::Text => this.adjust_stroke(-1, cx),
+                            ToolOptions::Effect => this.adjust_strength(-1, cx),
+                            ToolOptions::Number => this.adjust_marker(-1, cx),
+                            ToolOptions::None => {}
+                        }
+                    }
+                },
             ))
+            .child(
+                div()
+                    .when(metrics.compact, |el| el.text_xs())
+                    .when(!metrics.compact, |el| el.text_sm())
+                    .w(px(metrics.option_value_w))
+                    .flex()
+                    .justify_center()
+                    .text_color(breeze_text())
+                    .child(value),
+            )
+            .child(Self::icon_action_button(
+                "region-option-plus",
+                OverlayIcon::Plus,
+                "Aumentar",
+                step,
+                step,
+                if can_inc {
+                    breeze_text()
+                } else {
+                    breeze_disabled_text()
+                },
+                breeze_hover_bg(),
+                cx,
+                move |this, _, _, cx| {
+                    if can_inc {
+                        match kind {
+                            ToolOptions::Stroke | ToolOptions::Text => this.adjust_stroke(1, cx),
+                            ToolOptions::Effect => this.adjust_strength(1, cx),
+                            ToolOptions::Number => this.adjust_marker(1, cx),
+                            ToolOptions::None => {}
+                        }
+                    }
+                },
+            ));
+        if is_stroke {
+            row = row
+                .child(
+                    div()
+                        .w(px(1.0))
+                        .h(px(if metrics.compact { 12.0 } else { 16.0 }))
+                        .bg(breeze_toolbar_border()),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_row()
+                        .items_center()
+                        .when(metrics.compact, |el| el.gap_0p5())
+                        .when(!metrics.compact, |el| el.gap_1())
+                        .children({
+                            let mut swatches = Vec::with_capacity(TOOL_COLORS.len());
+                            for index in 0..TOOL_COLORS.len() {
+                                swatches.push(
+                                    Self::color_swatch_button(
+                                        index,
+                                        color_index == index,
+                                        metrics,
+                                        cx,
+                                    )
+                                    .into_any_element(),
+                                );
+                            }
+                            swatches
+                        }),
+                );
+        }
+        row
     }
 
     fn on_undo_click(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
         self.undo_annotation(cx);
+    }
+
+    fn on_redo_click(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        self.redo_annotation(cx);
     }
 
     fn on_mouse_down(
@@ -1842,10 +2759,11 @@ impl RegionOverlay {
             cx.notify();
             return;
         }
-        if let Some(selection) =
-            self.state
-                .on_mouse_up(point, self.spec.slice, self.config.release_to_capture)
-        {
+        if let Some(selection) = self.state.on_mouse_up(
+            point,
+            self.spec.slice,
+            self.config.release_to_capture && !self.config.record_mode,
+        ) {
             self.finish(Some(selection), window, cx);
             return;
         }
@@ -1860,9 +2778,13 @@ impl RegionOverlay {
             return;
         }
         let key = event.keystroke.key.as_str();
-        if event.keystroke.modifiers.control && key == "z" {
+        if event.keystroke.modifiers.control && matches!(key, "z" | "y") {
             if !event.is_held {
-                self.undo_annotation(cx);
+                if event.keystroke.modifiers.shift || key == "y" {
+                    self.redo_annotation(cx);
+                } else {
+                    self.undo_annotation(cx);
+                }
             }
             cx.stop_propagation();
             return;
@@ -2123,6 +3045,7 @@ impl Render for RegionOverlay {
         let slice = self.spec.slice;
         let light_mask = self.config.light_mask;
         let dragging_create = self.state.dragging_create();
+        let state_dragging = self.state.is_dragging();
         let pointer_frame = self.pointer_frame;
         let viewport = window.viewport_size();
         if !self.rendered && viewport.width > px(1.0) && viewport.height > px(1.0) {
@@ -2137,25 +3060,50 @@ impl Render for RegionOverlay {
                 viewport.height.as_f32() as i32
             );
         }
+        let viewport_w = viewport.width.as_f32();
+        let viewport_h = viewport.height.as_f32();
         let compact = viewport.width < px(640.0) || viewport.height < px(420.0);
-        let editor_visible = self.config.editor
-            && !self.config.release_to_capture
-            && selection.is_some()
-            && !self.state.dragging_create();
-        if editor_visible && !self.toolbar_logged {
-            self.toolbar_logged = true;
-            eprintln!(
-                "SPECRUST_REGION_TOOLBAR visible=true tools={} viewport={}x{} selected={:?}",
-                OverlayTool::ALL.len(),
-                viewport.width.as_f32() as i32,
-                viewport.height.as_f32() as i32,
-                selection
-            );
-        }
+        let metrics = OverlayMetrics::new(compact);
+        let bounds = Bounds::new(point(px(0.0), px(0.0)), viewport);
+        let local_selection = selection.and_then(|rect| selection_to_local(rect, slice, bounds));
+        let editor_active = self.config.editor && !self.config.release_to_capture;
         let selected_tool = self.session.tool();
         let annotation_active = self.annotation_tool_active();
+        let options_kind = if editor_active && selection.is_some() {
+            selected_tool.options_kind()
+        } else {
+            ToolOptions::None
+        };
+        let layout = layout_overlays(
+            viewport_w,
+            viewport_h,
+            local_selection,
+            !dragging_create,
+            editor_active,
+            self.config.record_mode,
+            options_kind,
+            &metrics,
+        );
+        let toolbar_visible = layout.finalizer_pos.is_some() || layout.stack_pos.is_some();
+        if toolbar_visible && !self.toolbar_logged {
+            self.toolbar_logged = true;
+            eprintln!(
+                "SPECRUST_REGION_TOOLBAR visible=true tools={} viewport={}x{} selected={:?} mode={}",
+                OverlayTool::ALL.len(),
+                viewport_w as i32,
+                viewport_h as i32,
+                selection,
+                if self.config.record_mode {
+                    "record"
+                } else {
+                    "screenshot"
+                }
+            );
+        }
         let color_index = self.session.color_index();
-        let width_index = self.session.width_index();
+        let stroke_width_value = self.session.stroke_width_value();
+        let strength_value = self.session.strength_value();
+        let marker_value = self.session.peek_marker();
         let annotation_preview = self.annotation_drag.as_ref().map(|drag| AnnotationPreview {
             tool: selected_tool,
             start: drag.start,
@@ -2165,240 +3113,350 @@ impl Render for RegionOverlay {
             stroke_width: self.session.annotation_stroke(),
         });
         let render_image = self.spec.render.clone();
-        let bounds = Bounds::new(point(px(0.0), px(0.0)), viewport);
-        let local_selection = selection.and_then(|rect| selection_to_local(rect, slice, bounds));
-        let hint = if self.config.release_to_capture {
-            "Clique e arraste para capturar a região  •  Esc cancela"
-        } else if editor_visible {
-            if compact {
-                "Enter captura  •  Esc cancela"
-            } else {
-                "Escolha uma ferramenta para anotar  •  Enter ou duplo clique captura  •  Esc cancela"
-            }
-        } else if selection.is_some() {
-            "Arraste para mover  •  Use as alças para ajustar  •  Enter ou duplo clique captura  •  Esc cancela"
+        let mask_color = if light_mask {
+            rgba(0xffffff80)
         } else {
-            "Clique e arraste para selecionar a região  •  Esc cancela"
+            rgba(0x00000080)
         };
-        let label = if editor_visible {
-            None
+        let selection_border_color = if annotation_active {
+            rgb(0xfcfcfc)
         } else {
-            local_selection.map(|(left, top, width, height)| {
-                let (l, t, _, h) = (left as f32, top as f32, width as f32, height as f32);
-                let dims = selection.map(|rect| {
-                    let crop_w = rect.width.round().max(1.0) as u32;
-                    let crop_h = rect.height.round().max(1.0) as u32;
-                    (crop_w, crop_h)
-                });
-                let text = dims
-                    .map(|(w, h)| format!("{w} × {h} px"))
+            rgb(BREEZE_HIGHLIGHT)
+        };
+        let show_handles = !annotation_active;
+        let help_visible = selection.is_none();
+        let help_text = if self.config.record_mode {
+            "Clique e arraste para selecionar a área a gravar"
+        } else {
+            "Clique e arraste para selecionar a região"
+        };
+        let drag_label = if local_selection.is_some()
+            && (dragging_create || (!editor_active && !self.config.record_mode))
+        {
+            local_selection.map(|(left, top, _width, height)| {
+                let (l, t) = (left as f32, top as f32);
+                let h = height as f32;
+                let dims = selection
+                    .map(|rect| {
+                        format!(
+                            "{}×{}",
+                            rect.width.round().max(1.0) as u32,
+                            rect.height.round().max(1.0) as u32
+                        )
+                    })
                     .unwrap_or_default();
-                let clamp_left = l.clamp(8.0, (bounds.size.width.as_f32() - 120.0).max(8.0));
-                let label_top = if t >= 34.0 {
-                    t - 30.0
+                let clamp_left = l.clamp(8.0, (viewport_w - 100.0).max(8.0));
+                let label_top = if t >= 32.0 {
+                    t - 28.0
                 } else {
-                    (t + h + 8.0).min(bounds.size.height.as_f32() - 30.0)
+                    (t + h + 6.0).min(viewport_h - 28.0)
                 };
                 div()
                     .absolute()
                     .left(px(clamp_left))
                     .top(px(label_top.max(8.0)))
                     .px_2()
-                    .py_1()
+                    .py_0p5()
                     .rounded_md()
-                    .bg(rgba(0x101317e6))
+                    .bg(breeze_toolbar_bg())
+                    .border_1()
+                    .border_color(breeze_toolbar_border())
                     .text_xs()
-                    .text_color(rgb(0xffffff))
-                    .child(text)
+                    .text_color(breeze_text())
+                    .child(dims)
             })
-        };
-        let mask_color = if light_mask {
-            rgba(0xf2f2f2a6)
         } else {
-            rgba(0x00000099)
+            None
         };
-        let dims = selection
-            .map(|rect| {
-                format!(
-                    "{} × {} px",
-                    rect.width.round().max(1.0) as u32,
-                    rect.height.round().max(1.0) as u32
-                )
-            })
-            .unwrap_or_default();
-        let action_bar = if editor_visible && !compact {
-            let bar = div()
+        let help_pill = if help_visible {
+            let help_height = if compact { 42.0 } else { 62.0 };
+            let help_top = ((viewport_h - help_height) / 2.0).max(8.0);
+            let mut pill = div()
                 .flex()
-                .flex_row()
+                .flex_col()
                 .items_center()
-                .gap_2()
-                .px_3()
-                .py_1()
-                .rounded_lg()
-                .bg(rgba(0x0b0d12f0))
+                .justify_center()
+                .gap_0p5()
+                .px_4()
+                .py_2()
+                .rounded_md()
+                .bg(breeze_toolbar_bg())
                 .border_1()
-                .border_color(rgba(0xffffff24))
+                .border_color(breeze_toolbar_border())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
-                .child(Self::finalize_controls(dims.clone(), false, cx));
+                .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation());
+            if compact {
+                pill = pill.px_3().py_1();
+            }
             Some(
                 div()
                     .absolute()
-                    .top(px(10.0))
+                    .top(px(help_top))
                     .left(px(0.0))
                     .right(px(0.0))
                     .flex()
                     .justify_center()
-                    .child(bar),
+                    .child(
+                        pill.child(
+                            div()
+                                .when(compact, |el| el.text_xs())
+                                .when(!compact, |el| el.text_sm())
+                                .font_weight(gpui::FontWeight::MEDIUM)
+                                .text_color(breeze_text())
+                                .child(help_text),
+                        )
+                        .child(
+                            div()
+                                .text_xs()
+                                .text_color(breeze_muted_text())
+                                .child("Esc cancela"),
+                        ),
+                    ),
             )
         } else {
             None
         };
-        let toolbar_panel = if editor_visible {
-            let tool_buttons = OverlayTool::ALL.into_iter().map(|tool| {
-                let selected = selected_tool == tool;
-                let base = div()
-                    .id(tool.id())
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .rounded_md()
-                    .bg(if selected {
-                        rgb(0x2563eb)
-                    } else {
-                        rgb(0x232832)
-                    })
-                    .text_color(rgb(0xffffff))
-                    .cursor_pointer()
-                    .hover(|style| style.bg(rgb(0x334155)))
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _window, cx| {
-                        this.select_tool(tool, cx);
-                    }));
-                if compact {
-                    base.w(px(22.0)).h(px(20.0)).text_xs().child(tool.icon())
-                } else {
-                    base.px_2()
-                        .py_1()
-                        .text_xs()
-                        .child(format!("{} {}", tool.icon(), tool.label()))
-                }
-            });
-            let undo_base = div()
-                .id("region-undo")
+        let finalizer = layout.finalizer_pos.map(|(fx, fy)| {
+            let dims = selection
+                .map(|rect| {
+                    format!(
+                        "{}×{}",
+                        rect.width.round().max(1.0) as u32,
+                        rect.height.round().max(1.0) as u32
+                    )
+                })
+                .unwrap_or_default();
+            let size_label = div()
+                .w(px(metrics.size_w))
                 .flex()
+                .justify_center()
+                .when(compact, |el| el.text_xs())
+                .when(!compact, |el| el.text_sm())
+                .text_color(breeze_text())
+                .child(dims);
+            let mut bar = div()
+                .id("region-finalizer")
+                .absolute()
+                .left(px(fx))
+                .top(px(fy))
+                .w(px(layout.finalizer_w))
+                .h(px(layout.finalizer_h))
+                .flex()
+                .flex_row()
                 .items_center()
                 .justify_center()
                 .rounded_md()
-                .bg(rgb(0x232832))
-                .text_color(rgb(0xffffff))
-                .cursor_pointer()
-                .hover(|style| style.bg(rgb(0x334155)))
-                .on_click(cx.listener(Self::on_undo_click));
-            let undo_button = if compact {
-                undo_base.w(px(22.0)).h(px(20.0)).text_xs().child("↶")
+                .bg(breeze_toolbar_bg())
+                .border_1()
+                .border_color(breeze_toolbar_border())
+                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation());
+            bar = if compact {
+                bar.px_1().gap_0p5()
             } else {
-                undo_base
-                    .ml_auto()
-                    .px_2()
-                    .py_1()
-                    .text_xs()
-                    .child("Desfazer")
+                bar.px_1p5().gap_1()
             };
-            let tools_row = if compact {
-                div()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap_0p5()
-                    .children(tool_buttons)
-                    .child(undo_button)
+            bar = bar.child(size_label);
+            if self.config.record_mode {
+                bar = bar
+                    .child(Self::text_icon_button(
+                        "region-finalize-record",
+                        OverlayIcon::Record,
+                        "Gravar",
+                        "Gravar região (Enter)",
+                        metrics.record_w,
+                        metrics.button,
+                        compact,
+                        rgb(BREEZE_RECORD),
+                        breeze_text(),
+                        rgba(0xda445326),
+                        cx,
+                        |this, _, window, cx| {
+                            this.finalize_action(RegionFinalizeAction::Record, window, cx);
+                        },
+                    ))
+                    .child(Self::text_icon_button(
+                        "region-finalize-cancel",
+                        OverlayIcon::Cancel,
+                        "Cancelar",
+                        "Cancelar (Esc)",
+                        metrics.cancel_w,
+                        metrics.button,
+                        compact,
+                        breeze_text(),
+                        breeze_text(),
+                        breeze_hover_bg(),
+                        cx,
+                        |this, _, window, cx| {
+                            this.finish(None, window, cx);
+                        },
+                    ));
             } else {
-                div()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap_1()
-                    .children(tool_buttons)
-                    .child(undo_button)
+                bar = bar
+                    .child(Self::text_icon_button(
+                        "region-finalize-accept",
+                        OverlayIcon::Accept,
+                        "Capturar",
+                        "Capturar (Enter)",
+                        metrics.accept_w,
+                        metrics.button,
+                        compact,
+                        breeze_text(),
+                        breeze_text(),
+                        breeze_hover_bg(),
+                        cx,
+                        |this, _, window, cx| {
+                            this.finalize_action(RegionFinalizeAction::OpenEditor, window, cx);
+                        },
+                    ))
+                    .child(Self::text_icon_button(
+                        "region-finalize-cancel",
+                        OverlayIcon::Cancel,
+                        "Cancelar",
+                        "Cancelar (Esc)",
+                        metrics.cancel_w,
+                        metrics.button,
+                        compact,
+                        breeze_text(),
+                        breeze_text(),
+                        breeze_hover_bg(),
+                        cx,
+                        |this, _, window, cx| {
+                            this.finish(None, window, cx);
+                        },
+                    ))
+                    .child(Self::icon_action_button(
+                        "region-finalize-save",
+                        OverlayIcon::Save,
+                        "Salvar",
+                        metrics.save_w,
+                        metrics.button,
+                        breeze_text(),
+                        breeze_hover_bg(),
+                        cx,
+                        |this, _, window, cx| {
+                            this.finalize_action(RegionFinalizeAction::Save, window, cx);
+                        },
+                    ))
+                    .child(Self::icon_action_button(
+                        "region-finalize-copy",
+                        OverlayIcon::Copy,
+                        "Copiar imagem",
+                        metrics.copy_w,
+                        metrics.button,
+                        breeze_text(),
+                        breeze_hover_bg(),
+                        cx,
+                        |this, _, window, cx| {
+                            this.finalize_action(RegionFinalizeAction::Copy, window, cx);
+                        },
+                    ));
+            }
+            bar
+        });
+        let annotation_stack = layout.stack_pos.map(|(sx, sy)| {
+            let can_undo = self.session.can_undo();
+            let can_redo = self.session.can_redo();
+            let mut tool_buttons = Vec::with_capacity(OverlayTool::ALL.len());
+            for tool in OverlayTool::ALL {
+                let checked = selected_tool == tool;
+                tool_buttons.push(
+                    Self::icon_button(
+                        tool.id().to_string(),
+                        tool.icon(),
+                        tool.label(),
+                        metrics.button,
+                        checked,
+                        true,
+                        cx,
+                        move |this, _, _, cx| {
+                            this.select_tool(tool, cx);
+                        },
+                    )
+                    .into_any_element(),
+                );
+            }
+            let mut ann_row = div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .w(px(layout.annotation_w))
+                .h(px(layout.annotation_h))
+                .rounded_md()
+                .bg(breeze_toolbar_bg())
+                .border_1()
+                .border_color(breeze_toolbar_border())
+                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation());
+            ann_row = if compact {
+                ann_row.px_1().gap_0p5()
+            } else {
+                ann_row.px_1p5().gap_1()
             };
-            let mut panel = div()
+            ann_row = ann_row
+                .child(Self::icon_button(
+                    "region-undo".to_string(),
+                    OverlayIcon::Undo,
+                    "Desfazer (Ctrl+Z)",
+                    metrics.button,
+                    false,
+                    can_undo,
+                    cx,
+                    Self::on_undo_click,
+                ))
+                .child(Self::icon_button(
+                    "region-redo".to_string(),
+                    OverlayIcon::Redo,
+                    "Refazer (Ctrl+Shift+Z)",
+                    metrics.button,
+                    false,
+                    can_redo,
+                    cx,
+                    Self::on_redo_click,
+                ))
+                .child(
+                    div()
+                        .w(px(1.0))
+                        .h(px(if compact { 12.0 } else { 18.0 }))
+                        .bg(breeze_toolbar_border()),
+                )
+                .children(tool_buttons);
+            let options_el = if layout.options_kind == ToolOptions::None {
+                None
+            } else {
+                Some(Self::options_panel(
+                    layout.options_kind,
+                    &metrics,
+                    color_index,
+                    stroke_width_value,
+                    strength_value,
+                    marker_value,
+                    cx,
+                ))
+            };
+            let stack_width = layout.annotation_w.max(layout.options_w);
+            let mut stack = div()
+                .absolute()
+                .left(px(sx))
+                .top(px(sy))
+                .w(px(stack_width))
                 .flex()
                 .flex_col()
                 .items_center()
-                .gap_1()
-                .px_2()
-                .py_1()
-                .rounded_lg()
-                .bg(rgba(0x0b0d12f0))
-                .border_1()
-                .border_color(rgba(0xffffff24))
-                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation());
-            if compact {
-                panel = panel.child(Self::finalize_controls(dims.clone(), true, cx));
+                .gap_0p5();
+            if layout.stack_options_above {
+                if let Some(options) = options_el {
+                    stack = stack.child(options);
+                }
+                stack = stack.child(ann_row);
+            } else {
+                stack = stack.child(ann_row);
+                if let Some(options) = options_el {
+                    stack = stack.child(options);
+                }
             }
-            panel = panel.child(tools_row);
-            if selected_tool.uses_style() {
-                let color_buttons = (0..TOOL_COLORS.len()).map(|index| {
-                    let selected = color_index == index;
-                    div()
-                        .id(format!("region-color-{index}"))
-                        .w(px(if compact { 16.0 } else { 18.0 }))
-                        .h(px(if compact { 16.0 } else { 18.0 }))
-                        .rounded_full()
-                        .bg(rgb(TOOL_COLORS[index]))
-                        .border_1()
-                        .border_color(if selected {
-                            rgb(0x3daee9)
-                        } else {
-                            rgba(0xffffff59)
-                        })
-                        .cursor_pointer()
-                        .on_click(cx.listener(move |this, _: &ClickEvent, _window, cx| {
-                            this.select_color(index, cx);
-                        }))
-                });
-                let width_buttons = (0..TOOL_WIDTHS.len()).map(|index| {
-                    let selected = width_index == index;
-                    let label = if compact {
-                        format!("{:.0}", TOOL_WIDTHS[index])
-                    } else {
-                        format!("{:.0} px", TOOL_WIDTHS[index])
-                    };
-                    div()
-                        .id(format!("region-width-{index}"))
-                        .px_2()
-                        .py_1()
-                        .rounded_md()
-                        .bg(if selected {
-                            rgb(0x2563eb)
-                        } else {
-                            rgb(0x232832)
-                        })
-                        .text_xs()
-                        .text_color(rgb(0xffffff))
-                        .cursor_pointer()
-                        .hover(|style| style.bg(rgb(0x334155)))
-                        .on_click(cx.listener(move |this, _: &ClickEvent, _window, cx| {
-                            this.select_width(index, cx);
-                        }))
-                        .child(label)
-                });
-                let style_row = div()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap_1()
-                    .children(color_buttons)
-                    .child(div().w(px(1.0)).h(px(14.0)).bg(rgba(0xffffff33)))
-                    .children(width_buttons);
-                panel = panel.child(style_row);
-            }
-            Some(panel)
-        } else {
-            None
-        };
-        let show_handles = !annotation_active;
+            stack
+        });
         div()
             .id("region-overlay")
             .size_full()
@@ -2498,34 +3556,42 @@ impl Render for RegionOverlay {
                             window,
                             rect_bounds,
                             rgba(0x00000000),
-                            px(2.0),
-                            rgb(0x3daee9),
+                            px(1.0),
+                            selection_border_color,
                         );
-                        if show_handles && let Some(selection) = selection {
+                        if show_handles
+                            && !state_dragging
+                            && let Some(selection) = selection
+                        {
                             for (handle, _) in Handle::ALL {
                                 let (hx, hy) = handle.position(selection);
                                 let Some((lx, ly)) = frame_point_to_local((hx, hy), slice, bounds)
                                 else {
                                     continue;
                                 };
+                                let handle_size = 10.0;
                                 let handle_bounds = Bounds::new(
-                                    point(px(lx as f32 - 4.0), px(ly as f32 - 4.0)),
-                                    size(px(8.0), px(8.0)),
+                                    point(
+                                        px(lx as f32 - handle_size / 2.0),
+                                        px(ly as f32 - handle_size / 2.0),
+                                    ),
+                                    size(px(handle_size), px(handle_size)),
                                 );
-                                paint_quad(
-                                    window,
+                                window.paint_quad(quad(
                                     handle_bounds,
-                                    rgb(0xffffff),
-                                    px(1.5),
-                                    rgb(0x1d4ed8),
-                                );
+                                    px(3.0),
+                                    rgb(BREEZE_HIGHLIGHT),
+                                    px(0.0),
+                                    rgba(0x00000000),
+                                    BorderStyle::Solid,
+                                ));
                             }
                         }
                         if dragging_create
                             && let Some(pointer) = pointer_frame
                             && let Some((px_x, px_y)) = frame_point_to_local(pointer, slice, bounds)
                         {
-                            let guide = rgba(0xffffff66);
+                            let guide = rgba(0xfcfcfc59);
                             paint_quad(
                                 window,
                                 Bounds::new(
@@ -2557,35 +3623,10 @@ impl Render for RegionOverlay {
                 .left(px(0.0))
                 .size_full(),
             )
-            .children(label)
-            .children(action_bar)
-            .child(
-                div()
-                    .absolute()
-                    .bottom(px(if compact { 0.0 } else { 16.0 }))
-                    .left(px(0.0))
-                    .right(px(0.0))
-                    .flex()
-                    .flex_col()
-                    .items_center()
-                    .gap_1()
-                    .children(toolbar_panel)
-                    .when(!(compact && editor_visible), |dock| {
-                        dock.child(
-                            div()
-                                .px_3()
-                                .py_1()
-                                .rounded_lg()
-                                .bg(rgba(0x0b0d12e6))
-                                .text_xs()
-                                .font_weight(gpui::FontWeight::MEDIUM)
-                                .text_color(rgb(0xffffff))
-                                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                                .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
-                                .child(hint),
-                        )
-                    }),
-            )
+            .children(help_pill)
+            .children(finalizer)
+            .children(annotation_stack)
+            .children(drag_label)
     }
 }
 
@@ -2782,12 +3823,19 @@ mod tests {
         after[(4 + 2) * 4] = 255;
         session.push_undo(initial.clone(), after.clone());
         assert_eq!(session.revision(), 1);
+        assert!(session.can_undo());
+        assert!(!session.can_redo());
         assert_eq!(session.annotated_rgba(), after);
         assert!(session.undo_annotation());
         assert_eq!(session.revision(), 2);
         assert_eq!(session.annotated_rgba(), initial);
+        assert!(session.can_redo());
+        assert!(session.redo_annotation());
+        assert_eq!(session.revision(), 3);
+        assert_eq!(session.annotated_rgba(), after);
+        assert!(session.undo_annotation());
         assert!(!session.undo_annotation());
-        assert_eq!(session.revision(), 2);
+        assert!(session.redo_annotation());
     }
 
     #[test]
@@ -2795,6 +3843,10 @@ mod tests {
         let session = OverlaySession::new(2, 2, vec![0u8; 16]);
         assert_eq!(session.tool(), OverlayTool::None);
         assert_eq!(session.stroke_width(), 4.0);
+        assert_eq!(session.strength_value(), 5);
+        assert_eq!(session.blur_radius(), 8);
+        assert_eq!(session.pixelate_block(), 12);
+        assert_eq!(session.peek_marker(), 1);
         assert_eq!(
             session.annotation_color(),
             [255, 59, 48, 255],
@@ -2802,19 +3854,73 @@ mod tests {
         );
         session.set_tool(OverlayTool::Highlighter);
         session.set_color_index(2);
-        session.set_width_index(2);
+        for _ in 0..4 {
+            session.adjust_stroke_width(1);
+        }
+        assert_eq!(session.stroke_width(), 8.0);
         assert_eq!(session.annotation_color(), [255, 235, 59, 120]);
         assert_eq!(session.annotation_stroke(), 32.0);
-        assert!(session.tool().uses_style());
+        assert_eq!(session.tool().options_kind(), ToolOptions::Stroke);
         session.set_tool(OverlayTool::Blur);
-        assert!(!session.tool().uses_style());
+        assert_eq!(session.tool().options_kind(), ToolOptions::Effect);
+        assert_eq!(session.adjust_strength(2), 7);
+        assert_eq!(session.blur_radius(), 10);
+        assert_eq!(session.pixelate_block(), 16);
         session.set_tool(OverlayTool::Text);
+        assert_eq!(session.tool().options_kind(), ToolOptions::Text);
         assert_eq!(session.annotation_stroke(), 8.0);
         assert_eq!(session.annotation_text_size(), 56.0);
-        session.set_width_index(99);
-        assert_eq!(session.stroke_width(), 12.0);
+        for _ in 0..100 {
+            session.adjust_stroke_width(1);
+        }
+        assert_eq!(session.stroke_width(), 32.0);
         session.set_color_index(99);
         assert_eq!(session.color_index(), TOOL_COLORS.len() - 1);
+        session.set_tool(OverlayTool::Number);
+        assert_eq!(session.tool().options_kind(), ToolOptions::Number);
+        assert_eq!(session.adjust_marker(2), 3);
+        assert_eq!(session.next_marker(), 3);
+        assert_eq!(session.peek_marker(), 4);
+    }
+
+    #[test]
+    fn overlay_layout_follows_spectacle_placement() {
+        let normal = OverlayMetrics::new(false);
+        let selection = Some((400.0, 220.0, 500.0, 300.0));
+        let layout = layout_overlays(
+            1366.0,
+            768.0,
+            selection,
+            true,
+            true,
+            false,
+            ToolOptions::Stroke,
+            &normal,
+        );
+        let (fx, fy) = layout.finalizer_pos.expect("barra finalizadora");
+        assert!(fy > 520.0, "finalizador abaixo da seleção: {fy}");
+        assert!((fx + layout.finalizer_w / 2.0 - 650.0).abs() < 1.0);
+        let (_, sy) = layout.stack_pos.expect("barra de anotações");
+        assert!(sy + layout.annotation_h + layout.options_h < 220.0);
+        assert!(layout.stack_options_above);
+
+        let compact = OverlayMetrics::new(true);
+        let layout = layout_overlays(
+            320.0,
+            200.0,
+            Some((66.7, 33.3, 133.3, 80.0)),
+            true,
+            true,
+            false,
+            ToolOptions::Stroke,
+            &compact,
+        );
+        let (_, fy) = layout.finalizer_pos.expect("finalizador compacto");
+        let (_, sy) = layout.stack_pos.expect("anotações compacto");
+        assert!(fy > 113.3);
+        assert!(sy > fy + layout.finalizer_h);
+        assert!(sy + layout.annotation_h + layout.options_h + 2.0 <= 196.0);
+        assert!(!layout.stack_options_above);
     }
 
     #[test]

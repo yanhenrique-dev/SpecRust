@@ -17,30 +17,51 @@
   em outro monitor. Configurações ganharam toggles para aceitar ao soltar e
   máscara clara; seleção pode ser lembrada (`rememberSelectionRect`). Se o
   overlay não estiver disponível, mantém o fallback de recorte no visualizador.
-- **Barra de edição imediata no overlay de região (estilo Spectacle):**
-  ao soltar o mouse após selecionar a região, a barra flutuante aparece na
-  hora, sem exigir Enter, com mover, mão livre, marca-texto, linha, seta,
-  retângulo, elipse, pixelado, desfoque, texto e número, opções de cor (5
-  cores) e largura (2/4/8/12 px, também tamanho do texto), desfazer (botão ou
-  Ctrl+Z) e ações Editor/Salvar/Copiar. As anotações são feitas no recorte da
-  seleção (sem vazar para a máscara), ficam disponíveis para desfazer e são
-  embutidas no PNG salvo/visualizador; Enter e duplo clique seguem
-  confirmando, Esc/botão direito cancelam e `--record region` mantém o overlay
-  sem barra de edição. Layout compacto (`viewport < 640×420`) reorganiza a
-  barra em painel inferior para caber em telas pequenas.
+- **Interface do overlay alinhada ao Spectacle/Breeze:** barras flutuantes
+  com fundo `#232629` translúcido, borda sutil, cantos arredondados e ícones
+  vetoriais próprios desenhados em Rust puro (sem tema externo), com dicas
+  (tooltips). Após selecionar a região aparecem: barra de anotações acima da
+  seleção (desfazer/refazer + selecionar, mão livre, marca-texto, linha, seta,
+  retângulo, elipse, pixelado, desfoque, texto e número), barra contextual de
+  opções anexada (Traço/Tamanho/Força/Número com passos −/+ e 5 cores; largura
+  1–32 px, força 1–10, marcador 1–999) e barra finalizadora abaixo da seleção
+  com `L×A`, **Capturar**, **Cancelar**, **Salvar** e **Copiar**. Seleção com
+  borda fina 1 px e alças azuis arredondadas (somem com ferramenta ativa, como
+  no original), máscara de 50% e ajuda centralizada "Clique e arraste…".
+  Anotações ficam restritas ao recorte da seleção, com desfazer/refazer
+  (`Ctrl+Z`/`Ctrl+Shift+Z`) e efeitos com força ajustável. Em telas pequenas
+  (`viewport < 640×420`) as barras viram um painel compacto abaixo da seleção.
 - **Probe E2E `scripts/qa/gpui_region_probe.sh`:** KWin virtual com
   `org_kde_kwin_fake_input` injeta arraste/Enter/Esc reais em 2 saídas DPR 1.5
   (crop 200x120 na Virtual-1 conferido pixel a pixel contra a captura de
   referência), valida cancelamento sem salvar e confere o visual do overlay em
-  1 saída DPR 1.5 (máscara fora ~0.39x, seleção preservada 1.0x, borda azul e
-  barra de edição visível). Também seleciona sem Enter, clica em Texto, cor
-  Azul e largura 8, insere texto, desfaz/reinsere, desenha seta e mão livre e
-  salva direto pelo botão Salvar da barra, conferindo por difusão de pixels
-  que a anotação entrou no PNG final. `gpui_x11_probe.sh` ganhou recorte
-  interativo real com `xdotool`.
+  1 saída DPR 1.5 (máscara ~0.5x, seleção preservada 1.0x, borda azul e barra
+  de edição visível). Também seleciona sem Enter, clica em Texto, cor Azul e
+  quatro vezes em `+` (largura 8), insere texto, desfaz/refaz, desenha seta e
+  mão livre e salva direto pelo botão Salvar da barra, conferindo por difusão
+  de pixels que a anotação entrou no PNG final. `gpui_x11_probe.sh` ganhou
+  recorte interativo real com `xdotool`.
+- **Probe E2E `scripts/qa/gpui_region_record_probe.sh`:** valida a gravação de
+  região pelo overlay em KWin virtual: botão vermelho **Gravar**, janela
+  principal oculta durante a captura (captura externa idêntica ao fundo
+  estático), WebM VP9 200x120 com duração válida, parada via segunda
+  instância/D-Bus e reabertura da janela principal após salvar.
 
 ### Corrigido
 
+- **Gravação de região/tela no app GPUI:** o overlay de gravação agora exibe a
+  barra finalizadora com **Gravar**/**Cancelar** (sem ferramentas de anotação,
+  e ignorando `useReleaseToCapture` para não iniciar gravação por acidente);
+  a janela principal fica oculta durante a gravação para não ser capturada no
+  vídeo; a entidade do app permanece viva sem janela (`ServiceHandle`, bandeja,
+  D-Bus e `RecordingHandle` preservados); o estado de gravação é sincronizado
+  com o `AppActor` para que atalho global, bandeja e segunda instância alternem
+  corretamente para **FinishRecording**; fechar a janela ou sair com gravação
+  ativa finaliza o arquivo antes de encerrar; após parar, o app reabre a janela
+  principal e exibe o status/arquivo salvo. O cabeçalho ganhou indicador
+  vermelho **Gravando** com botão **Parar gravação**, e gravar região não
+  dispara mais `autoSaveImage`/cópia de captura de tela. Teste unitário cobre a
+  sincronização do `AppActor`.
 - **Backends Wayland/X11 do GPUI habilitados:** `gpui_platform` passou a ser
   compilado com as features `wayland` e `x11`; sem elas o app subia sempre em
   modo headless e nenhuma janela/overlay aparecia no desktop real. O

@@ -132,6 +132,15 @@ impl AppActor {
 
     /// Main loop exit decision: closes after the last window only when no
     /// AppActor/runtime keepalive is held (SYS-22).
+    /// Sincroniza o estado quando a gravação é iniciada pela GUI (botão ou
+    /// overlay), mantendo atalhos/D-Bus/segunda instância em modo parar.
+    pub fn recording_started(&mut self, mode: RecordingMode) {
+        if self.recording.is_none() {
+            self.keepalive.acquire(KeepaliveKind::Recording);
+        }
+        self.recording = Some(mode);
+    }
+
     /// REC-24/REC-38: o runtime avisou que a gravação terminou (salva,
     /// cancelada ou falhou); libera o keepalive sem gerar comando.
     pub fn recording_finished(&mut self) {
@@ -473,6 +482,32 @@ mod tests {
             vec![AppCommand::FinishRecording]
         );
         assert!(!actor.is_recording());
+    }
+
+    #[test]
+    fn gui_recording_started_syncs_actions_and_keepalive() {
+        let s = settings();
+        let mut actor = AppActor::with_common_capabilities();
+        actor.recording_started(RecordingMode::Region);
+        assert!(actor.is_recording());
+        assert_eq!(actor.recording_mode(), Some(RecordingMode::Region));
+        assert!(
+            actor
+                .active_keepalive_kinds()
+                .contains(&KeepaliveKind::Recording)
+        );
+        assert_eq!(
+            actor.handle_action("RecordScreen", &s),
+            vec![AppCommand::FinishRecording]
+        );
+        assert!(!actor.is_recording());
+        actor.recording_finished();
+        assert!(!actor.is_recording());
+        assert!(
+            !actor
+                .active_keepalive_kinds()
+                .contains(&KeepaliveKind::Recording)
+        );
     }
 
     #[test]

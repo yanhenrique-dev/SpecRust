@@ -512,8 +512,9 @@ pub fn apply_shape(
     );
 }
 
-/// Aplica a ferramenta escolhida com cor e largura de traço explícitas.
-pub fn apply_shape_styled(
+/// Aplica a ferramenta escolhida com cor, largura de traço e parâmetros de
+/// efeito (raio do desfoque e bloco do pixelado) explícitos.
+pub fn apply_shape_styled_with_effect(
     rgba: &mut [u8],
     width: u32,
     height: u32,
@@ -522,6 +523,8 @@ pub fn apply_shape_styled(
     end: (f64, f64),
     color: [u8; 4],
     stroke_width: f64,
+    blur_radius: u32,
+    pixelate_block: u32,
 ) {
     let stroke = stroke_width.max(1.0);
     match tool {
@@ -541,12 +544,38 @@ pub fn apply_shape_styled(
             draw_segment(rgba, width, height, start, end, color, stroke);
         }
         ShapeTool::Blur => {
-            blur_region(rgba, width, height, start, end, DEFAULT_BLUR_RADIUS);
+            blur_region(rgba, width, height, start, end, blur_radius.max(1));
         }
         ShapeTool::Pixelate => {
-            pixelate_region(rgba, width, height, start, end, DEFAULT_PIXELATE_BLOCK);
+            pixelate_region(rgba, width, height, start, end, pixelate_block.max(1));
         }
     }
+}
+
+/// Aplica a ferramenta escolhida com cor e largura de traço explícitas,
+/// usando os parâmetros padrão de desfoque/pixelado.
+pub fn apply_shape_styled(
+    rgba: &mut [u8],
+    width: u32,
+    height: u32,
+    tool: ShapeTool,
+    start: (f64, f64),
+    end: (f64, f64),
+    color: [u8; 4],
+    stroke_width: f64,
+) {
+    apply_shape_styled_with_effect(
+        rgba,
+        width,
+        height,
+        tool,
+        start,
+        end,
+        color,
+        stroke_width,
+        DEFAULT_BLUR_RADIUS,
+        DEFAULT_PIXELATE_BLOCK,
+    );
 }
 
 /// Limites inteiros `(x, y, largura, altura)` de um recorte, limitados à
