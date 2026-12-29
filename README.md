@@ -91,22 +91,23 @@ arboard, ksni, zbus, ashpd) ou subprocessos (FFmpeg, Tesseract, `pactl`,
 
 ## Instalação
 
-A release pública atual é a **v3.0.0** (`Latest`): AppImage do app Rust puro +
-GPUI, com dados OCR `eng`/`por` e `libpipewire-0.3` embutidos. Builds gerados a
-partir de `main` também embutem `libxkbcommon`/`libxkbcommon-x11`.
+A release pública atual é a **v3.1.0** (`Latest`): AppImage do app Rust puro +
+GPUI, com overlay de região estilo Spectacle (edição inline e gravação de
+região), visualizador/tela inicial no tema Breeze, dados OCR `eng`/`por` e
+`libpipewire-0.3`/`libxkbcommon` embutidos.
 
 ### AppImage
 
-Baixe `specrust-3.0.0-x86_64.AppImage` em
+Baixe `specrust-3.1.0-x86_64.AppImage` em
 [Releases](https://github.com/yanhenrique-dev/SpecRust/releases/latest):
 
 ```bash
-chmod +x specrust-3.0.0-x86_64.AppImage
-./specrust-3.0.0-x86_64.AppImage
+chmod +x specrust-3.1.0-x86_64.AppImage
+./specrust-3.1.0-x86_64.AppImage
 ```
 
 Em sistemas sem FUSE 2 use
-`APPIMAGE_EXTRACT_AND_RUN=1 ./specrust-3.0.0-x86_64.AppImage`.
+`APPIMAGE_EXTRACT_AND_RUN=1 ./specrust-3.1.0-x86_64.AppImage`.
 Requisitos de runtime: desktop Linux com Vulkan/EGL, Wayland/X11, fontconfig
 e fontes do sistema; para gravar vídeo com áudio, PipeWire/PulseAudio em
 execução; Tesseract do sistema ou os dados embutidos `eng`/`por`.
@@ -115,7 +116,7 @@ execução; Tesseract do sistema ou os dados embutidos `eng`/`por`.
 
 ```bash
 cargo build --release -p specrust-gpui --bin specrust-gpui
-SPECRUST_APPIMAGE_VERSION=3.0.0 \
+SPECRUST_APPIMAGE_VERSION=3.1.0 \
   scripts/release/appimage_gpui_probe.sh target/dist target/release/specrust-gpui
 ```
 

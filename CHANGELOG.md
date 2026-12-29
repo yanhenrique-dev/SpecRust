@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [3.1.0] — 2026-12-29
+
 ### Adicionado
 
 - **Overlay de recorte de região estilo Spectacle no app GPUI:** ao capturar

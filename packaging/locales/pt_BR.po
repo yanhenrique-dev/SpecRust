@@ -1784,8 +1784,8 @@ msgctxt "%1 is the filename"
 msgid "A screenshot was saved as '%1' to your <a href='%2'>Screenshots</a> folder."
 msgstr "Uma imagem foi salva como '%1' na sua pasta <a href='%2'>Capturas de tela</a>."
 
-msgid "SpecRust 3.0.0 (base Spectacle 6.8.80)\nKDE Screenshot Utility\n\nAuthors:\n    Boudhayan Gupta <bgupta@kde.org>\n    David Redondo <kde@david-redondo.de>\n    Noah Davis <noahadvs@gmail.com>\n\nLicense: GPL v2"
-msgstr "SpecRust 3.0.0 (base Spectacle 6.8.80)\nUtilitário de capturas de tela do KDE\n\nAutores:\n    Boudhayan Gupta <bgupta@kde.org>\n    David Redondo <kde@david-redondo.de>\n    Noah Davis <noahadvs@gmail.com>\n\nLicença: GPL v2"
+msgid "SpecRust 3.1.0 (base Spectacle 6.8.80)\nKDE Screenshot Utility\n\nAuthors:\n    Boudhayan Gupta <bgupta@kde.org>\n    David Redondo <kde@david-redondo.de>\n    Noah Davis <noahadvs@gmail.com>\n\nLicense: GPL v2"
+msgstr "SpecRust 3.1.0 (base Spectacle 6.8.80)\nUtilitário de capturas de tela do KDE\n\nAutores:\n    Boudhayan Gupta <bgupta@kde.org>\n    David Redondo <kde@david-redondo.de>\n    Noah Davis <noahadvs@gmail.com>\n\nLicença: GPL v2"
 
 msgid "KDE is a world-wide community of software engineers, artists, writers, translators and creators.\n\nhttps://www.kde.org/"
 msgstr "O KDE é uma comunidade mundial de engenheiros de software, artistas, escritores, tradutores e criadores.\n\nhttps://www.kde.org/"

@@ -41,7 +41,7 @@ jobs:
           if [[ "${GITHUB_REF_TYPE:-}" == "tag" && "${GITHUB_REF_NAME:-}" == v* ]]; then
             version="${GITHUB_REF_NAME#v}"
           else
-            version="3.0.0"
+            version="3.1.0"
           fi
           echo "value=$version" >> "$GITHUB_OUTPUT"
           echo "appimage_version=$version"
@@ -85,17 +85,23 @@ jobs:
             echo "SpecRust ${GITHUB_REF_NAME} — app Rust puro + GPUI (sem Qt/C++/CMake)."
             echo
             echo "### Assets"
-            echo "- \`specrust-${VERSION}-x86_64.AppImage\` — binário \`specrust\` (GPUI), desktop/ícone, locales e dados OCR eng/por;"
+            echo "- \`specrust-${VERSION}-x86_64.AppImage\` — binário \`specrust\` (GPUI), desktop/ícone, locales e dados OCR eng/por, com \`libpipewire-0.3\` e \`libxkbcommon\` embutidas;"
             echo "- \`specrust-${VERSION}-x86_64.AppImage.sha256\`, \`SHA256SUMS\` e SBOM CycloneDX."
             echo
+            echo "### Destaques desta versão"
+            echo "- Overlay de região estilo Spectacle/Breeze: máscara de 50%, alças azuis, barras flutuantes de anotações/opções/finalização, ferramentas de texto/formas/blur/pixelado/número com cor/largura/força, texto e número (desfazer/refazer com Ctrl+Z/Ctrl+Shift+Z) e ações Capturar/Cancelar/Salvar/Copiar;"
+            echo "- Gravação de região pelo overlay com botão vermelho Gravar; janela principal oculta durante a gravação, parada por bandeja/atalho/segunda instância/botão no cabeçalho, finalização ao fechar/sair e reabertura do visualizador;"
+            echo "- Visualizador e tela inicial no tema Breeze Dark: barra lateral de ferramentas com ícones e dicas, barra superior de ações vetoriais, rodapé contextual de opções e desfazer/refazer."
+            echo
             echo "### Cobertura validada neste ciclo"
+            echo "- 14/14 casos em \`scripts/test_all.sh\` (497 testes unitários + probes E2E em KWin 6.8.80 virtual, X11, PipeWire/áudio, D-Bus/bandeja, overlay de região/gravação e AppImage);"
             echo "- Captura KWin ScreenShot3 real (KWin 6.8.80 virtual, 2 saídas, DPR 1.5) e X11 XCB (2 monitores);"
             echo "- OCR Tesseract CLI, editor de anotações/recorte, região, configurações, clipboard/notificações;"
             echo "- Gravação WebM VP9/Opus com áudio do sistema/microfone (PipeWire/PulseAudio), MP4 H264, GIF e WebP."
             echo
             echo "### Limitações conhecidas / bloqueios"
             echo "- QA em desktop físico (multi-monitor/DPR/áudio reais) bloqueado neste ambiente; evidência em \`fixtures/qa/f9-hardware-blocked.log\`;"
-            echo "- Ainda não portados no app GPUI: gravação de janela/região, D-Bus/instância única, bandeja, atalhos globais, impressão/QR/Purpose."
+            echo "- No Wayland o overlay cobre uma saída por vez (wlr-layer-shell por monitor) e gravação em segundo plano (\`--background --record\`) não é suportada."
           } > "$notes"
           gh release create "$GITHUB_REF_NAME" target/dist/* \
             --title "SpecRust ${GITHUB_REF_NAME}" \

@@ -1,13 +1,13 @@
-GPUI AppImage probe — 2026-12-29T22:06:47Z
-binary_sha256=ddf1d07d493c88993ab27fceda404c84e3975cb60c2aeb79575359f800de9f71
-appimage=/home/BaianoUser/Projetos/Open/SpecRust/target/dist/specrust-3.0.0-x86_64.AppImage bytes=19495416 sha256=3785ff97fbb59227b1beb07e30217338c95f699d885b97dc8caaefb31f03cd13
-specrust-3.0.0-x86_64.AppImage: OK
-appimage_version=specrust 3.0.0 (base Spectacle 6.8.80)
+GPUI AppImage probe — 2026-12-29T22:19:44Z
+binary_sha256=fee896ca2c265e68cce5c347dea3ea8c801c3aa9411fca7fc53b05f8a57dbcc3
+appimage=/home/BaianoUser/Projetos/Open/SpecRust/target/dist/specrust-3.1.0-x86_64.AppImage bytes=19495416 sha256=0a49df7da45a0da79fdd7714839b7ba718878b2140c9140f9218cffa3e07ef91
+specrust-3.1.0-x86_64.AppImage: OK
+appimage_version=specrust 3.1.0 (base Spectacle 6.8.80)
 appimage_tessdata_bundled=eng,por
 appimage_contents=desktop+icon+tessdata+AppRun
 SPECRUST_MAIN_READY primary=true unique=org.specrust.SpecRust public=org.specrust.SpecRust
 SPECRUST_MAIN_KGLOBALACCEL unavailable=D-Bus error: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-SPECRUST_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=false output=file:///home/BaianoUser/Projetos/Open/SpecRust/target/tmp/appimage-gpui-probe.HelElX/shots/fake.png
+SPECRUST_MAIN_CAPTURE_RESULT backend=fake ok=true width=320 height=200 scale=1 logical=0,0 sub_geometries= screen= viewer=false output=file:///home/BaianoUser/Projetos/Open/SpecRust/target/tmp/appimage-gpui-probe.TIvodK/shots/fake.png
 appimage_background_capture=PNG image data, 320 x 200, 8-bit/color RGBA, non-interlaced
 SPECRUST_MAIN_READY primary=false new_instance=true
 SPECRUST_TRAY_READY id=org.specrust.SpecRust
