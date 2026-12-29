@@ -1,27 +1,27 @@
-GPUI region recording probe — 2026-12-29T02:12:16Z
-binary=77f46b54fefca9c386268c16a6b87f8fd3515c37bce75c36f84559156eaed50c kwin=kwin 6.8.80
-dbus-daemon[1432640]: [session uid=0 pid=1432640 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.14' (uid=0 pid=1432786 comm="/home/BaianoUser/Projetos/Open/SpecRust/target/deb")
-dbus-daemon[1432640]: [session uid=0 pid=1432640 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.18' (uid=0 pid=1432814 comm="/usr/lib/xdg-desktop-portal")
-dbus-daemon[1432640]: [session uid=0 pid=1432640 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
-dbus-daemon[1432640]: [session uid=0 pid=1432640 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.18' (uid=0 pid=1432814 comm="/usr/lib/xdg-desktop-portal")
-dbus-daemon[1432640]: [session uid=0 pid=1432640 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+GPUI region recording probe — 2026-12-29T22:06:00Z
+binary=4c2c54cf433a01eab5d622cffb62a753690706951c30467339ecf48f8a8d4cb8 kwin=kwin 6.8.80
+dbus-daemon[244364]: [session uid=0 pid=244364 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.14' (uid=0 pid=244488 comm="/home/BaianoUser/Projetos/Open/SpecRust/target/deb")
+dbus-daemon[244364]: [session uid=0 pid=244364 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.17' (uid=0 pid=244516 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[244364]: [session uid=0 pid=244364 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[244364]: [session uid=0 pid=244364 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.17' (uid=0 pid=244516 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[244364]: [session uid=0 pid=244364 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
 
-(/usr/lib/xdg-desktop-portal:1432814): xdg-desktop-portal-WARNING **: 02:12:22.036: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+(/usr/lib/xdg-desktop-portal:244516): xdg-desktop-portal-WARNING **: 22:06:07.167: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
 
-(/usr/lib/xdg-desktop-portal:1432814): xdg-desktop-portal-WARNING **: 02:12:22.036: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+(/usr/lib/xdg-desktop-portal:244516): xdg-desktop-portal-WARNING **: 22:06:07.167: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
 
-(/usr/lib/xdg-desktop-portal:1432814): xdg-desktop-portal-WARNING **: 02:12:22.039: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+(/usr/lib/xdg-desktop-portal:244516): xdg-desktop-portal-WARNING **: 22:06:07.167: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
 
-(/usr/lib/xdg-desktop-portal:1432814): xdg-desktop-portal-WARNING **: 02:12:22.039: The location portal requires an access impl
+(/usr/lib/xdg-desktop-portal:244516): xdg-desktop-portal-WARNING **: 22:06:07.167: The location portal requires an access impl
 
-(/usr/lib/xdg-desktop-portal:1432814): xdg-desktop-portal-WARNING **: 02:12:22.039: The camera portal requires an access impl
-dbus-daemon[1432640]: [session uid=0 pid=1432640 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
-dbus-daemon[1432640]: [session uid=0 pid=1432640 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.25' (uid=0 pid=1432786 comm="/home/BaianoUser/Projetos/Open/SpecRust/target/deb")
-dbus-daemon[1432640]: [session uid=0 pid=1432640 pidfd=5] Successfully activated service 'org.a11y.Bus'
+(/usr/lib/xdg-desktop-portal:244516): xdg-desktop-portal-WARNING **: 22:06:07.167: The camera portal requires an access impl
+dbus-daemon[244364]: [session uid=0 pid=244364 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+dbus-daemon[244364]: [session uid=0 pid=244364 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.25' (uid=0 pid=244488 comm="/home/BaianoUser/Projetos/Open/SpecRust/target/deb")
+dbus-daemon[244364]: [session uid=0 pid=244364 pidfd=5] Successfully activated service 'org.a11y.Bus'
 region_record_overlay red_pixels=51
 region_record_hidden_ui diff_pixels=0
-region_record_file codec=vp9 width=200 height=120 duration=2.40
-region_record_reopened diff_pixels=144000
+region_record_file codec=vp9 width=200 height=120 duration=2.20
+region_record_reopened diff_pixels=139850
 region_record_overlay=ok mode=record button=Gravar
 region_record_stop=ok reopened=true
 gpui_region_record_probe=ok

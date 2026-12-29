@@ -31,6 +31,21 @@
   Anotações ficam restritas ao recorte da seleção, com desfazer/refazer
   (`Ctrl+Z`/`Ctrl+Shift+Z`) e efeitos com força ajustável. Em telas pequenas
   (`viewport < 640×420`) as barras viram um painel compacto abaixo da seleção.
+- **Refino visual Breeze no app inteiro:** paleta Breeze Dark real
+  (`#202326` janela, `#292c30` barras/cartões, `#141618`/`#1b1e20` palco,
+  destaque `#3daee9`, positivo `#6cc070`, negativo `#da4453`), cabeçalho com
+  versão em pílula e backend legível, rodapé com indicador de status. A tela
+  inicial ganhou cartões com ícones vetoriais para **Capturar** (Região
+  retangular, Tela inteira, Capturar no modo atual) e **Gravar** (tela, região,
+  janela), além de Configurações/Sair. O visualizador foi reorganizado: barra
+  superior com ações vetoriais (Salvar, Salvar como, Copiar imagem, Copiar
+  caminho, OCR, Fechar), barra lateral vertical de ferramentas (Selecionar,
+  Cortar, Mão livre, Marca-texto, Linha, Seta, Retângulo, Elipse, Pixelado,
+  Desfoque, Texto, Número) com Desfazer/Refazer, rodapé contextual de opções
+  (Traço/Tamanho/Força/Número com passos `−`/`+` e 5 cores) e aplicação real
+  das opções de cor, largura, intensidade de blur/pixelado e tamanho de texto
+  nas anotações. O overlay ganhou sombras suaves, atraso nas dicas e ocultação
+  das barras enquanto arrasta.
 - **Probe E2E `scripts/qa/gpui_region_probe.sh`:** KWin virtual com
   `org_kde_kwin_fake_input` injeta arraste/Enter/Esc reais em 2 saídas DPR 1.5
   (crop 200x120 na Virtual-1 conferido pixel a pixel contra a captura de

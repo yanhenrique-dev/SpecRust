@@ -49,17 +49,25 @@ arboard, ksni, zbus, ashpd) ou subprocessos (FFmpeg, Tesseract, `pactl`,
   **Cancelar**, **Salvar** e **Copiar**. As ferramentas são selecionar região,
   mão livre, marca-texto, linha, seta, retângulo, elipse, pixelado, desfoque,
   texto e número; as anotações são recortadas à seleção e seguem para o
-  visualizador/arquivo final. Em modo de gravação (`--record region` ou botão
+  visualizador/arquivo final. As barras têm sombra suave, dicas com pequeno
+  atraso e se ocultam enquanto o mouse está arrastando, como no Spectacle. Em modo de gravação (`--record region` ou botão
   "Gravar região") a barra finalizadora mostra **Gravar** (ícone vermelho) e
   **Cancelar**. Em telas pequenas (`viewport < 640×420`) as barras se
   reorganizam em um painel compacto abaixo da seleção. No X11 cobre o workspace
   inteiro; no Wayland usa `wlr-layer-shell` por saída (uma janela em cada
   monitor). Se o compositor não suportar o overlay, cai para o recorte no
   visualizador.
-- **Visualizador/editor**: recorte interativo, desfazer (20 níveis), retângulo,
-  elipse, linha, seta, marca-texto, mão livre, desfoque, pixelado, texto
-  (fontes do sistema via cosmic-text; entrada por `kdialog`/`zenity`) e
-  marcadores numerados sequenciais.
+- **Visualizador/editor estilo Breeze/Spectacle**: barra superior com
+  informações da imagem e ações vetoriais (Salvar, Salvar como, Copiar imagem,
+  Copiar caminho, OCR e Fechar), barra lateral de ferramentas com ícones e
+  dicas (selecionar, cortar, mão livre, marca-texto, linha, seta, retângulo,
+  elipse, pixelado, desfoque, texto e número) e rodapé contextual de opções
+  (Traço/Tamanho/Força/Número com `−`/`+` e paleta de 5 cores). Desfazer e
+  refazer (20 níveis cada) na barra lateral; recorte interativo, texto com
+  fontes do sistema via cosmic-text (entrada por `kdialog`/`zenity`) e
+  marcadores numerados sequenciais. A tela inicial usa cartões no mesmo tema
+  para capturar (região, tela inteira ou modo atual) e gravar (tela, região ou
+  janela).
 - **OCR** com Tesseract CLI/`specrust-ocr`: detecção de `tessdata`/idiomas,
   fallback e limite de 4 idiomas, cópia automática do texto, notificação e
   abertura em editor.

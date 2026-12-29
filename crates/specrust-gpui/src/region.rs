@@ -519,7 +519,7 @@ enum OverlayTool {
 
 /// Conjunto de opções exibido na barra contextual (estilo Spectacle).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-enum ToolOptions {
+pub(crate) enum ToolOptions {
     #[default]
     None,
     Stroke,
@@ -530,7 +530,7 @@ enum ToolOptions {
 
 /// Ícones vetoriais desenhados em Rust puro (estilo Breeze), sem tema externo.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum OverlayIcon {
+pub(crate) enum OverlayIcon {
     Undo,
     Redo,
     Crop,
@@ -551,6 +551,14 @@ enum OverlayIcon {
     Record,
     Minus,
     Plus,
+    Camera,
+    Monitor,
+    Window,
+    Settings,
+    Move,
+    Ocr,
+    Folder,
+    Share,
 }
 
 impl OverlayTool {
@@ -654,18 +662,18 @@ impl OverlayTool {
     }
 }
 
-const TOOL_COLORS: [u32; 5] = [0xff3b30, 0xffffff, 0xffeb3b, 0x34c759, 0x0a84ff];
-const TOOL_COLOR_NAMES: [&str; 5] = ["Vermelho", "Branco", "Amarelo", "Verde", "Azul"];
-const STROKE_WIDTH_MIN: u32 = 1;
-const STROKE_WIDTH_MAX: u32 = 32;
-const STROKE_WIDTH_DEFAULT: u32 = 4;
-const STRENGTH_MIN: u32 = 1;
-const STRENGTH_MAX: u32 = 10;
-const STRENGTH_DEFAULT: u32 = 5;
-const MARKER_MIN: u32 = 1;
-const MARKER_MAX: u32 = 999;
+pub(crate) const TOOL_COLORS: [u32; 5] = [0xff3b30, 0xffffff, 0xffeb3b, 0x34c759, 0x0a84ff];
+pub(crate) const TOOL_COLOR_NAMES: [&str; 5] = ["Vermelho", "Branco", "Amarelo", "Verde", "Azul"];
+pub(crate) const STROKE_WIDTH_MIN: u32 = 1;
+pub(crate) const STROKE_WIDTH_MAX: u32 = 32;
+pub(crate) const STROKE_WIDTH_DEFAULT: u32 = 4;
+pub(crate) const STRENGTH_MIN: u32 = 1;
+pub(crate) const STRENGTH_MAX: u32 = 10;
+pub(crate) const STRENGTH_DEFAULT: u32 = 5;
+pub(crate) const MARKER_MIN: u32 = 1;
+pub(crate) const MARKER_MAX: u32 = 999;
 
-fn color_rgba(hex: u32, alpha: u8) -> [u8; 4] {
+pub(crate) fn color_rgba(hex: u32, alpha: u8) -> [u8; 4] {
     [
         ((hex >> 16) & 0xff) as u8,
         ((hex >> 8) & 0xff) as u8,
@@ -683,7 +691,7 @@ fn color_gpui(rgba_color: [u8; 4]) -> gpui::Rgba {
     )
 }
 
-fn tool_text_size(stroke_width: f64) -> f32 {
+pub(crate) fn tool_text_size(stroke_width: f64) -> f32 {
     (annotate::DEFAULT_TEXT_SIZE as f64 * (stroke_width / 4.0)).clamp(14.0, 120.0) as f32
 }
 
@@ -1238,35 +1246,36 @@ pub fn overlay_window_options(spec: &OverlaySpec, is_wayland: bool) -> WindowOpt
     }
 }
 
-const BREEZE_HIGHLIGHT: u32 = 0x3daee9;
-const BREEZE_RECORD: u32 = 0xda4453;
+pub(crate) const BREEZE_HIGHLIGHT: u32 = 0x3daee9;
+pub(crate) const BREEZE_RECORD: u32 = 0xda4453;
+pub(crate) const TOOLTIP_DELAY: Duration = Duration::from_millis(450);
 
-fn breeze_toolbar_bg() -> gpui::Rgba {
+pub(crate) fn breeze_toolbar_bg() -> gpui::Rgba {
     rgba(0x232629f2)
 }
 
-fn breeze_toolbar_border() -> gpui::Rgba {
+pub(crate) fn breeze_toolbar_border() -> gpui::Rgba {
     rgba(0xfcfcfc33)
 }
 
-fn breeze_hover_bg() -> gpui::Rgba {
+pub(crate) fn breeze_hover_bg() -> gpui::Rgba {
     rgba(0xfcfcfc1a)
 }
 
-fn breeze_text() -> gpui::Rgba {
+pub(crate) fn breeze_text() -> gpui::Rgba {
     rgb(0xfcfcfc)
 }
 
-fn breeze_muted_text() -> gpui::Rgba {
+pub(crate) fn breeze_muted_text() -> gpui::Rgba {
     rgba(0xfcfcfc99)
 }
 
-fn breeze_disabled_text() -> gpui::Rgba {
+pub(crate) fn breeze_disabled_text() -> gpui::Rgba {
     rgba(0xfcfcfc59)
 }
 
-struct OverlayTooltip {
-    text: String,
+pub(crate) struct OverlayTooltip {
+    pub(crate) text: String,
 }
 
 impl Render for OverlayTooltip {
@@ -1280,11 +1289,17 @@ impl Render for OverlayTooltip {
             .border_color(breeze_toolbar_border())
             .text_xs()
             .text_color(breeze_text())
+            .shadow_md()
             .child(self.text.clone())
     }
 }
 
-fn paint_icon(window: &mut Window, bounds: Bounds<Pixels>, icon: OverlayIcon, color: gpui::Rgba) {
+pub(crate) fn paint_icon(
+    window: &mut Window,
+    bounds: Bounds<Pixels>,
+    icon: OverlayIcon,
+    color: gpui::Rgba,
+) {
     let w = bounds.size.width.as_f32();
     let h = bounds.size.height.as_f32();
     let size = w.min(h);
@@ -1482,6 +1497,97 @@ fn paint_icon(window: &mut Window, bounds: Bounds<Pixels>, icon: OverlayIcon, co
             pb.move_to(p(12.0, 6.0));
             pb.line_to(p(12.0, 18.0));
         }
+        OverlayIcon::Camera => {
+            pb.move_to(p(3.5, 8.0));
+            pb.line_to(p(8.0, 8.0));
+            pb.line_to(p(9.5, 5.5));
+            pb.line_to(p(14.5, 5.5));
+            pb.line_to(p(16.0, 8.0));
+            pb.line_to(p(20.5, 8.0));
+            pb.line_to(p(20.5, 19.0));
+            pb.line_to(p(3.5, 19.0));
+            pb.close();
+            push_circle(&mut pb, 12.0, 13.2, 3.4, 24);
+        }
+        OverlayIcon::Monitor => {
+            pb.move_to(p(3.0, 5.0));
+            pb.line_to(p(21.0, 5.0));
+            pb.line_to(p(21.0, 16.5));
+            pb.line_to(p(3.0, 16.5));
+            pb.close();
+            pb.move_to(p(12.0, 16.5));
+            pb.line_to(p(12.0, 19.5));
+            pb.move_to(p(8.0, 20.5));
+            pb.line_to(p(16.0, 20.5));
+        }
+        OverlayIcon::Window => {
+            pb.move_to(p(3.5, 5.0));
+            pb.line_to(p(20.5, 5.0));
+            pb.line_to(p(20.5, 19.0));
+            pb.line_to(p(3.5, 19.0));
+            pb.close();
+            pb.move_to(p(3.5, 9.0));
+            pb.line_to(p(20.5, 9.0));
+            push_circle(&mut pb, 6.4, 7.0, 0.7, 10);
+            push_circle(&mut pb, 9.2, 7.0, 0.7, 10);
+        }
+        OverlayIcon::Settings => {
+            push_circle(&mut pb, 12.0, 12.0, 3.2, 20);
+            push_circle(&mut pb, 12.0, 12.0, 5.8, 24);
+            for index in 0..8 {
+                let angle = index as f32 / 8.0 * std::f32::consts::TAU;
+                let (sin, cos) = angle.sin_cos();
+                pb.move_to(p(12.0 + 6.9 * cos, 12.0 + 6.9 * sin));
+                pb.line_to(p(12.0 + 9.3 * cos, 12.0 + 9.3 * sin));
+            }
+        }
+        OverlayIcon::Move => {
+            pb.move_to(p(12.0, 3.5));
+            pb.line_to(p(12.0, 20.5));
+            pb.move_to(p(3.5, 12.0));
+            pb.line_to(p(20.5, 12.0));
+            pb.move_to(p(9.0, 6.5));
+            pb.line_to(p(12.0, 3.5));
+            pb.line_to(p(15.0, 6.5));
+            pb.move_to(p(9.0, 17.5));
+            pb.line_to(p(12.0, 20.5));
+            pb.line_to(p(15.0, 17.5));
+            pb.move_to(p(6.5, 9.0));
+            pb.line_to(p(3.5, 12.0));
+            pb.line_to(p(6.5, 15.0));
+            pb.move_to(p(17.5, 9.0));
+            pb.line_to(p(20.5, 12.0));
+            pb.line_to(p(17.5, 15.0));
+        }
+        OverlayIcon::Ocr => {
+            push_circle(&mut pb, 10.5, 10.5, 5.6, 28);
+            pb.move_to(p(14.8, 14.8));
+            pb.line_to(p(20.5, 20.5));
+            pb.move_to(p(8.0, 10.5));
+            pb.line_to(p(13.0, 10.5));
+            pb.move_to(p(10.5, 8.0));
+            pb.line_to(p(10.5, 13.0));
+        }
+        OverlayIcon::Folder => {
+            pb.move_to(p(3.0, 7.0));
+            pb.line_to(p(9.2, 7.0));
+            pb.line_to(p(11.2, 9.2));
+            pb.line_to(p(21.0, 9.2));
+            pb.line_to(p(21.0, 19.0));
+            pb.line_to(p(3.0, 19.0));
+            pb.close();
+        }
+        OverlayIcon::Share => {
+            pb.move_to(p(5.0, 11.5));
+            pb.line_to(p(5.0, 20.0));
+            pb.line_to(p(18.5, 20.0));
+            pb.line_to(p(18.5, 11.5));
+            pb.move_to(p(11.5, 12.5));
+            pb.line_to(p(20.0, 4.0));
+            pb.move_to(p(13.5, 4.0));
+            pb.line_to(p(20.0, 4.0));
+            pb.line_to(p(20.0, 10.5));
+        }
     }
     if let Ok(path) = pb.build() {
         window.paint_path(path, color);
@@ -1494,28 +1600,28 @@ fn paint_icon(window: &mut Window, bounds: Bounds<Pixels>, icon: OverlayIcon, co
 }
 
 #[derive(Debug, Clone, Copy)]
-struct OverlayMetrics {
-    compact: bool,
-    button: f32,
-    gap: f32,
-    pad_x: f32,
-    pad_y: f32,
-    border: f32,
-    finalizer_h: f32,
-    size_w: f32,
-    accept_w: f32,
-    cancel_w: f32,
-    save_w: f32,
-    copy_w: f32,
-    record_w: f32,
-    options_h: f32,
-    option_step: f32,
-    option_value_w: f32,
-    swatch: f32,
+pub(crate) struct OverlayMetrics {
+    pub(crate) compact: bool,
+    pub(crate) button: f32,
+    pub(crate) gap: f32,
+    pub(crate) pad_x: f32,
+    pub(crate) pad_y: f32,
+    pub(crate) border: f32,
+    pub(crate) finalizer_h: f32,
+    pub(crate) size_w: f32,
+    pub(crate) accept_w: f32,
+    pub(crate) cancel_w: f32,
+    pub(crate) save_w: f32,
+    pub(crate) copy_w: f32,
+    pub(crate) record_w: f32,
+    pub(crate) options_h: f32,
+    pub(crate) option_step: f32,
+    pub(crate) option_value_w: f32,
+    pub(crate) swatch: f32,
 }
 
 impl OverlayMetrics {
-    fn new(compact: bool) -> Self {
+    pub(crate) fn new(compact: bool) -> Self {
         if compact {
             Self {
                 compact,
@@ -1559,15 +1665,15 @@ impl OverlayMetrics {
         }
     }
 
-    fn annotation_width(&self) -> f32 {
+    pub(crate) fn annotation_width(&self) -> f32 {
         13.0 * self.button + 1.0 + 13.0 * self.gap + 2.0 * self.pad_x + 2.0 * self.border
     }
 
-    fn annotation_height(&self) -> f32 {
+    pub(crate) fn annotation_height(&self) -> f32 {
         self.button + 2.0 * self.pad_y + 2.0 * self.border
     }
 
-    fn finalizer_width(&self, record_mode: bool) -> f32 {
+    pub(crate) fn finalizer_width(&self, record_mode: bool) -> f32 {
         if record_mode {
             self.size_w
                 + self.record_w
@@ -1587,7 +1693,7 @@ impl OverlayMetrics {
         }
     }
 
-    fn options_width(&self, kind: ToolOptions) -> f32 {
+    pub(crate) fn options_width(&self, kind: ToolOptions) -> f32 {
         match kind {
             ToolOptions::None => 0.0,
             ToolOptions::Stroke | ToolOptions::Text => {
@@ -2294,6 +2400,7 @@ impl RegionOverlay {
                 })
                 .into()
             })
+            .tooltip_show_delay(TOOLTIP_DELAY)
             .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
                 if enabled {
                     on_click(this, event, window, cx);
@@ -2336,6 +2443,7 @@ impl RegionOverlay {
                 })
                 .into()
             })
+            .tooltip_show_delay(TOOLTIP_DELAY)
             .on_click(cx.listener(on_click))
             .child(
                 canvas(
@@ -2380,6 +2488,7 @@ impl RegionOverlay {
                 })
                 .into()
             })
+            .tooltip_show_delay(TOOLTIP_DELAY)
             .on_click(cx.listener(on_click))
             .child(
                 div().w(px(icon_size)).h(px(icon_size)).child(
@@ -2427,6 +2536,7 @@ impl RegionOverlay {
                 })
                 .into()
             })
+            .tooltip_show_delay(TOOLTIP_DELAY)
             .on_click(cx.listener(move |this, _: &ClickEvent, _window, cx| {
                 this.select_color(index, cx);
             }))
@@ -2493,6 +2603,7 @@ impl RegionOverlay {
             .bg(breeze_toolbar_bg())
             .border_1()
             .border_color(breeze_toolbar_border())
+            .shadow_lg()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation());
         row = if metrics.compact {
@@ -3078,7 +3189,7 @@ impl Render for RegionOverlay {
             viewport_w,
             viewport_h,
             local_selection,
-            !dragging_create,
+            !state_dragging && self.annotation_drag.is_none(),
             editor_active,
             self.config.record_mode,
             options_kind,
@@ -3161,6 +3272,7 @@ impl Render for RegionOverlay {
                     .bg(breeze_toolbar_bg())
                     .border_1()
                     .border_color(breeze_toolbar_border())
+                    .shadow_md()
                     .text_xs()
                     .text_color(breeze_text())
                     .child(dims)
@@ -3183,6 +3295,7 @@ impl Render for RegionOverlay {
                 .bg(breeze_toolbar_bg())
                 .border_1()
                 .border_color(breeze_toolbar_border())
+                .shadow_lg()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation());
             if compact {
@@ -3249,6 +3362,7 @@ impl Render for RegionOverlay {
                 .bg(breeze_toolbar_bg())
                 .border_1()
                 .border_color(breeze_toolbar_border())
+                .shadow_lg()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation());
             bar = if compact {
@@ -3386,6 +3500,7 @@ impl Render for RegionOverlay {
                 .bg(breeze_toolbar_bg())
                 .border_1()
                 .border_color(breeze_toolbar_border())
+                .shadow_lg()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation());
             ann_row = if compact {

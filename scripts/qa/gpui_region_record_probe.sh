@@ -130,15 +130,23 @@ for _ in $(seq 1 100); do
 done
 grep -q "SPECRUST_REGION_RENDERED" "$log" || {
     echo "gpui_region_record_probe=failed(overlay)"; cat "$log"; exit 1; }
-sleep 0.4
-"$work/wl_fake_input" motion 66.6667 33.3333 sleep 150 down 272 sleep 150 \
-    motion 133.3333 73.3333 sleep 150 motion 200 113.3333 sleep 150 \
-    up 272 sleep 400 >/dev/null 2>&1
-for _ in $(seq 1 80); do
+sleep 0.6
+drag_select() {
+    "$work/wl_fake_input" motion 66.6667 33.3333 sleep 150 down 272 sleep 150 \
+        motion 133.3333 73.3333 sleep 150 motion 200 113.3333 sleep 150 \
+        up 272 sleep 400 >/dev/null 2>&1
+}
+drag_select
+for attempt in 1 2 3; do
+    for _ in $(seq 1 30); do
+        grep -q "SPECRUST_REGION_TOOLBAR visible=true.*mode=record" "$log" 2>/dev/null && break
+        sleep 0.1
+    done
     grep -q "SPECRUST_REGION_TOOLBAR visible=true.*mode=record" "$log" 2>/dev/null && break
-    sleep 0.1
+    if [ "$attempt" -lt 3 ]; then drag_select; fi
 done
-grep -q "SPECRUST_REGION_TOOLBAR visible=true.*viewport=320x200.*mode=record" "$log"
+grep -q "SPECRUST_REGION_TOOLBAR visible=true.*viewport=320x200.*mode=record" "$log" || {
+    echo "gpui_region_record_probe=failed(toolbar de gravação não apareceu)"; cat "$log"; exit 1; }
 sleep 0.2
 SPECRUST_CONFIG="$work/empty.rc" timeout 25 "$bin" --new-instance --background -f \
     -o "$work/overlay.png" > "$work/overlay.log" 2>&1

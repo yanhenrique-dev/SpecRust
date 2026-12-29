@@ -362,7 +362,8 @@ for y in range(0, height, 2):
         s = lum(overlay, x, y)
         if 115 <= x <= 285 and 65 <= y <= 155:
             inside.append(s / b)
-        if x < 85 or x > 315 or y < 35 or y > 185:
+        # Fora da seleção, ignorando a faixa das barras flutuantes (y 168..262).
+        if (x < 85 or x > 315 or y < 35 or y > 185) and (y < 168 or y > 262):
             outside.append(s / b)
 if len(inside) < 100 or len(outside) < 100:
     raise SystemExit(f"gpui_region_probe=failed(amostras inside={len(inside)} outside={len(outside)})")

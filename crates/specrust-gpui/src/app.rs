@@ -1,4 +1,6 @@
 //! UI GPUI 0.3 do app SpecRust.
+#![allow(clippy::too_many_arguments)]
+
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
@@ -10,7 +12,7 @@ use gpui::{
     AnyWindowHandle, App, AppContext, Bounds, ClickEvent, Context, FontWeight, ImageSource,
     IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ObjectFit, PathBuilder,
     Pixels, Point, Render, RenderImage, Styled, StyledImage, Window, WindowBounds, WindowOptions,
-    canvas, div, img, point, prelude::*, px, quad, rgb, size,
+    canvas, div, img, point, prelude::*, px, quad, rgb, rgba, size,
 };
 use gpui_platform::application;
 use ksni::blocking::TrayMethods as _;
@@ -22,7 +24,7 @@ use specrust_ipc::{
     format_key_sequence_list, parse_key_sequence_list,
 };
 
-use crate::annotate::{self, DEFAULT_STROKE_COLOR, DEFAULT_STROKE_WIDTH, ShapeTool};
+use crate::annotate::{self, ShapeTool};
 use crate::capture::{self, CaptureFrame, RuntimePlatform, grab_mode_for_capture_mode};
 use crate::config as app_config;
 use crate::export;
@@ -100,20 +102,37 @@ enum EditorTool {
 }
 
 impl EditorTool {
-    const ALL: [EditorTool; 12] = [
+    const VIEWER_ORDER: [EditorTool; 12] = [
         EditorTool::None,
         EditorTool::Crop,
-        EditorTool::Rectangle,
-        EditorTool::Ellipse,
+        EditorTool::Freehand,
+        EditorTool::Highlighter,
         EditorTool::Line,
         EditorTool::Arrow,
-        EditorTool::Highlighter,
-        EditorTool::Freehand,
-        EditorTool::Blur,
+        EditorTool::Rectangle,
+        EditorTool::Ellipse,
         EditorTool::Pixelate,
+        EditorTool::Blur,
         EditorTool::Text,
         EditorTool::Number,
     ];
+
+    fn icon(self) -> region::OverlayIcon {
+        match self {
+            EditorTool::None => region::OverlayIcon::Move,
+            EditorTool::Crop => region::OverlayIcon::Crop,
+            EditorTool::Rectangle => region::OverlayIcon::Rectangle,
+            EditorTool::Ellipse => region::OverlayIcon::Ellipse,
+            EditorTool::Line => region::OverlayIcon::Line,
+            EditorTool::Arrow => region::OverlayIcon::Arrow,
+            EditorTool::Highlighter => region::OverlayIcon::Highlighter,
+            EditorTool::Freehand => region::OverlayIcon::Freehand,
+            EditorTool::Blur => region::OverlayIcon::Blur,
+            EditorTool::Pixelate => region::OverlayIcon::Pixelate,
+            EditorTool::Text => region::OverlayIcon::Text,
+            EditorTool::Number => region::OverlayIcon::Number,
+        }
+    }
 
     fn label(self) -> &'static str {
         match self {
@@ -315,6 +334,10 @@ pub struct SpecRustApp {
     ocr_text: Option<String>,
     ocr_running: bool,
     editor_tool: EditorTool,
+    editor_color_index: usize,
+    editor_stroke_width: u32,
+    editor_strength: u32,
+    history_redo: Vec<DisplayedImage>,
     drag_start: Option<(f64, f64)>,
     drag_current: Option<(f64, f64)>,
     drag_points: Vec<(f64, f64)>,
@@ -607,6 +630,10 @@ impl SpecRustApp {
             ocr_text: None,
             ocr_running: false,
             editor_tool: EditorTool::None,
+            editor_color_index: 0,
+            editor_stroke_width: region::STROKE_WIDTH_DEFAULT,
+            editor_strength: region::STRENGTH_DEFAULT,
+            history_redo: Vec::new(),
             drag_start: None,
             drag_current: None,
             drag_points: Vec::new(),
@@ -749,6 +776,7 @@ impl SpecRustApp {
                     self.page = Page::Viewer;
                     self.ocr_text = None;
                     self.history.clear();
+                    self.history_redo.clear();
                     self.editor_tool = EditorTool::None;
                     self.error = None;
                     self.current_image_path = Some(path.to_path_buf());
@@ -1029,6 +1057,7 @@ impl SpecRustApp {
                 self.ocr_text = None;
                 self.ocr_running = false;
                 self.history.clear();
+                self.history_redo.clear();
                 self.drag_start = None;
                 self.drag_current = None;
                 self.drag_points.clear();
@@ -1342,6 +1371,7 @@ impl SpecRustApp {
                 self.ocr_text = None;
                 self.ocr_running = false;
                 self.history.clear();
+                self.history_redo.clear();
                 self.drag_start = None;
                 self.drag_current = None;
                 self.drag_points.clear();
@@ -1773,6 +1803,7 @@ impl SpecRustApp {
         self.drag_current = None;
         self.drag_points.clear();
         self.history.clear();
+        self.history_redo.clear();
         self.record_region_pending = false;
         self.record_region_output = None;
         self.current_image_path = None;
@@ -2145,6 +2176,12 @@ impl SpecRustApp {
 
     fn on_editor_undo(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
         if let Some(previous) = self.history.pop() {
+            if let Some(current) = self.image.take() {
+                self.history_redo.push(current);
+                if self.history_redo.len() > 20 {
+                    self.history_redo.remove(0);
+                }
+            }
             self.image = Some(previous);
             self.ocr_text = None;
             self.error = None;
@@ -2158,6 +2195,78 @@ impl SpecRustApp {
         cx.notify();
     }
 
+    fn on_editor_redo(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(next) = self.history_redo.pop() {
+            if let Some(current) = self.image.take() {
+                self.history.push(current);
+                if self.history.len() > 20 {
+                    self.history.remove(0);
+                }
+            }
+            self.image = Some(next);
+            self.ocr_text = None;
+            self.error = None;
+            self.status = Some("Alteração refeita".to_string());
+        } else {
+            self.status = Some("Nada para refazer".to_string());
+        }
+        self.drag_start = None;
+        self.drag_current = None;
+        self.drag_points.clear();
+        cx.notify();
+    }
+
+    fn editor_color(&self, alpha: u8) -> [u8; 4] {
+        let index = self
+            .editor_color_index
+            .min(region::TOOL_COLORS.len().saturating_sub(1));
+        region::color_rgba(region::TOOL_COLORS[index], alpha)
+    }
+
+    fn editor_tool_options(&self) -> region::ToolOptions {
+        match self.editor_tool {
+            EditorTool::None | EditorTool::Crop => region::ToolOptions::None,
+            EditorTool::Rectangle
+            | EditorTool::Ellipse
+            | EditorTool::Line
+            | EditorTool::Arrow
+            | EditorTool::Highlighter
+            | EditorTool::Freehand => region::ToolOptions::Stroke,
+            EditorTool::Blur | EditorTool::Pixelate => region::ToolOptions::Effect,
+            EditorTool::Text => region::ToolOptions::Text,
+            EditorTool::Number => region::ToolOptions::Number,
+        }
+    }
+
+    fn editor_adjust_stroke(&mut self, delta: i32, cx: &mut Context<Self>) {
+        let current = self.editor_stroke_width as i32;
+        self.editor_stroke_width = (current + delta).clamp(
+            region::STROKE_WIDTH_MIN as i32,
+            region::STROKE_WIDTH_MAX as i32,
+        ) as u32;
+        cx.notify();
+    }
+
+    fn editor_adjust_strength(&mut self, delta: i32, cx: &mut Context<Self>) {
+        let current = self.editor_strength as i32;
+        self.editor_strength = (current + delta)
+            .clamp(region::STRENGTH_MIN as i32, region::STRENGTH_MAX as i32)
+            as u32;
+        cx.notify();
+    }
+
+    fn editor_adjust_marker(&mut self, delta: i32, cx: &mut Context<Self>) {
+        let current = self.next_marker.clamp(1, 999) as i32;
+        self.next_marker =
+            (current + delta).clamp(region::MARKER_MIN as i32, region::MARKER_MAX as i32) as u32;
+        cx.notify();
+    }
+
+    fn editor_select_color(&mut self, index: usize, cx: &mut Context<Self>) {
+        self.editor_color_index = index.min(region::TOOL_COLORS.len().saturating_sub(1));
+        cx.notify();
+    }
+
     fn push_history(&mut self) {
         if let Some(image) = self.image.as_ref() {
             self.history.push(image.clone());
@@ -2165,6 +2274,7 @@ impl SpecRustApp {
                 self.history.remove(0);
             }
         }
+        self.history_redo.clear();
     }
 
     fn on_stage_mouse_down(
@@ -2275,15 +2385,9 @@ impl SpecRustApp {
         }) else {
             return;
         };
-        match annotate::draw_text(
-            &mut rgba,
-            width,
-            height,
-            point,
-            text,
-            DEFAULT_STROKE_COLOR,
-            annotate::DEFAULT_TEXT_SIZE,
-        ) {
+        let color = self.editor_color(255);
+        let font_size = region::tool_text_size(self.editor_stroke_width as f64);
+        match annotate::draw_text(&mut rgba, width, height, point, text, color, font_size) {
             Ok(()) => match render_image_from_rgba(width, height, &rgba) {
                 Ok(render) => {
                     self.push_history();
@@ -2325,7 +2429,7 @@ impl SpecRustApp {
             height,
             point,
             number,
-            DEFAULT_STROKE_WIDTH,
+            self.editor_stroke_width as f64,
         ) {
             Ok(()) => match render_image_from_rgba(width, height, &rgba) {
                 Ok(render) => {
@@ -2386,8 +2490,8 @@ impl SpecRustApp {
                 width,
                 height,
                 &points,
-                DEFAULT_STROKE_COLOR,
-                DEFAULT_STROKE_WIDTH,
+                self.editor_color(255),
+                self.editor_stroke_width as f64,
             );
             match render_image_from_rgba(width, height, &rgba) {
                 Ok(render) => {
@@ -2464,14 +2568,28 @@ impl SpecRustApp {
             return;
         };
         let mut rgba = current_rgba;
-        annotate::apply_shape(
+        let alpha = if tool == EditorTool::Highlighter {
+            120
+        } else {
+            255
+        };
+        let stroke = self.editor_stroke_width as f64
+            * if tool == EditorTool::Highlighter {
+                4.0
+            } else {
+                1.0
+            };
+        annotate::apply_shape_styled_with_effect(
             &mut rgba,
             width,
             height,
             shape,
             start,
             end,
-            DEFAULT_STROKE_WIDTH,
+            self.editor_color(alpha),
+            stroke,
+            self.editor_strength + 3,
+            self.editor_strength * 2 + 2,
         );
         match render_image_from_rgba(width, height, &rgba) {
             Ok(render) => {
@@ -2654,9 +2772,9 @@ impl SpecRustApp {
                             .px_3()
                             .py_1()
                             .rounded_md()
-                            .bg(rgb(0x2563eb))
+                            .bg(rgb(0x1f7ea8))
                             .cursor_pointer()
-                            .hover(|style| style.bg(rgb(0x1d4ed8)))
+                            .hover(|style| style.bg(rgb(0x1a6b8f)))
                             .on_click(cx.listener(Self::on_copy_ocr))
                             .child("Copiar texto"),
                     )
@@ -2666,9 +2784,9 @@ impl SpecRustApp {
                             .px_3()
                             .py_1()
                             .rounded_md()
-                            .bg(rgb(0x2a2f38))
+                            .bg(rgb(0x292c30))
                             .cursor_pointer()
-                            .hover(|style| style.bg(rgb(0x3a414d)))
+                            .hover(|style| style.bg(rgb(0x363b40)))
                             .on_click(cx.listener(Self::on_open_ocr_text))
                             .child("Abrir em editor"),
                     )
@@ -2678,9 +2796,9 @@ impl SpecRustApp {
                             .px_3()
                             .py_1()
                             .rounded_md()
-                            .bg(rgb(0x2a2f38))
+                            .bg(rgb(0x292c30))
                             .cursor_pointer()
-                            .hover(|style| style.bg(rgb(0x3a414d)))
+                            .hover(|style| style.bg(rgb(0x363b40)))
                             .on_click(cx.listener(Self::on_close_ocr))
                             .child("Fechar"),
                     ),
@@ -2699,9 +2817,9 @@ impl SpecRustApp {
             .flex_col()
             .gap_2()
             .p_3()
-            .bg(rgb(0x171a20))
+            .bg(rgb(0x202326))
             .border_t_1()
-            .border_color(rgb(0x2b2f36))
+            .border_color(rgb(0x3a3f45))
             .child(header)
             .child(
                 div()
@@ -2709,7 +2827,7 @@ impl SpecRustApp {
                     .flex_1()
                     .overflow_y_scroll()
                     .text_sm()
-                    .text_color(rgb(0xd7dae0))
+                    .text_color(rgb(0xfcfcfc))
                     .child(body_text),
             )
     }
@@ -2871,167 +2989,652 @@ impl SpecRustApp {
         self.request_quit(cx);
     }
 
+    fn app_icon_button(
+        id: String,
+        icon: region::OverlayIcon,
+        tooltip: &'static str,
+        size: f32,
+        checked: bool,
+        enabled: bool,
+        cx: &mut Context<Self>,
+        on_click: impl Fn(&mut Self, &ClickEvent, &mut Window, &mut Context<Self>) + 'static,
+    ) -> impl IntoElement + 'static {
+        let icon_color = if enabled {
+            region::breeze_text()
+        } else {
+            region::breeze_disabled_text()
+        };
+        div()
+            .id(id)
+            .flex()
+            .items_center()
+            .justify_center()
+            .w(px(size))
+            .h(px(size))
+            .rounded_md()
+            .bg(if checked {
+                rgb(region::BREEZE_HIGHLIGHT)
+            } else {
+                rgba(0x00000000)
+            })
+            .when(enabled, |style| style.cursor_pointer())
+            .hover(move |style| {
+                if checked {
+                    style.bg(rgb(0x2d9bd4))
+                } else {
+                    style.bg(region::breeze_hover_bg())
+                }
+            })
+            .tooltip(move |_, cx| {
+                cx.new(|_| region::OverlayTooltip {
+                    text: tooltip.to_string(),
+                })
+                .into()
+            })
+            .tooltip_show_delay(region::TOOLTIP_DELAY)
+            .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
+                if enabled {
+                    on_click(this, event, window, cx);
+                }
+            }))
+            .child(
+                canvas(
+                    |_, _, _| {},
+                    move |bounds, _, window, _| {
+                        region::paint_icon(window, bounds, icon, icon_color)
+                    },
+                )
+                .size_full(),
+            )
+    }
+
+    fn app_color_swatch(
+        index: usize,
+        selected: bool,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + 'static {
+        div()
+            .id(format!("editor-color-{index}"))
+            .flex()
+            .items_center()
+            .justify_center()
+            .w(px(20.0))
+            .h(px(20.0))
+            .rounded_full()
+            .border_1()
+            .border_color(if selected {
+                rgb(0xfcfcfc)
+            } else {
+                rgba(0x00000000)
+            })
+            .cursor_pointer()
+            .hover(|style| style.bg(region::breeze_hover_bg()))
+            .tooltip(move |_, cx| {
+                cx.new(|_| region::OverlayTooltip {
+                    text: format!("Cor: {}", region::TOOL_COLOR_NAMES[index]),
+                })
+                .into()
+            })
+            .tooltip_show_delay(region::TOOLTIP_DELAY)
+            .on_click(cx.listener(move |this, _: &ClickEvent, _window, cx| {
+                this.editor_select_color(index, cx);
+            }))
+            .child(
+                div()
+                    .w(px(16.0))
+                    .h(px(16.0))
+                    .rounded_full()
+                    .bg(rgb(region::TOOL_COLORS[index]))
+                    .border_1()
+                    .border_color(rgba(0xfcfcfc4d)),
+            )
+    }
+
+    fn viewer_sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement + 'static {
+        let mut buttons: Vec<gpui::AnyElement> = Vec::new();
+        buttons.push(
+            Self::app_icon_button(
+                "editor-undo".to_string(),
+                region::OverlayIcon::Undo,
+                "Desfazer",
+                28.0,
+                false,
+                !self.history.is_empty(),
+                cx,
+                Self::on_editor_undo,
+            )
+            .into_any_element(),
+        );
+        buttons.push(
+            Self::app_icon_button(
+                "editor-redo".to_string(),
+                region::OverlayIcon::Redo,
+                "Refazer",
+                28.0,
+                false,
+                !self.history_redo.is_empty(),
+                cx,
+                Self::on_editor_redo,
+            )
+            .into_any_element(),
+        );
+        buttons.push(
+            div()
+                .w(px(20.0))
+                .h(px(1.0))
+                .my_0p5()
+                .bg(region::breeze_toolbar_border())
+                .into_any_element(),
+        );
+        for tool in EditorTool::VIEWER_ORDER {
+            let checked = self.editor_tool == tool;
+            buttons.push(
+                Self::app_icon_button(
+                    tool.id().to_string(),
+                    tool.icon(),
+                    tool.label(),
+                    28.0,
+                    checked,
+                    true,
+                    cx,
+                    move |this, event: &ClickEvent, window, cx| {
+                        this.on_editor_tool_click(tool, event, window, cx);
+                    },
+                )
+                .into_any_element(),
+            );
+        }
+        div()
+            .flex()
+            .flex_col()
+            .items_center()
+            .gap_0p5()
+            .px_1()
+            .py_2()
+            .bg(rgb(0x292c30))
+            .border_r_1()
+            .border_color(region::breeze_toolbar_border())
+            .children(buttons)
+    }
+
+    fn viewer_options_footer(&self, cx: &mut Context<Self>) -> impl IntoElement + 'static {
+        let kind = self.editor_tool_options();
+        let stroke_width = self.editor_stroke_width;
+        let strength = self.editor_strength;
+        let marker = self
+            .next_marker
+            .clamp(region::MARKER_MIN, region::MARKER_MAX);
+        let (label, value, is_stroke, can_dec, can_inc) = match kind {
+            region::ToolOptions::Stroke => (
+                "Traço:",
+                format!("{stroke_width} px"),
+                true,
+                stroke_width > region::STROKE_WIDTH_MIN,
+                stroke_width < region::STROKE_WIDTH_MAX,
+            ),
+            region::ToolOptions::Text => (
+                "Tamanho:",
+                format!("{:.0} px", region::tool_text_size(stroke_width as f64)),
+                true,
+                stroke_width > region::STROKE_WIDTH_MIN,
+                stroke_width < region::STROKE_WIDTH_MAX,
+            ),
+            region::ToolOptions::Effect => (
+                "Força:",
+                strength.to_string(),
+                false,
+                strength > region::STRENGTH_MIN,
+                strength < region::STRENGTH_MAX,
+            ),
+            region::ToolOptions::Number => (
+                "Número:",
+                marker.to_string(),
+                false,
+                marker > region::MARKER_MIN,
+                marker < region::MARKER_MAX,
+            ),
+            region::ToolOptions::None => ("", String::new(), false, false, false),
+        };
+        let mut row = div()
+            .w_full()
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap_2()
+            .px_4()
+            .py_1()
+            .bg(rgb(0x292c30))
+            .border_t_1()
+            .border_color(region::breeze_toolbar_border())
+            .child(
+                div()
+                    .text_sm()
+                    .text_color(region::breeze_muted_text())
+                    .child(label),
+            )
+            .child(Self::app_icon_button(
+                "viewer-option-minus".to_string(),
+                region::OverlayIcon::Minus,
+                "Diminuir",
+                22.0,
+                false,
+                can_dec,
+                cx,
+                move |this, _, _, cx| {
+                    if can_dec {
+                        match kind {
+                            region::ToolOptions::Stroke | region::ToolOptions::Text => {
+                                this.editor_adjust_stroke(-1, cx)
+                            }
+                            region::ToolOptions::Effect => this.editor_adjust_strength(-1, cx),
+                            region::ToolOptions::Number => this.editor_adjust_marker(-1, cx),
+                            region::ToolOptions::None => {}
+                        }
+                    }
+                },
+            ))
+            .child(
+                div()
+                    .w(px(48.0))
+                    .flex()
+                    .justify_center()
+                    .text_sm()
+                    .text_color(region::breeze_text())
+                    .child(value),
+            )
+            .child(Self::app_icon_button(
+                "viewer-option-plus".to_string(),
+                region::OverlayIcon::Plus,
+                "Aumentar",
+                22.0,
+                false,
+                can_inc,
+                cx,
+                move |this, _, _, cx| {
+                    if can_inc {
+                        match kind {
+                            region::ToolOptions::Stroke | region::ToolOptions::Text => {
+                                this.editor_adjust_stroke(1, cx)
+                            }
+                            region::ToolOptions::Effect => this.editor_adjust_strength(1, cx),
+                            region::ToolOptions::Number => this.editor_adjust_marker(1, cx),
+                            region::ToolOptions::None => {}
+                        }
+                    }
+                },
+            ));
+        if is_stroke {
+            let mut swatches = Vec::with_capacity(region::TOOL_COLORS.len());
+            for index in 0..region::TOOL_COLORS.len() {
+                swatches.push(
+                    Self::app_color_swatch(index, self.editor_color_index == index, cx)
+                        .into_any_element(),
+                );
+            }
+            row = row
+                .child(
+                    div()
+                        .w(px(1.0))
+                        .h(px(16.0))
+                        .bg(region::breeze_toolbar_border()),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_row()
+                        .items_center()
+                        .gap_1()
+                        .children(swatches),
+                );
+        }
+        row
+    }
+
+    fn launch_card(
+        id: &'static str,
+        icon: region::OverlayIcon,
+        title: String,
+        subtitle: String,
+        accent: bool,
+        danger: bool,
+        cx: &mut Context<Self>,
+        on_click: impl Fn(&mut Self, &ClickEvent, &mut Window, &mut Context<Self>) + 'static,
+    ) -> impl IntoElement + 'static {
+        let record_icon = icon == region::OverlayIcon::Record;
+        let icon_color = if danger || record_icon {
+            rgb(region::BREEZE_RECORD)
+        } else if accent {
+            rgb(region::BREEZE_HIGHLIGHT)
+        } else {
+            region::breeze_text()
+        };
+        let icon_bg = if danger || record_icon {
+            rgba(0xda445333)
+        } else if accent {
+            rgba(0x3daee926)
+        } else {
+            rgba(0xfcfcfc14)
+        };
+        div()
+            .id(id)
+            .w(px(236.0))
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap_3()
+            .p_3()
+            .rounded_lg()
+            .bg(if danger {
+                rgba(0xda445326)
+            } else {
+                rgb(0x292c30)
+            })
+            .border_1()
+            .border_color(if danger {
+                rgba(0xda445399)
+            } else if accent {
+                rgba(0x3daee999)
+            } else {
+                region::breeze_toolbar_border()
+            })
+            .cursor_pointer()
+            .hover(move |style| {
+                style.bg(if danger {
+                    rgba(0xda44533d)
+                } else {
+                    rgb(0x32363b)
+                })
+            })
+            .on_click(cx.listener(on_click))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .w(px(38.0))
+                    .h(px(38.0))
+                    .rounded_full()
+                    .bg(icon_bg)
+                    .child(
+                        canvas(
+                            |_, _, _| {},
+                            move |bounds, _, window, _| {
+                                region::paint_icon(window, bounds, icon, icon_color)
+                            },
+                        )
+                        .size_full(),
+                    ),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_0p5()
+                    .flex_1()
+                    .min_w_0()
+                    .child(
+                        div()
+                            .text_sm()
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(if danger {
+                                rgb(0xf2b8bd)
+                            } else {
+                                region::breeze_text()
+                            })
+                            .child(title),
+                    )
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(region::breeze_muted_text())
+                            .child(subtitle),
+                    ),
+            )
+    }
+
+    fn launch_text_button(
+        id: &'static str,
+        icon: region::OverlayIcon,
+        label: &'static str,
+        cx: &mut Context<Self>,
+        on_click: impl Fn(&mut Self, &ClickEvent, &mut Window, &mut Context<Self>) + 'static,
+    ) -> impl IntoElement + 'static {
+        div()
+            .id(id)
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap_2()
+            .px_3()
+            .py_1p5()
+            .rounded_md()
+            .bg(rgba(0x00000000))
+            .cursor_pointer()
+            .hover(|style| style.bg(region::breeze_hover_bg()))
+            .on_click(cx.listener(on_click))
+            .child(
+                div().w(px(18.0)).h(px(18.0)).child(
+                    canvas(
+                        |_, _, _| {},
+                        move |bounds, _, window, _| {
+                            region::paint_icon(window, bounds, icon, region::breeze_text())
+                        },
+                    )
+                    .size_full(),
+                ),
+            )
+            .child(
+                div()
+                    .text_sm()
+                    .text_color(region::breeze_text())
+                    .child(label),
+            )
+    }
+
     fn launch_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let backend = self
             .platform
             .kwin_backend
             .map(|backend| format!("KWin {backend}"))
             .unwrap_or_else(|| self.platform.platform.class_name().to_string());
+        let platform_label = if self.platform.is_wayland {
+            "Wayland"
+        } else if self.platform.is_x11 {
+            "X11"
+        } else {
+            "Captura"
+        };
         let mode = self.settings.gui.capture_mode;
         let mode_label = capture_mode_label(mode);
+        let recording = self.recording.is_some();
+        let record_title = if recording {
+            "Parar gravação".to_string()
+        } else if self.recording_finalizing {
+            "Finalizando…".to_string()
+        } else {
+            "Gravar tela".to_string()
+        };
+        let record_subtitle = if recording {
+            "Finalizar e salvar o vídeo".to_string()
+        } else {
+            "Tela + áudio do sistema".to_string()
+        };
         div()
             .size_full()
             .flex()
             .flex_col()
             .items_center()
             .justify_center()
-            .gap_4()
+            .gap_5()
             .p_6()
             .child(
                 div()
-                    .text_2xl()
-                    .font_weight(FontWeight::BOLD)
-                    .child("SpecRust"),
-            )
-            .child(
-                div()
-                    .text_sm()
-                    .text_color(rgb(0x9aa0a6))
-                    .child(i18n::tr("Screenshot and screen recording utility")),
-            )
-            .child(div().text_xs().text_color(rgb(0x8ab4f8)).child(format!(
-                "backend={} wayland={} x11={} modo={}",
-                backend, self.platform.is_wayland, self.platform.is_x11, mode_label
-            )))
-            .child(
-                div()
                     .flex()
-                    .flex_row()
-                    .gap_3()
+                    .flex_col()
+                    .items_center()
+                    .gap_1()
                     .child(
                         div()
-                            .id("launch-capture")
-                            .px_4()
-                            .py_2()
-                            .rounded_md()
-                            .bg(rgb(0x2563eb))
-                            .text_color(rgb(0xffffff))
-                            .cursor_pointer()
-                            .hover(|style| style.bg(rgb(0x1d4ed8)))
-                            .on_click(cx.listener(Self::on_capture))
-                            .child(i18n::tr("Take a new Screenshot")),
+                            .text_2xl()
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(region::breeze_text())
+                            .child("SpecRust"),
                     )
                     .child(
                         div()
-                            .id("launch-fullscreen")
-                            .px_4()
-                            .py_2()
-                            .rounded_md()
-                            .bg(rgb(0x2a2f38))
-                            .text_color(rgb(0xe8eaed))
-                            .cursor_pointer()
-                            .hover(|style| style.bg(rgb(0x3a414d)))
-                            .on_click(cx.listener(Self::on_capture_fullscreen))
-                            .child("Tela inteira"),
+                            .text_sm()
+                            .text_color(region::breeze_muted_text())
+                            .child("Captura de tela e gravação para KDE Plasma"),
+                    )
+                    .child(
+                        div()
+                            .mt_1()
+                            .flex()
+                            .flex_row()
+                            .items_center()
+                            .gap_2()
+                            .text_xs()
+                            .text_color(region::breeze_muted_text())
+                            .child(
+                                div()
+                                    .w(px(6.0))
+                                    .h(px(6.0))
+                                    .rounded_full()
+                                    .bg(rgb(region::BREEZE_HIGHLIGHT)),
+                            )
+                            .child(format!("{backend} • {platform_label} • modo: {mode_label}")),
                     ),
             )
             .child(
                 div()
+                    .w(px(760.0))
+                    .max_w_full()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(
+                        div()
+                            .text_xs()
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(region::breeze_muted_text())
+                            .child("CAPTURAR"),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_row()
+                            .flex_wrap()
+                            .gap_3()
+                            .justify_center()
+                            .child(Self::launch_card(
+                                "launch-region",
+                                region::OverlayIcon::Crop,
+                                "Região retangular".to_string(),
+                                "Selecione e edite a área".to_string(),
+                                true,
+                                false,
+                                cx,
+                                Self::on_capture_region,
+                            ))
+                            .child(Self::launch_card(
+                                "launch-fullscreen",
+                                region::OverlayIcon::Monitor,
+                                "Tela inteira".to_string(),
+                                "Capturar todo o workspace".to_string(),
+                                false,
+                                false,
+                                cx,
+                                Self::on_capture_fullscreen,
+                            ))
+                            .child(Self::launch_card(
+                                "launch-capture",
+                                region::OverlayIcon::Camera,
+                                "Capturar".to_string(),
+                                format!("Modo atual: {mode_label}"),
+                                false,
+                                false,
+                                cx,
+                                Self::on_capture,
+                            )),
+                    )
+                    .child(
+                        div()
+                            .mt_2()
+                            .text_xs()
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(region::breeze_muted_text())
+                            .child("GRAVAR"),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_row()
+                            .flex_wrap()
+                            .gap_3()
+                            .justify_center()
+                            .child(Self::launch_card(
+                                "launch-record",
+                                region::OverlayIcon::Record,
+                                record_title,
+                                record_subtitle,
+                                false,
+                                recording,
+                                cx,
+                                Self::on_toggle_recording,
+                            ))
+                            .child(Self::launch_card(
+                                "launch-record-region",
+                                region::OverlayIcon::Crop,
+                                "Gravar região".to_string(),
+                                "Só a área selecionada".to_string(),
+                                false,
+                                false,
+                                cx,
+                                Self::on_record_region,
+                            ))
+                            .child(Self::launch_card(
+                                "launch-record-window",
+                                region::OverlayIcon::Window,
+                                "Gravar janela".to_string(),
+                                "Janela do KWin".to_string(),
+                                false,
+                                false,
+                                cx,
+                                Self::on_record_window,
+                            )),
+                    ),
+            )
+            .child(
+                div()
+                    .mt_1()
                     .flex()
                     .flex_row()
-                    .gap_3()
-                    .child(
-                        div()
-                            .id("launch-region")
-                            .px_4()
-                            .py_2()
-                            .rounded_md()
-                            .bg(rgb(0x2a2f38))
-                            .cursor_pointer()
-                            .hover(|style| style.bg(rgb(0x3a414d)))
-                            .on_click(cx.listener(Self::on_capture_region))
-                            .child("Região retangular"),
-                    )
-                    .child(
-                        div()
-                            .id("launch-record")
-                            .px_4()
-                            .py_2()
-                            .rounded_md()
-                            .bg(if self.recording.is_some() {
-                                rgb(0x991b1b)
-                            } else {
-                                rgb(0x2a2f38)
-                            })
-                            .text_color(rgb(0xe8eaed))
-                            .cursor_pointer()
-                            .hover(|style| style.bg(rgb(0x3a414d)))
-                            .on_click(cx.listener(Self::on_toggle_recording))
-                            .child(if self.recording.is_some() {
-                                "Parar gravação"
-                            } else if self.recording_finalizing {
-                                "Finalizando…"
-                            } else {
-                                "Gravar tela"
-                            }),
-                    )
-                    .child(
-                        div()
-                            .id("launch-record-region")
-                            .px_4()
-                            .py_2()
-                            .rounded_md()
-                            .bg(rgb(0x2a2f38))
-                            .text_color(rgb(0xe8eaed))
-                            .cursor_pointer()
-                            .hover(|style| style.bg(rgb(0x3a414d)))
-                            .on_click(cx.listener(Self::on_record_region))
-                            .child("Gravar região"),
-                    )
-                    .child(
-                        div()
-                            .id("launch-record-window")
-                            .px_4()
-                            .py_2()
-                            .rounded_md()
-                            .bg(rgb(0x2a2f38))
-                            .text_color(rgb(0xe8eaed))
-                            .cursor_pointer()
-                            .hover(|style| style.bg(rgb(0x3a414d)))
-                            .on_click(cx.listener(Self::on_record_window))
-                            .child("Gravar janela"),
-                    )
-                    .child(
-                        div()
-                            .id("launch-settings")
-                            .px_4()
-                            .py_2()
-                            .rounded_md()
-                            .bg(rgb(0x2a2f38))
-                            .cursor_pointer()
-                            .hover(|style| style.bg(rgb(0x3a414d)))
-                            .on_click(cx.listener(Self::on_open_settings))
-                            .child(i18n::tr("Configure SpecRust…")),
-                    )
-                    .child(
-                        div()
-                            .id("launch-quit")
-                            .px_4()
-                            .py_2()
-                            .rounded_md()
-                            .bg(rgb(0x2a2f38))
-                            .cursor_pointer()
-                            .hover(|style| style.bg(rgb(0x3a414d)))
-                            .on_click(cx.listener(Self::on_quit))
-                            .child(i18n::tr("Quit")),
-                    ),
+                    .items_center()
+                    .gap_2()
+                    .child(Self::launch_text_button(
+                        "launch-settings",
+                        region::OverlayIcon::Settings,
+                        "Configurações",
+                        cx,
+                        Self::on_open_settings,
+                    ))
+                    .child(Self::launch_text_button(
+                        "launch-quit",
+                        region::OverlayIcon::Cancel,
+                        "Sair",
+                        cx,
+                        Self::on_quit,
+                    )),
             )
     }
 
     fn viewer_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let image = self.image.as_ref();
-        let info = image
-            .map(|image| format!("{} • {}×{} px", image.title, image.width, image.height))
+        let info_title = image
+            .map(|image| image.title.clone())
+            .unwrap_or_else(|| "Visualizador".to_string());
+        let info_dims = image
+            .map(|image| format!("{} × {} px", image.width, image.height))
             .unwrap_or_default();
         let image_width = image.map(|image| image.width).unwrap_or(0);
         let image_height = image.map(|image| image.height).unwrap_or(0);
@@ -3058,11 +3661,12 @@ impl SpecRustApp {
             .id("image-stage")
             .relative()
             .flex_1()
+            .min_h_0()
             .w_full()
             .flex()
             .items_center()
             .justify_center()
-            .bg(rgb(0x0c0e12))
+            .bg(rgb(0x1b1e20))
             .overflow_hidden()
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_stage_mouse_down))
             .on_mouse_move(cx.listener(Self::on_stage_mouse_move))
@@ -3091,7 +3695,7 @@ impl SpecRustApp {
                                     }
                                 }
                                 if let Ok(path) = builder.build() {
-                                    window.paint_path(path, rgb(0x60a5fa));
+                                    window.paint_path(path, rgb(region::BREEZE_HIGHLIGHT));
                                 }
                             }
                         } else if let (Some(start), Some(current)) = (drag_start, drag_current) {
@@ -3105,9 +3709,9 @@ impl SpecRustApp {
                                 window.paint_quad(quad(
                                     Bounds::new(point(left, top), size(width, height)),
                                     px(0.0),
-                                    gpui::rgba(0x2563eb40),
+                                    rgba(0x3daee940),
                                     px(2.0),
-                                    gpui::rgb(0x60a5fa),
+                                    rgb(region::BREEZE_HIGHLIGHT),
                                     gpui::BorderStyle::Solid,
                                 ));
                             }
@@ -3119,156 +3723,163 @@ impl SpecRustApp {
                 .left(px(0.0))
                 .size_full(),
             );
-        let editor_toolbar = div()
+        let toolbar = div()
             .w_full()
             .flex()
             .flex_row()
             .items_center()
-            .flex_wrap()
-            .gap_2()
-            .px_4()
+            .justify_between()
+            .px_3()
             .py_2()
-            .bg(rgb(0x15181d))
+            .bg(rgb(0x292c30))
             .border_b_1()
-            .border_color(rgb(0x2b2f36))
-            .child(div().text_xs().text_color(rgb(0x9aa0a6)).child("Editar:"))
-            .children(EditorTool::ALL.into_iter().map(|tool| {
-                let selected = self.editor_tool == tool;
-                div()
-                    .id(tool.id())
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .bg(if selected {
-                        rgb(0x2563eb)
-                    } else {
-                        rgb(0x232832)
-                    })
-                    .text_xs()
-                    .cursor_pointer()
-                    .hover(|style| style.bg(rgb(0x334155)))
-                    .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
-                        this.on_editor_tool_click(tool, event, window, cx);
-                    }))
-                    .child(tool.label())
-            }))
+            .border_color(region::breeze_toolbar_border())
             .child(
                 div()
-                    .id("editor-undo")
-                    .ml_auto()
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .bg(rgb(0x232832))
-                    .text_sm()
-                    .cursor_pointer()
-                    .hover(|style| style.bg(rgb(0x334155)))
-                    .on_click(cx.listener(Self::on_editor_undo))
-                    .child("Desfazer"),
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap_2()
+                    .min_w_0()
+                    .child(
+                        div()
+                            .text_sm()
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(region::breeze_text())
+                            .child(info_title),
+                    )
+                    .when(!info_dims.is_empty(), |element| {
+                        element.child(
+                            div()
+                                .text_xs()
+                                .text_color(region::breeze_muted_text())
+                                .child(info_dims),
+                        )
+                    }),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap_0p5()
+                    .child(Self::app_icon_button(
+                        "viewer-save".to_string(),
+                        region::OverlayIcon::Save,
+                        "Salvar",
+                        32.0,
+                        false,
+                        true,
+                        cx,
+                        Self::on_save,
+                    ))
+                    .child(Self::app_icon_button(
+                        "viewer-save-as".to_string(),
+                        region::OverlayIcon::Folder,
+                        "Salvar como…",
+                        32.0,
+                        false,
+                        true,
+                        cx,
+                        Self::on_save_as,
+                    ))
+                    .child(Self::app_icon_button(
+                        "viewer-copy-image".to_string(),
+                        region::OverlayIcon::Copy,
+                        "Copiar imagem",
+                        32.0,
+                        false,
+                        true,
+                        cx,
+                        Self::on_copy_image,
+                    ))
+                    .child(Self::app_icon_button(
+                        "viewer-copy-path".to_string(),
+                        region::OverlayIcon::Share,
+                        "Copiar caminho",
+                        32.0,
+                        false,
+                        true,
+                        cx,
+                        Self::on_copy_path,
+                    ))
+                    .child(
+                        div()
+                            .w(px(1.0))
+                            .h(px(18.0))
+                            .mx_1()
+                            .bg(region::breeze_toolbar_border()),
+                    )
+                    .child(Self::app_icon_button(
+                        "viewer-ocr".to_string(),
+                        region::OverlayIcon::Ocr,
+                        if self.ocr_running {
+                            "OCR em andamento…"
+                        } else {
+                            "Executar OCR"
+                        },
+                        32.0,
+                        self.ocr_running,
+                        !self.ocr_running,
+                        cx,
+                        Self::on_run_ocr,
+                    ))
+                    .child(
+                        div()
+                            .w(px(1.0))
+                            .h(px(18.0))
+                            .mx_1()
+                            .bg(region::breeze_toolbar_border()),
+                    )
+                    .child(Self::app_icon_button(
+                        "viewer-close".to_string(),
+                        region::OverlayIcon::Cancel,
+                        "Fechar imagem",
+                        32.0,
+                        false,
+                        true,
+                        cx,
+                        Self::on_close_viewer,
+                    )),
             );
+        let sidebar = image.map(|_| self.viewer_sidebar(cx).into_any_element());
+        let options_footer =
+            if image.is_some() && self.editor_tool_options() != region::ToolOptions::None {
+                Some(self.viewer_options_footer(cx).into_any_element())
+            } else {
+                None
+            };
+        let ocr_panel = if self.ocr_running || self.ocr_text.is_some() {
+            Some(self.ocr_panel(cx).into_any_element())
+        } else {
+            None
+        };
         div()
             .size_full()
             .flex()
             .flex_col()
+            .bg(rgb(0x1b1e20))
+            .child(toolbar)
             .child(
                 div()
-                    .w_full()
                     .flex()
                     .flex_row()
-                    .items_center()
-                    .justify_between()
-                    .px_4()
-                    .py_2()
-                    .bg(rgb(0x1a1d23))
-                    .child(div().text_sm().text_color(rgb(0x9aa0a6)).child(info))
+                    .flex_1()
+                    .min_h_0()
+                    .overflow_hidden()
+                    .children(sidebar)
                     .child(
                         div()
                             .flex()
-                            .flex_row()
-                            .gap_2()
-                            .child(
-                                div()
-                                    .id("viewer-save")
-                                    .px_3()
-                                    .py_1()
-                                    .rounded_md()
-                                    .bg(rgb(0x2563eb))
-                                    .cursor_pointer()
-                                    .hover(|style| style.bg(rgb(0x1d4ed8)))
-                                    .on_click(cx.listener(Self::on_save))
-                                    .child("Salvar"),
-                            )
-                            .child(
-                                div()
-                                    .id("viewer-save-as")
-                                    .px_3()
-                                    .py_1()
-                                    .rounded_md()
-                                    .bg(rgb(0x2a2f38))
-                                    .cursor_pointer()
-                                    .hover(|style| style.bg(rgb(0x3a414d)))
-                                    .on_click(cx.listener(Self::on_save_as))
-                                    .child("Salvar como…"),
-                            )
-                            .child(
-                                div()
-                                    .id("viewer-copy-image")
-                                    .px_3()
-                                    .py_1()
-                                    .rounded_md()
-                                    .bg(rgb(0x2a2f38))
-                                    .cursor_pointer()
-                                    .hover(|style| style.bg(rgb(0x3a414d)))
-                                    .on_click(cx.listener(Self::on_copy_image))
-                                    .child("Copiar imagem"),
-                            )
-                            .child(
-                                div()
-                                    .id("viewer-copy-path")
-                                    .px_3()
-                                    .py_1()
-                                    .rounded_md()
-                                    .bg(rgb(0x2a2f38))
-                                    .cursor_pointer()
-                                    .hover(|style| style.bg(rgb(0x3a414d)))
-                                    .on_click(cx.listener(Self::on_copy_path))
-                                    .child("Copiar caminho"),
-                            )
-                            .child(
-                                div()
-                                    .id("viewer-ocr")
-                                    .px_3()
-                                    .py_1()
-                                    .rounded_md()
-                                    .bg(if self.ocr_running {
-                                        rgb(0x3a414d)
-                                    } else {
-                                        rgb(0x2a2f38)
-                                    })
-                                    .cursor_pointer()
-                                    .hover(|style| style.bg(rgb(0x3a414d)))
-                                    .on_click(cx.listener(Self::on_run_ocr))
-                                    .child(if self.ocr_running { "OCR…" } else { "OCR" }),
-                            )
-                            .child(
-                                div()
-                                    .id("viewer-close")
-                                    .px_3()
-                                    .py_1()
-                                    .rounded_md()
-                                    .bg(rgb(0x2a2f38))
-                                    .cursor_pointer()
-                                    .hover(|style| style.bg(rgb(0x3a414d)))
-                                    .on_click(cx.listener(Self::on_close_viewer))
-                                    .child("Fechar"),
-                            ),
+                            .flex_col()
+                            .flex_1()
+                            .min_w_0()
+                            .overflow_hidden()
+                            .child(stage)
+                            .children(options_footer)
+                            .children(ocr_panel),
                     ),
             )
-            .when(image.is_some(), |element| element.child(editor_toolbar))
-            .child(stage)
-            .when(self.ocr_running || self.ocr_text.is_some(), |element| {
-                element.child(self.ocr_panel(cx))
-            })
     }
 
     fn setting_toggle_row(
@@ -3284,12 +3895,12 @@ impl SpecRustApp {
             .justify_between()
             .gap_6()
             .border_b_1()
-            .border_color(rgb(0x252a33))
+            .border_color(rgb(0x343a40))
             .pb_2()
             .child(
                 div()
                     .text_sm()
-                    .text_color(rgb(0x9aa0a6))
+                    .text_color(rgb(0xa1a9b1))
                     .child(toggle.label()),
             )
             .child(
@@ -3298,10 +3909,10 @@ impl SpecRustApp {
                     .px_3()
                     .py_1()
                     .rounded_md()
-                    .bg(if value { rgb(0x1f6f43) } else { rgb(0x2a2f38) })
+                    .bg(if value { rgb(0x1f7a4c) } else { rgb(0x292c30) })
                     .text_sm()
                     .cursor_pointer()
-                    .hover(|style| style.bg(rgb(0x3a414d)))
+                    .hover(move |style| style.bg(if value { rgb(0x24905b) } else { rgb(0x363b40) }))
                     .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
                         this.on_toggle_setting(toggle, event, window, cx);
                     }))
@@ -3324,19 +3935,19 @@ impl SpecRustApp {
             .justify_between()
             .gap_6()
             .border_b_1()
-            .border_color(rgb(0x252a33))
+            .border_color(rgb(0x343a40))
             .pb_2()
-            .child(div().text_sm().text_color(rgb(0x9aa0a6)).child(label))
+            .child(div().text_sm().text_color(rgb(0xa1a9b1)).child(label))
             .child(
                 div()
                     .id(id)
                     .px_3()
                     .py_1()
                     .rounded_md()
-                    .bg(rgb(0x2a2f38))
+                    .bg(rgb(0x292c30))
                     .text_sm()
                     .cursor_pointer()
-                    .hover(|style| style.bg(rgb(0x3a414d)))
+                    .hover(|style| style.bg(rgb(0x363b40)))
                     .on_click(cx.listener(handler))
                     .child(format!("{value} ▸")),
             )
@@ -3395,14 +4006,14 @@ impl SpecRustApp {
                             .px_3()
                             .py_1()
                             .rounded_md()
-                            .bg(rgb(0x2a2f38))
+                            .bg(rgb(0x292c30))
                             .cursor_pointer()
-                            .hover(|style| style.bg(rgb(0x3a414d)))
+                            .hover(|style| style.bg(rgb(0x363b40)))
                             .on_click(cx.listener(Self::on_back))
                             .child(i18n::tr("Back")),
                     ),
             )
-            .child(div().text_xs().text_color(rgb(0x9aa0a6)).child(format!(
+            .child(div().text_xs().text_color(rgb(0xa1a9b1)).child(format!(
                 "Arquivo: {} • clique nos valores para alterar e salvar",
                 app_config::config_path().display()
             )))
@@ -3536,7 +4147,7 @@ impl SpecRustApp {
                         div()
                             .pt_1()
                             .text_sm()
-                            .text_color(rgb(0x9aa0a6))
+                            .text_color(rgb(0xa1a9b1))
                             .child(format!(
                                 "Idiomas OCR (máx. {}): {}",
                                 specrust_ocr::MAX_OCR_LANGUAGES,
@@ -3562,13 +4173,13 @@ impl SpecRustApp {
                                 .py_1()
                                 .rounded_md()
                                 .bg(if selected {
-                                    rgb(0x2563eb)
+                                    rgb(0x3daee9)
                                 } else {
-                                    rgb(0x2a2f38)
+                                    rgb(0x292c30)
                                 })
                                 .text_sm()
                                 .cursor_pointer()
-                                .hover(|style| style.bg(rgb(0x3a414d)))
+                                .hover(|style| style.bg(rgb(0x363b40)))
                                 .on_click(cx.listener(
                                     move |this, event: &ClickEvent, window, cx| {
                                         this.on_toggle_ocr_language(
@@ -3589,7 +4200,7 @@ impl SpecRustApp {
                             .font_weight(FontWeight::BOLD)
                             .child("Atalhos globais"),
                     )
-                    .child(div().text_xs().text_color(rgb(0x9aa0a6)).child(
+                    .child(div().text_xs().text_color(rgb(0xa1a9b1)).child(
                         "Clique em um atalho para editar; use Aplicar para gravar no KGlobalAccel.",
                     ))
                     .children(
@@ -3604,21 +4215,21 @@ impl SpecRustApp {
                                     .justify_between()
                                     .gap_4()
                                     .border_b_1()
-                                    .border_color(rgb(0x252a33))
+                                    .border_color(rgb(0x343a40))
                                     .pb_1()
                                     .cursor_pointer()
-                                    .hover(|style| style.bg(rgb(0x1a1d23)))
+                                    .hover(|style| style.bg(rgb(0x292c30)))
                                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                         this.on_edit_shortcut(index, cx);
                                     }))
-                                    .child(div().text_sm().text_color(rgb(0x9aa0a6)).child(label))
+                                    .child(div().text_sm().text_color(rgb(0xa1a9b1)).child(label))
                                     .child(
                                         div()
                                             .text_sm()
                                             .text_color(if modified {
-                                                rgb(0xfbbc04)
+                                                rgb(0xf67400)
                                             } else {
-                                                rgb(0xe8eaed)
+                                                rgb(0xfcfcfc)
                                             })
                                             .child(if keys.is_empty() {
                                                 "(sem atalho)".to_string()
@@ -3640,13 +4251,13 @@ impl SpecRustApp {
                                     .py_1()
                                     .rounded_md()
                                     .bg(if shortcuts_modified {
-                                        rgb(0x2563eb)
+                                        rgb(0x1f7ea8)
                                     } else {
-                                        rgb(0x2a2f38)
+                                        rgb(0x292c30)
                                     })
                                     .text_sm()
                                     .cursor_pointer()
-                                    .hover(|style| style.bg(rgb(0x1d4ed8)))
+                                    .hover(|style| style.bg(rgb(0x1a6b8f)))
                                     .on_click(cx.listener(Self::on_apply_shortcuts))
                                     .child("Aplicar atalhos"),
                             )
@@ -3656,10 +4267,10 @@ impl SpecRustApp {
                                     .px_3()
                                     .py_1()
                                     .rounded_md()
-                                    .bg(rgb(0x2a2f38))
+                                    .bg(rgb(0x292c30))
                                     .text_sm()
                                     .cursor_pointer()
-                                    .hover(|style| style.bg(rgb(0x3a414d)))
+                                    .hover(|style| style.bg(rgb(0x363b40)))
                                     .on_click(cx.listener(Self::on_restore_default_shortcuts))
                                     .child("Restaurar padrões"),
                             ),
@@ -3678,14 +4289,32 @@ impl Render for SpecRustApp {
             .justify_between()
             .px_4()
             .py_2()
-            .bg(rgb(0x181a1f))
+            .bg(rgb(0x292c30))
             .border_b_1()
-            .border_color(rgb(0x2b2f36))
+            .border_color(rgb(0x3a3f45))
             .child(
                 div()
-                    .text_lg()
-                    .font_weight(FontWeight::BOLD)
-                    .child(format!("SpecRust {}", specrust_cli::APP_VERSION)),
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap_2()
+                    .child(
+                        div()
+                            .text_lg()
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(region::breeze_text())
+                            .child("SpecRust"),
+                    )
+                    .child(
+                        div()
+                            .px_2()
+                            .py_0p5()
+                            .rounded_full()
+                            .bg(rgba(0xfcfcfc14))
+                            .text_xs()
+                            .text_color(region::breeze_muted_text())
+                            .child(specrust_cli::APP_VERSION),
+                    ),
             )
             .child(
                 div()
@@ -3703,22 +4332,22 @@ impl Render for SpecRustApp {
                                 .px_2()
                                 .py_1()
                                 .rounded_md()
-                                .bg(rgb(0x3a1518))
+                                .bg(rgb(0x3a2124))
                                 .border_1()
-                                .border_color(rgb(0x7f1d1d))
+                                .border_color(rgb(0x6b2a31))
                                 .child(div().w(px(8.0)).h(px(8.0)).rounded_full().bg(rgb(0xda4453)))
-                                .child(div().text_xs().text_color(rgb(0xfca5a5)).child("Gravando"))
+                                .child(div().text_xs().text_color(rgb(0xf2b8bd)).child("Gravando"))
                                 .child(
                                     div()
                                         .id("header-stop-recording")
                                         .px_2()
                                         .py_0p5()
                                         .rounded_md()
-                                        .bg(rgb(0x991b1b))
+                                        .bg(rgb(0xb33a46))
                                         .text_xs()
                                         .text_color(rgb(0xffffff))
                                         .cursor_pointer()
-                                        .hover(|style| style.bg(rgb(0xb91c1c)))
+                                        .hover(|style| style.bg(rgb(0x9e2f3a)))
                                         .on_click(cx.listener(Self::on_stop_recording_header))
                                         .child("Parar gravação"),
                                 ),
@@ -3732,15 +4361,34 @@ impl Render for SpecRustApp {
                                 .items_center()
                                 .gap_2()
                                 .text_xs()
-                                .text_color(rgb(0xfca5a5))
+                                .text_color(rgb(0xf2b8bd))
                                 .child(div().w(px(8.0)).h(px(8.0)).rounded_full().bg(rgb(0xda4453)))
                                 .child("Finalizando…"),
                         )
                     })
-                    .child(div().text_xs().text_color(rgb(0x9aa0a6)).child(format!(
-                        "{} • GPUI/Rust",
-                        self.platform.platform.class_name()
-                    ))),
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(region::breeze_muted_text())
+                            .child(format!(
+                                "{} • {}",
+                                self.platform
+                                    .kwin_backend
+                                    .map(|backend| format!("KWin {backend}"))
+                                    .unwrap_or_else(|| self
+                                        .platform
+                                        .platform
+                                        .class_name()
+                                        .to_string()),
+                                if self.platform.is_wayland {
+                                    "Wayland"
+                                } else if self.platform.is_x11 {
+                                    "X11"
+                                } else {
+                                    "GPUI"
+                                }
+                            )),
+                    ),
             );
 
         let body = match self.page {
@@ -3757,27 +4405,42 @@ impl Render for SpecRustApp {
         let message_color = if self.error.is_some() {
             rgb(0xf28b82)
         } else {
-            rgb(0x81c995)
+            rgb(0x6cc070)
         };
         let footer = div()
             .w_full()
             .px_4()
             .py_2()
-            .bg(rgb(0x181a1f))
+            .bg(rgb(0x292c30))
             .border_t_1()
-            .border_color(rgb(0x2b2f36))
+            .border_color(region::breeze_toolbar_border())
             .text_xs()
             .text_color(message_color)
-            .when(!message.is_empty(), |element| element.child(message));
+            .when(!message.is_empty(), |element| {
+                element
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap_2()
+                    .child(div().w(px(6.0)).h(px(6.0)).rounded_full().bg(message_color))
+                    .child(message)
+            });
 
         div()
             .size_full()
             .flex()
             .flex_col()
-            .bg(rgb(0x111317))
-            .text_color(rgb(0xe8eaed))
+            .bg(rgb(0x202326))
+            .text_color(region::breeze_text())
             .child(header)
-            .child(div().flex_1().w_full().child(body))
+            .child(
+                div()
+                    .flex_1()
+                    .min_h_0()
+                    .w_full()
+                    .overflow_hidden()
+                    .child(body),
+            )
             .child(footer)
     }
 }
