@@ -312,6 +312,29 @@ pub fn clipboard_serve_path_from_args(args: &[String]) -> Option<PathBuf> {
     }
 }
 
+/// Extrai o uid efetivo (2º campo) da linha `Uid:` de `/proc/self/status`.
+/// `/proc/self` é symlink de procfs pertencente a root, por isso não serve
+/// para identificar o uid do processo; o campo `Uid:` reflete o uid real.
+pub fn effective_uid_from_proc_status(status: &str) -> Option<u32> {
+    let line = status.lines().find(|line| line.starts_with("Uid:"))?;
+    let mut fields = line.trim_start_matches("Uid:").split_whitespace();
+    let _real = fields.next()?.parse::<u32>().ok()?;
+    let effective = fields.next()?.parse::<u32>().ok()?;
+    let _saved = fields.next()?.parse::<u32>().ok()?;
+    let _fs = fields.next()?.parse::<u32>().ok()?;
+    if fields.next().is_some() {
+        return None;
+    }
+    Some(effective)
+}
+
+fn current_effective_uid() -> Result<u32, String> {
+    let status = fs::read_to_string("/proc/self/status")
+        .map_err(|error| format!("falha ao ler /proc/self/status: {error}"))?;
+    effective_uid_from_proc_status(&status)
+        .ok_or_else(|| "campo Uid ausente ou malformado em /proc/self/status".to_string())
+}
+
 /// Valida que o payload é um arquivo regular absoluto, dentro de um diretório
 /// privado `0700` pertencente ao uid atual, sem symlink em nenhum componente.
 pub fn validate_private_payload_path(path: &Path) -> Result<(), String> {
@@ -330,9 +353,7 @@ pub fn validate_private_payload_path(path: &Path) -> Result<(), String> {
             None => break,
         }
     }
-    let current_uid = fs::symlink_metadata("/proc/self")
-        .map_err(|error| format!("falha a identificar uid atual: {error}"))?
-        .uid();
+    let current_uid = current_effective_uid()?;
     let dir = path
         .parent()
         .ok_or_else(|| "caminho do payload sem diretório".to_string())?;
@@ -807,6 +828,33 @@ mod tests {
         .unwrap_err();
         assert!(!error.trim().is_empty());
         assert!(error.contains("causa não reportada"), "{error}");
+    }
+
+    #[test]
+    fn effective_uid_from_proc_status_parses_non_root_and_rejects_malformed() {
+        assert_eq!(
+            effective_uid_from_proc_status("Name:\tspecrust\nUid:\t1001\t1001\t1001\t1001\n"),
+            Some(1001)
+        );
+        assert_eq!(
+            effective_uid_from_proc_status("Uid:\t1001\t1002\t1001\t1001\n"),
+            Some(1002)
+        );
+        assert_eq!(effective_uid_from_proc_status("Name:\tspecrust\n"), None);
+        assert_eq!(effective_uid_from_proc_status("Uid:\t1001\t1001\n"), None);
+        assert_eq!(
+            effective_uid_from_proc_status("Uid:\t1001\tx\t1001\t1001\n"),
+            None
+        );
+        assert_eq!(
+            effective_uid_from_proc_status("Uid:\t1001\t1001\t1001\t1001\t999\n"),
+            None
+        );
+        assert_eq!(
+            current_effective_uid().unwrap(),
+            effective_uid_from_proc_status(&fs::read_to_string("/proc/self/status").unwrap())
+                .unwrap()
+        );
     }
 
     #[test]
