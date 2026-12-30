@@ -3,7 +3,6 @@
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::mpsc::{self, TryRecvError};
@@ -749,6 +748,10 @@ pub fn main_window_options(bounds: Bounds<Pixels>) -> WindowOptions {
 impl SpecRustApp {
     fn new(service: Option<ServiceHandle>) -> Self {
         let settings = app_config::load_settings();
+        let config_error = app_config::config_load_error();
+        if let Some(error) = &config_error {
+            eprintln!("specrust-gpui: {error}");
+        }
         let platform = capture::detect_runtime_platform();
         let screen_count = capture::runtime_screens(platform.is_x11).len();
         let (grab_modes, shutter_modes) =
@@ -788,7 +791,7 @@ impl SpecRustApp {
             page: Page::Launch,
             image: None,
             status: None,
-            error: None,
+            error: config_error,
             platform,
             ocr_text: None,
             ocr_running: false,
@@ -2929,32 +2932,24 @@ impl SpecRustApp {
             cx.notify();
             return;
         }
-        let timestamp = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|duration| duration.as_secs())
-            .unwrap_or(0);
-        let path = std::env::temp_dir().join(format!(
-            "specrust_ocr_{}_{}.txt",
-            std::process::id(),
-            timestamp
-        ));
-        match std::fs::write(&path, &text) {
-            Ok(()) => match std::process::Command::new("xdg-open")
-                .arg(&path)
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .spawn()
-            {
+        let dir = match crate::ocr::ocr_text_dir() {
+            Ok(dir) => dir,
+            Err(error) => {
+                self.status = None;
+                self.error = Some(format!("Falha ao preparar texto do OCR: {error}"));
+                cx.notify();
+                return;
+            }
+        };
+        match crate::ocr::write_private_ocr_text(&dir, &text) {
+            Ok(path) => match crate::ocr::spawn_ocr_opener(&path, "xdg-open") {
                 Ok(_) => {
                     self.error = None;
                     self.status = Some(format!("Texto salvo em {}", path.display()));
                 }
                 Err(error) => {
                     self.status = None;
-                    self.error = Some(format!(
-                        "Texto salvo em {} (falha ao abrir editor: {error})",
-                        path.display()
-                    ));
+                    self.error = Some(format!("Texto salvo em {} ({error})", path.display()));
                 }
             },
             Err(error) => {

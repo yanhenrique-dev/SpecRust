@@ -3,6 +3,8 @@
 
 use std::fs;
 use std::io::Write;
+#[cfg(unix)]
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 
 use specrust_domain::{CaptureMode, VideoFormat};
@@ -1123,33 +1125,63 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), ConfigError> {
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_else(|| "specrustrc".to_string());
-    let tmp_path = parent.join(format!(".{}.tmp-{}", file_name, std::process::id()));
-    let write_result = (|| -> std::io::Result<()> {
-        let mut file = fs::File::create(&tmp_path)?;
-        file.write_all(bytes)?;
-        file.sync_all()?;
-        #[cfg(unix)]
+    // Nome único com O_EXCL e modo 0600 já na criação: nunca segue symlink
+    // preexistente, nunca nasce 0644 e não colide entre threads/processos.
+    let pid = std::process::id();
+    let mut last_error = None;
+    for attempt in 0..64u32 {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_nanos())
+            .unwrap_or(0);
+        let tmp_path = parent.join(format!(".{file_name}.tmp-{pid}-{nanos}-{attempt}"));
+        let mut file = match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&tmp_path)
         {
-            use std::os::unix::fs::PermissionsExt;
-            file.set_permissions(fs::Permissions::from_mode(0o600))?;
+            Ok(file) => file,
+            Err(source) if source.kind() == std::io::ErrorKind::AlreadyExists => {
+                last_error = Some(source);
+                continue;
+            }
+            Err(source) => {
+                return Err(ConfigError::Write {
+                    path: path.to_path_buf(),
+                    source,
+                });
+            }
+        };
+        let write_result = file.write_all(bytes).and_then(|_| file.sync_all());
+        drop(file);
+        if let Err(source) = write_result {
+            let _ = fs::remove_file(&tmp_path);
+            return Err(ConfigError::Write {
+                path: path.to_path_buf(),
+                source,
+            });
         }
-        Ok(())
-    })();
-    if let Err(source) = write_result {
-        let _ = fs::remove_file(&tmp_path);
-        return Err(ConfigError::Write {
-            path: path.to_path_buf(),
-            source,
-        });
+        return match fs::rename(&tmp_path, path) {
+            Ok(()) => Ok(()),
+            Err(source) => {
+                let _ = fs::remove_file(&tmp_path);
+                Err(ConfigError::Write {
+                    path: path.to_path_buf(),
+                    source,
+                })
+            }
+        };
     }
-    if let Err(source) = fs::rename(&tmp_path, path) {
-        let _ = fs::remove_file(&tmp_path);
-        return Err(ConfigError::Write {
-            path: path.to_path_buf(),
-            source,
-        });
-    }
-    Ok(())
+    Err(ConfigError::Write {
+        path: path.to_path_buf(),
+        source: last_error.unwrap_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::AlreadyExists,
+                "não foi possível criar arquivo temporário único",
+            )
+        }),
+    })
 }
 
 #[cfg(test)]
@@ -1853,5 +1885,65 @@ mod localized_defaults_tests {
             store.settings().video_save.video_filename_template,
             "Gravação_de_tela_<yyyy><MM><dd>_<HH><mm><ss>"
         );
+    }
+
+    #[test]
+    fn atomic_write_ignores_preexisting_temp_symlink_and_creates_mode_0600() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+
+        let dir = std::env::temp_dir().join(format!(
+            "specrust-config-atomic-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("specrustrc");
+        let sentinel = dir.join("sentinel");
+        fs::write(&sentinel, b"intacto").unwrap();
+        // Nome previsível da implementação anterior: symlink não deve ser seguido.
+        symlink(
+            &sentinel,
+            dir.join(format!(".specrustrc.tmp-{}", std::process::id())),
+        )
+        .unwrap();
+
+        let mut store = SettingsStore::open(&path, locs()).unwrap();
+        store.settings_mut().general.launch_action = LaunchAction::UseLastUsedCaptureMode;
+        for _ in 0..3 {
+            store.save().unwrap();
+        }
+        assert_eq!(fs::read_to_string(&sentinel).unwrap(), "intacto");
+        assert_eq!(
+            fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
+        assert_eq!(
+            SettingsStore::open(&path, locs())
+                .unwrap()
+                .settings()
+                .general
+                .launch_action,
+            LaunchAction::UseLastUsedCaptureMode
+        );
+        let leftovers: Vec<_> = fs::read_dir(&dir)
+            .unwrap()
+            .filter_map(|entry| {
+                let entry = entry.ok()?;
+                // O symlink preexistente é deixado intacto por design.
+                if entry.file_type().ok()?.is_symlink() {
+                    return None;
+                }
+                let name = entry.file_name().to_string_lossy().into_owned();
+                name.contains(".tmp-").then_some(name)
+            })
+            .collect();
+        assert!(
+            leftovers.is_empty(),
+            "temporários não limpos: {leftovers:?}"
+        );
+        let _ = fs::remove_dir_all(&dir);
     }
 }
