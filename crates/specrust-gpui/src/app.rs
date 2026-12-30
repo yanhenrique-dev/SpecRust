@@ -96,6 +96,17 @@ pub fn policy_from_capture_command(
     policy
 }
 
+/// O processo primário (GUI/daemon) só encerra por opção explícita do usuário
+/// (`quitAfterSaveCopyExport`). Ativações `--background` encaminhadas por D-Bus
+/// não matam D-Bus, bandeja nem atalhos globais: a saída pós-exportação nesse
+/// modo pertence apenas ao processo curto `run_background`.
+pub const fn primary_quit_after_capture(
+    _start_mode: StartMode,
+    quit_after_save_copy_export: bool,
+) -> bool {
+    quit_after_save_copy_export
+}
+
 #[derive(Debug, Clone)]
 pub enum Startup {
     Dialog,
@@ -434,7 +445,6 @@ pub struct SpecRustApp {
     recording: Option<RecordingHandle>,
     recording_finalizing: bool,
     quit_after_recording: bool,
-    quit_after_auto_export: bool,
     clipboard_owner: ClipboardOwner,
     service: Option<ServiceHandle>,
     ipc_actor: AppActor,
@@ -736,7 +746,6 @@ impl SpecRustApp {
             recording: None,
             recording_finalizing: false,
             quit_after_recording: false,
-            quit_after_auto_export: false,
             clipboard_owner: ClipboardOwner::new(),
             service,
             ipc_actor: AppActor::new(grab_modes, shutter_modes),
@@ -1019,7 +1028,6 @@ impl SpecRustApp {
                 include_pointer,
                 include_decorations,
                 include_shadow,
-                start_mode,
                 output,
                 no_notify,
                 export_actions,
@@ -1034,7 +1042,9 @@ impl SpecRustApp {
                     no_notify,
                     export_actions,
                 );
-                self.quit_after_auto_export = start_mode == StartMode::Background;
+                // Nunca encerrar o primário por ativação encaminhada (ver
+                // `primary_quit_after_capture`): o encerramento de `--background`
+                // ocorre somente no processo curto `run_background`.
                 let grab_bits = capture::grab_bits_for_grab_mode(grab_mode);
                 if grab_bits == capture::GRAB_REGION && self.region_overlay_enabled(cx) {
                     self.close_main_window(cx);
@@ -1140,15 +1150,6 @@ impl SpecRustApp {
                 self.emit_screenshot_failed(&message);
                 self.status = None;
                 self.error = Some(message);
-                if self.quit_after_auto_export {
-                    self.quit_after_auto_export = false;
-                    eprintln!(
-                        "specrust-gpui: auto capture failed: {}",
-                        self.error.as_deref().unwrap_or("")
-                    );
-                    self.quit_app(cx);
-                    return;
-                }
                 cx.notify();
             }
         }
@@ -1209,14 +1210,6 @@ impl SpecRustApp {
                 });
                 self.current_image_path = None;
                 self.apply_capture_policy(policy);
-                if self.quit_after_auto_export {
-                    self.quit_after_auto_export = false;
-                    if let Some(error) = &self.error {
-                        eprintln!("specrust-gpui: auto export failed: {error}");
-                    }
-                    self.quit_app(cx);
-                    return;
-                }
             }
             Err(error) => {
                 self.emit_screenshot_failed(&error);
@@ -1536,14 +1529,6 @@ impl SpecRustApp {
                         | Some(RegionFinalizeAction::OpenEditor)
                         | Some(RegionFinalizeAction::Record) => {
                             self.apply_capture_policy(pending.policy);
-                            if self.quit_after_auto_export {
-                                self.quit_after_auto_export = false;
-                                if let Some(error) = &self.error {
-                                    eprintln!("specrust-gpui: auto export failed: {error}");
-                                }
-                                self.quit_app(cx);
-                                return;
-                            }
                         }
                         Some(RegionFinalizeAction::Save) => {
                             let mut policy = AutoCapturePolicy::from_settings(&self.settings);
@@ -3130,7 +3115,10 @@ impl SpecRustApp {
     /// backend (X11: handover ao clipboard manager; Wayland: helper servindo).
     pub fn quit_app(&mut self, cx: &mut Context<Self>) {
         if let Err(error) = self.clipboard_owner.prepare_quit() {
-            eprintln!("specrust-gpui: clipboard handoff failed: {error}");
+            let message = format!("Falha ao manter a área de transferência: {error}");
+            eprintln!("specrust-gpui: {message}");
+            self.error = Some(message);
+            cx.notify();
         }
         cx.quit();
     }
@@ -5398,6 +5386,48 @@ mod tests {
         assert!(save_only.save);
         assert!(!save_only.copy_image);
         assert!(!save_only.copy_path);
+    }
+
+    #[test]
+    fn forwarded_background_activation_never_requests_primary_quit() {
+        use specrust_app::AppActor;
+        use specrust_capture::orchestration::{GrabModeSet, ShutterModes};
+        use specrust_config::{DefaultLocations, KConfigFile};
+
+        let settings = Settings::from_kconfig(
+            &KConfigFile::default(),
+            &DefaultLocations::new("/tmp/Pictures", "/tmp/Videos"),
+        );
+        let mut actor = AppActor::new(GrabModeSet::xcb(2), ShutterModes::BOTH);
+        let commands = actor
+            .handle_activation_args(
+                &[
+                    "specrust".into(),
+                    "--background".into(),
+                    "-f".into(),
+                    "-c".into(),
+                ],
+                "/tmp",
+                &settings,
+            )
+            .unwrap();
+        let AppCommand::Capture {
+            start_mode,
+            export_actions,
+            ..
+        } = &commands[0]
+        else {
+            panic!("expected Capture command");
+        };
+        assert_eq!(*start_mode, StartMode::Background);
+        assert_eq!(*export_actions, Some(ExportAction::COPY_IMAGE));
+        // A ativação encaminhada não produz estado de encerramento do primário.
+        assert!(!primary_quit_after_capture(
+            *start_mode,
+            settings.gui.quit_after_save_copy_export
+        ));
+        // Apenas `quitAfterSaveCopyExport` do usuário pode encerrar o primário.
+        assert!(primary_quit_after_capture(*start_mode, true));
     }
 
     #[test]
