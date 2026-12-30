@@ -811,6 +811,63 @@ impl KGlobalAccelClient {
         }
         Ok(registered)
     }
+
+    /// Registra os 10 actions sem sobrescrever atalhos já ativos: só aplica os
+    /// padrões (flags 0 e 8) quando a ação não tem sequência ativa. Usado tanto
+    /// na instalação quanto na inicialização do serviço D-Bus.
+    pub fn register_missing_defaults(&self) -> Result<Vec<ShortcutActionId>, IpcError> {
+        register_missing_defaults_with(
+            &SHORTCUT_ACTIONS,
+            |id| action_id_for(id, self.wayland),
+            |action_id| self.do_register_with_id(action_id),
+            |action_id| self.read_shortcut_keys_with_id(action_id),
+            |action_id, keys, flags| {
+                self.set_shortcut_keys_with_id(action_id, keys, flags)
+                    .map(|_| ())
+            },
+            || self.get_component().map(|_| ()),
+        )
+    }
+}
+
+/// Aplica defaults apenas nas ações sem sequência ativa (testável com um
+/// estado falso do KGlobalAccel, sem depender de D-Bus do sistema).
+pub fn register_missing_defaults_with<FId, FReg, FRead, FSet, FComp>(
+    actions: &[ShortcutAction],
+    id_for: FId,
+    mut do_register: FReg,
+    read_active: FRead,
+    mut set_keys: FSet,
+    mut get_component: FComp,
+) -> Result<Vec<ShortcutActionId>, IpcError>
+where
+    FId: Fn(ShortcutActionId) -> Vec<String>,
+    FReg: FnMut(&[String]) -> Result<(), IpcError>,
+    FRead: Fn(&[String]) -> Result<Vec<KeySequence>, IpcError>,
+    FSet: FnMut(&[String], &[KeySequence], u32) -> Result<(), IpcError>,
+    FComp: FnMut() -> Result<(), IpcError>,
+{
+    let mut applied = Vec::new();
+    for action in actions {
+        let id = id_for(action.id);
+        do_register(&id)?;
+        if !read_active(&id)?.is_empty() {
+            // Já existe atalho (padrão ou customização do usuário): preservar.
+            continue;
+        }
+        let defaults = action
+            .default_sequences()
+            .map_err(|error| IpcError::Reply(error.to_string()))?;
+        if defaults.is_empty() {
+            // Ação sem atalho padrão: nada a aplicar (não inventa atalho).
+            continue;
+        }
+        set_keys(&id, &defaults, ACTIVE_SHORTCUT_FLAGS)?;
+        get_component()?;
+        set_keys(&id, &defaults, DEFAULT_SHORTCUT_FLAGS)?;
+        applied.push(action.id);
+    }
+    Ok(applied)
 }
 
 #[cfg(test)]
@@ -1152,5 +1209,114 @@ mod tests {
                 ShortcutEffect::FinishRecording
             );
         }
+    }
+
+    #[derive(Default)]
+    struct FakeKgaState {
+        active: HashMap<Vec<String>, Vec<KeySequence>>,
+        defaults: HashMap<Vec<String>, Vec<KeySequence>>,
+        set_calls: Vec<(Vec<String>, Vec<KeySequence>, u32)>,
+        do_registers: usize,
+        get_components: usize,
+    }
+
+    fn fake_set(state: &mut FakeKgaState, id: &[String], keys: &[KeySequence], flags: u32) {
+        state.set_calls.push((id.to_vec(), keys.to_vec(), flags));
+        if flags & SHORTCUT_FLAG_IS_DEFAULT != 0 {
+            state.defaults.insert(id.to_vec(), keys.to_vec());
+        } else {
+            state.active.insert(id.to_vec(), keys.to_vec());
+        }
+    }
+
+    #[test]
+    fn register_missing_defaults_preserves_custom_shortcuts() {
+        let custom = vec![KeySequence::parse("Ctrl+Alt+P").unwrap()];
+        let record_screen_id = action_id(ShortcutActionId::RecordScreen);
+        let state = std::cell::RefCell::new(FakeKgaState::default());
+        state
+            .borrow_mut()
+            .active
+            .insert(record_screen_id.clone(), custom.clone());
+        state.borrow_mut().defaults.insert(
+            record_screen_id.clone(),
+            vec![KeySequence::parse("Meta+Alt+R").unwrap()],
+        );
+
+        let applied = register_missing_defaults_with(
+            &SHORTCUT_ACTIONS,
+            action_id,
+            |_| {
+                state.borrow_mut().do_registers += 1;
+                Ok(())
+            },
+            |id| Ok(state.borrow().active.get(id).cloned().unwrap_or_default()),
+            |id, keys, flags| {
+                fake_set(&mut state.borrow_mut(), id, keys, flags);
+                Ok(())
+            },
+            || {
+                state.borrow_mut().get_components += 1;
+                Ok(())
+            },
+        )
+        .unwrap();
+
+        let expected = SHORTCUT_ACTIONS
+            .iter()
+            .filter(|action| {
+                action.id != ShortcutActionId::RecordScreen && !action.default_keys.is_empty()
+            })
+            .count();
+        {
+            let guard = state.borrow();
+            assert_eq!(applied.len(), expected);
+            assert!(!applied.contains(&ShortcutActionId::RecordScreen));
+            assert_eq!(guard.do_registers, SHORTCUT_ACTIONS.len());
+            assert_eq!(guard.get_components, expected);
+            assert_eq!(guard.active.get(&record_screen_id), Some(&custom));
+            assert!(
+                !guard
+                    .set_calls
+                    .iter()
+                    .any(|(id, _, _)| id == &record_screen_id)
+            );
+            // Nenhuma chamada com flags=0 sobrescreve um atalho já ativo.
+            assert!(!guard.set_calls.iter().any(|(id, _, flags)| {
+                *flags == ACTIVE_SHORTCUT_FLAGS && id == &record_screen_id
+            }));
+            let applied_ids: Vec<_> = guard
+                .set_calls
+                .iter()
+                .filter(|(_, _, flags)| *flags == ACTIVE_SHORTCUT_FLAGS)
+                .map(|(id, _, _)| id.clone())
+                .collect();
+            assert_eq!(applied_ids.len(), expected);
+            assert_eq!(
+                guard
+                    .set_calls
+                    .iter()
+                    .filter(|(_, _, flags)| *flags == DEFAULT_SHORTCUT_FLAGS)
+                    .count(),
+                expected
+            );
+        }
+
+        // Segunda execução com todos os atalhos ativos não altera nada.
+        let calls_before = state.borrow().set_calls.len();
+        let applied_again = register_missing_defaults_with(
+            &SHORTCUT_ACTIONS,
+            action_id,
+            |_| Ok(()),
+            |id| Ok(state.borrow().active.get(id).cloned().unwrap_or_default()),
+            |id, keys, flags| {
+                fake_set(&mut state.borrow_mut(), id, keys, flags);
+                Ok(())
+            },
+            || Ok(()),
+        )
+        .unwrap();
+        assert!(applied_again.is_empty());
+        assert_eq!(state.borrow().set_calls.len(), calls_before);
     }
 }

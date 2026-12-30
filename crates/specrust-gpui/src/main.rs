@@ -130,7 +130,7 @@ fn setup_kglobalaccel(handle: &ServiceHandle, is_wayland: bool) {
     match KGlobalAccelClient::connect() {
         Ok(mut client) => {
             client.set_wayland(is_wayland);
-            match client.register_defaults() {
+            match client.register_missing_defaults() {
                 Ok(registered) => {
                     eprintln!("SPECRUST_MAIN_KGLOBALACCEL registered={}", registered.len());
                     if let Ok(iter) = client.pressed_iterator() {
