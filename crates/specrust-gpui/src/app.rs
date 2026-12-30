@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::sync::mpsc::{self, TryRecvError};
 use std::time::Duration;
 
 use gpui::{
@@ -94,6 +95,27 @@ pub fn policy_from_capture_command(
         policy.explicit_output = Some(export::output_argument_path(output));
     }
     policy
+}
+
+/// Alvo de "Salvar": sobrescreve o arquivo atual quando conhecido e suportado,
+/// ou gera um autosave quando ainda não há caminho.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SaveTarget {
+    Overwrite(PathBuf),
+    Autosave,
+}
+
+pub fn save_target_for(
+    current_image_path: Option<&Path>,
+    settings: &Settings,
+) -> Result<SaveTarget, String> {
+    match current_image_path {
+        None => Ok(SaveTarget::Autosave),
+        Some(path) => {
+            export::validate_image_format_for_path(path, settings)?;
+            Ok(SaveTarget::Overwrite(path.to_path_buf()))
+        }
+    }
 }
 
 /// O processo primário (GUI/daemon) só encerra por opção explícita do usuário
@@ -2970,27 +2992,35 @@ impl SpecRustApp {
             cx.notify();
             return;
         };
-        match export::save_image(&image.rgba, image.width, image.height, &self.settings, None) {
-            Ok(path) => {
-                let _ = crate::notifications::notify(
-                    "Captura salva",
-                    &format!("Salvo em {}", path.display()),
-                );
-                self.emit_screenshot_taken(&path);
-                self.current_image_path = Some(path.clone());
-                self.status = Some(format!("Salvo em {}", path.display()));
-                self.error = None;
-                if self.settings.gui.quit_after_save_copy_export {
-                    self.quit_app(cx);
-                    return;
-                }
+        let explicit = match save_target_for(self.current_image_path.as_deref(), &self.settings) {
+            Ok(SaveTarget::Overwrite(path)) => Some(path),
+            Ok(SaveTarget::Autosave) => None,
+            Err(error) => {
+                self.status = None;
+                self.error = Some(error);
+                cx.notify();
+                return;
             }
-            Err(error) => self.error = Some(error),
+        };
+        match export::save_image(
+            &image.rgba,
+            image.width,
+            image.height,
+            &self.settings,
+            explicit.as_deref(),
+        ) {
+            Ok(path) => {
+                self.finish_save(&path, false, cx);
+            }
+            Err(error) => {
+                self.status = None;
+                self.error = Some(error);
+            }
         }
         cx.notify();
     }
 
-    fn on_save_as(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
+    fn on_save_as(&mut self, _: &ClickEvent, window: &mut Window, cx: &mut Context<Self>) {
         let Some((rgba, width, height)) = self
             .image
             .as_ref()
@@ -3006,23 +3036,60 @@ impl SpecRustApp {
             .and_then(|path| path.file_name())
             .map(|name| name.to_string_lossy().into_owned())
             .unwrap_or_else(|| "Screenshot.png".to_string());
-        match crate::dialogs::save_file_dialog("Salvar captura como", Some(&suggested)) {
-            Ok(Some(path)) => {
-                match export::save_image(&rgba, width, height, &self.settings, Some(&path)) {
-                    Ok(saved) => {
-                        self.emit_screenshot_taken(&saved);
-                        self.current_image_path = Some(saved.clone());
-                        self.error = None;
-                        self.status = Some(format!("Salvo em {}", saved.display()));
-                        let _ = crate::notifications::notify(
-                            "Captura salva",
-                            &format!("Salvo em {}", saved.display()),
-                        );
-                        if self.settings.gui.quit_after_save_copy_export {
-                            self.quit_app(cx);
-                            return;
-                        }
+        let options = crate::dialogs::image_save_dialog_options(
+            Some(&suggested),
+            crate::dialogs::dialog_current_folder(&self.settings),
+        );
+        let handles = crate::dialogs::raw_window_handles(window);
+        self.status = Some("Abrindo diálogo Salvar como…".to_string());
+        self.error = None;
+        cx.notify();
+        let (tx, rx) = mpsc::channel();
+        crate::dialogs::dispatch_save_as_choice(
+            move || {
+                let identifier = handles
+                    .as_ref()
+                    .and_then(crate::dialogs::window_identifier_from_raw);
+                crate::dialogs::save_file_dialog_with(&options, identifier)
+            },
+            move |result| {
+                let _ = tx.send(result);
+            },
+        );
+        cx.spawn(async move |this, cx| {
+            let outcome = loop {
+                match rx.try_recv() {
+                    Ok(result) => break result,
+                    Err(TryRecvError::Disconnected) => {
+                        break Err("diálogo Salvar como encerrou sem resposta".to_string());
                     }
+                    Err(TryRecvError::Empty) => {
+                        cx.background_executor()
+                            .timer(Duration::from_millis(40))
+                            .await;
+                    }
+                }
+            };
+            let _ = this.update(cx, |app, cx| {
+                app.complete_save_as(outcome, rgba, width, height, cx)
+            });
+        })
+        .detach();
+    }
+
+    fn complete_save_as(
+        &mut self,
+        outcome: Result<Option<PathBuf>, String>,
+        rgba: Vec<u8>,
+        width: u32,
+        height: u32,
+        cx: &mut Context<Self>,
+    ) {
+        match outcome {
+            Ok(Some(chosen)) => {
+                let path = export::ensure_image_extension(&chosen, &self.settings);
+                match export::save_image(&rgba, width, height, &self.settings, Some(&path)) {
+                    Ok(saved) => self.finish_save(&saved, true, cx),
                     Err(error) => {
                         self.status = None;
                         self.error = Some(error);
@@ -3031,6 +3098,7 @@ impl SpecRustApp {
             }
             Ok(None) => {
                 self.status = Some("Salvar como cancelado".to_string());
+                self.error = None;
             }
             Err(error) => {
                 self.status = None;
@@ -3038,6 +3106,34 @@ impl SpecRustApp {
             }
         }
         cx.notify();
+    }
+
+    fn finish_save(&mut self, path: &Path, save_as: bool, cx: &mut Context<Self>) {
+        let _ =
+            crate::notifications::notify("Captura salva", &format!("Salvo em {}", path.display()));
+        self.emit_screenshot_taken(path);
+        self.current_image_path = Some(path.to_path_buf());
+        self.status = Some(format!("Salvo em {}", path.display()));
+        self.error = None;
+        match crate::config::record_save_location(path, save_as) {
+            Ok(settings) => {
+                self.settings.image_save.last_image_save_location =
+                    settings.image_save.last_image_save_location;
+                if save_as {
+                    self.settings.image_save.last_image_save_as_location =
+                        settings.image_save.last_image_save_as_location;
+                }
+            }
+            Err(error) => {
+                self.error = Some(format!(
+                    "Salvo em {}; falha ao lembrar o local: {error}",
+                    path.display()
+                ));
+            }
+        }
+        if self.error.is_none() && self.settings.gui.quit_after_save_copy_export {
+            self.quit_app(cx);
+        }
     }
 
     fn on_copy_path(&mut self, _: &ClickEvent, _window: &mut Window, cx: &mut Context<Self>) {
@@ -5428,6 +5524,30 @@ mod tests {
         ));
         // Apenas `quitAfterSaveCopyExport` do usuário pode encerrar o primário.
         assert!(primary_quit_after_capture(*start_mode, true));
+    }
+
+    #[test]
+    fn save_target_overwrites_current_file_or_falls_back_to_autosave() {
+        use specrust_config::{DefaultLocations, KConfigFile};
+
+        let settings = Settings::from_kconfig(
+            &KConfigFile::default(),
+            &DefaultLocations::new("/tmp/Pictures", "/tmp/Videos"),
+        );
+        assert_eq!(
+            save_target_for(None, &settings).unwrap(),
+            SaveTarget::Autosave
+        );
+        assert_eq!(
+            save_target_for(Some(Path::new("/tmp/foto.png")), &settings).unwrap(),
+            SaveTarget::Overwrite(PathBuf::from("/tmp/foto.png"))
+        );
+        assert_eq!(
+            save_target_for(Some(Path::new("/tmp/foto.jpeg")), &settings).unwrap(),
+            SaveTarget::Overwrite(PathBuf::from("/tmp/foto.jpeg"))
+        );
+        let error = save_target_for(Some(Path::new("/tmp/foto.exr")), &settings).unwrap_err();
+        assert!(error.contains("/tmp/foto.exr"), "{error}");
     }
 
     #[test]

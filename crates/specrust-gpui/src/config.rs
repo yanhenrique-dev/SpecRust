@@ -1,7 +1,8 @@
 //! Configuração `specrustrc` em Rust puro (porta do módulo Qt para GPUI).
 use std::cell::RefCell;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
+use specrust_config::settings::path_to_file_url;
 use specrust_config::{DefaultLocations, Settings, SettingsStore};
 
 thread_local! {
@@ -66,9 +67,62 @@ pub fn update_settings(mutate: impl FnOnce(&mut Settings)) -> Result<Settings, S
     })
 }
 
+/// Atualiza os locais lembrados de `specrustrc` (`lastImageSaveLocation`, e
+/// `lastImageSaveAsLocation` quando `save_as`) como file URL do arquivo salvo.
+pub fn apply_save_locations(settings: &mut Settings, saved_path: &Path, save_as: bool) {
+    let url = path_to_file_url(saved_path);
+    settings.image_save.last_image_save_location = url.clone();
+    if save_as {
+        settings.image_save.last_image_save_as_location = url;
+    }
+}
+
+/// Persiste os locais lembrados e devolve o `Settings` atualizado.
+pub fn record_save_location(saved_path: &Path, save_as: bool) -> Result<Settings, String> {
+    update_settings(|settings| apply_save_locations(settings, saved_path, save_as))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn apply_save_locations_persists_last_image_save_urls() {
+        let path = std::env::temp_dir().join(format!(
+            "specrust-config-save-locs-{}.rc",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_file(&path);
+        let locations = DefaultLocations::new("/tmp/Pictures", "/tmp/Videos");
+        let mut store = SettingsStore::open(&path, locations.clone()).unwrap();
+        apply_save_locations(
+            store.settings_mut(),
+            Path::new("/tmp/Pictures/primeira.png"),
+            false,
+        );
+        store.save().unwrap();
+        let reloaded = SettingsStore::open(&path, locations.clone()).unwrap();
+        assert_eq!(
+            reloaded.settings().image_save.last_image_save_location,
+            "file:///tmp/Pictures/primeira.png"
+        );
+
+        apply_save_locations(
+            store.settings_mut(),
+            Path::new("/tmp/Outra/segunda.png"),
+            true,
+        );
+        store.save().unwrap();
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.contains("lastImageSaveLocation=file:///tmp/Outra/segunda.png"));
+        assert!(text.contains("lastImageSaveAsLocation=file:///tmp/Outra/segunda.png"));
+        let reloaded = SettingsStore::open(&path, locations).unwrap();
+        assert_eq!(
+            reloaded.settings().image_save.last_image_save_as_location,
+            "file:///tmp/Outra/segunda.png"
+        );
+        let _ = std::fs::remove_file(&path);
+    }
 
     #[test]
     fn config_path_prefers_override_then_xdg_then_home() {

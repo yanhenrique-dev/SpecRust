@@ -37,30 +37,67 @@ pub fn load_image_file(path: &Path) -> Result<LoadedImage, String> {
     })
 }
 
+fn supported_image_format(format: ImageFormat) -> Option<image::ImageFormat> {
+    match format {
+        ImageFormat::Png => Some(image::ImageFormat::Png),
+        ImageFormat::Jpeg => Some(image::ImageFormat::Jpeg),
+        ImageFormat::WebP => Some(image::ImageFormat::WebP),
+        ImageFormat::Gif => Some(image::ImageFormat::Gif),
+        ImageFormat::Tiff => Some(image::ImageFormat::Tiff),
+        ImageFormat::Bmp => Some(image::ImageFormat::Bmp),
+        ImageFormat::Ico => Some(image::ImageFormat::Ico),
+        _ => None,
+    }
+}
+
+/// Valida que o caminho tem formato suportado pelo encoder, com erro claro.
+pub fn validate_image_format_for_path(
+    path: &Path,
+    settings: &Settings,
+) -> Result<image::ImageFormat, String> {
+    image_format_for(path, settings)
+}
+
 fn image_format_for(path: &Path, settings: &Settings) -> Result<image::ImageFormat, String> {
+    let extension = path
+        .extension()
+        .map(|ext| ext.to_string_lossy().into_owned())
+        .unwrap_or_else(|| settings.image_save.preferred_image_format.clone());
     let format = ImageFormat::from_path(path)
         .or_else(|| ImageFormat::from_name(&settings.image_save.preferred_image_format))
         .ok_or_else(|| {
             format!(
-                "formato de imagem não suportado: {}",
-                path.extension()
-                    .map(|ext| ext.to_string_lossy().into_owned())
-                    .unwrap_or_else(|| settings.image_save.preferred_image_format.clone())
+                "formato de imagem não suportado para {}: {extension}",
+                path.display()
             )
         })?;
-    match format {
-        ImageFormat::Png => Ok(image::ImageFormat::Png),
-        ImageFormat::Jpeg => Ok(image::ImageFormat::Jpeg),
-        ImageFormat::WebP => Ok(image::ImageFormat::WebP),
-        ImageFormat::Gif => Ok(image::ImageFormat::Gif),
-        ImageFormat::Tiff => Ok(image::ImageFormat::Tiff),
-        ImageFormat::Bmp => Ok(image::ImageFormat::Bmp),
-        ImageFormat::Ico => Ok(image::ImageFormat::Ico),
-        other => Err(format!(
-            "formato de imagem ainda não suportado no GPUI: {}",
-            other.qt_format()
-        )),
+    supported_image_format(format).ok_or_else(|| {
+        format!(
+            "formato de imagem ainda não suportado no GPUI para {}: {}",
+            path.display(),
+            format.qt_format()
+        )
+    })
+}
+
+/// Garante uma extensão reconhecida pelo encoder sem alterar extensões já
+/// válidas; usa `preferredImageFormat` quando ausente ou desconhecida.
+pub fn ensure_image_extension(path: &Path, settings: &Settings) -> PathBuf {
+    if ImageFormat::from_path(path)
+        .and_then(supported_image_format)
+        .is_some()
+    {
+        return path.to_path_buf();
     }
+    let preferred = settings.image_save.preferred_image_format.to_lowercase();
+    let ext = ImageFormat::from_name(&preferred)
+        .and_then(supported_image_format)
+        .map(|_| preferred)
+        .unwrap_or_else(|| "png".to_string());
+    let mut os = path.as_os_str().to_os_string();
+    os.push(".");
+    os.push(ext);
+    PathBuf::from(os)
 }
 
 pub fn encode_image(
@@ -212,6 +249,60 @@ mod tests {
         );
         assert!(path.extension().unwrap().eq_ignore_ascii_case("png"));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn explicit_path_overwrites_without_touching_autosave() {
+        let dir =
+            std::env::temp_dir().join(format!("specrust-gpui-overwrite-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let settings = Settings::defaults(&DefaultLocations::new(&dir, &dir));
+        let autosave_dir = dir.join("Screenshots");
+        std::fs::create_dir_all(&autosave_dir).unwrap();
+        let path = dir.join("escolhido.png");
+        std::fs::write(&path, b"antigo").unwrap();
+
+        let saved = save_image(
+            &[9, 9, 9, 255, 9, 9, 9, 255, 9, 9, 9, 255, 9, 9, 9, 255],
+            2,
+            2,
+            &settings,
+            Some(&path),
+        )
+        .unwrap();
+        assert_eq!(saved, path);
+        assert_eq!(load_image_file(&path).unwrap().rgba[0..4], [9, 9, 9, 255]);
+        assert!(
+            std::fs::read_dir(&autosave_dir).unwrap().next().is_none(),
+            "não deve criar autosave ao salvar em caminho explícito"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn extension_normalization_preserves_known_and_appends_preferred() {
+        let settings = Settings::defaults(&DefaultLocations::new("/tmp/Pictures", "/tmp/Videos"));
+        assert_eq!(
+            ensure_image_extension(Path::new("/tmp/foto.png"), &settings),
+            PathBuf::from("/tmp/foto.png")
+        );
+        assert_eq!(
+            ensure_image_extension(Path::new("/tmp/foto.JPEG"), &settings),
+            PathBuf::from("/tmp/foto.JPEG")
+        );
+        assert_eq!(
+            ensure_image_extension(Path::new("/tmp/foto.bmp"), &settings),
+            PathBuf::from("/tmp/foto.bmp")
+        );
+        assert_eq!(
+            ensure_image_extension(Path::new("/tmp/foto"), &settings),
+            PathBuf::from("/tmp/foto.png")
+        );
+        assert_eq!(
+            ensure_image_extension(Path::new("/tmp/foto.xyz"), &settings),
+            PathBuf::from("/tmp/foto.xyz.png")
+        );
     }
 
     #[test]
