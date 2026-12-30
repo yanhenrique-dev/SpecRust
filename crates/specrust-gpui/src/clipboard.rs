@@ -1,39 +1,553 @@
 //! Área de transferência em Rust puro via `arboard` (X11 e Wayland
 //! data-control), sem `wl-copy`/`xclip` externos.
+//!
+//! No Linux a seleção pertence ao processo que a criou: se ele sai, o conteúdo
+//! morre (Wayland) ou depende de um clipboard manager (X11). Por isso:
+//! - no modo GUI um único `ClipboardOwner` permanece vivo no estado do app e é
+//!   reutilizado em todas as cópias;
+//! - em fluxos que terminam logo (background/CLI/quit-after-copy/OCR), antes de
+//!   sair um helper desanexado `--clipboard-serve` assume a seleção com
+//!   `SetExtLinux::wait()`, servindo requests até outra cópia substituí-la.
 
-pub fn copy_text(text: &str) -> Result<(), String> {
-    let mut clipboard = arboard::Clipboard::new().map_err(|error| error.to_string())?;
-    clipboard
-        .set_text(text.to_owned())
-        .map_err(|error| error.to_string())
+use std::borrow::Cow;
+use std::fs::{self, DirBuilder, OpenOptions};
+use std::io::{BufRead, BufReader, Write};
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+use std::os::unix::process::CommandExt;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use arboard::{Clipboard, ImageData, SetExtLinux};
+
+pub const CLIPBOARD_SERVE_FLAG: &str = "--clipboard-serve";
+const PAYLOAD_MAGIC: &[u8] = b"SPECRUST-CLIPBOARD-V1\n";
+const MAX_PAYLOAD_BYTES: usize = 256 * 1024 * 1024;
+const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(2);
+const READY_LINE: &str = "READY\n";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ClipboardPayload {
+    Text(String),
+    Image {
+        rgba: Vec<u8>,
+        width: u32,
+        height: u32,
+    },
 }
 
-/// Copia a imagem RGBA (8 bits por canal) como PNG para a área de transferência.
-pub fn copy_image(rgba: &[u8], width: u32, height: u32) -> Result<(), String> {
-    if width == 0 || height == 0 || rgba.len() < (width as usize * height as usize * 4) {
+impl ClipboardPayload {
+    fn encode(&self) -> Result<Vec<u8>, String> {
+        let mut out = Vec::from(PAYLOAD_MAGIC);
+        match self {
+            Self::Text(text) => {
+                let bytes = text.as_bytes();
+                let len = u64::try_from(bytes.len())
+                    .map_err(|_| "texto grande demais para a área de transferência".to_string())?;
+                out.push(b'T');
+                out.extend_from_slice(&len.to_le_bytes());
+                out.extend_from_slice(bytes);
+            }
+            Self::Image {
+                rgba,
+                width,
+                height,
+            } => {
+                validate_image(rgba, *width, *height)?;
+                let len = u64::try_from(rgba.len())
+                    .map_err(|_| "imagem grande demais para a área de transferência".to_string())?;
+                out.push(b'I');
+                out.extend_from_slice(&width.to_le_bytes());
+                out.extend_from_slice(&height.to_le_bytes());
+                out.extend_from_slice(&len.to_le_bytes());
+                out.extend_from_slice(rgba);
+            }
+        }
+        Ok(out)
+    }
+
+    fn decode(bytes: &[u8]) -> Result<Self, String> {
+        let rest = bytes
+            .strip_prefix(PAYLOAD_MAGIC)
+            .ok_or_else(|| "arquivo temporário do helper inválido".to_string())?;
+        let (kind, mut rest) = rest
+            .split_first()
+            .ok_or_else(|| "arquivo temporário do helper truncado".to_string())?;
+        const U64_LEN: usize = std::mem::size_of::<u64>();
+        const U32_LEN: usize = std::mem::size_of::<u32>();
+        match kind {
+            b'T' => {
+                if rest.len() < U64_LEN {
+                    return Err("arquivo temporário do helper truncado".to_string());
+                }
+                let len = u64::from_le_bytes(rest[..U64_LEN].try_into().unwrap()) as usize;
+                rest = &rest[U64_LEN..];
+                if rest.len() != len {
+                    return Err("arquivo temporário do helper corrompido".to_string());
+                }
+                let text = String::from_utf8(rest.to_vec())
+                    .map_err(|_| "texto do helper inválido".to_string())?;
+                Ok(Self::Text(text))
+            }
+            b'I' => {
+                if rest.len() < U32_LEN * 2 + U64_LEN {
+                    return Err("arquivo temporário do helper truncado".to_string());
+                }
+                let width = u32::from_le_bytes(rest[..U32_LEN].try_into().unwrap());
+                rest = &rest[U32_LEN..];
+                let height = u32::from_le_bytes(rest[..U32_LEN].try_into().unwrap());
+                rest = &rest[U32_LEN..];
+                let len = u64::from_le_bytes(rest[..U64_LEN].try_into().unwrap()) as usize;
+                rest = &rest[U64_LEN..];
+                if rest.len() != len {
+                    return Err("arquivo temporário do helper corrompido".to_string());
+                }
+                let rgba = rest.to_vec();
+                validate_image(&rgba, width, height)?;
+                Ok(Self::Image {
+                    rgba,
+                    width,
+                    height,
+                })
+            }
+            _ => Err("tipo de conteúdo do helper desconhecido".to_string()),
+        }
+    }
+}
+
+fn validate_image(rgba: &[u8], width: u32, height: u32) -> Result<(), String> {
+    let expected = (width as usize)
+        .checked_mul(height as usize)
+        .and_then(|pixels| pixels.checked_mul(4))
+        .ok_or_else(|| "dimensões inválidas da imagem".to_string())?;
+    if width == 0 || height == 0 || rgba.len() < expected {
         return Err("dimensões inválidas da imagem".to_string());
     }
-    let mut clipboard = arboard::Clipboard::new().map_err(|error| error.to_string())?;
-    let image = arboard::ImageData {
-        width: width as usize,
-        height: height as usize,
-        bytes: std::borrow::Cow::Borrowed(rgba),
+    Ok(())
+}
+
+/// Abstração do backend de clipboard para testes sem sessão gráfica.
+pub trait ClipboardBackend: Send {
+    fn set_text(&mut self, text: &str) -> Result<(), String>;
+    fn set_image(&mut self, rgba: &[u8], width: u32, height: u32) -> Result<(), String>;
+}
+
+pub struct ArboardBackend {
+    clipboard: Clipboard,
+}
+
+impl ClipboardBackend for ArboardBackend {
+    fn set_text(&mut self, text: &str) -> Result<(), String> {
+        self.clipboard
+            .set_text(text.to_owned())
+            .map_err(|error| error.to_string())
+    }
+
+    fn set_image(&mut self, rgba: &[u8], width: u32, height: u32) -> Result<(), String> {
+        let image = ImageData {
+            width: width as usize,
+            height: height as usize,
+            bytes: Cow::Borrowed(rgba),
+        };
+        self.clipboard
+            .set_image(image)
+            .map_err(|error| error.to_string())
+    }
+}
+
+/// Dono persistente da seleção: uma única instância é criada sob demanda e
+/// reutilizada por todas as cópias do processo, evitando o drop prematuro.
+pub struct ClipboardOwner<B: ClipboardBackend = ArboardBackend> {
+    backend: Option<B>,
+    last_payload: Option<ClipboardPayload>,
+    make_backend: fn() -> Result<B, String>,
+}
+
+impl ClipboardOwner<ArboardBackend> {
+    pub fn new() -> Self {
+        Self::with_factory(|| {
+            Clipboard::new()
+                .map(|clipboard| ArboardBackend { clipboard })
+                .map_err(|error| error.to_string())
+        })
+    }
+}
+
+impl Default for ClipboardOwner<ArboardBackend> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<B: ClipboardBackend> ClipboardOwner<B> {
+    pub fn with_factory(make_backend: fn() -> Result<B, String>) -> Self {
+        Self {
+            backend: None,
+            last_payload: None,
+            make_backend,
+        }
+    }
+
+    pub fn has_backend(&self) -> bool {
+        self.backend.is_some()
+    }
+
+    pub fn last_payload(&self) -> Option<&ClipboardPayload> {
+        self.last_payload.as_ref()
+    }
+
+    pub fn copy_text(&mut self, text: &str) -> Result<(), String> {
+        self.ensure_backend()?;
+        let backend = self.backend.as_mut().expect("backend inicializado");
+        backend.set_text(text)?;
+        self.last_payload = Some(ClipboardPayload::Text(text.to_owned()));
+        Ok(())
+    }
+
+    pub fn copy_image(&mut self, rgba: &[u8], width: u32, height: u32) -> Result<(), String> {
+        validate_image(rgba, width, height)?;
+        self.ensure_backend()?;
+        let backend = self.backend.as_mut().expect("backend inicializado");
+        backend.set_image(rgba, width, height)?;
+        self.last_payload = Some(ClipboardPayload::Image {
+            rgba: rgba.to_vec(),
+            width,
+            height,
+        });
+        Ok(())
+    }
+
+    /// Transfere a posse para o helper desanexado e libera o backend local
+    /// (no X11 o drop aciona o handover ao clipboard manager).
+    pub fn prepare_quit(&mut self) -> Result<(), String> {
+        let handoff = match self.last_payload.clone() {
+            Some(payload) => spawn_clipboard_helper(&payload).map(|_| ()),
+            None => Ok(()),
+        };
+        self.backend = None;
+        handoff
+    }
+
+    fn ensure_backend(&mut self) -> Result<(), String> {
+        if self.backend.is_none() {
+            self.backend = Some((self.make_backend)()?);
+        }
+        Ok(())
+    }
+}
+
+/// Arquivo temporário privado (diretório 0700, arquivo 0600) para passar o
+/// conteúdo ao helper sem expor dados a outros usuários nem usar shell.
+pub struct PrivatePayload {
+    dir: PathBuf,
+    file: PathBuf,
+    armed: bool,
+}
+
+impl PrivatePayload {
+    pub fn create(payload: &ClipboardPayload, base: &Path) -> Result<Self, String> {
+        let encoded = payload.encode()?;
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(|error| format!("relógio do sistema indisponível: {error}"))?
+            .as_nanos();
+        let dir = base.join(format!("specrust-clipboard-{}-{nonce}", std::process::id()));
+        DirBuilder::new()
+            .mode(0o700)
+            .create(&dir)
+            .map_err(|error| format!("falha ao criar diretório privado: {error}"))?;
+        let file = dir.join("payload.bin");
+        let result = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&file)
+            .and_then(|mut handle| handle.write_all(&encoded).and_then(|_| handle.sync_all()));
+        if let Err(error) = result {
+            let _ = fs::remove_dir_all(&dir);
+            return Err(format!("falha ao gravar payload privado: {error}"));
+        }
+        Ok(Self {
+            dir,
+            file,
+            armed: true,
+        })
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.file
+    }
+
+    /// O helper já leu (ou vai ler) o arquivo: o pai não deve removê-lo.
+    pub fn disarm(&mut self) {
+        self.armed = false;
+    }
+
+    pub fn remove(&self) -> Result<(), String> {
+        fs::remove_file(&self.file)
+            .map_err(|error| format!("falha ao remover payload temporário: {error}"))?;
+        fs::remove_dir(&self.dir)
+            .map_err(|error| format!("falha ao remover diretório temporário: {error}"))?;
+        Ok(())
+    }
+}
+
+impl Drop for PrivatePayload {
+    fn drop(&mut self) {
+        if self.armed {
+            let _ = self.remove();
+        }
+    }
+}
+
+/// Args do modo oculto `--clipboard-serve`, sempre sem shell.
+pub fn clipboard_serve_args(path: &Path) -> Vec<std::ffi::OsString> {
+    vec![CLIPBOARD_SERVE_FLAG.into(), path.as_os_str().to_owned()]
+}
+
+pub fn clipboard_serve_path_from_args(args: &[String]) -> Option<PathBuf> {
+    if args.len() == 3 && args[1] == CLIPBOARD_SERVE_FLAG {
+        Some(PathBuf::from(&args[2]))
+    } else {
+        None
+    }
+}
+
+/// Spawna o helper desanexado e aguarda o sinal de que ele assumiu a seleção.
+pub fn spawn_clipboard_helper(payload: &ClipboardPayload) -> Result<Child, String> {
+    let mut private = PrivatePayload::create(payload, &std::env::temp_dir())?;
+    let exe = std::env::current_exe()
+        .map_err(|error| format!("falha a localizar o binário specrust: {error}"))?;
+    let mut child = Command::new(exe)
+        .args(clipboard_serve_args(private.path()))
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .process_group(0)
+        .spawn()
+        .map_err(|error| format!("falha ao iniciar helper de área de transferência: {error}"))?;
+    let stdout = match child.stdout.take() {
+        Some(stdout) => stdout,
+        None => {
+            let _ = child.kill();
+            return Err("helper de área de transferência sem canal de pronto".to_string());
+        }
     };
-    clipboard
-        .set_image(image)
-        .map_err(|error| error.to_string())
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        let mut line = String::new();
+        let result = match BufReader::new(stdout).read_line(&mut line) {
+            Ok(_) if line.trim_end() == READY_LINE.trim_end() => Ok(()),
+            Ok(_) => Err(line.trim().to_string()),
+            Err(error) => Err(error.to_string()),
+        };
+        let _ = tx.send(result);
+    });
+    match rx.recv_timeout(HANDSHAKE_TIMEOUT) {
+        Ok(Ok(())) => {
+            private.disarm();
+            Ok(child)
+        }
+        Ok(Err(error)) => {
+            let _ = child.kill();
+            Err(format!("helper de área de transferência falhou: {error}"))
+        }
+        Err(error) => {
+            let _ = child.kill();
+            Err(format!(
+                "helper de área de transferência não respondeu: {error}"
+            ))
+        }
+    }
+}
+
+/// Ponto de entrada do modo oculto: serve a seleção em foreground até ser
+/// substituída, e remove o arquivo temporário assim que o lê.
+pub fn run_clipboard_serve(path: &Path) -> Result<(), String> {
+    let bytes =
+        fs::read(path).map_err(|error| format!("falha ao ler payload do helper: {error}"))?;
+    if bytes.len() > MAX_PAYLOAD_BYTES {
+        let _ = remove_private_payload(path);
+        return Err("payload do helper grande demais".to_string());
+    }
+    let payload = ClipboardPayload::decode(&bytes);
+    let _ = remove_private_payload(path);
+    let payload = payload?;
+    let mut clipboard = Clipboard::new().map_err(|error| error.to_string())?;
+    // Primeiro assume a seleção com um prazo curto, para só então sinalizar ao
+    // processo pai que a posse já é do helper (e não mais do pai que vai sair).
+    let deadline = Instant::now() + Duration::from_millis(150);
+    set_clipboard(&mut clipboard, &payload, Some(deadline))?;
+    {
+        let mut stdout = std::io::stdout();
+        writeln!(stdout, "{READY_LINE}").map_err(|error| error.to_string())?;
+        stdout.flush().map_err(|error| error.to_string())?;
+    }
+    // Agora bloqueia servindo requests até outra aplicação substituir a seleção.
+    set_clipboard(&mut clipboard, &payload, None)?;
+    Ok(())
+}
+
+fn set_clipboard(
+    clipboard: &mut Clipboard,
+    payload: &ClipboardPayload,
+    deadline: Option<Instant>,
+) -> Result<(), String> {
+    let builder = clipboard.set();
+    let builder = match deadline {
+        Some(deadline) => builder.wait_until(deadline),
+        None => builder.wait(),
+    };
+    match payload {
+        ClipboardPayload::Text(text) => builder
+            .text(text.clone())
+            .map_err(|error| error.to_string()),
+        ClipboardPayload::Image {
+            rgba,
+            width,
+            height,
+        } => builder
+            .image(ImageData {
+                width: *width as usize,
+                height: *height as usize,
+                bytes: Cow::Borrowed(rgba),
+            })
+            .map_err(|error| error.to_string()),
+    }
+}
+
+fn remove_private_payload(path: &Path) -> Result<(), String> {
+    let dir = path
+        .parent()
+        .ok_or_else(|| "caminho do payload sem diretório".to_string())?;
+    fs::remove_file(path).map_err(|error| format!("falha ao remover payload: {error}"))?;
+    fs::remove_dir(dir).map_err(|error| format!("falha ao remover diretório privado: {error}"))?;
+    Ok(())
+}
+
+/// Realiza a cópia e, se houver conteúdo, já entrega a posse ao helper antes
+/// de um processo curto terminar.
+pub fn copy_and_handoff_text(text: &str) -> Result<(), String> {
+    let mut owner = ClipboardOwner::new();
+    owner.copy_text(text)?;
+    owner.prepare_quit()
+}
+
+pub fn copy_and_handoff_image(rgba: &[u8], width: u32, height: u32) -> Result<(), String> {
+    let mut owner = ClipboardOwner::new();
+    owner.copy_image(rgba, width, height)?;
+    owner.prepare_quit()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    struct FakeBackend;
+
+    impl ClipboardBackend for FakeBackend {
+        fn set_text(&mut self, _text: &str) -> Result<(), String> {
+            Ok(())
+        }
+
+        fn set_image(&mut self, _rgba: &[u8], _width: u32, _height: u32) -> Result<(), String> {
+            Ok(())
+        }
+    }
+
+    static FAKE_CREATED: AtomicUsize = AtomicUsize::new(0);
+
+    fn make_fake() -> Result<FakeBackend, String> {
+        FAKE_CREATED.fetch_add(1, Ordering::SeqCst);
+        Ok(FakeBackend)
+    }
+
+    fn fail_fake() -> Result<FakeBackend, String> {
+        Err("sem display".to_string())
+    }
+
+    #[test]
+    fn clipboard_owner_keeps_instance_across_copies_and_records_payload() {
+        FAKE_CREATED.store(0, Ordering::SeqCst);
+        let mut owner = ClipboardOwner::with_factory(make_fake);
+        assert!(!owner.has_backend());
+        owner.copy_text("primeiro").unwrap();
+        owner.copy_image(&[9, 8, 7, 6], 1, 1).unwrap();
+        owner.copy_text("segundo").unwrap();
+        assert_eq!(FAKE_CREATED.load(Ordering::SeqCst), 1);
+        assert!(owner.has_backend());
+        assert_eq!(
+            owner.last_payload(),
+            Some(&ClipboardPayload::Text("segundo".to_string()))
+        );
+        assert!(owner.copy_image(&[0; 4], 2, 2).is_err());
+    }
+
+    #[test]
+    fn clipboard_owner_reports_backend_creation_error() {
+        let mut owner = ClipboardOwner::with_factory(fail_fake);
+        assert_eq!(owner.copy_text("x").unwrap_err(), "sem display");
+        assert!(!owner.has_backend());
+    }
+
+    #[test]
+    fn private_payload_has_restricted_permissions_and_roundtrips() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let base = std::env::temp_dir().join(format!("specrust-cb-test-{}", std::process::id()));
+        fs::create_dir_all(&base).unwrap();
+        let payload = ClipboardPayload::Image {
+            rgba: vec![1, 2, 3, 255, 4, 5, 6, 255],
+            width: 2,
+            height: 1,
+        };
+        let private = PrivatePayload::create(&payload, &base).unwrap();
+        let dir_mode = fs::metadata(private.path().parent().unwrap())
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777;
+        let file_mode = fs::metadata(private.path()).unwrap().permissions().mode() & 0o777;
+        assert_eq!(dir_mode, 0o700);
+        assert_eq!(file_mode, 0o600);
+        assert_eq!(
+            ClipboardPayload::decode(&fs::read(private.path()).unwrap()).unwrap(),
+            payload
+        );
+        let path = private.path().to_path_buf();
+        private.remove().unwrap();
+        assert!(!path.exists());
+        let _ = fs::remove_dir(base);
+    }
+
+    #[test]
+    fn clipboard_serve_args_have_no_shell_and_use_safe_path() {
+        let path = Path::new("/tmp/specrust-clipboard-123/payload.bin");
+        let args = clipboard_serve_args(path);
+        assert_eq!(args.len(), 2);
+        assert_eq!(args[0], CLIPBOARD_SERVE_FLAG);
+        assert_eq!(args[1], path.as_os_str());
+        assert_eq!(
+            clipboard_serve_path_from_args(&["specrust-gpui".into(), "--version".into()]),
+            None
+        );
+        assert_eq!(
+            clipboard_serve_path_from_args(&[
+                "specrust-gpui".into(),
+                CLIPBOARD_SERVE_FLAG.into(),
+                path.to_string_lossy().into_owned()
+            ]),
+            Some(path.to_path_buf())
+        );
+    }
 
     #[test]
     fn copy_text_reports_error_without_display_or_fails_cleanly() {
-        // Sem sessão gráfica o arboard retorna erro; com sessão copia e lê de volta.
-        match copy_text("SpecRust clipboard test") {
+        match copy_and_handoff_text("SpecRust clipboard test") {
             Ok(()) => {
-                let mut clipboard = arboard::Clipboard::new().unwrap();
+                let mut clipboard = Clipboard::new().unwrap();
                 assert_eq!(clipboard.get_text().unwrap(), "SpecRust clipboard test");
             }
             Err(error) => assert!(!error.is_empty()),
@@ -42,7 +556,7 @@ mod tests {
 
     #[test]
     fn copy_image_rejects_invalid_dimensions() {
-        assert!(copy_image(&[], 0, 10).is_err());
-        assert!(copy_image(&[0; 4], 2, 2).is_err());
+        assert!(copy_and_handoff_image(&[], 0, 10).is_err());
+        assert!(copy_and_handoff_image(&[0; 4], 2, 2).is_err());
     }
 }

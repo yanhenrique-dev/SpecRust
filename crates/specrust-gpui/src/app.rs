@@ -17,8 +17,9 @@ use gpui::{
 use gpui_platform::application;
 use ksni::blocking::TrayMethods as _;
 use specrust_app::{AppActor, AppCommand};
+use specrust_cli::StartMode;
 use specrust_config::{ClipboardGroup, Settings};
-use specrust_domain::{CaptureMode, RecordingMode, VideoFormat};
+use specrust_domain::{CaptureMode, ExportAction, RecordingMode, VideoFormat};
 use specrust_ipc::{
     ACTIVE_SHORTCUT_FLAGS, EventQueue, IpcEvent, KGlobalAccelClient, ServiceHandle, ShortcutEditor,
     format_key_sequence_list, parse_key_sequence_list,
@@ -26,6 +27,7 @@ use specrust_ipc::{
 
 use crate::annotate::{self, ShapeTool};
 use crate::capture::{self, CaptureFrame, RuntimePlatform, grab_mode_for_capture_mode};
+use crate::clipboard::ClipboardOwner;
 use crate::config as app_config;
 use crate::export;
 use crate::i18n;
@@ -63,6 +65,35 @@ impl AutoCapturePolicy {
             explicit_output: None,
         }
     }
+}
+
+/// Política pura a partir do `AppCommand::Capture` resolvido (inclusive quando
+/// encaminhado pela segunda instância via D-Bus). `None` em `actions` preserva
+/// o comportamento legado baseado em settings para atalhos/comandos D-Bus.
+pub fn policy_from_capture_command(
+    settings: &Settings,
+    include_pointer: bool,
+    include_decorations: bool,
+    include_shadow: bool,
+    output: Option<&str>,
+    no_notify: bool,
+    actions: Option<ExportAction>,
+) -> AutoCapturePolicy {
+    let mut policy = AutoCapturePolicy::from_settings(settings);
+    policy.include_pointer = include_pointer;
+    policy.include_decorations = include_decorations;
+    policy.include_shadow = include_shadow;
+    policy.no_notify = no_notify;
+    if let Some(actions) = actions {
+        policy.save = actions.contains(ExportAction::SAVE);
+        policy.copy_image = actions.contains(ExportAction::COPY_IMAGE);
+        policy.copy_path = actions.contains(ExportAction::COPY_PATH);
+    }
+    if let Some(output) = output {
+        policy.save = true;
+        policy.explicit_output = Some(export::output_argument_path(output));
+    }
+    policy
 }
 
 #[derive(Debug, Clone)]
@@ -403,6 +434,8 @@ pub struct SpecRustApp {
     recording: Option<RecordingHandle>,
     recording_finalizing: bool,
     quit_after_recording: bool,
+    quit_after_auto_export: bool,
+    clipboard_owner: ClipboardOwner,
     service: Option<ServiceHandle>,
     ipc_actor: AppActor,
     record_region_pending: bool,
@@ -703,6 +736,8 @@ impl SpecRustApp {
             recording: None,
             recording_finalizing: false,
             quit_after_recording: false,
+            quit_after_auto_export: false,
+            clipboard_owner: ClipboardOwner::new(),
             service,
             ipc_actor: AppActor::new(grab_modes, shutter_modes),
             record_region_pending: false,
@@ -984,17 +1019,22 @@ impl SpecRustApp {
                 include_pointer,
                 include_decorations,
                 include_shadow,
+                start_mode,
                 output,
+                no_notify,
+                export_actions,
                 ..
             } => {
-                let mut policy = AutoCapturePolicy::from_settings(&self.settings);
-                policy.include_pointer = include_pointer;
-                policy.include_decorations = include_decorations;
-                policy.include_shadow = include_shadow;
-                if let Some(output) = output {
-                    policy.save = true;
-                    policy.explicit_output = Some(export::output_argument_path(&output));
-                }
+                let policy = policy_from_capture_command(
+                    &self.settings,
+                    include_pointer,
+                    include_decorations,
+                    include_shadow,
+                    output.as_deref(),
+                    no_notify,
+                    export_actions,
+                );
+                self.quit_after_auto_export = start_mode == StartMode::Background;
                 let grab_bits = capture::grab_bits_for_grab_mode(grab_mode);
                 if grab_bits == capture::GRAB_REGION && self.region_overlay_enabled(cx) {
                     self.close_main_window(cx);
@@ -1100,6 +1140,15 @@ impl SpecRustApp {
                 self.emit_screenshot_failed(&message);
                 self.status = None;
                 self.error = Some(message);
+                if self.quit_after_auto_export {
+                    self.quit_after_auto_export = false;
+                    eprintln!(
+                        "specrust-gpui: auto capture failed: {}",
+                        self.error.as_deref().unwrap_or("")
+                    );
+                    self.quit_app(cx);
+                    return;
+                }
                 cx.notify();
             }
         }
@@ -1160,6 +1209,14 @@ impl SpecRustApp {
                 });
                 self.current_image_path = None;
                 self.apply_capture_policy(policy);
+                if self.quit_after_auto_export {
+                    self.quit_after_auto_export = false;
+                    if let Some(error) = &self.error {
+                        eprintln!("specrust-gpui: auto export failed: {error}");
+                    }
+                    self.quit_app(cx);
+                    return;
+                }
             }
             Err(error) => {
                 self.emit_screenshot_failed(&error);
@@ -1479,6 +1536,14 @@ impl SpecRustApp {
                         | Some(RegionFinalizeAction::OpenEditor)
                         | Some(RegionFinalizeAction::Record) => {
                             self.apply_capture_policy(pending.policy);
+                            if self.quit_after_auto_export {
+                                self.quit_after_auto_export = false;
+                                if let Some(error) = &self.error {
+                                    eprintln!("specrust-gpui: auto export failed: {error}");
+                                }
+                                self.quit_app(cx);
+                                return;
+                            }
                         }
                         Some(RegionFinalizeAction::Save) => {
                             let mut policy = AutoCapturePolicy::from_settings(&self.settings);
@@ -1490,7 +1555,7 @@ impl SpecRustApp {
                             self.apply_capture_policy(policy);
                             if self.error.is_none() && self.settings.gui.quit_after_save_copy_export
                             {
-                                cx.quit();
+                                self.quit_app(cx);
                                 return;
                             }
                         }
@@ -1504,7 +1569,7 @@ impl SpecRustApp {
                             self.apply_capture_policy(policy);
                             if self.error.is_none() && self.settings.gui.quit_after_save_copy_export
                             {
-                                cx.quit();
+                                self.quit_app(cx);
                                 return;
                             }
                         }
@@ -1581,7 +1646,7 @@ impl SpecRustApp {
             }
         }
         if policy.copy_image {
-            match crate::clipboard::copy_image(&rgba, width, height) {
+            match self.clipboard_owner.copy_image(&rgba, width, height) {
                 Ok(()) => {
                     if !policy.no_notify {
                         let _ = crate::notifications::notify(
@@ -1600,7 +1665,7 @@ impl SpecRustApp {
             match &saved_path {
                 Some(path) => {
                     let text = path.to_string_lossy().into_owned();
-                    match crate::clipboard::copy_text(&text) {
+                    match self.clipboard_owner.copy_text(&text) {
                         Ok(()) => messages.push(format!("Caminho copiado: {text}")),
                         Err(error) => {
                             self.error = Some(format!("Falha ao copiar caminho: {error}"));
@@ -1768,7 +1833,7 @@ impl SpecRustApp {
                 }
                 if app.quit_after_recording {
                     app.quit_after_recording = false;
-                    cx.quit();
+                    app.quit_app(cx);
                     return;
                 }
                 if app.main_window.is_none() {
@@ -2727,7 +2792,7 @@ impl SpecRustApp {
                             app.status =
                                 Some(format!("OCR ({}) não reconheceu texto", active.join("+")));
                         } else {
-                            let copied = crate::clipboard::copy_text(&text).is_ok();
+                            let copied = app.clipboard_owner.copy_text(&text).is_ok();
                             app.ocr_text = Some(text.clone());
                             app.status = Some(if copied {
                                 format!("OCR concluído ({}) • texto copiado", active.join("+"))
@@ -2737,7 +2802,7 @@ impl SpecRustApp {
                             let preview: String = text.chars().take(120).collect();
                             let _ = crate::notifications::notify("OCR concluído", preview.trim());
                             if app.settings.general.close_after_ocr {
-                                cx.quit();
+                                app.quit_app(cx);
                                 return;
                             }
                         }
@@ -2763,7 +2828,7 @@ impl SpecRustApp {
             cx.notify();
             return;
         }
-        match crate::clipboard::copy_text(&text) {
+        match self.clipboard_owner.copy_text(&text) {
             Ok(()) => {
                 self.error = None;
                 self.status = Some("Texto do OCR copiado".to_string());
@@ -2931,7 +2996,7 @@ impl SpecRustApp {
                 self.status = Some(format!("Salvo em {}", path.display()));
                 self.error = None;
                 if self.settings.gui.quit_after_save_copy_export {
-                    cx.quit();
+                    self.quit_app(cx);
                     return;
                 }
             }
@@ -2969,7 +3034,7 @@ impl SpecRustApp {
                             &format!("Salvo em {}", saved.display()),
                         );
                         if self.settings.gui.quit_after_save_copy_export {
-                            cx.quit();
+                            self.quit_app(cx);
                             return;
                         }
                     }
@@ -2997,7 +3062,7 @@ impl SpecRustApp {
             return;
         };
         let text = path.to_string_lossy().into_owned();
-        match crate::clipboard::copy_text(&text) {
+        match self.clipboard_owner.copy_text(&text) {
             Ok(()) => {
                 self.error = None;
                 self.status = Some(format!("Caminho copiado: {text}"));
@@ -3016,7 +3081,10 @@ impl SpecRustApp {
             cx.notify();
             return;
         };
-        match crate::clipboard::copy_image(&image.rgba, image.width, image.height) {
+        match self
+            .clipboard_owner
+            .copy_image(&image.rgba, image.width, image.height)
+        {
             Ok(()) => {
                 self.error = None;
                 self.status = Some("Imagem copiada para a área de transferência".to_string());
@@ -3025,7 +3093,7 @@ impl SpecRustApp {
                     "Imagem copiada para a área de transferência",
                 );
                 if self.settings.gui.quit_after_save_copy_export {
-                    cx.quit();
+                    self.quit_app(cx);
                     return;
                 }
             }
@@ -3053,9 +3121,18 @@ impl SpecRustApp {
         } else if self.recording_finalizing {
             self.quit_after_recording = true;
         } else {
-            cx.quit();
+            self.quit_app(cx);
         }
         cx.notify();
+    }
+
+    /// Encerra o app garantindo handover da seleção ao helper antes do drop do
+    /// backend (X11: handover ao clipboard manager; Wayland: helper servindo).
+    pub fn quit_app(&mut self, cx: &mut Context<Self>) {
+        if let Err(error) = self.clipboard_owner.prepare_quit() {
+            eprintln!("specrust-gpui: clipboard handoff failed: {error}");
+        }
+        cx.quit();
     }
 
     fn on_stop_recording_header(
@@ -5178,11 +5255,12 @@ pub fn run_gui(startup: Startup, probe_timeout_ms: Option<u64>, service: Option<
             });
             cx.activate(true);
             if let Some(ms) = probe_timeout_ms {
+                let probe_entity = entity.clone();
                 cx.spawn(async move |cx| {
                     cx.background_executor()
                         .timer(Duration::from_millis(ms))
                         .await;
-                    cx.update(|cx| cx.quit());
+                    probe_entity.update(cx, |app, cx| app.quit_app(cx));
                 })
                 .detach();
             }
@@ -5274,6 +5352,52 @@ mod tests {
             } if grab_mode == capture::GRAB_ALL_SCREENS
         ));
         assert!(matches!(resume_after_setup(None), Startup::Dialog));
+    }
+
+    #[test]
+    fn capture_policy_from_plan_does_not_create_unrequested_autosave() {
+        use specrust_capture::orchestration::{GrabModeSet, ShutterModes};
+        use specrust_cli::{parse_argv, resolve_with_paths};
+        use specrust_config::{DefaultLocations, KConfigFile};
+
+        let settings = Settings::from_kconfig(
+            &KConfigFile::default(),
+            &DefaultLocations::new("/tmp/Pictures", "/tmp/Videos"),
+        );
+        let resolve_args = |args: &[&str]| {
+            let strings: Vec<String> = args.iter().map(|value| (*value).to_string()).collect();
+            let invocation = parse_argv(&strings).unwrap();
+            let specrust_cli::ParsedAction::Run(cli) = invocation.action else {
+                panic!("expected Run invocation");
+            };
+            let plan = resolve_with_paths(&cli, &settings, GrabModeSet::xcb(2), ShutterModes::BOTH);
+            let actions = specrust_cli::export_actions(&plan, &settings);
+            policy_from_capture_command(
+                &settings,
+                plan.include_pointer,
+                plan.include_decorations,
+                plan.include_shadow,
+                plan.output.as_deref(),
+                plan.no_notify,
+                Some(actions),
+            )
+        };
+
+        let copy_image = resolve_args(&["specrust", "--background", "-f", "-c"]);
+        assert!(copy_image.copy_image);
+        assert!(!copy_image.save);
+        assert!(!copy_image.copy_path);
+
+        let copy_path = resolve_args(&["specrust", "--background", "-f", "--copy-path", "-n"]);
+        assert!(copy_path.save);
+        assert!(copy_path.copy_path);
+        assert!(!copy_path.copy_image);
+        assert!(copy_path.no_notify);
+
+        let save_only = resolve_args(&["specrust", "--background", "-f"]);
+        assert!(save_only.save);
+        assert!(!save_only.copy_image);
+        assert!(!save_only.copy_path);
     }
 
     #[test]

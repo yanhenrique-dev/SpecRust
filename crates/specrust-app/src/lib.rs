@@ -15,7 +15,7 @@ pub use launcher::{LauncherProgress, LauncherTick, LauncherUpdate};
 use specrust_capture::orchestration::{GrabModeSet, ShutterModes, resolve_grab_mode};
 use specrust_cli::{ActionKind, ActivationPlan, ParsedAction, StartMode, parse_argv, resolve};
 use specrust_config::Settings;
-use specrust_domain::{CaptureMode, GrabMode, RecordingMode};
+use specrust_domain::{CaptureMode, ExportAction, GrabMode, RecordingMode};
 use specrust_ipc::{
     DbusCommand, IpcEvent, ResolvedCommand, ShortcutEffect, effect_for_action_name,
     parse_key_sequence_list,
@@ -32,6 +32,12 @@ pub enum AppCommand {
         start_mode: StartMode,
         release_capture: bool,
         output: Option<String>,
+        copy_image: bool,
+        copy_path: bool,
+        no_notify: bool,
+        /// Política resolvida de exportação (Some quando vem de um
+        /// `ActivationPlan`; None para atalhos/comandos D-Bus sem CLI).
+        export_actions: Option<ExportAction>,
     },
     StartRecording {
         mode: RecordingMode,
@@ -230,6 +236,7 @@ impl AppActor {
                         start_mode: plan.start_mode,
                     }];
                 };
+                let actions = specrust_cli::export_actions(&plan, settings);
                 vec![AppCommand::Capture {
                     grab_mode,
                     delay_ms: plan.delay_ms,
@@ -239,6 +246,10 @@ impl AppActor {
                     start_mode: plan.start_mode,
                     release_capture: plan.release_capture,
                     output: plan.output,
+                    copy_image: plan.copy_image,
+                    copy_path: plan.copy_path,
+                    no_notify: plan.no_notify,
+                    export_actions: Some(actions),
                 }]
             }
             ActionKind::RecordVideo => {
@@ -303,6 +314,10 @@ impl AppActor {
                     start_mode: StartMode::Dbus,
                     release_capture: false,
                     output: None,
+                    copy_image: false,
+                    copy_path: false,
+                    no_notify: false,
+                    export_actions: None,
                 }]
             }
             ShortcutEffect::Record(mode) => {
@@ -341,6 +356,10 @@ impl AppActor {
                 start_mode: StartMode::Dbus,
                 release_capture: false,
                 output: None,
+                copy_image: false,
+                copy_path: false,
+                no_notify: false,
+                export_actions: None,
             }],
             ResolvedCommand::Record {
                 mode,
@@ -621,6 +640,80 @@ mod tests {
             }]
         );
         assert!(actor.handle_action("_launch", &s).is_empty());
+    }
+
+    #[test]
+    fn activation_background_copy_flags_reach_capture_command() {
+        let s = settings();
+        let mut actor = AppActor::with_common_capabilities();
+        let commands = actor
+            .handle_activation_args(
+                &[
+                    "specrust".into(),
+                    "--background".into(),
+                    "-f".into(),
+                    "-c".into(),
+                ],
+                "/tmp",
+                &s,
+            )
+            .unwrap();
+        let invocation = specrust_cli::parse_argv(&[
+            "specrust".into(),
+            "--background".into(),
+            "-f".into(),
+            "-c".into(),
+        ])
+        .unwrap();
+        let ParsedAction::Run(cli) = invocation.action else {
+            panic!("expected Run invocation");
+        };
+        let plan =
+            specrust_cli::resolve_with_paths(&cli, &s, actor.grab_modes, actor.shutter_modes);
+        let expected = specrust_cli::export_actions(&plan, &s);
+        assert_eq!(expected, ExportAction::COPY_IMAGE);
+        assert!(
+            matches!(
+                commands.as_slice(),
+                [AppCommand::Capture {
+                    start_mode: StartMode::Background,
+                    copy_image: true,
+                    copy_path: false,
+                    no_notify: false,
+                    export_actions: Some(actions),
+                    ..
+                }] if *actions == expected
+            ),
+            "unexpected {commands:?}"
+        );
+
+        let commands = actor
+            .handle_activation_args(
+                &[
+                    "specrust".into(),
+                    "--background".into(),
+                    "-f".into(),
+                    "--copy-path".into(),
+                    "-n".into(),
+                ],
+                "/tmp",
+                &s,
+            )
+            .unwrap();
+        assert!(
+            matches!(
+                commands.as_slice(),
+                [AppCommand::Capture {
+                    start_mode: StartMode::Background,
+                    copy_image: false,
+                    copy_path: true,
+                    no_notify: true,
+                    export_actions: Some(actions),
+                    ..
+                }] if *actions == (ExportAction::SAVE | ExportAction::COPY_PATH)
+            ),
+            "unexpected {commands:?}"
+        );
     }
 
     #[test]

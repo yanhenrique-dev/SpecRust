@@ -64,6 +64,7 @@ fn run_background(settings: &Settings, plan: &ActivationPlan) -> ExitCode {
         }
     };
     let actions = export_actions(plan, settings);
+    let mut clipboard_owner = clipboard::ClipboardOwner::new();
     let mut saved_path = None;
     if actions.contains(ExportAction::SAVE) {
         let explicit = plan.output.as_deref().map(export::output_argument_path);
@@ -83,7 +84,7 @@ fn run_background(settings: &Settings, plan: &ActivationPlan) -> ExitCode {
         }
     }
     if actions.contains(ExportAction::COPY_IMAGE) {
-        if let Err(error) = clipboard::copy_image(&frame.rgba, frame.width, frame.height) {
+        if let Err(error) = clipboard_owner.copy_image(&frame.rgba, frame.width, frame.height) {
             eprintln!("specrust-gpui: copy image failed: {error}");
             return ExitCode::from(1);
         }
@@ -99,10 +100,15 @@ fn run_background(settings: &Settings, plan: &ActivationPlan) -> ExitCode {
             return ExitCode::from(1);
         };
         let text = path.to_string_lossy().into_owned();
-        if let Err(error) = clipboard::copy_text(&text) {
+        if let Err(error) = clipboard_owner.copy_text(&text) {
             eprintln!("specrust-gpui: copy path failed: {error}");
             return ExitCode::from(1);
         }
+    }
+    // Processo curto: transfere a posse antes de sair para o helper sobreviver.
+    if let Err(error) = clipboard_owner.prepare_quit() {
+        eprintln!("specrust-gpui: clipboard handoff failed: {error}");
+        return ExitCode::from(1);
     }
     let output = saved_path
         .as_deref()
@@ -248,6 +254,15 @@ fn run_gui_mode(
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
+    if let Some(path) = clipboard::clipboard_serve_path_from_args(&args) {
+        return match clipboard::run_clipboard_serve(&path) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("specrust-gpui: clipboard-serve failed: {error}");
+                ExitCode::from(1)
+            }
+        };
+    }
     let invocation = match parse_argv(&args) {
         Ok(invocation) => invocation,
         Err(error) => {
