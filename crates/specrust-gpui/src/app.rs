@@ -29,6 +29,7 @@ use crate::capture::{self, CaptureFrame, RuntimePlatform, grab_mode_for_capture_
 use crate::config as app_config;
 use crate::export;
 use crate::i18n;
+use crate::integration;
 use crate::record::{self, DEFAULT_FPS, RecordConfig, RecordingHandle};
 use crate::region::{
     self, FrameRect, OverlayConfig, OverlaySession, RegionFinalizeAction, RegionOutcome,
@@ -67,6 +68,7 @@ impl AutoCapturePolicy {
 #[derive(Debug, Clone)]
 pub enum Startup {
     Dialog,
+    Daemon,
     AutoCapture {
         grab_mode: i32,
         policy: AutoCapturePolicy,
@@ -83,6 +85,7 @@ enum Page {
     Launch,
     Viewer,
     Settings,
+    Setup,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -362,6 +365,7 @@ pub struct SpecRustApp {
     ipc_queues: Vec<EventQueue>,
     next_marker: u32,
     shortcut_editor: ShortcutEditor,
+    setup_report: Option<integration::IntegrationReport>,
 }
 
 const COMPRESSION_QUALITIES: [u32; 8] = [60, 70, 75, 80, 85, 90, 95, 100];
@@ -658,6 +662,7 @@ impl SpecRustApp {
             ipc_queues,
             next_marker: 1,
             shortcut_editor,
+            setup_report: None,
         }
     }
 
@@ -715,7 +720,17 @@ impl SpecRustApp {
     fn start(&mut self, startup: Startup, cx: &mut Context<Self>) {
         match startup {
             Startup::Dialog => {
-                self.status = Some("SpecRust pronto".to_string());
+                if integration::onboarding_needed() {
+                    self.page = Page::Setup;
+                    self.status =
+                        Some("Configure a integração e os atalhos globais".to_string());
+                } else {
+                    self.status = Some("SpecRust pronto".to_string());
+                }
+                cx.notify();
+            }
+            Startup::Daemon => {
+                self.status = Some("SpecRust em segundo plano".to_string());
                 cx.notify();
             }
             Startup::AutoCapture { grab_mode, policy } => {
@@ -967,13 +982,20 @@ impl SpecRustApp {
                 }
             }
             AppCommand::OpenDialog { .. } => {
-                self.page = Page::Launch;
                 self.error = None;
-                self.status = Some(if self.recording.is_some() {
-                    "Gravando… use o botão Parar gravação para finalizar".to_string()
+                if integration::onboarding_needed() {
+                    self.page = Page::Setup;
+                    self.setup_report = None;
+                    self.status =
+                        Some("Configure a integração e os atalhos globais".to_string());
                 } else {
-                    "SpecRust pronto".to_string()
-                });
+                    self.page = Page::Launch;
+                    self.status = Some(if self.recording.is_some() {
+                        "Gravando… use o botão Parar gravação para finalizar".to_string()
+                    } else {
+                        "SpecRust pronto".to_string()
+                    });
+                }
                 if self.main_window.is_none() {
                     self.show_main_window(cx);
                 }
@@ -3431,6 +3453,511 @@ impl SpecRustApp {
             )
     }
 
+    fn on_setup_install(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
+        match integration::install() {
+            Ok(report) => {
+                if let Err(error) = integration::mark_onboarding_done() {
+                    eprintln!("SPECRUST_SETUP_MARKER error={error}");
+                }
+                let mut message = format!(
+                    "Integração instalada: {} arquivo(s)",
+                    report.files.len()
+                );
+                if report.shortcuts_registered > 0 {
+                    message.push_str(&format!(
+                        ", {} atalho(s) registrados",
+                        report.shortcuts_registered
+                    ));
+                }
+                if !report.warnings.is_empty() {
+                    message.push_str(" • ");
+                    message.push_str(&report.warnings.join(" • "));
+                }
+                eprintln!(
+                    "SPECRUST_SETUP_INSTALLED files={} shortcuts={} warnings={}",
+                    report.files.len(),
+                    report.shortcuts_registered,
+                    report.warnings.len()
+                );
+                self.error = None;
+                self.status = Some(message);
+                self.setup_report = Some(report);
+            }
+            Err(error) => {
+                eprintln!("SPECRUST_SETUP_ERROR error={error}");
+                self.status = None;
+                self.error = Some(format!("Falha ao instalar integração: {error}"));
+                self.setup_report = None;
+            }
+        }
+        cx.notify();
+    }
+
+    fn on_setup_skip(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
+        if let Err(error) = integration::mark_onboarding_done() {
+            eprintln!("SPECRUST_SETUP_MARKER error={error}");
+        }
+        self.page = Page::Launch;
+        self.error = None;
+        self.status = Some(
+            "Você pode instalar a integração depois em Configurações → Integração e atalhos"
+                .to_string(),
+        );
+        cx.notify();
+    }
+
+    fn on_setup_continue(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
+        self.page = Page::Launch;
+        self.error = None;
+        self.status = Some("SpecRust pronto".to_string());
+        cx.notify();
+    }
+
+    fn on_open_setup(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
+        self.page = Page::Setup;
+        self.setup_report = None;
+        self.error = None;
+        self.status = Some("Instalação da integração e atalhos globais".to_string());
+        cx.notify();
+    }
+
+    fn setup_shortcut_row(
+        label: &'static str,
+        keys: &'static [&'static str],
+    ) -> impl IntoElement + 'static {
+        div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .justify_between()
+            .gap_3()
+            .child(
+                div()
+                    .text_xs()
+                    .text_color(region::breeze_muted_text())
+                    .child(label),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap_1()
+                    .children(keys.iter().map(|key| {
+                        div()
+                            .px_2()
+                            .py_0p5()
+                            .rounded_md()
+                            .bg(rgba(0xfcfcfc14))
+                            .border_1()
+                            .border_color(region::breeze_toolbar_border())
+                            .text_xs()
+                            .text_color(region::breeze_text())
+                            .child((*key).to_string())
+                    })),
+            )
+    }
+
+    fn setup_check_row(label: &'static str) -> impl IntoElement + 'static {
+        div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap_2()
+            .child(
+                div()
+                    .w(px(16.0))
+                    .h(px(16.0))
+                    .rounded_full()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .bg(rgba(0x3daee926))
+                    .child(
+                        div()
+                            .w(px(12.0))
+                            .h(px(12.0))
+                            .child(
+                                canvas(|_, _, _| {}, |bounds, _, window, _| {
+                                    region::paint_icon(
+                                        window,
+                                        bounds,
+                                        region::OverlayIcon::Accept,
+                                        rgb(region::BREEZE_HIGHLIGHT),
+                                    )
+                                })
+                                .size_full(),
+                            ),
+                    ),
+            )
+            .child(
+                div()
+                    .text_xs()
+                    .text_color(region::breeze_text())
+                    .child(label),
+            )
+    }
+
+    fn setup_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        if let Some(report) = &self.setup_report {
+            let mut card = div()
+                .w_full()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .p_5()
+                .rounded_lg()
+                .bg(rgb(0x292c30))
+                .border_1()
+                .border_color(rgba(0x27ae6099))
+                .child(
+                    div()
+                        .flex()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .child(
+                            div()
+                                .w(px(20.0))
+                                .h(px(20.0))
+                                .child(
+                                    canvas(|_, _, _| {}, |bounds, _, window, _| {
+                                        region::paint_icon(
+                                            window,
+                                            bounds,
+                                            region::OverlayIcon::Accept,
+                                            rgb(0x6cc070),
+                                        )
+                                    })
+                                    .size_full(),
+                                ),
+                        )
+                        .child(
+                            div()
+                                .text_lg()
+                                .font_weight(FontWeight::BOLD)
+                                .text_color(rgb(0x6cc070))
+                                .child("Integração instalada com sucesso"),
+                        ),
+                )
+                .child(
+                    div()
+                        .text_sm()
+                        .text_color(region::breeze_text())
+                        .child(format!(
+                            "{} arquivo(s) gravados • {} atalho(s) globais registrados",
+                            report.files.len(),
+                            report.shortcuts_registered
+                        )),
+                )
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(region::breeze_muted_text())
+                        .child(format!("Comando configurado: {}", report.command.display())),
+                );
+            for file in &report.files {
+                card = card.child(
+                    div()
+                        .text_xs()
+                        .text_color(region::breeze_muted_text())
+                        .child(file.display().to_string()),
+                );
+            }
+            for warning in &report.warnings {
+                card = card.child(
+                    div()
+                        .text_xs()
+                        .text_color(rgb(0xf2b8bd))
+                        .child(warning.clone()),
+                );
+            }
+            return div()
+                .id("setup-scroll")
+                .size_full()
+                .flex()
+                .flex_col()
+                .items_center()
+                .justify_center()
+                .p_6()
+                .overflow_y_scroll()
+                .child(
+                    div()
+                        .w(px(760.0))
+                        .max_w_full()
+                        .flex()
+                        .flex_col()
+                        .gap_4()
+                        .child(
+                            div()
+                                .flex()
+                                .flex_col()
+                                .items_center()
+                                .gap_1()
+                                .child(
+                                    div()
+                                        .text_xl()
+                                        .font_weight(FontWeight::BOLD)
+                                        .text_color(region::breeze_text())
+                                        .child("Instalação e atalhos globais"),
+                                )
+                                .child(
+                                    div()
+                                        .text_sm()
+                                        .text_color(region::breeze_muted_text())
+                                        .child("Atalhos ativos; o SpecRust inicia em segundo plano para responder a eles."),
+                                ),
+                        )
+                        .child(card)
+                        .child(
+                            div()
+                                .flex()
+                                .flex_row()
+                                .justify_center()
+                                .child(
+                                    div()
+                                        .id("setup-continue")
+                                        .px_4()
+                                        .py_1p5()
+                                        .rounded_md()
+                                        .bg(rgb(0x1f7ea8))
+                                        .text_sm()
+                                        .text_color(rgb(0xfcfcfc))
+                                        .cursor_pointer()
+                                        .hover(|style| style.bg(rgb(0x1a6b8f)))
+                                        .on_click(cx.listener(Self::on_setup_continue))
+                                        .child("Continuar"),
+                                ),
+                        ),
+                );
+        }
+        let mut content = div()
+            .w(px(840.0))
+            .max_w_full()
+            .flex()
+            .flex_col()
+            .gap_4()
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .gap_1()
+                    .child(
+                        div()
+                            .flex()
+                            .flex_row()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                div()
+                                    .w(px(22.0))
+                                    .h(px(22.0))
+                                    .child(
+                                        canvas(|_, _, _| {}, |bounds, _, window, _| {
+                                            region::paint_icon(
+                                                window,
+                                                bounds,
+                                                region::OverlayIcon::Settings,
+                                                rgb(region::BREEZE_HIGHLIGHT),
+                                            )
+                                        })
+                                        .size_full(),
+                                    ),
+                            )
+                            .child(
+                                div()
+                                    .text_xl()
+                                    .font_weight(FontWeight::BOLD)
+                                    .text_color(region::breeze_text())
+                                    .child("Instalação e atalhos globais"),
+                            ),
+                    )
+                    .child(
+                        div()
+                            .text_sm()
+                            .text_color(region::breeze_muted_text())
+                            .child(
+                                "Sem root: instala a integração no seu usuário e registra os atalhos de captura e gravação no KDE.",
+                            ),
+                    ),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .flex_wrap()
+                    .justify_center()
+                    .gap_4()
+                    .child(
+                        div()
+                            .w(px(350.0))
+                            .flex()
+                            .flex_col()
+                            .gap_2()
+                            .p_4()
+                            .rounded_lg()
+                            .bg(rgb(0x292c30))
+                            .border_1()
+                            .border_color(region::breeze_toolbar_border())
+                            .child(
+                                div()
+                                    .text_sm()
+                                    .font_weight(FontWeight::MEDIUM)
+                                    .text_color(region::breeze_text())
+                                    .child("O que será instalado"),
+                            )
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .text_color(region::breeze_muted_text())
+                                    .child("Tudo fica em ~/.local e ~/.config; nada no sistema."),
+                            )
+                            .child(Self::setup_check_row(
+                                "Aplicativo no menu e ícone do usuário",
+                            ))
+                            .child(Self::setup_check_row("Serviço D-Bus do usuário"))
+                            .child(Self::setup_check_row(
+                                "Início automático em segundo plano (--dbus)",
+                            ))
+                            .child(Self::setup_check_row(
+                                "Atalhos globais registrados no KGlobalAccel",
+                            ))
+                            .child(
+                                div()
+                                    .mt_1()
+                                    .text_xs()
+                                    .text_color(region::breeze_muted_text())
+                                    .child("~/.config/autostart/org.specrust.SpecRust.desktop"),
+                            )
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .text_color(region::breeze_muted_text())
+                                    .child("~/.local/share/applications/org.specrust.SpecRust.desktop"),
+                            ),
+                    )
+                    .child(
+                        div()
+                            .w(px(450.0))
+                            .flex()
+                            .flex_col()
+                            .gap_2()
+                            .p_4()
+                            .rounded_lg()
+                            .bg(rgb(0x292c30))
+                            .border_1()
+                            .border_color(region::breeze_toolbar_border())
+                            .child(
+                                div()
+                                    .text_sm()
+                                    .font_weight(FontWeight::MEDIUM)
+                                    .text_color(region::breeze_text())
+                                    .child("Atalhos padrão"),
+                            )
+                            .child(Self::setup_shortcut_row(
+                                "Capturar região",
+                                &["Meta+Shift+Print"],
+                            ))
+                            .child(Self::setup_shortcut_row(
+                                "Capturar tela inteira",
+                                &["Shift+Print"],
+                            ))
+                            .child(Self::setup_shortcut_row(
+                                "Capturar janela ativa",
+                                &["Meta+Print"],
+                            ))
+                            .child(Self::setup_shortcut_row(
+                                "Capturar janela sob o cursor",
+                                &["Meta+Ctrl+Print"],
+                            ))
+                            .child(Self::setup_shortcut_row(
+                                "Iniciar/parar gravação da tela",
+                                &["Meta+Alt+R"],
+                            ))
+                            .child(Self::setup_shortcut_row(
+                                "Iniciar/parar gravação da região",
+                                &["Meta+Shift+R", "Meta+R"],
+                            ))
+                            .child(Self::setup_shortcut_row(
+                                "Iniciar/parar gravação de janela",
+                                &["Meta+Ctrl+R"],
+                            ))
+                            .child(Self::setup_shortcut_row(
+                                "Abrir SpecRust",
+                                &["Print", "Meta+Shift+S"],
+                            ))
+                            .child(
+                                div()
+                                    .mt_1()
+                                    .text_xs()
+                                    .text_color(region::breeze_muted_text())
+                                    .child("Depois você pode alterar em Configurações → Atalhos ou no Sistema KDE."),
+                            ),
+                    ),
+            );
+        if let Some(error) = &self.error {
+            content = content.child(
+                div()
+                    .w_full()
+                    .p_3()
+                    .rounded_md()
+                    .bg(rgba(0xda445326))
+                    .border_1()
+                    .border_color(rgba(0xda445399))
+                    .text_xs()
+                    .text_color(rgb(0xf2b8bd))
+                    .child(error.clone()),
+            );
+        }
+        content = content.child(
+            div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .justify_center()
+                .gap_2()
+                .child(
+                    div()
+                        .id("setup-skip")
+                        .px_3()
+                        .py_1p5()
+                        .rounded_md()
+                        .bg(rgba(0x00000000))
+                        .text_sm()
+                        .text_color(region::breeze_muted_text())
+                        .cursor_pointer()
+                        .hover(|style| style.bg(region::breeze_hover_bg()))
+                        .on_click(cx.listener(Self::on_setup_skip))
+                        .child("Agora não"),
+                )
+                .child(
+                    div()
+                        .id("setup-install")
+                        .px_4()
+                        .py_1p5()
+                        .rounded_md()
+                        .bg(rgb(0x1f7ea8))
+                        .text_sm()
+                        .text_color(rgb(0xfcfcfc))
+                        .cursor_pointer()
+                        .hover(|style| style.bg(rgb(0x1a6b8f)))
+                        .on_click(cx.listener(Self::on_setup_install))
+                        .child("Instalar integração e atalhos"),
+                ),
+        );
+        div()
+            .id("setup-scroll")
+            .size_full()
+            .flex()
+            .flex_col()
+            .items_center()
+            .justify_center()
+            .p_6()
+            .overflow_y_scroll()
+            .child(content)
+    }
+
     fn launch_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let backend = self
             .platform
@@ -4019,6 +4546,52 @@ impl SpecRustApp {
             )))
             .child(
                 div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .justify_between()
+                    .gap_4()
+                    .p_3()
+                    .rounded_md()
+                    .bg(rgb(0x292c30))
+                    .border_1()
+                    .border_color(region::breeze_toolbar_border())
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .gap_0p5()
+                            .child(
+                                div()
+                                    .text_sm()
+                                    .font_weight(FontWeight::MEDIUM)
+                                    .text_color(region::breeze_text())
+                                    .child("Integração e atalhos globais"),
+                            )
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .text_color(region::breeze_muted_text())
+                                    .child("Instala .desktop, autostart e atalhos KGlobalAccel no usuário"),
+                            ),
+                    )
+                    .child(
+                        div()
+                            .id("settings-integration")
+                            .px_3()
+                            .py_1()
+                            .rounded_md()
+                            .bg(rgb(0x1f7ea8))
+                            .text_sm()
+                            .text_color(rgb(0xfcfcfc))
+                            .cursor_pointer()
+                            .hover(|style| style.bg(rgb(0x1a6b8f)))
+                            .on_click(cx.listener(Self::on_open_setup))
+                            .child("Abrir instalação"),
+                    ),
+            )
+            .child(
+                div()
                     .id("settings-scroll")
                     .flex_1()
                     .overflow_y_scroll()
@@ -4395,6 +4968,7 @@ impl Render for SpecRustApp {
             Page::Launch => self.launch_page(cx).into_any_element(),
             Page::Viewer => self.viewer_page(cx).into_any_element(),
             Page::Settings => self.settings_page(cx).into_any_element(),
+            Page::Setup => self.setup_page(cx).into_any_element(),
         };
 
         let message = self
@@ -4449,6 +5023,14 @@ pub fn run_gui(startup: Startup, probe_timeout_ms: Option<u64>, service: Option<
     application()
         .with_quit_mode(gpui::QuitMode::Explicit)
         .run(move |cx: &mut App| {
+            let setup_first = integration::onboarding_needed()
+                && matches!(&startup, Startup::Dialog | Startup::AutoCapture { .. });
+            let startup = if setup_first {
+                Startup::Dialog
+            } else {
+                startup
+            };
+            let hidden_startup = matches!(startup, Startup::Daemon);
             let region_startup = match &startup {
                 Startup::AutoCapture { grab_mode, .. } => *grab_mode == capture::GRAB_REGION,
                 Startup::Record { mode, .. } => *mode == RecordingMode::Region,
@@ -4464,7 +5046,7 @@ pub fn run_gui(startup: Startup, probe_timeout_ms: Option<u64>, service: Option<
             // vive até o fim do processo, como o app no Qt.
             let _keepalive = Box::leak(Box::new(entity.clone()));
             entity.update(cx, |app, cx| {
-                if !region_startup {
+                if !region_startup && !hidden_startup {
                     app.show_main_window(cx);
                 }
                 app.start(startup, cx);

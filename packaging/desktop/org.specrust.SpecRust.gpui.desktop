@@ -5,19 +5,23 @@ Name[pt_BR]=SpecRust
 GenericName=Screenshot Capture Utility
 GenericName[pt_BR]=Utilitário de Captura de Tela
 Comment=Take screenshots and recordings in pure Rust + GPUI
-Comment[pt_BR]=Capturas de tela em Rust puro + GPUI
+Comment[pt_BR]=Capturas de tela e gravações em Rust puro + GPUI
 Exec=specrust
 Icon=specrust
 Terminal=false
 Categories=Graphics;Utility;
 StartupNotify=false
-Actions=FullScreenScreenShot;CurrentMonitorScreenShot;ActiveWindowScreenShot;RectangularRegionScreenShot;WindowUnderCursorScreenShot;OpenWithoutScreenshot;
+Actions=FullScreenScreenShot;CurrentMonitorScreenShot;ActiveWindowScreenShot;RectangularRegionScreenShot;WindowUnderCursorScreenShot;RecordScreen;RecordRegion;RecordWindow;OpenWithoutScreenshot;
+DBusActivatable=true
+X-DBUS-StartupType=Unique
+X-DBUS-ServiceName=org.specrust.SpecRust
 X-KDE-Shortcuts=Print,Meta+Shift+S
 
 [Desktop Action FullScreenScreenShot]
 Name=Capture Entire Desktop
 Name[pt_BR]=Capturar toda a área de trabalho
 Exec=specrust -f
+X-KDE-Shortcuts=Shift+Print
 
 [Desktop Action CurrentMonitorScreenShot]
 Name=Capture Current Monitor
@@ -28,16 +32,37 @@ Exec=specrust -m
 Name=Capture Active Window
 Name[pt_BR]=Capturar a janela ativa
 Exec=specrust -a
+X-KDE-Shortcuts=Meta+Print
 
 [Desktop Action RectangularRegionScreenShot]
 Name=Capture Rectangular Region
 Name[pt_BR]=Capturar região retangular
 Exec=specrust -r
+X-KDE-Shortcuts=Meta+Shift+Print
 
 [Desktop Action WindowUnderCursorScreenShot]
 Name=Capture Window Under Cursor
 Name[pt_BR]=Capturar janela sob o cursor
 Exec=specrust -u
+X-KDE-Shortcuts=Meta+Ctrl+Print
+
+[Desktop Action RecordScreen]
+Name=Start/Stop Screen Recording
+Name[pt_BR]=Iniciar/parar gravação da tela
+Exec=specrust -R screen
+X-KDE-Shortcuts=Meta+Alt+R
+
+[Desktop Action RecordRegion]
+Name=Start/Stop Region Recording
+Name[pt_BR]=Iniciar/parar gravação da região
+Exec=specrust -R region
+X-KDE-Shortcuts=Meta+Shift+R,Meta+R
+
+[Desktop Action RecordWindow]
+Name=Start/Stop Window Recording
+Name[pt_BR]=Iniciar/parar gravação da janela
+Exec=specrust -R window
+X-KDE-Shortcuts=Meta+Ctrl+R
 
 [Desktop Action OpenWithoutScreenshot]
 Name=Launch without taking a screenshot

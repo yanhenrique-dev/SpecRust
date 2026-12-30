@@ -211,7 +211,7 @@ fn run_gui_mode(
                 output: plan.output.clone(),
             }
         }
-        ActionKind::DbusOnly => Startup::Dialog,
+        ActionKind::DbusOnly => Startup::Daemon,
         ActionKind::EditExisting => {
             let path = plan.edit_existing.as_deref().unwrap_or_default();
             Startup::EditExisting(export::output_argument_path(path))
