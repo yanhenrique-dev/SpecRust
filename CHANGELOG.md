@@ -1,6 +1,77 @@
 # Changelog — SpecRust
 
-## [Unreleased]
+## [3.2.0] — 2026-12-30
+
+Release dos 6 lotes da fila 1 (`q1`–`q6`), com QA independente `GO` em 6/6 lotes
+e 12 commits integrados.
+
+### Adicionado
+
+- **Setup de primeiro uso e instalação desktop (q1):** tela de setup compacta
+  em viewports pequenos; primeiro uso fresco sem forçar usuário existente com
+  `specrustrc`; captura/gravação/edição explícita preservada e retomada após o
+  setup; instalação user-local de `.desktop`, ícone e serviço com escrita
+  atômica, backup/rollback e escaping separado para `.desktop` vs `.service`;
+  registro não destrutivo de atalhos (`register_missing_defaults`) e daemon
+  `--dbus` sem janela que sobrevive ao fechamento da janela principal.
+- **Posse persistente do clipboard (q2):** `ClipboardOwner` mantido vivo no
+  estado do `SpecRustApp`, reutilizando a instância `arboard` em todas as
+  cópias; helper oculto `--clipboard-serve` desanexado para processos curtos,
+  com payload privado (diretório `0700`, arquivo `0600`, `create_new`),
+  handshake stdout/stderr com timeout e reap do filho, `SetExtLinux::wait` e
+  validação de uid efetivo via `/proc/self/status`; `-c/-C/--no-notify` e
+  `export_actions` propagados pela segunda instância via D-Bus sem matar o
+  daemon nem criar autosave indevido em `-c`.
+- **Destino de Salvar e Salvar como (q3):** `Salvar` sobrescreve
+  atomicamente `current_image_path` quando suportado (sem gerar novo autosave);
+  `Salvar como` roda o portal fora da thread da UI com retorno via callback,
+  `current_folder` derivado de `lastImageSaveAsLocation` /
+  `lastImageSaveLocation` / `imageSaveLocation`, `current_name` coerente,
+  `WindowIdentifier` da janela pai, filtros para os 7 formatos suportados,
+  normalização de extensão e persistência de `lastImageSaveLocation` e
+  `lastImageSaveAsLocation`.
+- **Identidade desktop (q4):** `Hint::DesktopEntry` e ícone absoluto seguro nas
+  notificações; janela principal com `app_id`, título, ícone e
+  `WindowDecorations::Server` (barra de título Breeze nativa) e
+  `StartupWMClass` coerente com o desktop.
+
+### Corrigido
+
+- **Atalhos globais sobrescritos (q5):** `KGlobalAccel` configurado apenas na
+  instância persistente e via `register_missing_defaults`, sem gravar defaults
+  ativos sobre customizações do usuário; invocações one-shot (`--background`,
+  `--quit`, `--new-instance`) não registram atalhos; `register_defaults`
+  permanece opt-in para reset/probe.
+- **CLI inválido encerrando a primária (q5):** erro de parse/resolução em
+  `IpcEvent::Activation` e `-R <inválido>` retornam `Vec::new()` com log, nunca
+  `AppCommand::Quit`; `--quit` explícito continua encerrando.
+- **Dessincronização do estado de gravação (q5):** `AppActor` confirma
+  `recording`/keepalive somente após `record::start_recording` bem-sucedido;
+  falhas e early-returns fazem rollback, de modo que a próxima ação não vira
+  `FinishRecording` e o keepalive não fica preso.
+
+### Segurança
+
+- **Temporários de OCR (q6):** PNG e texto passam a gravar em diretório privado
+  `0700` do runtime/usuário com `create_new` `0600` (sem symlink), guard RAII,
+  poda/rotação de arquivos antigos e reaper do `xdg-open`; nenhum arquivo
+  `0644` retido em `/tmp` público.
+- **`specrustrc` ilegível (q6):** `NotFound` continua sendo primeiro uso, mas
+  outros erros de leitura são expostos via `config_load_error()`/UI e
+  `save_settings`/`update_settings` retornam erro sem sobrescrever o arquivo;
+  chaves desconhecidas e `[Annotations]` seguem preservados.
+- **Escrita atômica de configuração (q6):** `atomic_write` usa nome único
+  `pid+nanos+tentativa` com `O_EXCL`/`create_new` e `mode(0o600)` na criação,
+  `sync_all`, `rename` e cleanup em erro.
+
+### Notas
+
+- Suíte completa em `scripts/test_all.sh`, `cargo fmt/clippy/test --workspace`
+  e probe do AppImage validados neste ciclo; 12 commits da fila 1 com QA
+  independente `GO` em 6/6 lotes.
+- Smoke visual em KDE físico e validação real com `kglobalacceld`/portal do
+  usuário permanecem pendentes para o Yan; backlog de gravação/CLI
+  multi-monitor permanece para ciclos futuros.
 
 ## [3.1.0] — 2026-12-29
 
