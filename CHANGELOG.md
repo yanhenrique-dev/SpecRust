@@ -2,8 +2,9 @@
 
 ## [3.2.0] — 2026-12-30
 
-Release dos 6 lotes da fila 1 (`q1`–`q6`), com QA independente `GO` em 6/6 lotes
-e 12 commits integrados.
+Release dos 6 lotes da fila 1 (`q1`–`q6`), com QA independente `GO` em 6/6 lotes:
+11 commits de código dos 6 lotes + 1 merge do checkpoint WIP (12 commits locais
+após `89ebbdf`).
 
 ### Adicionado
 
@@ -19,8 +20,9 @@ e 12 commits integrados.
   cópias; helper oculto `--clipboard-serve` desanexado para processos curtos,
   com payload privado (diretório `0700`, arquivo `0600`, `create_new`),
   handshake stdout/stderr com timeout e reap do filho, `SetExtLinux::wait` e
-  validação de uid efetivo via `/proc/self/status`; `-c/-C/--no-notify` e
-  `export_actions` propagados pela segunda instância via D-Bus sem matar o
+  validação de uid efetivo via `/proc/self/status`; `-c/--copy-image`,
+  `-C/--copy-path`, `-n/--nonotify` e `export_actions` propagados pela segunda
+  instância via D-Bus sem matar o
   daemon nem criar autosave indevido em `-c`.
 - **Destino de Salvar e Salvar como (q3):** `Salvar` sobrescreve
   atomicamente `current_image_path` quando suportado (sem gerar novo autosave);
@@ -67,8 +69,8 @@ e 12 commits integrados.
 ### Notas
 
 - Suíte completa em `scripts/test_all.sh`, `cargo fmt/clippy/test --workspace`
-  e probe do AppImage validados neste ciclo; 12 commits da fila 1 com QA
-  independente `GO` em 6/6 lotes.
+  e probe do AppImage validados neste ciclo; 11 commits de código dos 6 lotes +
+  1 merge do checkpoint WIP, com QA independente `GO` em 6/6 lotes.
 - Smoke visual em KDE físico e validação real com `kglobalacceld`/portal do
   usuário permanecem pendentes para o Yan; backlog de gravação/CLI
   multi-monitor permanece para ciclos futuros.

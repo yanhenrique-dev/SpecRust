@@ -91,14 +91,14 @@ jobs:
             echo
             echo "### Destaques desta versão"
             echo "- Setup de primeiro uso e instalação desktop: tela compacta, captura explícita preservada/retomada, instalação user-local atômica com backup/rollback e escaping separado para \`.desktop\` vs \`.service\`, registro não destrutivo de atalhos e daemon \`--dbus\` sem janela que sobrevive ao fechamento;"
-            echo "- Copiar imagem confiável: \`ClipboardOwner\` persistente na GUI e helper destacado \`--clipboard-serve\` (payload privado 0700/0600, \`SetExtLinux::wait\`, handshake stdout/stderr com reap e uid efetivo de \`/proc/self/status\`); \`-c/-C/--no-notify\` e \`export_actions\` propagados pela 2ª instância sem encerrar o daemon;"
+            echo "- Copiar imagem confiável: \`ClipboardOwner\` persistente na GUI e helper destacado \`--clipboard-serve\` (payload privado 0700/0600, \`SetExtLinux::wait\`, handshake stdout/stderr com reap e uid efetivo de \`/proc/self/status\`); \`-c/--copy-image\`, \`-C/--copy-path\`, \`-n/--nonotify\` e \`export_actions\` propagados pela 2ª instância sem encerrar o daemon;"
             echo "- Salvar/Salvar como no destino certo: \`Salvar\` sobrescreve o arquivo atual em vez de criar outro autosave; \`Salvar como\` roda fora da thread da UI com pasta lembrada, janela pai do portal, 7 formatos, extensão garantida e persistência de \`lastImageSave*\`;"
             echo "- Identidade desktop: \`Hint::DesktopEntry\` e ícone absoluto seguro nas notificações, janela principal com \`app_id\`, título, ícone e \`WindowDecorations::Server\` (barra de título Breeze nativa), \`StartupWMClass\`;"
             echo "- Fundamentos IPC/estado: KGlobalAccel restrito à instância persistente, ativação inválida nunca vira \`Quit\` (\`--quit\` preservado), estado/keepalive de gravação confirmado só após sucesso com rollback em falhas;"
             echo "- Segurança de arquivos: PNG e texto de OCR em diretório privado 0700/0600 com \`create_new\`, limpeza/rotação/reaper do \`xdg-open\`, \`specrustrc\` ilegível sem fallback destrutivo e \`atomic_write\` \`O_EXCL\` 0600."
             echo
             echo "### Cobertura validada neste ciclo"
-            echo "- 12 commits da fila 1 integrados com QA independente \`GO\` em 6/6 lotes; suíte completa via \`scripts/test_all.sh\` e \`cargo fmt/clippy/test --workspace\`;"
+            echo "- 11 commits de código dos 6 lotes + 1 merge do checkpoint WIP (12 commits locais após \`89ebbdf\`) com QA independente \`GO\` em 6/6 lotes; suíte completa via \`scripts/test_all.sh\` e \`cargo fmt/clippy/test --workspace\`;"
             echo "- Probe do AppImage (\`scripts/release/appimage_gpui_probe.sh\`): \`--version\`/\`--help\`, conteúdo extraído (desktop GPUI, ícone, locales, tessdata, AppRun, bibliotecas embutidas) e captura fake \`--background\`;"
             echo "- SBOM CycloneDX e \`SHA256SUMS\` gerados e verificados; validações unitárias/Unix de permissões, symlinks, cleanup, política IPC e persistência de configuração."
             echo
