@@ -12,8 +12,9 @@ use std::time::Duration;
 use gpui::{
     AnyWindowHandle, App, AppContext, Bounds, ClickEvent, Context, FontWeight, ImageSource,
     IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ObjectFit, PathBuilder,
-    Pixels, Point, Render, RenderImage, Styled, StyledImage, Window, WindowBounds, WindowOptions,
-    canvas, div, img, point, prelude::*, px, quad, rgb, rgba, size,
+    Pixels, Point, Render, RenderImage, Styled, StyledImage, TitlebarOptions, Window, WindowBounds,
+    WindowDecorations, WindowOptions, canvas, div, img, point, prelude::*, px, quad, rgb, rgba,
+    size,
 };
 use gpui_platform::application;
 use ksni::blocking::TrayMethods as _;
@@ -32,6 +33,7 @@ use crate::clipboard::ClipboardOwner;
 use crate::config as app_config;
 use crate::export;
 use crate::i18n;
+use crate::identity;
 use crate::integration;
 use crate::record::{self, DEFAULT_FPS, RecordConfig, RecordingHandle};
 use crate::region::{
@@ -702,6 +704,28 @@ pub(crate) fn render_image_from_rgba(
     Ok(Arc::new(RenderImage::new(frames)))
 }
 
+/// Opções da janela principal com identidade desktop completa.
+///
+/// `app_id`, `titlebar.title` e `window_decorations: Server` fazem o KDE Plasma
+/// Wayland emitir `app_id`/`title` e solicitar decoração `ServerSide` (barra
+/// Breeze), associando a janela ao `.desktop` (`StartupWMClass`) e à taskbar.
+/// `icon` preenche `_NET_WM_ICON` no X11. Nenhuma barra client-side é criada.
+pub fn main_window_options(bounds: Bounds<Pixels>) -> WindowOptions {
+    WindowOptions {
+        window_bounds: Some(WindowBounds::Windowed(bounds)),
+        titlebar: Some(TitlebarOptions {
+            title: Some(identity::APP_NAME.into()),
+            ..Default::default()
+        }),
+        icon: Some(Arc::new(
+            identity::window_icon_rgba().expect("ícone PNG embutido válido"),
+        )),
+        app_id: Some(identity::APP_ID.to_string()),
+        window_decorations: Some(WindowDecorations::Server),
+        ..Default::default()
+    }
+}
+
 impl SpecRustApp {
     fn new(service: Option<ServiceHandle>) -> Self {
         let settings = app_config::load_settings();
@@ -790,10 +814,7 @@ impl SpecRustApp {
             return;
         }
         let bounds = Bounds::centered(None, size(px(960.0), px(640.0)), cx);
-        let options = WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            ..Default::default()
-        };
+        let options = main_window_options(bounds);
         let root_entity = cx.entity();
         let state_entity = cx.entity();
         let close_entity = cx.entity();
@@ -5561,5 +5582,29 @@ mod tests {
         let normal = setup_layout_for(960.0, 640.0);
         assert!(!normal.compact);
         assert_eq!(normal.columns, 2);
+    }
+
+    #[test]
+    fn main_window_options_carries_desktop_identity_and_server_decorations() {
+        let bounds = Bounds::new(point(px(10.0), px(20.0)), size(px(960.0), px(640.0)));
+        let options = main_window_options(bounds);
+        assert_eq!(options.app_id.as_deref(), Some("org.specrust.SpecRust"));
+        assert_eq!(
+            options
+                .titlebar
+                .as_ref()
+                .and_then(|titlebar| titlebar.title.as_ref())
+                .map(|title| title.to_string()),
+            Some("SpecRust".to_string())
+        );
+        assert_eq!(options.window_decorations, Some(WindowDecorations::Server));
+        assert_eq!(options.window_bounds, Some(WindowBounds::Windowed(bounds)));
+        let icon = options.icon.expect("ícone da janela principal");
+        assert_eq!(icon.width(), identity::EXPECTED_ICON_SIZE);
+        assert_eq!(icon.height(), identity::EXPECTED_ICON_SIZE);
+        assert_eq!(
+            icon.len(),
+            (identity::EXPECTED_ICON_SIZE * identity::EXPECTED_ICON_SIZE * 4) as usize
+        );
     }
 }
