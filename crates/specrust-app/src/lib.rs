@@ -147,12 +147,24 @@ impl AppActor {
         self.recording = Some(mode);
     }
 
+    /// Confirma no ator o início real da gravação (após `record::start_recording`
+    /// ter sucesso na UI). Até aqui nenhum keepalive é adquirido.
+    pub fn confirm_recording_started(&mut self, mode: RecordingMode) {
+        self.recording_started(mode);
+    }
+
     /// REC-24/REC-38: o runtime avisou que a gravação terminou (salva,
     /// cancelada ou falhou); libera o keepalive sem gerar comando.
     pub fn recording_finished(&mut self) {
         if self.recording.take().is_some() {
             self.keepalive.release(KeepaliveKind::Recording);
         }
+    }
+
+    /// Desfaz qualquer estado/keepalive de gravação após falha ou descarte de
+    /// um início de gravação, para a próxima ação não virar `FinishRecording`.
+    pub fn rollback_recording_start(&mut self) {
+        self.recording_finished();
     }
 
     pub fn should_exit(
@@ -172,6 +184,10 @@ impl AppActor {
         settings: &Settings,
     ) -> Result<Vec<AppCommand>, AppError> {
         let bin = arguments.first().map(String::as_str).unwrap_or("specrust");
+        // `--quit` explícito (fora do parser CLI atual) encerra a instância.
+        if arguments.len() == 2 && arguments[1] == "--quit" {
+            return Ok(vec![AppCommand::Quit]);
+        }
         let invocation = parse_argv(arguments)
             .map_err(|error| AppError::Parse(error.message(bin).trim().to_string()))?;
         match invocation.action {
@@ -221,7 +237,14 @@ impl AppActor {
             return vec![AppCommand::FinishRecording];
         }
         match plan.action {
-            ActionKind::Quit => vec![AppCommand::Quit],
+            ActionKind::Quit => {
+                if activation_should_quit(&plan) {
+                    vec![AppCommand::Quit]
+                } else {
+                    eprintln!("specrust: ativação inválida ignorada (sem encerrar a primária)");
+                    Vec::new()
+                }
+            }
             ActionKind::EditExisting => vec![AppCommand::EditExisting {
                 path: plan.edit_existing.unwrap_or_default(),
                 start_mode: StartMode::Gui,
@@ -254,10 +277,11 @@ impl AppActor {
             }
             ActionKind::RecordVideo => {
                 let Some(mode) = plan.recording_mode else {
-                    return vec![AppCommand::Quit];
+                    eprintln!("specrust: modo de gravação inválido");
+                    return Vec::new();
                 };
-                self.recording = Some(mode);
-                self.keepalive.acquire(KeepaliveKind::Recording);
+                // O estado de gravação/keepalive só é confirmado após a UI
+                // iniciar a gravação com sucesso (`confirm_recording_started`).
                 vec![AppCommand::StartRecording {
                     mode,
                     include_pointer: settings.gui.video_include_pointer,
@@ -274,8 +298,8 @@ impl AppActor {
             IpcEvent::Activation(request) => self
                 .handle_activation_args(&request.arguments, &request.working_directory, settings)
                 .unwrap_or_else(|error| {
-                    eprintln!("specrust: {error}");
-                    vec![AppCommand::Quit]
+                    eprintln!("specrust: ativação inválida ignorada: {error}");
+                    Vec::new()
                 }),
             IpcEvent::OpenRequest(request) => vec![AppCommand::OpenUris { uris: request.uris }],
             IpcEvent::Action(request) => self.handle_action(&request.action_name, settings),
@@ -320,15 +344,11 @@ impl AppActor {
                     export_actions: None,
                 }]
             }
-            ShortcutEffect::Record(mode) => {
-                self.recording = Some(mode);
-                self.keepalive.acquire(KeepaliveKind::Recording);
-                vec![AppCommand::StartRecording {
-                    mode,
-                    include_pointer: settings.gui.video_include_pointer,
-                    output: None,
-                }]
-            }
+            ShortcutEffect::Record(mode) => vec![AppCommand::StartRecording {
+                mode,
+                include_pointer: settings.gui.video_include_pointer,
+                output: None,
+            }],
             ShortcutEffect::OpenWithoutScreenshot => vec![AppCommand::OpenDialog {
                 start_mode: StartMode::Gui,
             }],
@@ -368,8 +388,6 @@ impl AppActor {
                 if self.recording.is_some() {
                     return Vec::new();
                 }
-                self.recording = Some(mode);
-                self.keepalive.acquire(KeepaliveKind::Recording);
                 vec![AppCommand::StartRecording {
                     mode,
                     include_pointer,
@@ -381,6 +399,17 @@ impl AppActor {
             }],
         }
     }
+}
+
+/// `--quit` explícito encerra o app; `-R <modo inválido>` é mapeado a
+/// `ActionKind::Quit` pelo resolvedor CLI com um aviso, mas não deve derrubar
+/// a instância primária recebendo a ativação por D-Bus.
+pub fn activation_should_quit(plan: &ActivationPlan) -> bool {
+    plan.action == ActionKind::Quit
+        && !plan
+            .warnings
+            .iter()
+            .any(|warning| warning.contains("is not a valid mode for --record"))
 }
 
 fn capture_grab_mode(mode: CaptureMode, grab_modes: GrabModeSet) -> GrabMode {
@@ -472,6 +501,8 @@ mod tests {
                 ..
             }]
         ));
+        assert!(!actor.is_recording());
+        actor.confirm_recording_started(RecordingMode::Screen);
         assert!(actor.is_recording());
         let plan = ActivationPlan {
             start_mode: StartMode::Dbus,
@@ -566,6 +597,7 @@ mod tests {
                 output: None,
             }]
         );
+        actor.confirm_recording_started(RecordingMode::Region);
         // Segunda gravação via D-Bus é no-op (isRecording).
         assert!(
             actor
@@ -627,6 +659,7 @@ mod tests {
                 output: None,
             }]
         );
+        actor.confirm_recording_started(RecordingMode::Region);
         // Qualquer ação finaliza a gravação ativa.
         assert_eq!(
             actor.handle_action("FullScreenScreenShot", &s),
@@ -796,6 +829,8 @@ mod tests {
             start.as_slice(),
             [AppCommand::StartRecording { .. }]
         ));
+        assert!(!actor.keepalive_active());
+        actor.confirm_recording_started(RecordingMode::Screen);
         assert!(actor.keepalive_active());
         assert_eq!(
             actor.keepalive_counters().count(KeepaliveKind::Recording),
@@ -843,6 +878,7 @@ mod tests {
                 &s,
             )
             .unwrap();
+        actor.confirm_recording_started(RecordingMode::Screen);
         assert!(!actor.should_exit(true, 0, false));
         let _ = actor
             .handle_activation_args(&["specrust".into(), "-f".into()], "/tmp", &s)
@@ -898,6 +934,7 @@ mod tests {
             commands.as_slice(),
             [AppCommand::StartRecording { .. }]
         ));
+        actor.confirm_recording_started(RecordingMode::Screen);
         assert!(actor.is_recording());
         assert!(actor.keepalive_active());
         actor.recording_finished();
@@ -926,6 +963,7 @@ mod tests {
                 ..
             }]
         ));
+        actor.confirm_recording_started(RecordingMode::Screen);
         actor.handle_action("FullScreenScreenShot", &s);
         let dir = std::env::temp_dir();
         let path = dir.join("specrust-app-existing.png");
@@ -947,13 +985,89 @@ mod tests {
             [AppCommand::EditExisting { path: out, .. }] if out == &path.to_string_lossy()
         ));
         let _ = std::fs::remove_file(path);
-        let quit = actor
+        let invalid = actor
             .handle_activation_args(
                 &["specrust".into(), "-R".into(), "invalid".into()],
                 "/tmp",
                 &s,
             )
             .unwrap();
+        assert!(invalid.is_empty());
+    }
+
+    #[test]
+    fn invalid_activation_never_quits_primary_but_explicit_quit_still_does() {
+        let s = settings();
+        let mut actor = AppActor::with_common_capabilities();
+        for args in [
+            vec!["specrust".into(), "--bogus".into()],
+            vec!["specrust".into(), "-R".into(), "invalid".into()],
+        ] {
+            let commands = actor.handle_ipc_event(
+                IpcEvent::Activation(ActivationRequest {
+                    arguments: args.clone(),
+                    working_directory: "/tmp".into(),
+                    platform_data: Default::default(),
+                }),
+                &s,
+            );
+            assert!(
+                !commands.contains(&AppCommand::Quit),
+                "{args:?} não deve encerrar a primária: {commands:?}"
+            );
+            assert!(commands.is_empty(), "{args:?} => {commands:?}");
+        }
+        let quit = actor.handle_ipc_event(
+            IpcEvent::Activation(ActivationRequest {
+                arguments: vec!["specrust".into(), "--quit".into()],
+                working_directory: "/tmp".into(),
+                platform_data: Default::default(),
+            }),
+            &s,
+        );
         assert_eq!(quit, vec![AppCommand::Quit]);
+    }
+
+    #[test]
+    fn failed_recording_start_rolls_back_state_and_keepalive() {
+        let s = settings();
+        let mut actor = AppActor::with_common_capabilities();
+        let start = actor
+            .handle_activation_args(
+                &["specrust".into(), "-R".into(), "screen".into()],
+                "/tmp",
+                &s,
+            )
+            .unwrap();
+        assert!(matches!(
+            start.as_slice(),
+            [AppCommand::StartRecording { .. }]
+        ));
+        // Sem confirmação da UI não há estado nem keepalive presos.
+        assert!(!actor.is_recording());
+        assert!(!actor.keepalive_active());
+        assert_eq!(actor.active_keepalive_kinds(), Vec::<KeepaliveKind>::new());
+        // Próxima ação após falha inicia captura normalmente, não FinishRecording.
+        let next = actor.handle_action("FullScreenScreenShot", &s);
+        assert!(matches!(next.as_slice(), [AppCommand::Capture { .. }]));
+
+        // Com gravação confirmada, rollback explícito limpa estado/keepalive.
+        actor.confirm_recording_started(RecordingMode::Screen);
+        assert!(actor.keepalive_active());
+        assert_eq!(
+            actor.handle_action("RecordScreen", &s),
+            vec![AppCommand::FinishRecording]
+        );
+        actor.rollback_recording_start();
+        assert!(!actor.is_recording());
+        assert!(!actor.keepalive_active());
+        let after_rollback = actor.handle_action("RecordRegion", &s);
+        assert!(matches!(
+            after_rollback.as_slice(),
+            [AppCommand::StartRecording {
+                mode: RecordingMode::Region,
+                ..
+            }]
+        ));
     }
 }

@@ -99,6 +99,26 @@ pub fn policy_from_capture_command(
     policy
 }
 
+/// Decisão pura para um pedido de início de gravação na UI. Qualquer estado
+/// pendente exige rollback do ator (evita `FinishRecording` órfão/keepalive).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RecordingStartDisposition {
+    Proceed,
+    Rollback,
+}
+
+pub const fn recording_start_disposition(
+    recording_active: bool,
+    recording_finalizing: bool,
+    record_region_pending: bool,
+) -> RecordingStartDisposition {
+    if recording_active || recording_finalizing || record_region_pending {
+        RecordingStartDisposition::Rollback
+    } else {
+        RecordingStartDisposition::Proceed
+    }
+}
+
 /// Alvo de "Salvar": sobrescreve o arquivo atual quando conhecido e suportado,
 /// ou gera um autosave quando ainda não há caminho.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1111,10 +1131,14 @@ impl SpecRustApp {
             } => {
                 if mode == RecordingMode::Region {
                     if self.region_overlay_enabled(cx) {
-                        if self.recording.is_some()
-                            || self.recording_finalizing
-                            || self.record_region_pending
+                        if recording_start_disposition(
+                            self.recording.is_some(),
+                            self.recording_finalizing,
+                            self.record_region_pending,
+                        ) == RecordingStartDisposition::Rollback
                         {
+                            self.ipc_actor.rollback_recording_start();
+                            cx.notify();
                             return;
                         }
                         self.close_main_window(cx);
@@ -1713,7 +1737,14 @@ impl SpecRustApp {
     }
 
     fn start_record_region(&mut self, output: Option<String>, cx: &mut Context<Self>) {
-        if self.recording.is_some() || self.recording_finalizing || self.record_region_pending {
+        if recording_start_disposition(
+            self.recording.is_some(),
+            self.recording_finalizing,
+            self.record_region_pending,
+        ) == RecordingStartDisposition::Rollback
+        {
+            self.ipc_actor.rollback_recording_start();
+            cx.notify();
             return;
         }
         self.record_region_output = output;
@@ -1727,6 +1758,8 @@ impl SpecRustApp {
             if self.error.is_some() || self.image.is_none() {
                 self.record_region_pending = false;
                 self.record_region_output = None;
+                self.ipc_actor.rollback_recording_start();
+                cx.notify();
             }
         }
     }
@@ -1773,15 +1806,26 @@ impl SpecRustApp {
         crop: Option<(u32, u32, u32, u32)>,
         cx: &mut Context<Self>,
     ) {
-        if self.recording.is_some() || self.recording_finalizing {
+        if recording_start_disposition(
+            self.recording.is_some(),
+            self.recording_finalizing,
+            self.record_region_pending,
+        ) == RecordingStartDisposition::Rollback
+        {
+            self.ipc_actor.rollback_recording_start();
+            cx.notify();
             return;
         }
         let (output_path, format) =
             match record::resolve_video_output(&self.settings, output.as_deref()) {
                 Ok(resolved) => resolved,
                 Err(error) => {
+                    self.record_region_pending = false;
+                    self.record_region_output = None;
+                    self.ipc_actor.rollback_recording_start();
                     self.status = None;
                     self.error = Some(format!("Falha ao preparar gravação: {error}"));
+                    cx.notify();
                     return;
                 }
             };
@@ -1800,7 +1844,9 @@ impl SpecRustApp {
         match record::start_recording(config) {
             Ok(handle) => {
                 self.recording = Some(handle);
-                self.ipc_actor.recording_started(mode);
+                self.record_region_pending = false;
+                self.record_region_output = None;
+                self.ipc_actor.confirm_recording_started(mode);
                 self.set_tray_recording(true);
                 self.error = None;
                 self.status = Some(format!("Gravando em {}…", output_path.display()));
@@ -1817,15 +1863,20 @@ impl SpecRustApp {
                 );
             }
             Err(error) => {
+                self.record_region_pending = false;
+                self.record_region_output = None;
+                self.ipc_actor.rollback_recording_start();
                 self.status = None;
                 self.error = Some(format!("Falha ao iniciar gravação: {error}"));
                 eprintln!("SPECRUST_RECORD_ERROR error={error}");
+                cx.notify();
             }
         }
     }
 
     fn stop_recording(&mut self, cx: &mut Context<Self>) {
         let Some(handle) = self.recording.take() else {
+            self.ipc_actor.rollback_recording_start();
             return;
         };
         self.recording_finalizing = true;
@@ -5569,6 +5620,24 @@ mod tests {
         );
         let error = save_target_for(Some(Path::new("/tmp/foto.exr")), &settings).unwrap_err();
         assert!(error.contains("/tmp/foto.exr"), "{error}");
+    }
+
+    #[test]
+    fn recording_start_rollback_covers_pending_and_active_early_returns() {
+        assert_eq!(
+            recording_start_disposition(false, false, false),
+            RecordingStartDisposition::Proceed
+        );
+        for (active, finalizing, pending) in [
+            (true, false, false),
+            (false, true, false),
+            (false, false, true),
+        ] {
+            assert_eq!(
+                recording_start_disposition(active, finalizing, pending),
+                RecordingStartDisposition::Rollback
+            );
+        }
     }
 
     #[test]

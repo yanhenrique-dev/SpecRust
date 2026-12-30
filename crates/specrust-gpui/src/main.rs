@@ -161,7 +161,18 @@ fn setup_kglobalaccel(handle: &ServiceHandle, is_wayland: bool) {
     }
 }
 
-fn start_service(cli: &Cli, args: &[String]) -> Result<Option<ServiceHandle>, i32> {
+/// Só a instância persistente (GUI/daemon) configura KGlobalAccel. Invocações
+/// one-shot (`--background`, `--quit`, `--new-instance`) não registram nem
+/// alteram atalhos globais.
+pub fn should_configure_kglobalaccel(cli: &Cli, plan: &ActivationPlan) -> bool {
+    !cli.new_instance && plan.start_mode != StartMode::Background && plan.action != ActionKind::Quit
+}
+
+fn start_service(
+    cli: &Cli,
+    args: &[String],
+    configure_kglobalaccel: bool,
+) -> Result<Option<ServiceHandle>, i32> {
     let working_dir = std::env::current_dir()
         .map(|path| path.to_string_lossy().into_owned())
         .unwrap_or_default();
@@ -178,8 +189,10 @@ fn start_service(cli: &Cli, args: &[String]) -> Result<Option<ServiceHandle>, i3
                 "org.specrust.SpecRust",
                 &specrust_ipc::reset_properties(),
             );
-            let runtime = capture::detect_runtime_platform();
-            setup_kglobalaccel(&handle, runtime.is_wayland);
+            if configure_kglobalaccel {
+                let runtime = capture::detect_runtime_platform();
+                setup_kglobalaccel(&handle, runtime.is_wayland);
+            }
             Ok(Some(handle))
         }
         Ok(UniqueOutcome::Forwarded { exit_status }) => Err(exit_status.clamp(0, 255)),
@@ -300,7 +313,8 @@ fn main() -> ExitCode {
             for warning in &plan.warnings {
                 eprintln!("specrust-gpui: {warning}");
             }
-            let service = match start_service(&cli, &args) {
+            let configure_kglobalaccel = should_configure_kglobalaccel(&cli, &plan);
+            let service = match start_service(&cli, &args, configure_kglobalaccel) {
                 Ok(service) => service,
                 Err(exit_status) => return ExitCode::from(exit_status as u8),
             };
@@ -309,6 +323,50 @@ fn main() -> ExitCode {
             } else {
                 run_gui_mode(&settings, &plan, service)
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use specrust_capture::orchestration::{GrabModeSet, ShutterModes};
+
+    fn plan_for(args: &[&str]) -> (Cli, ActivationPlan) {
+        let strings: Vec<String> = args.iter().map(|value| (*value).to_string()).collect();
+        let invocation = parse_argv(&strings).unwrap();
+        let ParsedAction::Run(cli) = invocation.action else {
+            panic!("expected Run invocation");
+        };
+        let settings = app_config::load_settings();
+        let plan = resolve_with_paths(&cli, &settings, GrabModeSet::xcb(2), ShutterModes::BOTH);
+        (cli, plan)
+    }
+
+    #[test]
+    fn one_shot_background_and_quit_never_configure_kglobalaccel() {
+        for args in [
+            vec!["specrust", "--background", "-f"],
+            vec!["specrust", "--background", "-f", "-c"],
+            vec!["specrust", "--new-instance", "--background", "-f"],
+            vec!["specrust", "-R", "invalid"],
+        ] {
+            let (cli, plan) = plan_for(&args);
+            assert!(
+                !should_configure_kglobalaccel(&cli, &plan),
+                "KGlobalAccel não deve ser configurado para {args:?}"
+            );
+        }
+        for args in [
+            vec!["specrust"],
+            vec!["specrust", "-f"],
+            vec!["specrust", "-R", "screen"],
+        ] {
+            let (cli, plan) = plan_for(&args);
+            assert!(
+                should_configure_kglobalaccel(&cli, &plan),
+                "instância persistente deve configurar KGlobalAccel para {args:?}"
+            );
         }
     }
 }

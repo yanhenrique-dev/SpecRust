@@ -793,9 +793,10 @@ impl KGlobalAccelClient {
         Ok(proxy.receive_signal("pressed")?)
     }
 
-    /// Register all 10 actions like `KGlobalAccel::setGlobalShortcut`:
-    /// `doRegister`, active `setShortcutKeys` (flags 0), `getComponent`,
-    /// default `setShortcutKeys` (flags 8), including empty key lists.
+    /// Reset explícito e opt-in (usado apenas por probes/oracle): grava os
+    /// padrões como atalho ativo (flags 0), sobrescrevendo customizações do
+    /// usuário. **Não** chamar no startup nem em invocações de background;
+    /// para o startup use [`Self::register_missing_defaults`].
     pub fn register_defaults(&self) -> Result<Vec<ShortcutActionId>, IpcError> {
         let mut registered = Vec::new();
         for action in &SHORTCUT_ACTIONS {
