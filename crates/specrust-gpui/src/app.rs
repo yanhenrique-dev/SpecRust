@@ -80,6 +80,53 @@ pub enum Startup {
     EditExisting(PathBuf),
 }
 
+/// Política de primeiro uso: só `Startup::Dialog` abre a tela de setup; uma
+/// captura/gravação/edição explícita nunca é interceptada nem descartada.
+/// Devolve o startup efetivo e o pendente para retomada após o setup.
+fn first_use_startup(startup: Startup, needs_setup: bool) -> (Startup, Option<Startup>) {
+    if needs_setup && matches!(startup, Startup::Dialog) {
+        (Startup::Dialog, Some(startup))
+    } else {
+        (startup, None)
+    }
+}
+
+/// Retoma a ação pendente depois do setup; sem pendente, abre a tela inicial.
+fn resume_after_setup(pending: Option<Startup>) -> Startup {
+    pending.unwrap_or(Startup::Dialog)
+}
+
+/// Layout responsivo da tela de setup: viewports pequenos empilham em uma
+/// coluna com menos padding e mantêm os botões fora da área de rolagem.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SetupLayout {
+    pub compact: bool,
+    pub columns: usize,
+    pub outer_padding: f32,
+    pub card_width: f32,
+    pub content_max_width: f32,
+}
+
+pub fn setup_layout_for(width: f32, height: f32) -> SetupLayout {
+    if width < 700.0 || height < 500.0 {
+        SetupLayout {
+            compact: true,
+            columns: 1,
+            outer_padding: 12.0,
+            card_width: 0.0,
+            content_max_width: 540.0,
+        }
+    } else {
+        SetupLayout {
+            compact: false,
+            columns: 2,
+            outer_padding: 24.0,
+            card_width: 350.0,
+            content_max_width: 840.0,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Page {
     Launch,
@@ -366,6 +413,9 @@ pub struct SpecRustApp {
     next_marker: u32,
     shortcut_editor: ShortcutEditor,
     setup_report: Option<integration::IntegrationReport>,
+    pending_startup: Option<Startup>,
+    setup_dismissed: bool,
+    setup_installing: bool,
 }
 
 const COMPRESSION_QUALITIES: [u32; 8] = [60, 70, 75, 80, 85, 90, 95, 100];
@@ -663,6 +713,9 @@ impl SpecRustApp {
             next_marker: 1,
             shortcut_editor,
             setup_report: None,
+            pending_startup: None,
+            setup_dismissed: false,
+            setup_installing: false,
         }
     }
 
@@ -683,7 +736,16 @@ impl SpecRustApp {
             window.on_window_should_close(cx, move |_, cx| {
                 let entity = entity.clone();
                 cx.defer(move |cx| {
-                    entity.update(cx, |app, cx| app.request_quit(cx));
+                    entity.update(cx, |app, cx| {
+                        if app.service.is_some() {
+                            // Em modo daemon com serviço D-Bus ativo, fechar a
+                            // janela apenas a esconde: bandeja, D-Bus e atalhos
+                            // continuam vivos até um Sair explícito.
+                            app.close_main_window(cx);
+                        } else {
+                            app.request_quit(cx);
+                        }
+                    });
                 });
                 true
             });
@@ -720,10 +782,9 @@ impl SpecRustApp {
     fn start(&mut self, startup: Startup, cx: &mut Context<Self>) {
         match startup {
             Startup::Dialog => {
-                if integration::onboarding_needed() {
+                if !self.setup_dismissed && integration::onboarding_needed() {
                     self.page = Page::Setup;
-                    self.status =
-                        Some("Configure a integração e os atalhos globais".to_string());
+                    self.status = Some("Configure a integração e os atalhos globais".to_string());
                 } else {
                     self.status = Some("SpecRust pronto".to_string());
                 }
@@ -983,11 +1044,10 @@ impl SpecRustApp {
             }
             AppCommand::OpenDialog { .. } => {
                 self.error = None;
-                if integration::onboarding_needed() {
+                if !self.setup_dismissed && integration::onboarding_needed() {
                     self.page = Page::Setup;
                     self.setup_report = None;
-                    self.status =
-                        Some("Configure a integração e os atalhos globais".to_string());
+                    self.status = Some("Configure a integração e os atalhos globais".to_string());
                 } else {
                     self.page = Page::Launch;
                     self.status = Some(if self.recording.is_some() {
@@ -3454,15 +3514,47 @@ impl SpecRustApp {
     }
 
     fn on_setup_install(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
-        match integration::install() {
-            Ok(report) => {
-                if let Err(error) = integration::mark_onboarding_done() {
+        if self.setup_installing {
+            return;
+        }
+        self.setup_installing = true;
+        self.error = None;
+        self.status = Some("Instalando integração e atalhos…".to_string());
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let result = cx
+                .background_executor()
+                .spawn(async { integration::install() })
+                .await;
+            let _ = this.update(cx, |app, cx| app.finish_setup_install(result, cx));
+        })
+        .detach();
+    }
+
+    fn finish_setup_install(
+        &mut self,
+        result: Result<integration::IntegrationReport, String>,
+        cx: &mut Context<Self>,
+    ) {
+        self.setup_installing = false;
+        match result {
+            Ok(mut report) => {
+                if report.complete
+                    && let Err(error) = integration::mark_onboarding_done()
+                {
                     eprintln!("SPECRUST_SETUP_MARKER error={error}");
+                    report.complete = false;
+                    report
+                        .warnings
+                        .push(format!("Não foi possível gravar marcador: {error}"));
                 }
-                let mut message = format!(
-                    "Integração instalada: {} arquivo(s)",
-                    report.files.len()
-                );
+                // Arquivos foram gravados: atualiza caches mesmo se houver
+                // pendência no registro de atalhos.
+                if let Ok(data_home) = integration::user_data_home() {
+                    integration::spawn_cache_refresh(&data_home);
+                }
+                let mut message =
+                    format!("Integração instalada: {} arquivo(s)", report.files.len());
                 if report.shortcuts_registered > 0 {
                     message.push_str(&format!(
                         ", {} atalho(s) registrados",
@@ -3474,10 +3566,11 @@ impl SpecRustApp {
                     message.push_str(&report.warnings.join(" • "));
                 }
                 eprintln!(
-                    "SPECRUST_SETUP_INSTALLED files={} shortcuts={} warnings={}",
+                    "SPECRUST_SETUP_INSTALLED files={} shortcuts={} warnings={} complete={}",
                     report.files.len(),
                     report.shortcuts_registered,
-                    report.warnings.len()
+                    report.warnings.len(),
+                    report.complete
                 );
                 self.error = None;
                 self.status = Some(message);
@@ -3493,24 +3586,30 @@ impl SpecRustApp {
         cx.notify();
     }
 
-    fn on_setup_skip(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
-        if let Err(error) = integration::mark_onboarding_done() {
-            eprintln!("SPECRUST_SETUP_MARKER error={error}");
-        }
-        self.page = Page::Launch;
+    fn leave_setup(&mut self, cx: &mut Context<Self>, status: String) {
+        self.setup_dismissed = true;
+        self.setup_report = None;
         self.error = None;
-        self.status = Some(
-            "Você pode instalar a integração depois em Configurações → Integração e atalhos"
-                .to_string(),
-        );
+        self.page = Page::Launch;
+        let pending = resume_after_setup(self.pending_startup.take());
+        if !matches!(pending, Startup::Dialog) {
+            self.start(pending, cx);
+        }
+        self.status = Some(status);
         cx.notify();
     }
 
+    fn on_setup_skip(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
+        // "Agora não" não marca onboarding concluído: só adia na sessão atual.
+        self.leave_setup(
+            cx,
+            "Você pode instalar a integração depois em Configurações → Integração e atalhos"
+                .to_string(),
+        );
+    }
+
     fn on_setup_continue(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
-        self.page = Page::Launch;
-        self.error = None;
-        self.status = Some("SpecRust pronto".to_string());
-        cx.notify();
+        self.leave_setup(cx, "SpecRust pronto".to_string());
     }
 
     fn on_open_setup(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
@@ -3574,20 +3673,20 @@ impl SpecRustApp {
                     .justify_center()
                     .bg(rgba(0x3daee926))
                     .child(
-                        div()
-                            .w(px(12.0))
-                            .h(px(12.0))
-                            .child(
-                                canvas(|_, _, _| {}, |bounds, _, window, _| {
+                        div().w(px(12.0)).h(px(12.0)).child(
+                            canvas(
+                                |_, _, _| {},
+                                |bounds, _, window, _| {
                                     region::paint_icon(
                                         window,
                                         bounds,
                                         region::OverlayIcon::Accept,
                                         rgb(region::BREEZE_HIGHLIGHT),
                                     )
-                                })
-                                .size_full(),
-                            ),
+                                },
+                            )
+                            .size_full(),
+                        ),
                     ),
             )
             .child(
@@ -3598,14 +3697,37 @@ impl SpecRustApp {
             )
     }
 
-    fn setup_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn setup_page(&self, layout: SetupLayout, cx: &mut Context<Self>) -> impl IntoElement {
+        let outer = px(layout.outer_padding);
+        let gap = if layout.compact { 8.0 } else { 16.0 };
+        let card_padding = if layout.compact { 12.0 } else { 16.0 };
+        let scroll = |content: gpui::Div| {
+            div()
+                .id("setup-scroll")
+                .size_full()
+                .flex()
+                .flex_col()
+                .justify_start()
+                .p(outer)
+                .child(
+                    div()
+                        .id("setup-content")
+                        .flex_1()
+                        .min_h_0()
+                        .w_full()
+                        .overflow_y_scroll()
+                        .pb(outer)
+                        .child(content),
+                )
+        };
+
         if let Some(report) = &self.setup_report {
             let mut card = div()
                 .w_full()
                 .flex()
                 .flex_col()
                 .gap_2()
-                .p_5()
+                .p(px(card_padding))
                 .rounded_lg()
                 .bg(rgb(0x292c30))
                 .border_1()
@@ -3617,32 +3739,38 @@ impl SpecRustApp {
                         .items_center()
                         .gap_2()
                         .child(
-                            div()
-                                .w(px(20.0))
-                                .h(px(20.0))
-                                .child(
-                                    canvas(|_, _, _| {}, |bounds, _, window, _| {
+                            div().w(px(20.0)).h(px(20.0)).child(
+                                canvas(
+                                    |_, _, _| {},
+                                    |bounds, _, window, _| {
                                         region::paint_icon(
                                             window,
                                             bounds,
                                             region::OverlayIcon::Accept,
                                             rgb(0x6cc070),
                                         )
-                                    })
-                                    .size_full(),
-                                ),
+                                    },
+                                )
+                                .size_full(),
+                            ),
                         )
                         .child(
                             div()
                                 .text_lg()
+                                .when(layout.compact, |el| el.text_base())
                                 .font_weight(FontWeight::BOLD)
                                 .text_color(rgb(0x6cc070))
-                                .child("Integração instalada com sucesso"),
+                                .child(if report.complete {
+                                    "Integração instalada com sucesso"
+                                } else {
+                                    "Integração instalada com pendências"
+                                }),
                         ),
                 )
                 .child(
                     div()
                         .text_sm()
+                        .when(layout.compact, |el| el.text_xs())
                         .text_color(region::breeze_text())
                         .child(format!(
                             "{} arquivo(s) gravados • {} atalho(s) globais registrados",
@@ -3672,76 +3800,172 @@ impl SpecRustApp {
                         .child(warning.clone()),
                 );
             }
-            return div()
-                .id("setup-scroll")
-                .size_full()
+            let content = div()
+                .w(px(layout.content_max_width))
+                .max_w_full()
                 .flex()
                 .flex_col()
-                .items_center()
-                .justify_center()
-                .p_6()
-                .overflow_y_scroll()
+                .gap_2()
                 .child(
                     div()
-                        .w(px(760.0))
-                        .max_w_full()
                         .flex()
                         .flex_col()
-                        .gap_4()
+                        .gap_1()
                         .child(
                             div()
-                                .flex()
-                                .flex_col()
-                                .items_center()
-                                .gap_1()
-                                .child(
-                                    div()
-                                        .text_xl()
-                                        .font_weight(FontWeight::BOLD)
-                                        .text_color(region::breeze_text())
-                                        .child("Instalação e atalhos globais"),
-                                )
-                                .child(
-                                    div()
-                                        .text_sm()
-                                        .text_color(region::breeze_muted_text())
-                                        .child("Atalhos ativos; o SpecRust inicia em segundo plano para responder a eles."),
-                                ),
+                                .text_xl()
+                                .when(layout.compact, |el| el.text_lg())
+                                .font_weight(FontWeight::BOLD)
+                                .text_color(region::breeze_text())
+                                .child("Instalação e atalhos globais"),
                         )
-                        .child(card)
                         .child(
                             div()
-                                .flex()
-                                .flex_row()
-                                .justify_center()
-                                .child(
-                                    div()
-                                        .id("setup-continue")
-                                        .px_4()
-                                        .py_1p5()
-                                        .rounded_md()
-                                        .bg(rgb(0x1f7ea8))
-                                        .text_sm()
-                                        .text_color(rgb(0xfcfcfc))
-                                        .cursor_pointer()
-                                        .hover(|style| style.bg(rgb(0x1a6b8f)))
-                                        .on_click(cx.listener(Self::on_setup_continue))
-                                        .child("Continuar"),
-                                ),
+                                .text_sm()
+                                .when(layout.compact, |el| el.text_xs())
+                                .text_color(region::breeze_muted_text())
+                                .child("Atalhos ativos; o SpecRust inicia em segundo plano para responder a eles."),
                         ),
-                );
+                )
+                .child(card);
+            return scroll(content).child(
+                div()
+                    .flex_shrink_0()
+                    .pt(outer)
+                    .flex()
+                    .flex_row()
+                    .justify_end()
+                    .child(
+                        div()
+                            .id("setup-continue")
+                            .px_4()
+                            .py_1p5()
+                            .rounded_md()
+                            .bg(rgb(0x1f7ea8))
+                            .text_sm()
+                            .text_color(rgb(0xfcfcfc))
+                            .cursor_pointer()
+                            .hover(|style| style.bg(rgb(0x1a6b8f)))
+                            .on_click(cx.listener(Self::on_setup_continue))
+                            .child("Continuar"),
+                    ),
+            );
         }
+
+        let card_style = || {
+            div()
+                .when(layout.compact, |el| el.w_full())
+                .when(!layout.compact, |el| el.w(px(layout.card_width)))
+                .max_w_full()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .p(px(card_padding))
+                .rounded_lg()
+                .bg(rgb(0x292c30))
+                .border_1()
+                .border_color(region::breeze_toolbar_border())
+        };
+        let card_installed = card_style()
+            .child(
+                div()
+                    .text_sm()
+                    .when(layout.compact, |el| el.text_xs())
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(region::breeze_text())
+                    .child("O que será instalado"),
+            )
+            .child(
+                div()
+                    .text_xs()
+                    .text_color(region::breeze_muted_text())
+                    .child("Tudo fica em ~/.local e ~/.config; nada no sistema."),
+            )
+            .child(Self::setup_check_row(
+                "Aplicativo no menu e ícone do usuário",
+            ))
+            .child(Self::setup_check_row("Serviço D-Bus do usuário"))
+            .child(Self::setup_check_row(
+                "Início automático em segundo plano (--dbus)",
+            ))
+            .child(Self::setup_check_row(
+                "Atalhos globais registrados no KGlobalAccel",
+            ))
+            .child(
+                div()
+                    .mt_1()
+                    .text_xs()
+                    .text_color(region::breeze_muted_text())
+                    .child("~/.config/autostart/org.specrust.SpecRust.desktop"),
+            )
+            .child(
+                div()
+                    .text_xs()
+                    .text_color(region::breeze_muted_text())
+                    .child("~/.local/share/applications/org.specrust.SpecRust.desktop"),
+            );
+        let card_shortcuts = card_style()
+            .child(
+                div()
+                    .text_sm()
+                    .when(layout.compact, |el| el.text_xs())
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(region::breeze_text())
+                    .child("Atalhos padrão"),
+            )
+            .child(Self::setup_shortcut_row(
+                "Capturar região",
+                &["Meta+Shift+Print"],
+            ))
+            .child(Self::setup_shortcut_row(
+                "Capturar tela inteira",
+                &["Shift+Print"],
+            ))
+            .child(Self::setup_shortcut_row(
+                "Capturar janela ativa",
+                &["Meta+Print"],
+            ))
+            .child(Self::setup_shortcut_row(
+                "Capturar janela sob o cursor",
+                &["Meta+Ctrl+Print"],
+            ))
+            .child(Self::setup_shortcut_row(
+                "Iniciar/parar gravação da tela",
+                &["Meta+Alt+R"],
+            ))
+            .child(Self::setup_shortcut_row(
+                "Iniciar/parar gravação da região",
+                &["Meta+Shift+R", "Meta+R"],
+            ))
+            .child(Self::setup_shortcut_row(
+                "Iniciar/parar gravação de janela",
+                &["Meta+Ctrl+R"],
+            ))
+            .child(Self::setup_shortcut_row(
+                "Abrir SpecRust",
+                &["Print", "Meta+Shift+S"],
+            ))
+            .child(
+                div()
+                    .mt_1()
+                    .text_xs()
+                    .text_color(region::breeze_muted_text())
+                    .child(
+                        "Depois você pode alterar em Configurações → Atalhos ou no Sistema KDE.",
+                    ),
+            );
+
         let mut content = div()
-            .w(px(840.0))
+            .w(px(layout.content_max_width))
             .max_w_full()
             .flex()
             .flex_col()
-            .gap_4()
+            .gap_2()
             .child(
                 div()
                     .flex()
                     .flex_col()
-                    .items_center()
+                    .items_start()
                     .gap_1()
                     .child(
                         div()
@@ -3768,6 +3992,7 @@ impl SpecRustApp {
                             .child(
                                 div()
                                     .text_xl()
+                                    .when(layout.compact, |el| el.text_lg())
                                     .font_weight(FontWeight::BOLD)
                                     .text_color(region::breeze_text())
                                     .child("Instalação e atalhos globais"),
@@ -3776,6 +4001,7 @@ impl SpecRustApp {
                     .child(
                         div()
                             .text_sm()
+                            .when(layout.compact, |el| el.text_xs())
                             .text_color(region::breeze_muted_text())
                             .child(
                                 "Sem root: instala a integração no seu usuário e registra os atalhos de captura e gravação no KDE.",
@@ -3787,120 +4013,16 @@ impl SpecRustApp {
                     .flex()
                     .flex_row()
                     .flex_wrap()
-                    .justify_center()
-                    .gap_4()
-                    .child(
-                        div()
-                            .w(px(350.0))
-                            .flex()
-                            .flex_col()
-                            .gap_2()
-                            .p_4()
-                            .rounded_lg()
-                            .bg(rgb(0x292c30))
-                            .border_1()
-                            .border_color(region::breeze_toolbar_border())
-                            .child(
-                                div()
-                                    .text_sm()
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .text_color(region::breeze_text())
-                                    .child("O que será instalado"),
-                            )
-                            .child(
-                                div()
-                                    .text_xs()
-                                    .text_color(region::breeze_muted_text())
-                                    .child("Tudo fica em ~/.local e ~/.config; nada no sistema."),
-                            )
-                            .child(Self::setup_check_row(
-                                "Aplicativo no menu e ícone do usuário",
-                            ))
-                            .child(Self::setup_check_row("Serviço D-Bus do usuário"))
-                            .child(Self::setup_check_row(
-                                "Início automático em segundo plano (--dbus)",
-                            ))
-                            .child(Self::setup_check_row(
-                                "Atalhos globais registrados no KGlobalAccel",
-                            ))
-                            .child(
-                                div()
-                                    .mt_1()
-                                    .text_xs()
-                                    .text_color(region::breeze_muted_text())
-                                    .child("~/.config/autostart/org.specrust.SpecRust.desktop"),
-                            )
-                            .child(
-                                div()
-                                    .text_xs()
-                                    .text_color(region::breeze_muted_text())
-                                    .child("~/.local/share/applications/org.specrust.SpecRust.desktop"),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .w(px(450.0))
-                            .flex()
-                            .flex_col()
-                            .gap_2()
-                            .p_4()
-                            .rounded_lg()
-                            .bg(rgb(0x292c30))
-                            .border_1()
-                            .border_color(region::breeze_toolbar_border())
-                            .child(
-                                div()
-                                    .text_sm()
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .text_color(region::breeze_text())
-                                    .child("Atalhos padrão"),
-                            )
-                            .child(Self::setup_shortcut_row(
-                                "Capturar região",
-                                &["Meta+Shift+Print"],
-                            ))
-                            .child(Self::setup_shortcut_row(
-                                "Capturar tela inteira",
-                                &["Shift+Print"],
-                            ))
-                            .child(Self::setup_shortcut_row(
-                                "Capturar janela ativa",
-                                &["Meta+Print"],
-                            ))
-                            .child(Self::setup_shortcut_row(
-                                "Capturar janela sob o cursor",
-                                &["Meta+Ctrl+Print"],
-                            ))
-                            .child(Self::setup_shortcut_row(
-                                "Iniciar/parar gravação da tela",
-                                &["Meta+Alt+R"],
-                            ))
-                            .child(Self::setup_shortcut_row(
-                                "Iniciar/parar gravação da região",
-                                &["Meta+Shift+R", "Meta+R"],
-                            ))
-                            .child(Self::setup_shortcut_row(
-                                "Iniciar/parar gravação de janela",
-                                &["Meta+Ctrl+R"],
-                            ))
-                            .child(Self::setup_shortcut_row(
-                                "Abrir SpecRust",
-                                &["Print", "Meta+Shift+S"],
-                            ))
-                            .child(
-                                div()
-                                    .mt_1()
-                                    .text_xs()
-                                    .text_color(region::breeze_muted_text())
-                                    .child("Depois você pode alterar em Configurações → Atalhos ou no Sistema KDE."),
-                            ),
-                    ),
+                    .justify_start()
+                    .gap(px(gap))
+                    .child(card_installed)
+                    .child(card_shortcuts),
             );
         if let Some(error) = &self.error {
             content = content.child(
                 div()
                     .w_full()
-                    .p_3()
+                    .p(px(card_padding))
                     .rounded_md()
                     .bg(rgba(0xda445326))
                     .border_1()
@@ -3910,12 +4032,15 @@ impl SpecRustApp {
                     .child(error.clone()),
             );
         }
-        content = content.child(
+        // Botões ficam fora da área de rolagem: sempre visíveis e alcançáveis.
+        scroll(content).child(
             div()
+                .flex_shrink_0()
+                .pt(outer)
                 .flex()
                 .flex_row()
                 .items_center()
-                .justify_center()
+                .justify_end()
                 .gap_2()
                 .child(
                     div()
@@ -3926,9 +4051,11 @@ impl SpecRustApp {
                         .bg(rgba(0x00000000))
                         .text_sm()
                         .text_color(region::breeze_muted_text())
-                        .cursor_pointer()
-                        .hover(|style| style.bg(region::breeze_hover_bg()))
-                        .on_click(cx.listener(Self::on_setup_skip))
+                        .when(!self.setup_installing, |el| {
+                            el.cursor_pointer()
+                                .hover(|style| style.bg(region::breeze_hover_bg()))
+                                .on_click(cx.listener(Self::on_setup_skip))
+                        })
                         .child("Agora não"),
                 )
                 .child(
@@ -3937,25 +4064,25 @@ impl SpecRustApp {
                         .px_4()
                         .py_1p5()
                         .rounded_md()
-                        .bg(rgb(0x1f7ea8))
+                        .bg(if self.setup_installing {
+                            rgba(0x1f7ea855)
+                        } else {
+                            rgb(0x1f7ea8)
+                        })
                         .text_sm()
                         .text_color(rgb(0xfcfcfc))
-                        .cursor_pointer()
-                        .hover(|style| style.bg(rgb(0x1a6b8f)))
-                        .on_click(cx.listener(Self::on_setup_install))
-                        .child("Instalar integração e atalhos"),
+                        .when(!self.setup_installing, |el| {
+                            el.cursor_pointer()
+                                .hover(|style| style.bg(rgb(0x1a6b8f)))
+                                .on_click(cx.listener(Self::on_setup_install))
+                        })
+                        .child(if self.setup_installing {
+                            "Instalando…"
+                        } else {
+                            "Instalar integração e atalhos"
+                        }),
                 ),
-        );
-        div()
-            .id("setup-scroll")
-            .size_full()
-            .flex()
-            .flex_col()
-            .items_center()
-            .justify_center()
-            .p_6()
-            .overflow_y_scroll()
-            .child(content)
+        )
     }
 
     fn launch_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -4853,7 +4980,7 @@ impl SpecRustApp {
 }
 
 impl Render for SpecRustApp {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let header = div()
             .w_full()
             .flex()
@@ -4964,11 +5091,13 @@ impl Render for SpecRustApp {
                     ),
             );
 
+        let viewport = window.viewport_size();
+        let setup_layout = setup_layout_for(viewport.width.as_f32(), viewport.height.as_f32());
         let body = match self.page {
             Page::Launch => self.launch_page(cx).into_any_element(),
             Page::Viewer => self.viewer_page(cx).into_any_element(),
             Page::Settings => self.settings_page(cx).into_any_element(),
-            Page::Setup => self.setup_page(cx).into_any_element(),
+            Page::Setup => self.setup_page(setup_layout, cx).into_any_element(),
         };
 
         let message = self
@@ -5023,13 +5152,8 @@ pub fn run_gui(startup: Startup, probe_timeout_ms: Option<u64>, service: Option<
     application()
         .with_quit_mode(gpui::QuitMode::Explicit)
         .run(move |cx: &mut App| {
-            let setup_first = integration::onboarding_needed()
-                && matches!(&startup, Startup::Dialog | Startup::AutoCapture { .. });
-            let startup = if setup_first {
-                Startup::Dialog
-            } else {
-                startup
-            };
+            let (startup, pending_startup) =
+                first_use_startup(startup, integration::onboarding_needed());
             let hidden_startup = matches!(startup, Startup::Daemon);
             let region_startup = match &startup {
                 Startup::AutoCapture { grab_mode, .. } => *grab_mode == capture::GRAB_REGION,
@@ -5046,6 +5170,7 @@ pub fn run_gui(startup: Startup, probe_timeout_ms: Option<u64>, service: Option<
             // vive até o fim do processo, como o app no Qt.
             let _keepalive = Box::leak(Box::new(entity.clone()));
             entity.update(cx, |app, cx| {
+                app.pending_startup = pending_startup;
                 if !region_startup && !hidden_startup {
                     app.show_main_window(cx);
                 }
@@ -5110,5 +5235,57 @@ mod tests {
         let window = image_to_window((200.0, 200.0), stage, 400, 400);
         assert!((window.x.as_f32() - 400.0).abs() < 1e-4);
         assert!((window.y.as_f32() - 300.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn first_use_never_intercepts_explicit_capture_and_resumes_pending_startup() {
+        let capture = Startup::AutoCapture {
+            grab_mode: capture::GRAB_ALL_SCREENS,
+            policy: AutoCapturePolicy {
+                include_pointer: false,
+                include_decorations: false,
+                include_shadow: false,
+                save: false,
+                copy_image: false,
+                copy_path: false,
+                no_notify: false,
+                explicit_output: None,
+            },
+        };
+        let (effective, pending) = first_use_startup(capture.clone(), true);
+        assert!(pending.is_none());
+        assert!(matches!(effective, Startup::AutoCapture { .. }));
+
+        let (effective, pending) = first_use_startup(Startup::Dialog, true);
+        assert!(matches!(effective, Startup::Dialog));
+        assert!(matches!(pending, Some(Startup::Dialog)));
+
+        let (effective, pending) = first_use_startup(Startup::Dialog, false);
+        assert!(matches!(effective, Startup::Dialog));
+        assert!(pending.is_none());
+
+        // Retomada preserva integralmente uma captura explícita pendente.
+        let resumed = resume_after_setup(Some(capture));
+        assert!(matches!(
+            resumed,
+            Startup::AutoCapture {
+                grab_mode,
+                ..
+            } if grab_mode == capture::GRAB_ALL_SCREENS
+        ));
+        assert!(matches!(resume_after_setup(None), Startup::Dialog));
+    }
+
+    #[test]
+    fn setup_layout_stacks_cards_on_small_viewports() {
+        let small = setup_layout_for(640.0, 480.0);
+        assert!(small.compact);
+        assert_eq!(small.columns, 1);
+        assert!(small.outer_padding < 24.0);
+        let tiny_height = setup_layout_for(900.0, 420.0);
+        assert_eq!(tiny_height.columns, 1);
+        let normal = setup_layout_for(960.0, 640.0);
+        assert!(!normal.compact);
+        assert_eq!(normal.columns, 2);
     }
 }
