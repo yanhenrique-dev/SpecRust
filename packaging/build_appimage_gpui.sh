@@ -9,7 +9,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 out_dir="${1:-$repo_root/target/dist}"
 binary="${2:-$repo_root/target/release/specrust-gpui}"
-version="${SPECRUST_APPIMAGE_VERSION:-3.1.0}"
+version="${SPECRUST_APPIMAGE_VERSION:-3.2.0}"
 arch="$(uname -m)"
 [ "$arch" = "x86_64" ] || { echo "build_appimage_gpui: arch não suportada: $arch" >&2; exit 1; }
 [ -x "$binary" ] || { echo "build_appimage_gpui: binário não encontrado: $binary" >&2; exit 1; }

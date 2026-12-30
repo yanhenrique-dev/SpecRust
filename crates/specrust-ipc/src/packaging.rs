@@ -517,7 +517,7 @@ mod tests {
             "<launchable type=\"desktop-id\">org.specrust.SpecRust.desktop</launchable>",
             "<project_license>GPL-2.0-or-later</project_license>",
             "<content_rating type=\"oars-1.1\"/>",
-            "<release version=\"3.1.0\"",
+            "<release version=\"3.2.0\"",
             "<binary>specrust</binary>",
         ] {
             assert!(APPSTREAM_FILE.contains(expected), "missing {expected}");

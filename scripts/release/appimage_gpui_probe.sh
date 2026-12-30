@@ -16,7 +16,7 @@ work="$(mktemp -d "$out_dir_parent/tmp/appimage-gpui-probe.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 export TMPDIR="$out_dir_parent/tmp"
 
-version="${SPECRUST_APPIMAGE_VERSION:-3.1.0}"
+version="${SPECRUST_APPIMAGE_VERSION:-3.2.0}"
 echo "GPUI AppImage probe — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "binary_sha256=$(sha256sum "$binary" | awk '{print $1}')"
 packaging/build_appimage_gpui.sh "$out_dir" "$binary" > "$work/build.log" 2>&1 || {
@@ -31,7 +31,7 @@ echo "appimage=$appimage bytes=$size sha256=$sha"
 
 version="$(APPIMAGE_EXTRACT_AND_RUN=1 "$appimage" --version)"
 echo "appimage_version=$version"
-echo "$version" | grep -q "specrust 3.1.0 (base Spectacle 6.8.80)"
+echo "$version" | grep -q "specrust 3.2.0 (base Spectacle 6.8.80)"
 help="$(APPIMAGE_EXTRACT_AND_RUN=1 "$appimage" --help)"
 echo "$help" | grep -q -- "--background"
 

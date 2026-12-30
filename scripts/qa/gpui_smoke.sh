@@ -11,7 +11,7 @@ trap 'rm -rf "$work"' EXIT
 : > "$work/c.rc"
 version="$("$bin" --version)"
 echo "gpui_version=$version"
-echo "$version" | grep -q "specrust 3.1.0"
+echo "$version" | grep -q "specrust 3.2.0"
 "$bin" --help | grep -q "Usage:"
 SPECRUST_CONFIG="$work/c.rc" SPECRUST_CAPTURE_FAKE=1 \
     "$bin" --background -f -o "$work/capture.png" > "$work/bg.log" 2>&1

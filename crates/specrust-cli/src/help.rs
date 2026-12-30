@@ -5,7 +5,7 @@ use crate::options::{
 };
 
 /// Rust application version (independente do 6.8.80 do upstream).
-pub const APP_VERSION: &str = "3.1.0";
+pub const APP_VERSION: &str = "3.2.0";
 /// Versão do KDE Spectacle upstream usada como base de compatibilidade.
 pub const BASE_VERSION: &str = "6.8.80";
 
@@ -307,7 +307,7 @@ mod tests {
         let about = AboutData::default();
         assert_eq!(about.component_name, "specrust");
         assert_eq!(about.display_name, "SpecRust");
-        assert_eq!(about.version, "3.1.0");
+        assert_eq!(about.version, "3.2.0");
         assert_eq!(about.short_description, "KDE Screenshot Utility");
         assert_eq!(about.desktop_file_name, "org.specrust.SpecRust");
         assert_eq!(about.bug_address, "https://bugs.kde.org");
@@ -352,7 +352,7 @@ mod tests {
     #[test]
     fn version_text_is_clear_about_rust_version_and_base() {
         let version = version_text();
-        assert!(version.starts_with("specrust 3.1.0"));
+        assert!(version.starts_with("specrust 3.2.0"));
         assert!(version.contains("base Spectacle 6.8.80"));
         assert!(version.ends_with('\n'));
     }
